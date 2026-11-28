@@ -1098,10 +1098,11 @@ class TestGenericJSONParserPackage(DojoTestCase):
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_parse_json_package_parts_without_a_component_are_logged(self):
-        with self.assertLogs("dojo.tools.generic.json_parser", "WARNING") as logs:
-            finding = self._parse_one(purl_type="npm", namespace="@x")
-        self.assertEqual([], self._dependency_locations(finding))
-        self.assertIn("the finding names no component", "\n".join(logs.output))
+        for fields in [{}, {"component_name": "  ", "component_version": " "}]:
+            with self.subTest(fields=fields), self.assertLogs("dojo.tools.generic.json_parser", "WARNING") as logs:
+                finding = self._parse_one(purl_type="npm", namespace="@x", **fields)
+                self.assertEqual([], self._dependency_locations(finding))
+                self.assertIn("the finding names no component", "\n".join(logs.output))
 
     # Regression: a finding carrying only file_path (a SAST finding) built a dependency
     # location with no package data, which Pro stored as pkg:generic/unknown-package.
@@ -1116,6 +1117,19 @@ class TestGenericJSONParserPackage(DojoTestCase):
         (code,) = [location for location in finding.unsaved_locations if location.type == "code"]
         self.assertEqual("src/app/routes.ts", code.data["file_path"])
         self.assertEqual(42, code.data["line"])
+        # A blank component counts as not set, so whitespace-only values name no package either.
+        for fields in [
+            {"component_name": "   "},
+            {"component_version": "  "},
+            {"component_name": " ", "component_version": "\t"},
+        ]:
+            with self.subTest(fields=fields):
+                finding = self._parse_one(file_path="src/app/routes.ts", **fields)
+                dependencies = self._dependency_locations(finding)
+                self.assertEqual(
+                    [], dependencies,
+                    msg=f"expected no dependency location for {fields}, got {[d.data for d in dependencies]}",
+                )
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_parse_json_file_path_beside_a_component_still_rides_the_dependency_location(self):
