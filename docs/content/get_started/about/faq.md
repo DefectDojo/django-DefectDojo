@@ -257,7 +257,7 @@ In Pro, yes: CycloneDX and SPDX SBOMs for an Asset, and CycloneDX VEX from its F
 
 The Pro [MCP server](/metrics_reports/ai/mcp_server_pro/) connects an AI assistant to your DefectDojo data. Out of the box the assistant can read and summarize Findings, Assets, Organizations, Engagements, Tests, users and roles. An administrator can add toolsets that let it build and schedule reports, create and share dashboards, and organize the Asset Hierarchy. The page has quick-start guides for Claude, OpenAI and Gemini, and any assistant that supports remote MCP servers over HTTPS can connect.
 
-Open-Source does not include an MCP server.
+Open-Source has no built-in MCP server. Instead, you can run [defectdojo-mcp](/automation/api/mcp_ai_assistants/), DefectDojo's separate open source MCP server. It connects Claude and other AI assistants to your instance through the API, and it is read-only unless you turn on writes. Pro's built-in server has more toolsets.
 
 ### Can an AI assistant see data I can't?
 
