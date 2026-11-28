@@ -13,7 +13,7 @@ import dojo.system_settings.behaviour
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("dojo", "0314_sla_configuration_day_bounds"),
+        ("dojo", "0315_relabel_neutral_seed_and_unique_name"),
     ]
 
     operations = [
