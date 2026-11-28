@@ -44,7 +44,7 @@ Users with the superuser status can configure more options via the UI under `Con
 
 ### Environment settings that System Settings can override
 
-The settings below can also be saved for the instance in System Settings, in the UI or through `/api/v2/system_settings/`. A value saved there takes precedence over the environment variable. Leave the field empty to keep using the environment variable, which stays the default, so an instance that never saves a value behaves as before.
+The settings below are kept for the instance in System Settings, in the UI or through `/api/v2/system_settings/`. Each field starts empty. The first time DefectDojo reads an empty field, it takes the environment variable's value and saves it in the field. From then on only the saved value is used: changing the environment variable later does not change an instance that has already taken it. To take the environment variable's value again, empty the field (save `null` through the API).
 
 | Environment variable | System Settings field (API name) |
 |---|---|
@@ -66,8 +66,6 @@ The settings below can also be saved for the instance in System Settings, in the
 | `DD_NOTIFICATIONS_SYSTEM_LEVEL_TRUMP` | System notifications that override personal ones (`notifications_system_level_trump`) |
 | `DD_SLA_NOTIFY_PRE_BREACH` | Days before an SLA breach to notify (`sla_notify_pre_breach`) |
 | `DD_SLA_NOTIFY_POST_BREACH` | Days after an SLA breach to keep notifying (`sla_notify_post_breach`) |
-| `DD_HASHCODE_FIELDS_PER_SCANNER` | Hash code fields per scanner (`hashcode_fields_per_scanner`) |
-| `DD_DEDUPLICATION_ALGORITHM_PER_PARSER` | Deduplication algorithm per parser (`deduplication_algorithm_per_parser`) |
 | `DD_API_TOKENS_ENABLED` | API tokens enabled (`api_tokens_enabled`) |
 | `DD_API_TOKEN_AUTH_ENDPOINT_ENABLED` | API token endpoint enabled (`api_token_auth_endpoint_enabled`) |
 | `DD_API_TOKEN_DEFAULT_EXPIRY_DAYS` | API token expiry (days) (`api_token_default_expiry_days`) |
@@ -77,6 +75,5 @@ The settings below can also be saved for the instance in System Settings, in the
 | `DD_JIRA_READ_TIMEOUT` | Jira read timeout (seconds) (`jira_read_timeout`) |
 | `DD_JIRA_MAX_RETRIES` | Jira retries (`jira_max_retries`) |
 | `DD_JIRA_DESCRIPTION_MAX_LENGTH` | Jira description length limit (`jira_description_max_length`) |
-| `DD_JIRA_EXTRA_ISSUE_TYPES` | Extra Jira issue types (`jira_extra_issue_types`), added to the types the variable lists rather than replacing them |
+| `DD_JIRA_EXTRA_ISSUE_TYPES` | Extra Jira issue types (`jira_extra_issue_types`), offered besides the built-in types |
 
-The two per-scanner maps, `hashcode_fields_per_scanner` and `deduplication_algorithm_per_parser`, hold only the entries you want to change: each entry replaces or adds to the deployment's map, the same way the environment variables do. Saving either one does not recompute the hash codes of existing Findings; run `python manage.py dedupe --hash_code_only` for that, adding `--parser '<scan type>'` to limit it to the scan types you changed.
