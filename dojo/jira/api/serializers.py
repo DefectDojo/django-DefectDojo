@@ -114,7 +114,7 @@ class JIRAProjectSerializer(serializers.ModelSerializer):
             if json_field in data and isinstance(data[json_field], str):
                 try:
                     data[json_field] = json.loads(data[json_field])
-                except json.JSONDecodeError as e:
+                except (json.JSONDecodeError, RecursionError) as e:
                     raise serializers.ValidationError({json_field: f"Invalid JSON: {e}"}) from e
 
         # A field the request leaves out keeps its stored value (or its default on create).

@@ -121,7 +121,7 @@ class RequestResponseSerializerField(serializers.ListSerializer):
                 data = []
             try:
                 data = json.loads(data)
-            except ValueError:
+            except (ValueError, RecursionError):
                 self.fail("invalid_json")
 
         if not isinstance(data, list):
