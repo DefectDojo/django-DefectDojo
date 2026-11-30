@@ -856,6 +856,30 @@ def get_attributes():
     return ["sla_age", "sla_deadline", "sla_days_remaining"]
 
 
+def get_finding_fields(finding_or_class=None):
+    if finding_or_class is None:
+        finding_or_class = Finding
+    allowed_attributes = get_attributes()
+    excludes_list = get_excludes()
+    fields = []
+    for key in dir(finding_or_class):
+        try:
+            if (
+                key not in excludes_list
+                and not key.isupper()
+                and not key.startswith("_")
+                and (not callable(getattr(finding_or_class, key)) or key in allowed_attributes)
+            ):
+                if callable(getattr(finding_or_class, key)) and key not in allowed_attributes:
+                    continue
+                fields.append(key)
+        except Exception as exc:
+            logger.error("Error in attribute: " + str(exc))
+            fields.append(key)
+            continue
+    return fields
+
+
 class CSVExportView(View):
     def add_findings_data(self):
         return self.findings
@@ -878,71 +902,55 @@ class CSVExportView(View):
         response["Content-Disposition"] = f"attachment; filename={filename}"
         writer = TextCellWriter(response)
         allowed_attributes = get_attributes()
-        excludes_list = get_excludes()
         allowed_foreign_keys = get_foreign_keys()
-        first_row = True
+        finding_keys = get_finding_fields(Finding)
+        headers = list(finding_keys)
+        headers.extend((
+            "test",
+            "found_by",
+            "engagement_id",
+            "engagement",
+            "product_id",
+            "product",
+            "endpoints",
+            "vulnerability_ids",
+            "tags",
+            "status",
+            "notes",
+        ))
+        self.fields = headers
+        self.add_extra_headers()
+        writer.writerow(self.fields)
 
         for finding in findings:
             self.finding = finding
-            if first_row:
-                fields = []
-                self.fields = fields
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if callable(getattr(finding, key)) and key not in allowed_attributes:
-                                continue
-                            fields.append(key)
-                    except Exception as exc:
-                        logger.error("Error in attribute: " + str(exc))
-                        fields.append(key)
-                        continue
+            fields = []
+            for key in finding_keys:
+                try:
+                    if not callable(getattr(finding, key)):
+                        value = finding.__dict__.get(key)
+                    if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
+                        if callable(getattr(finding, key)):
+                            func = getattr(finding, key)
+                            result = func()
+                            value = result
+                        else:
+                            value = str(getattr(finding, key))
+                    if value and isinstance(value, str):
+                        value = value.replace("\n", " NEWLINE ").replace("\r", "")
+                    fields.append(value)
+                except Exception as exc:
+                    logger.error("Error in attribute: " + str(exc))
+                    fields.append("Value not supported")
+                    continue
                 fields.extend((
-                    "test",
-                    "found_by",
-                    "engagement_id",
-                    "engagement",
-                    "product_id",
-                    "product",
-                    "endpoints",
-                    "vulnerability_ids",
-                    "tags",
-                    "status",
-                    "notes",
+                    finding.test.title,
+                    finding.test.test_type.name,
+                    finding.test.engagement.id,
+                    finding.test.engagement.name,
+                    finding.test.engagement.product.id,
+                    finding.test.engagement.product.name,
                 ))
-                self.fields = fields
-                self.add_extra_headers()
-
-                writer.writerow(fields)
-
-                first_row = False
-            if not first_row:
-                fields = []
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if not callable(getattr(finding, key)):
-                                value = finding.__dict__.get(key)
-                            if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
-                                if callable(getattr(finding, key)):
-                                    func = getattr(finding, key)
-                                    result = func()
-                                    value = result
-                                else:
-                                    value = str(getattr(finding, key))
-                            if value and isinstance(value, str):
-                                value = value.replace("\n", " NEWLINE ").replace("\r", "")
-                            fields.append(value)
-                    except Exception as exc:
-                        logger.error("Error in attribute: " + str(exc))
-                        fields.append("Value not supported")
-                        continue
-                fields.append(finding.test.title)
-                fields.append(finding.test.test_type.name)
-                fields.append(finding.test.engagement.id)
-                fields.append(finding.test.engagement.name)
-                fields.append(finding.test.engagement.product.id)
-                fields.append(finding.test.engagement.product.name)
 
                 endpoint_value = ""
                 if locations_enabled():
@@ -1026,85 +1034,58 @@ class ExcelExportView(View):
         font_bold = Font(bold=True)
         self.font_bold = font_bold
         allowed_attributes = get_attributes()
-        excludes_list = get_excludes()
         allowed_foreign_keys = get_foreign_keys()
 
+        finding_keys = get_finding_fields(Finding)
         row_num = 1
+        col_num = 1
+        for key in finding_keys:
+            cell = worksheet.cell(row=row_num, column=col_num, value=key)
+            cell.font = font_bold
+            col_num += 1
+        for extra in (
+            "found_by",
+            "engagement_id",
+            "engagement",
+            "product_id",
+            "product",
+            "endpoints",
+            "vulnerability_ids",
+            "tags",
+            "status",
+            "notes",
+        ):
+            cell = worksheet.cell(row=row_num, column=col_num, value=extra)
+            cell.font = font_bold
+            col_num += 1
+        self.row_num = row_num
+        self.col_num = col_num
+        self.add_extra_headers()
+
+        row_num = 2
         for finding in findings:
             logger.debug(f"processing finding: {finding.id}")
-            if row_num == 1:
-                col_num = 1
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if callable(getattr(finding, key)) and key not in allowed_attributes:
-                                continue
-                            cell = worksheet.cell(row=row_num, column=col_num, value=key)
-                            cell.font = font_bold
-                            col_num += 1
-                    except Exception as exc:
-                        logger.warning(f"Error in attribute: {key}" + str(exc))
-                        cell = worksheet.cell(row=row_num, column=col_num, value=key)
-                        col_num += 1
-                        continue
-                cell = worksheet.cell(row=row_num, column=col_num, value="found_by")
-                cell.font = font_bold
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value="engagement_id")
-                cell = cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="engagement")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="product_id")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="product")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="endpoints")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="vulnerability_ids")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="tags")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="status")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="notes")
-                cell.font = font_bold
-                col_num += 1
-                self.row_num = row_num
-                self.col_num = col_num
-                self.add_extra_headers()
-
-                row_num = 2
-            if row_num > 1:
-                col_num = 1
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if not callable(getattr(finding, key)):
-                                value = finding.__dict__.get(key)
-                            if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
-                                if callable(getattr(finding, key)):
-                                    func = getattr(finding, key)
-                                    result = func()
-                                    value = result
-                                else:
-                                    value = str(getattr(finding, key))
-                            if value and isinstance(value, datetime):
-                                value = value.replace(tzinfo=None)
-                            worksheet.cell(row=row_num, column=col_num, value=value)
-                            col_num += 1
-                    except Exception as exc:
-                        logger.warning(f"Error in attribute: {key}" + str(exc))
-                        worksheet.cell(row=row_num, column=col_num, value="Value not supported")
-                        col_num += 1
-                        continue
+            col_num = 1
+            for key in finding_keys:
+                try:
+                    if not callable(getattr(finding, key)):
+                        value = finding.__dict__.get(key)
+                    if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
+                        if callable(getattr(finding, key)):
+                            func = getattr(finding, key)
+                            result = func()
+                            value = result
+                        else:
+                            value = str(getattr(finding, key))
+                    if value and isinstance(value, datetime):
+                        value = value.replace(tzinfo=None)
+                    worksheet.cell(row=row_num, column=col_num, value=value)
+                    col_num += 1
+                except Exception as exc:
+                    logger.warning(f"Error in attribute: {key}" + str(exc))
+                    worksheet.cell(row=row_num, column=col_num, value="Value not supported")
+                    col_num += 1
+                    continue
                 worksheet.cell(row=row_num, column=col_num, value=finding.test.test_type.name)
                 col_num += 1
                 worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.id)

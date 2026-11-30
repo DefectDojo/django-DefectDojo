@@ -1090,6 +1090,24 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
             "attachment; filename=product_1_findings.csv",
             response["Content-Disposition"],
         )
+        lines = response.content.decode("utf-8").splitlines()
+        self.assertTrue(len(lines) > 0)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    def test_generate_report_csv_empty_result_has_header_row(self):
+        response = self.client.post(
+            self._product_report_url() + "?severity=NonExistentSeverity",
+            {"report_type": "CSV"},
+            format="json",
+        )
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/csv", response["Content-Type"])
+        lines = [line for line in response.content.decode("utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
 
     def test_generate_report_returns_excel(self):
         response = self.client.post(
