@@ -269,6 +269,18 @@ class TagTests(DojoAPITestCase):
         persisted = sorted(tag.name for tag in Finding.objects.get(id=finding.id).tags.all())
         self.assertEqual(["tag3", "tag4"], persisted, msg=f"persisted={persisted}")
 
+    # Regression: a deeply nested tag list in string form answered a 500 instead of invalid_json
+    def test_finding_patch_tags_deeply_nested_string_is_invalid_json(self):
+        finding = Finding.objects.all().first()
+        finding.tags = ["tag1"]
+        finding.save()
+        url = reverse("finding-detail", args=(finding.id,))
+        response = self.client.patch(url, {"tags": "[" * 100000 + "]" * 100000}, format="json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertIn("Invalid json list", str(response.data["tags"]))
+        persisted = [tag.name for tag in Finding.objects.get(id=finding.id).tags.all()]
+        self.assertEqual(["tag1"], persisted, msg=f"persisted={persisted}")
+
     def test_finding_create_tags_with_slashes(self):
         tags = ["a/b/c"]
         finding_id = self.create_finding_with_tags(tags)

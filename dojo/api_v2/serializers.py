@@ -155,7 +155,7 @@ class TagListSerializerField(serializers.ListField):
                 return []
             try:
                 data = json.loads(data)
-            except ValueError:
+            except (ValueError, RecursionError):
                 self.fail("invalid_json")
 
         logger.debug("data as json: %s", data)
