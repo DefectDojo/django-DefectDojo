@@ -1137,6 +1137,19 @@ def get_system_setting(setting, default=None):
     return getattr(system_settings, setting, (default if default is not None else None))
 
 
+def parse_ids(values: list[str]) -> list[int]:
+    return [int(value) for value in values if value.isdecimal() and len(value) <= 19]
+
+
+def get_lead_filter(lead_values: list[str]) -> Q | None:
+    if not lead_values or "0" in lead_values:
+        return None
+    lead_filter = Q(lead__in=parse_ids(lead_values))
+    if "-1" in lead_values:
+        return Q(lead__isnull=True) | lead_filter
+    return lead_filter
+
+
 def get_setting(setting):
     return getattr(settings, setting)
 
@@ -1335,12 +1348,18 @@ def purge_celery_queue_by_task_name(task_name):
 
 
 def get_celery_queue_details():
-    """Per-task breakdown of the celery queue. O(N) — expensive for large queues."""
+    """
+    Per-task breakdown of the celery queue. O(N) — expensive for large queues.
+
+    Position 1 is the oldest message, the next one a worker takes. kombu's Redis transport adds
+    messages at the head of the list (LPUSH) and workers take them from the tail (BRPOP), so the
+    list is read tail first.
+    """
     tasks = {}
     try:
         with _broker_connection() as conn:
             client = conn.default_channel.client
-            for i, msg_raw in enumerate(client.lrange("celery", 0, -1)):
+            for i, msg_raw in enumerate(reversed(client.lrange("celery", 0, -1))):
                 try:
                     msg = json.loads(msg_raw)
                     headers = msg.get("headers", {})

@@ -6,6 +6,7 @@
 #########################################################################################################
 
 # Django settings for DefectDojo
+import copy
 import json
 import logging
 import os
@@ -165,8 +166,8 @@ env = environ.FileAwareEnv(
     DD_DATA_UPLOAD_MAX_MEMORY_SIZE=(int, 8388608),  # Max post size set to 8mb
     DD_DATA_UPLOAD_MAX_NUMBER_FIELDS=(int, 10240),  # Max number of GET/POST parameters in a request
     DD_MAX_ZIP_MEMBERS=(int, 1000),
-    DD_MAX_ZIP_MEMBER_SIZE=(int, 512 * 1024 * 1024),  # 512 MB per member (uncompressed)
-    DD_MAX_ZIP_TOTAL_SIZE=(int, 1 * 1024 * 1024 * 1024),  # 1 GB total (uncompressed)
+    DD_MAX_ZIP_MEMBER_SIZE=(int, 128 * 1024 * 1024),  # 128 MB per member (uncompressed)
+    DD_MAX_ZIP_TOTAL_SIZE=(int, 128 * 1024 * 1024),  # 128 MB total (uncompressed)
     DD_MAX_ZIP_RATIO=(int, 100),  # max compression ratio (uncompressed / compressed)
     DD_FORGOT_PASSWORD=(bool, True),  # do we show link "I forgot my password" on login screen
     DD_PASSWORD_RESET_TIMEOUT=(int, 259200),  # 3 days, in seconds (the deafult)
@@ -274,6 +275,9 @@ env = environ.FileAwareEnv(
     DD_RATE_LIMITER_ENABLED=(bool, False),
     # Account-recovery emails (password reset, forgot username) sent to one address per hour. 0 disables the limit.
     DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR=(int, 5),
+    # A user changing their own email confirms the new address through a link sent to it. Needs a working
+    # DD_EMAIL_URL. Off (the default), only an administrator changes a user's email.
+    DD_EMAIL_CHANGE_CONFIRMATION_ENABLED=(bool, False),
     # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates
     DD_RATE_LIMITER_RATE=(str, "5/m"),
     # Block the requests after rate limit is exceeded
@@ -301,6 +305,10 @@ env = environ.FileAwareEnv(
     # When disabled, existing user tokens will not be removed but it will not be
     # possible to create new and it will not be possible to use exising.
     DD_API_TOKENS_ENABLED=(bool, True),
+    # What an /api/v2 list does with a query parameter no filter declares: "enforce" answers 400
+    # naming it, "warn" serves the request and names it in the X-DefectDojo-Unknown-Query-Params
+    # response header and a log line, "off" ignores it.
+    DD_API_UNKNOWN_QUERY_PARAMS=(str, "enforce"),
     # Enable endpoint which allow user to get API token when user+pass is provided
     DD_API_TOKEN_AUTH_ENDPOINT_ENABLED=(bool, True),
     # Default token lifetime in days. 0 = no expiry (tokens last forever).
@@ -699,6 +707,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # https://django-ratelimit.readthedocs.io/en/stable/index.html
 RATE_LIMITER_ENABLED = env("DD_RATE_LIMITER_ENABLED")
 ACCOUNT_RECOVERY_EMAILS_PER_HOUR = env("DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR")
+EMAIL_CHANGE_CONFIRMATION_ENABLED = env("DD_EMAIL_CHANGE_CONFIRMATION_ENABLED")
 RATE_LIMITER_RATE = env("DD_RATE_LIMITER_RATE")  # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates
 RATE_LIMITER_BLOCK = env("DD_RATE_LIMITER_BLOCK")  # Block the requests after rate limit is exceeded
 RATE_LIMITER_ACCOUNT_LOCKOUT = env("DD_RATE_LIMITER_ACCOUNT_LOCKOUT")  # Forces the user to change password on next login.
@@ -840,6 +849,8 @@ API_TOKENS_ENABLED = env("DD_API_TOKENS_ENABLED")
 
 API_TOKEN_AUTH_ENDPOINT_ENABLED = env("DD_API_TOKEN_AUTH_ENDPOINT_ENABLED")
 API_TOKEN_DEFAULT_EXPIRY_DAYS = env("DD_API_TOKEN_DEFAULT_EXPIRY_DAYS")
+# enforce | warn | off: see dojo/api_v2/strict_filters.py.
+API_UNKNOWN_QUERY_PARAMS = env("DD_API_UNKNOWN_QUERY_PARAMS")
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -1557,6 +1568,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "Checkmarx One Scan": ["unique_id_from_tool"],
     "OPF Scan": ["title", "cwe", "severity", "description"],
 }
+HASHCODE_FIELDS_PER_SCANNER_SHIPPED = copy.deepcopy(HASHCODE_FIELDS_PER_SCANNER)
 
 # Override the hardcoded settings here via the env var
 if len(env("DD_HASHCODE_FIELDS_PER_SCANNER")) > 0:
@@ -1640,6 +1652,7 @@ HASHCODE_ALLOWS_NULL_CWE = {
     "OpenReports": True,
     "OPF Scan": True,
 }
+HASHCODE_ALLOWS_NULL_CWE_SHIPPED = copy.deepcopy(HASHCODE_ALLOWS_NULL_CWE)
 
 # List of fields that are known to be usable in hash_code computation)
 # 'endpoints' is a pseudo field that uses the endpoints (for dynamic scanners). If `V3_FEATURE_LOCATIONS` is True, Dojo uses locations (URLs) instead.
@@ -2021,6 +2034,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     # certificate or image that tells findings at one path apart), so no hash_code fallback is needed.
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
 }
+DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
 # Override the hardcoded settings here via the env var
 if len(env("DD_DEDUPLICATION_ALGORITHM_PER_PARSER")) > 0:

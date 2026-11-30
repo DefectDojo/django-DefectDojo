@@ -1,4 +1,3 @@
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
 from rest_framework.decorators import action
@@ -6,7 +5,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from dojo.api_v2.serializers import ReportGenerateOptionSerializer, ReportGenerateSerializer
-from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate, schema_with_prefetch
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
+from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate_response, schema_with_prefetch
 from dojo.authorization import api_permissions as permissions
 from dojo.models import Product_Type
 from dojo.organization.api import serializers
@@ -22,7 +22,7 @@ class OrganizationViewSet(
 ):
     serializer_class = serializers.OrganizationSerializer
     queryset = Product_Type.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = OrganizationFilterSet
     permission_classes = (
         IsAuthenticated,
@@ -71,11 +71,10 @@ class OrganizationViewSet(
             options[
                 "include_table_of_contents"
             ] = report_options.validated_data["include_table_of_contents"]
+            options["report_type"] = report_options.validated_data["report_type"]
         else:
             return Response(
                 report_options.errors, status=status.HTTP_400_BAD_REQUEST,
             )
 
-        data = report_generate(request, product_type, options)
-        report = ReportGenerateSerializer(data)
-        return Response(report.data)
+        return report_generate_response(request, product_type, options)
