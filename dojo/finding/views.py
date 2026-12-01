@@ -38,6 +38,7 @@ from imagekit.processors import ResizeToFill
 
 import dojo.finding.helper as finding_helper
 import dojo.jira_link.helper as jira_helper
+from dojo.api_v2.ia_recommendation.helper import async_get_aws_bedrock_recommendation
 import dojo.risk_acceptance.helper as ra_helper
 import dojo.risk_acceptance.risk_pending as rp_helper
 import dojo.transfer_findings.helper as tf_helper
@@ -3583,6 +3584,10 @@ def calculate_possible_related_actions_for_similar_finding(
 dojo_ratelimit_view()
 @user_is_authorized(Finding, Permissions.Finding_View, "fid")
 def generate_token_generative_ia(request, fid):
+    if settings.IA_PROVIDER.strip().upper() == "AWSBEDROCK":
+        bedrock_response = async_get_aws_bedrock_recommendation(fid, request.user, save=True)
+        return JsonResponse(bedrock_response.data["data"], status=200)
+
     version = GeneralSettings.get_value("HOST_IA_RECOMMENDATION_VERSION", "v1")
     error_response = {
     "status": "Ok",
