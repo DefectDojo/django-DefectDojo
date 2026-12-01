@@ -9908,3 +9908,7 @@ msgstr "कृपया फॉर्म डेटा तपासा आणि �
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "या नावाची नोंद आधीपासून अस्तित्वात आहे."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "हा बार चार्ट क्रमवारीतील प्रत्येक नोंदीसाठी तीव्रतेनुसार वर्गीकृत बगच्या संख्येचे प्रतिनिधित्व करतो. x-अक्ष नोंदींची यादी दाखवतो आणि y-अक्ष प्रत्येक तीव्रतेसाठी बगच्या संख्येचे प्रतिनिधित्व करतो. खालील तक्ता तोच डेटा मजकूर स्वरूपात दर्शवतो."

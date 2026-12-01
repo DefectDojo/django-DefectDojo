@@ -9692,3 +9692,7 @@ msgstr "אנא בדוק את נתוני הטופס ונסה שוב."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "כבר קיימת רשומה בשם זה."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "תרשים עמודות זה מייצג את מספר הבאגים מסווגים לפי חומרה עבור כל פריט בדירוג. ציר ה-x מפרט את הפריטים, וציר ה-y מייצג את ספירת הבאגים לכל חומרה. הטבלה הבאה מייצגת את אותם נתונים בפורמט טקסט."
