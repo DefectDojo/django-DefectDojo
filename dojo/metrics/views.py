@@ -443,6 +443,15 @@ def product_type_counts(request):
             messages.add_message(request, messages.ERROR, labels.ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE,
                                  extra_tags="alert-danger")
 
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
+
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
     return render(request,
@@ -657,6 +666,15 @@ def product_tag_counts(request):
                 aip[o["numerical_severity"]] = o["numerical_severity__count"]
         else:
             messages.add_message(request, messages.ERROR, labels.ASSET_METRICS_TAG_COUNTS_ERROR_MESSAGE, extra_tags="alert-danger")
+
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
 
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
