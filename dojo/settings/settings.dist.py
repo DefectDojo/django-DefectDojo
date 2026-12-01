@@ -6,6 +6,7 @@
 #########################################################################################################
 
 # Django settings for DefectDojo
+import copy
 import json
 import logging
 import os
@@ -304,6 +305,10 @@ env = environ.FileAwareEnv(
     # When disabled, existing user tokens will not be removed but it will not be
     # possible to create new and it will not be possible to use exising.
     DD_API_TOKENS_ENABLED=(bool, True),
+    # What an /api/v2 list does with a query parameter no filter declares: "enforce" answers 400
+    # naming it, "warn" serves the request and names it in the X-DefectDojo-Unknown-Query-Params
+    # response header and a log line, "off" ignores it.
+    DD_API_UNKNOWN_QUERY_PARAMS=(str, "enforce"),
     # Enable endpoint which allow user to get API token when user+pass is provided
     DD_API_TOKEN_AUTH_ENDPOINT_ENABLED=(bool, True),
     # Default token lifetime in days. 0 = no expiry (tokens last forever).
@@ -844,6 +849,8 @@ API_TOKENS_ENABLED = env("DD_API_TOKENS_ENABLED")
 
 API_TOKEN_AUTH_ENDPOINT_ENABLED = env("DD_API_TOKEN_AUTH_ENDPOINT_ENABLED")
 API_TOKEN_DEFAULT_EXPIRY_DAYS = env("DD_API_TOKEN_DEFAULT_EXPIRY_DAYS")
+# enforce | warn | off: see dojo/api_v2/strict_filters.py.
+API_UNKNOWN_QUERY_PARAMS = env("DD_API_UNKNOWN_QUERY_PARAMS")
 
 REST_FRAMEWORK = {
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
@@ -1561,6 +1568,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "Checkmarx One Scan": ["unique_id_from_tool"],
     "OPF Scan": ["title", "cwe", "severity", "description"],
 }
+HASHCODE_FIELDS_PER_SCANNER_SHIPPED = copy.deepcopy(HASHCODE_FIELDS_PER_SCANNER)
 
 # Override the hardcoded settings here via the env var
 if len(env("DD_HASHCODE_FIELDS_PER_SCANNER")) > 0:
@@ -1644,6 +1652,7 @@ HASHCODE_ALLOWS_NULL_CWE = {
     "OpenReports": True,
     "OPF Scan": True,
 }
+HASHCODE_ALLOWS_NULL_CWE_SHIPPED = copy.deepcopy(HASHCODE_ALLOWS_NULL_CWE)
 
 # List of fields that are known to be usable in hash_code computation)
 # 'endpoints' is a pseudo field that uses the endpoints (for dynamic scanners). If `V3_FEATURE_LOCATIONS` is True, Dojo uses locations (URLs) instead.
@@ -2025,6 +2034,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     # certificate or image that tells findings at one path apart), so no hash_code fallback is needed.
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
 }
+DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
 # Override the hardcoded settings here via the env var
 if len(env("DD_DEDUPLICATION_ALGORITHM_PER_PARSER")) > 0:
