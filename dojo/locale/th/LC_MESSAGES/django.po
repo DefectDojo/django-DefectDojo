@@ -9842,3 +9842,7 @@ msgstr "โปรดตรวจสอบข้อมูลแบบฟอร์
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "มีรายการที่ใช้ชื่อนี้อยู่แล้ว"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ติดแท็กแล้ว"

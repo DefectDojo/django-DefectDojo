@@ -9526,3 +9526,7 @@ msgstr "양식 데이터를 확인하고 다시 시도하십시오."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "이 이름의 항목이 이미 있습니다."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "태그됨"

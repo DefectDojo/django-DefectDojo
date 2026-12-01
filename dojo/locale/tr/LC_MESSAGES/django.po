@@ -9949,3 +9949,7 @@ msgstr "Lütfen form verilerini kontrol edip tekrar deneyin."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Bu ada sahip bir kayıt zaten var."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Etiketli"

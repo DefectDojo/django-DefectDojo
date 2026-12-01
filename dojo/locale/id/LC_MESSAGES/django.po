@@ -9968,3 +9968,7 @@ msgstr "Silakan periksa data formulir dan coba lagi."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Entri dengan nama ini sudah ada."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Bertag"

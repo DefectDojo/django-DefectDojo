@@ -9842,3 +9842,7 @@ msgstr "لطفاً داده‌های فرم را بررسی کرده و دوبا
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "ورودی‌ای با این نام از قبل وجود دارد."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "برچسب‌دار"

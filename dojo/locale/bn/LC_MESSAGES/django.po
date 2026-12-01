@@ -9948,3 +9948,7 @@ msgstr "অনুগ্রহ করে ফর্ম ডেটা চেক ক�
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "এই নামে একটি এন্ট্রি ইতিমধ্যে বিদ্যমান।"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ট্যাগযুক্ত"

@@ -9692,3 +9692,7 @@ msgstr "אנא בדוק את נתוני הטופס ונסה שוב."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "כבר קיימת רשומה בשם זה."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "מתויגים"

@@ -9490,3 +9490,7 @@ msgstr "フォームデータを確認してもう一度お試しください。
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "この名前のエントリはすでに存在します。"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "タグ付き"

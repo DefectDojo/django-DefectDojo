@@ -10086,3 +10086,7 @@ msgstr "படிவத் தரவைச் சரிபார்த்து 
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "இந்தப் பெயரில் ஒரு பதிவு ஏற்கனவே உள்ளது."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "குறிச்சொல்லிடப்பட்டவை"

@@ -9974,3 +9974,7 @@ msgstr "Sprawdź dane formularza i spróbuj ponownie."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Wpis o tej nazwie już istnieje."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Otagowane"

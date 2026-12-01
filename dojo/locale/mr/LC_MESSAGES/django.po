@@ -9908,3 +9908,7 @@ msgstr "कृपया फॉर्म डेटा तपासा आणि �
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "या नावाची नोंद आधीपासून अस्तित्वात आहे."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "टॅग केलेले"

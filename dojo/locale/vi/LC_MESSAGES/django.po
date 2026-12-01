@@ -9951,3 +9951,7 @@ msgstr "Vui lòng kiểm tra dữ liệu biểu mẫu và thử lại."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Đã tồn tại một mục có tên này."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Đã gắn thẻ"

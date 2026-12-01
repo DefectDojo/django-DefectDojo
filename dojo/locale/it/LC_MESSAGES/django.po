@@ -10085,3 +10085,7 @@ msgstr "Controllare i dati del modulo e riprovare."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Esiste già una voce con questo nome."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Con tag"

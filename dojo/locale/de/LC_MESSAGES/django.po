@@ -10102,3 +10102,7 @@ msgstr "Bitte überprüfen Sie die Formulardaten und versuchen Sie es erneut."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Ein Eintrag mit diesem Namen existiert bereits."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Getaggt"

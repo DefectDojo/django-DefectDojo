@@ -9453,3 +9453,7 @@ msgstr "请检查表单数据后重试。"
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "已存在同名条目。"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "已加标签"

@@ -11253,3 +11253,7 @@ msgstr "Пожалуйста, проверьте данные формы и по
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Запись с таким именем уже существует."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "С тегами"

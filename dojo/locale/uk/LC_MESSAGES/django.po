@@ -9952,3 +9952,7 @@ msgstr "Будь ласка, перевірте дані форми та спр�
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Запис із такою назвою вже існує."
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "З тегами"

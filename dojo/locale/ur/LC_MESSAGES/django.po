@@ -9887,3 +9887,7 @@ msgstr "براہ کرم فارم ڈیٹا چیک کریں اور دوبارہ ک
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "اس نام کا اندراج پہلے سے موجود ہے۔"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ٹیگ شدہ"
