@@ -134,7 +134,9 @@ class ProductTagCountsForm(ProductCountsFormBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         prods = get_authorized_products("view")
-        tags_available_to_user = Product.tags.tag_model.objects.filter(product__in=prods)
+        # The filter joins through the product<->tag table, which yields one row per tagged
+        # product; distinct() keeps each tag once (and keeps ModelChoiceField's get() unambiguous).
+        tags_available_to_user = Product.tags.tag_model.objects.filter(product__in=prods).distinct().order_by("name")
         self.fields["product_tag"].queryset = tags_available_to_user
 
 
