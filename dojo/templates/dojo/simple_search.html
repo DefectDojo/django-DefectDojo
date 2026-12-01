@@ -51,7 +51,7 @@
             {% endif %}
             {% if products %}
                 <li role="presentation" :class="activeTab === 'tabs-3' && 'active'">
-                    <a href="#tabs-3" role="tab" @click.prevent="activeTab = 'tabs-3'">{% trans "Products" %} ({{ products|length }})</a>
+                    <a href="#tabs-3" role="tab" @click.prevent="activeTab = 'tabs-3'">{{ labels.ASSET_PLURAL_LABEL }} ({{ products|length }})</a>
                 </li>
             {% endif %}
             {% if engagements %}
@@ -113,7 +113,7 @@
                         <tr>
                             <th>{% trans "Vulnerability Id" %}</th>
                             <th>{% trans "EPSS Score / Percentile" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Engagement" %}</th>
                             <th>{% trans "Test" %}</th>
                             <th>{% trans "Finding" %}</th>
@@ -191,7 +191,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Type" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Date" %}</th>
                             <th>{% trans "Status" %}</th>
                         </tr>
@@ -224,7 +224,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Title" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Engagement" %}</th>
                             <th>{% trans "Date" %}</th>
                             <th>{% trans "Status" %}</th>
@@ -262,7 +262,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Endpoint" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Open Findings" %}</th>
                         </tr>
                         </thead>
@@ -325,7 +325,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Language" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -350,7 +350,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Technology" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -409,7 +409,7 @@
                         {% endfor %}
                         {% for product in tagged_products %}
                             <tr>
-                                <td>{% trans "Product" %}</td>
+                                <td>{{ labels.ASSET_LABEL }}</td>
                                 <td>
                                     <a class="search-finding" href="{% url 'view_product' product.id %}">{{ product.name }}</a>
                                     {% include "dojo/snippets/tags.html" with tags=product.tags.all %}
@@ -446,7 +446,7 @@
                         <tr>
                             <th>{% trans "ID" %}</th>
                             <th>{% trans "Type" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Severity" %}</th>
                             <th>{% trans "Title" %}</th>
                             <th>{% trans "Description" %}</th>
@@ -468,7 +468,7 @@
                                     </td>
                                     <td>
                                         <a href="{{result.url}}" title="{{result.title}}">
-                                            {{ result.object| class_name }}
+                                            {% if result.object|class_name == "Product" %}{{ labels.ASSET_LABEL }}{% else %}{{ result.object|class_name }}{% endif %}
                                         </a>
                                     </td>
                                     <td>
