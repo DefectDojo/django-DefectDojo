@@ -30,7 +30,7 @@ from django.utils.timezone import make_aware
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.celery_dispatch import dojo_dispatch_task
-from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict
+from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict, is_vanished_row_error
 from dojo.finding.cwe import finding_cwe_labels
 from dojo.importers.import_lock import (
     lock_tests_under_import,
@@ -39,6 +39,11 @@ from dojo.importers.import_lock import (
     wait_for_test_import_turn,
 )
 from dojo.importers.options import ImporterOptions
+from dojo.importers.test_type_names import (
+    accepted_test_type_names,
+    dynamic_test_type_name,
+    legacy_dynamic_test_type_name,
+)
 from dojo.jira import services as jira_services
 from dojo.jira.services import is_keep_in_sync
 from dojo.location.feature import locations_enabled
@@ -68,6 +73,7 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.notifications.helper import async_create_notification
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tags.utils import bulk_add_tags_to_instances
 from dojo.tools import tool_issue_updater
 from dojo.tools.factory import get_parser
@@ -475,8 +481,7 @@ class BaseImporter(ImporterOptions):
             # identity to conflict with. The historical name is kept rather than rewritten, as it
             # is for the legacy name above.
             expected_test_type_name = self.resolve_dynamic_test_type_name(test_raw.type)
-            legacy_test_type_name = self.legacy_dynamic_test_type_name(test_raw.type)
-            if self.test.test_type.name not in {expected_test_type_name, legacy_test_type_name, self.scan_type}:
+            if self.test.test_type.name not in accepted_test_type_names(test_raw.type, self.scan_type):
                 msg = (
                     f"Test type mismatch: Test {self.test.id} has test_type '{self.test.test_type.name}', "
                     f"but the report contains test_type '{expected_test_type_name}'. "
@@ -702,7 +707,7 @@ class BaseImporter(ImporterOptions):
     ) -> Test_Import:
         """Creates a record of the import or reimport operation that has occurred."""
         # Quick fail check to determine if we even wanted this
-        if settings.TRACK_IMPORT_HISTORY is False:
+        if get_behaviour_setting("TRACK_IMPORT_HISTORY") is False:
             return None
 
         if untouched_findings is None:
@@ -909,14 +914,9 @@ class BaseImporter(ImporterOptions):
         """
         Return True when `exception` is Django reporting that a forced UPDATE matched no rows.
 
-        Model.save_base raises a bare DatabaseError for this; every genuine database
-        failure arrives as a subclass (IntegrityError, OperationalError, DataError, ...),
-        so the exact class is the discriminator and the message only a second opinion.
-        Classifying on the exception rather than with a follow-up query matters: a real
-        failure can leave the connection in an aborted transaction, where the query would
-        raise in turn and bury the error that actually needs reporting.
+        Kept as a method for subclasses and callers; the predicate is dojo.db_utils.is_vanished_row_error.
         """
-        return type(exception) is DatabaseError and "did not affect any rows" in str(exception)
+        return is_vanished_row_error(exception)
 
     @contextmanager
     def import_lock_scope(self):
@@ -1067,40 +1067,12 @@ class BaseImporter(ImporterOptions):
         self.save_without_resurrecting(self.test)
 
     def resolve_dynamic_test_type_name(self, raw_type: str | None) -> str:
-        """
-        Compute the Test_Type name for a dynamic-test-type report (e.g. Generic, SARIF).
-
-        - No type, or type already equals the scan type -> use the scan type as-is.
-        - Type already carries the scan-type suffix (e.g. "Prisma Cloud (Generic Findings
-          Import)") -> use it verbatim. This keeps the composition idempotent and prevents
-          doubled names like "X (scan_type) Scan (scan_type)".
-        - Type plus a " Scan" suffix already equals the scan type (e.g. type "Horusec" with
-          scan_type "Horusec Scan") -> use the scan type as-is. This preserves the behavior of
-          dynamic parsers whose scan_type already ends in " Scan" (Horusec, AWS Security Hub,
-          Rusty Hog, ...) so their Test_Type name is not doubled into "Horusec Scan (Horusec Scan)".
-        - Otherwise -> the intentional "{type} Scan ({scan_type})" format (also used by SARIF,
-          so a report labeled 'CodeScanner' becomes 'CodeScanner Scan (SARIF)').
-        """
-        if not raw_type or raw_type == self.scan_type:
-            return self.scan_type
-        if raw_type.endswith(f" ({self.scan_type})"):
-            return raw_type
-        if f"{raw_type} Scan" == self.scan_type:
-            return self.scan_type
-        return f"{raw_type} Scan ({self.scan_type})"
+        """The Test_Type name for a dynamic-test-type report (``dojo.importers.test_type_names``)."""
+        return dynamic_test_type_name(raw_type, self.scan_type)
 
     def legacy_dynamic_test_type_name(self, raw_type: str | None) -> str:
-        """
-        Reproduce the name the pre-idempotency code produced. Used only for the reimport
-        compatibility check so reimports into existing (pre-patch) tests whose test_type
-        already has a doubled suffix keep working instead of raising a mismatch error.
-        """
-        if not raw_type or raw_type == self.scan_type:
-            return self.scan_type
-        name = f"{raw_type} Scan"
-        if name != self.scan_type:
-            name = f"{name} ({self.scan_type})"
-        return name
+        """The pre-idempotency Test_Type name, accepted on reimport (``dojo.importers.test_type_names``)."""
+        return legacy_dynamic_test_type_name(raw_type, self.scan_type)
 
     def get_or_create_test_type(
         self,
@@ -1240,18 +1212,32 @@ class BaseImporter(ImporterOptions):
         self,
         finding: Finding,
         group_names_to_findings_dict: dict,
+        *,
+        unsaved: bool = False,
+        legacy_group_names: dict | None = None,
     ) -> bool:
         """
         Determines how to handle an incoming finding with respect to grouping
         if finding groups are enabled, use the supplied grouping mechanism to
         store a reference of how the finding should be grouped.
 
+        unsaved: the finding has not been saved yet, so its group is named from the
+        values save() will store (see get_group_by_group_name).
+
+        legacy_group_names: when given, records per group name the name the group got from the
+        finding's unsaved values before groups were named from the stored ones, where the two
+        differ (see add_findings_to_auto_groups).
+
         Returns True if the finding was added to a group, False otherwise.
         """
         if self.findings_groups_enabled and self.group_by:
             # If finding groups are enabled, group all findings by group name
-            name = finding_helper.get_group_by_group_name(finding, self.group_by)
+            name = finding_helper.get_group_by_group_name(finding, self.group_by, unsaved=unsaved)
             if name is not None:
+                if legacy_group_names is not None:
+                    legacy = finding_helper.get_group_by_group_name(finding, self.group_by)
+                    if legacy is not None and legacy != name:
+                        legacy_group_names.setdefault(name, {})[legacy] = None
                 if name in group_names_to_findings_dict:
                     group_names_to_findings_dict[name].append(finding)
                 else:
@@ -1759,7 +1745,7 @@ class BaseImporter(ImporterOptions):
             # duplicates of an existing finding (they are not genuinely new activity).
             updated_count = len(new_findings) + len(findings_reactivated) + len(findings_mitigated)
 
-        max_findings = settings.NOTIFICATION_SCAN_ADDED_MAX_FINDINGS
+        max_findings = get_behaviour_setting("NOTIFICATION_SCAN_ADDED_MAX_FINDINGS")
 
         def _capped(ids):
             # The capped, severity-ordered slice the notification lists, as ids: the

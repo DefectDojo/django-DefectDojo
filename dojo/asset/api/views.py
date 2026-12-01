@@ -2,7 +2,6 @@ from functools import partial
 
 from django.db.models import OuterRef, Value
 from django.db.models.functions import Coalesce
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -12,7 +11,13 @@ from rest_framework.response import Response
 import dojo.api_v2.mixins as dojo_mixins
 from dojo.api_v2 import prefetch
 from dojo.api_v2.serializers import ReportGenerateOptionSerializer, ReportGenerateSerializer
-from dojo.api_v2.views import DeprecationNoticeMixin, PrefetchDojoModelViewSet, report_generate, schema_with_prefetch
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
+from dojo.api_v2.views import (
+    DeprecationNoticeMixin,
+    PrefetchDojoModelViewSet,
+    report_generate_response,
+    schema_with_prefetch,
+)
 from dojo.asset.api import serializers
 from dojo.asset.api.filters import (
     ApiAssetFilter,
@@ -24,6 +29,7 @@ from dojo.models import (
     Product,
     Product_API_Scan_Configuration,
 )
+from dojo.product.api.dupe_delete_hold import ClearDupeDeleteHoldMixin
 from dojo.product.queries import (
     get_authorized_product_api_scan_configurations,
     get_authorized_products,
@@ -41,7 +47,7 @@ class AssetAPIScanConfigurationViewSet(
     deprecation = "api_scan_configuration"
     serializer_class = serializers.AssetAPIScanConfigurationSerializer
     queryset = Product_API_Scan_Configuration.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = AssetAPIScanConfigurationFilterSet
     permission_classes = (
         IsAuthenticated,
@@ -56,6 +62,7 @@ class AssetAPIScanConfigurationViewSet(
 
 @extend_schema_view(**schema_with_prefetch())
 class AssetViewSet(
+    ClearDupeDeleteHoldMixin,
     prefetch.PrefetchListMixin,
     prefetch.PrefetchRetrieveMixin,
     mixins.CreateModelMixin,
@@ -66,7 +73,7 @@ class AssetViewSet(
 ):
     serializer_class = serializers.AssetSerializer
     queryset = Product.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiAssetFilter
     permission_classes = (
         IsAuthenticated,
@@ -146,11 +153,10 @@ class AssetViewSet(
             options[
                 "include_table_of_contents"
             ] = report_options.validated_data["include_table_of_contents"]
+            options["report_type"] = report_options.validated_data["report_type"]
         else:
             return Response(
                 report_options.errors, status=status.HTTP_400_BAD_REQUEST,
             )
 
-        data = report_generate(request, product, options)
-        report = ReportGenerateSerializer(data)
-        return Response(report.data)
+        return report_generate_response(request, product, options)

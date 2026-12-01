@@ -9,6 +9,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django_tagulous.models import TagField
 
 from dojo.base_models.base import BaseManager, BaseModel
@@ -76,7 +77,7 @@ class Product(BaseModel):
         (NONE_CRITICALITY, _("None")),
     )
 
-    name = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255, unique=True, error_messages={"unique": gettext_lazy("An entry with this name already exists.")})
     description = models.CharField(max_length=4000)
 
     product_manager = models.ForeignKey("dojo.Dojo_User", null=True, blank=True,
@@ -134,6 +135,16 @@ class Product(BaseModel):
 
     # Read and written only by plugins; open source never sets them.
     archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    # Set when Delete Duplicates must stop removing this asset's duplicates (by a plugin's guard),
+    # and cleared only by an administrator: a hold that lifted itself on a timer or a cache flush
+    # would resume the deletion it was set to stop. Delete Duplicates leaves held assets out.
+    dupe_delete_held_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        editable=False,
+        help_text=_("When Delete Duplicates was held for this asset. While set, none of its duplicates are deleted."),
+        verbose_name=_("Delete Duplicates held at"),
+    )
     archive_batch = models.UUIDField(null=True, blank=True, editable=False)
 
     # objects is declared first, so it is the default manager; see dojo.query_hooks.
