@@ -1,7 +1,6 @@
 # #  metrics
 import collections
 import logging
-import operator
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 
@@ -794,21 +793,13 @@ def view_engineer(request, eid):
     age_buckets = _age_buckets(high_crit_open)
 
     # -------------
-    # Details table
-    details = sorted(
-        (
-            [
-                f.test.engagement.product.prod_type.name,
-                f.test.engagement.product.name,
-                f.severity,
-                f.title,
-                (date.today() - f.date).days,
-                "Accepted" if f.risk_accepted else "Active",
-                f.reporter,
-            ]
-            for f in open_findings
-        ),
-        key=operator.itemgetter(2),
+    # Details table: paginated, so an engineer with many open findings doesn't render them all at once.
+    # Ordered by severity rank (numerical_severity), not by the severity name, which sorted Info before Low.
+    details = get_page_items(
+        request,
+        open_findings.order_by("numerical_severity", "-date", "id"),
+        25,
+        prefix="details",
     )
 
     add_breadcrumb(title=f"{user.get_full_name()} Metrics", top_level=False, request=request)
