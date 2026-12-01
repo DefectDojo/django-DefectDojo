@@ -869,8 +869,9 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "dojo.api_v2.exception_handler.custom_exception_handler",
 }
 
-if API_TOKENS_ENABLED:
-    REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] += ("dojo.user.authentication.ExpiringTokenAuthentication",)
+# Always installed: whether tokens are on is each instance's System Settings (DD_API_TOKENS_ENABLED is the
+# default), asked per request by ExpiringTokenAuthentication.authenticate.
+REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] += ("dojo.user.authentication.ExpiringTokenAuthentication",)
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "DefectDojo API v2",
@@ -2079,6 +2080,8 @@ JIRA_ISSUE_TYPE_CHOICES_CONFIG = (
     ("Security", "Security"),
 )
 
+# Each instance's own extra types live in System Settings (jira_extra_issue_types), taken from this once.
+JIRA_EXTRA_ISSUE_TYPES = env("DD_JIRA_EXTRA_ISSUE_TYPES")
 if env("DD_JIRA_EXTRA_ISSUE_TYPES"):
     for extra_type in env("DD_JIRA_EXTRA_ISSUE_TYPES").split(","):
         JIRA_ISSUE_TYPE_CHOICES_CONFIG += ((extra_type, extra_type),)
