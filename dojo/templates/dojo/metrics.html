@@ -495,11 +495,11 @@
                                                     class="table table-bordered table-condensed table-striped table-400">
                                                 <tr>
                                                     <th>{{ labels.ASSET_LABEL }}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 {% for t in top_ten_products %}
                                                     <tr>
@@ -526,9 +526,9 @@
                                                 <th class="nowrap">{% trans "Team" %}</th>
                                                 <th class="">{{ labels.ASSET_LABEL }}</th>
                                                 <th>{% trans "Severity" %}</th>
-                                                <th>{% trans "EPSS Score / Percentile" %}</th>
+                                                <th class="text-end">{% trans "EPSS Score / Percentile" %}</th>
                                                 <th>{% trans "Description" %}</th>
-                                                <th class="nowrap">{% trans "Days<br/>Open" %}</th>
+                                                <th class="nowrap text-end">{% trans "Days<br/>Open" %}</th>
                                                 <th class="nowrap">{% trans "Status" %}</th>
                                                 <th class="nowrap">{% trans "Reporter" %}</th>
 
@@ -563,12 +563,12 @@
                                             <table
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-end">{{ in_period_counts.critical }}</td>
@@ -583,12 +583,12 @@
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
                                                     <th>{{ labels.ASSET_LABEL }}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 {% for product in in_period_details %}
                                                     <tr>
@@ -614,12 +614,12 @@
                                             <table
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-end">{{ accepted_in_period_counts.critical|default_if_none:0 }}</td>
@@ -634,12 +634,12 @@
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
                                                     <th>{{ labels.ASSET_LABEL }}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 {% for product in accepted_in_period_details %}
                                                     <tr>
@@ -667,12 +667,12 @@
                                             <table
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 <tr>
                                                     <td class="text-end">{{ closed_in_period_counts.critical }}</td>
@@ -687,12 +687,12 @@
                                                     class="table table-bordered table-condensed table-striped table-600">
                                                 <tr>
                                                     <th>{{ labels.ASSET_LABEL }}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
 
                                                 </tr>
                                                 {% for product in closed_in_period_details %}
@@ -718,13 +718,13 @@
                                             <table class="table table-bordered table-condensed table-striped">
                                                 <tr>
                                                     <th>{% trans "Weekly" %}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
-                                                    <th>{% trans "Closed*" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Closed*" %}</th>
                                                 </tr>
                                                 {% for week in opened_per_week %}
                                                     <tr>
@@ -744,13 +744,13 @@
                                             <table class="table table-bordered table-condensed table-striped">
                                                 <tr>
                                                     <th>{% trans "Monthly" %}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
-                                                    <th>{% trans "Closed*" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Closed*" %}</th>
                                                 </tr>
                                                 {% for month in opened_per_month %}
                                                     <tr>
@@ -773,12 +773,12 @@
                                             <table class="table table-bordered table-condensed table-striped">
                                                 <tr>
                                                     <th>{% trans "By Week" %}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 {% for week in accepted_per_week %}
                                                     <tr>
@@ -797,12 +797,12 @@
                                             <table class="table table-bordered table-condensed table-striped">
                                                 <tr>
                                                     <th>{% trans "By Month" %}</th>
-                                                    <th>{% trans "Critical" %}</th>
-                                                    <th>{% trans "High" %}</th>
-                                                    <th>{% trans "Medium" %}</th>
-                                                    <th>{% trans "Low" %}</th>
-                                                    <th>{% trans "Info" %}</th>
-                                                    <th>{% trans "Total" %}</th>
+                                                    <th class="text-end">{% trans "Critical" %}</th>
+                                                    <th class="text-end">{% trans "High" %}</th>
+                                                    <th class="text-end">{% trans "Medium" %}</th>
+                                                    <th class="text-end">{% trans "Low" %}</th>
+                                                    <th class="text-end">{% trans "Info" %}</th>
+                                                    <th class="text-end">{% trans "Total" %}</th>
                                                 </tr>
                                                 {% for month in accepted_per_month %}
                                                     <tr>
@@ -823,7 +823,7 @@
                                                 class="table table-bordered table-condensed table-striped table-400">
                                             <tr>
                                                 <th>{% trans "Days" %}</th>
-                                                <th>{% trans "Bug Count" %}</th>
+                                                <th class="text-end">{% trans "Bug Count" %}</th>
                                             </tr>
                                             <tr>
                                                 <td>{% trans "0 - 30 Days" %}</td>
