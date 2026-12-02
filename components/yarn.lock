@@ -2,39 +2,39 @@
 # yarn lockfile v1
 
 
-"@ai-sdk/gateway@4.0.146":
-  version "4.0.146"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/gateway/-/gateway-4.0.146.tgz#a57ff328759bdf1bc460dfd97a67168940eda826"
-  integrity sha512-rJ5NQSyjnpo6HSBEYc9Ff6k1EROUuB7KeAfHYVbVDsk68ynY0Eb8JeWflZKXlT6NhYgqyCiBDxE5blXWACXMKQ==
+"@ai-sdk/gateway@4.0.152":
+  version "4.0.152"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/gateway/-/gateway-4.0.152.tgz#1907a1965bc2f70fb4c24a1ec4811e3e7d3a6e4a"
+  integrity sha512-8LYMe0uMPbT3XW/Urhca52TSgHXAlQok74EUkWL3qXWJI7naTxJGSF6B7hvIHur+V6ttSyLLZN0rJk+Qu9psqA==
   dependencies:
-    "@ai-sdk/provider" "4.0.38"
-    "@ai-sdk/provider-utils" "5.0.81"
+    "@ai-sdk/provider" "4.0.39"
+    "@ai-sdk/provider-utils" "5.0.83"
     "@vercel/oidc" "3.2.0"
 
-"@ai-sdk/provider-utils@5.0.81":
-  version "5.0.81"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.81.tgz#13b4e366e7f6a0ef90a0fd7b9d34fcba7aa94113"
-  integrity sha512-pfvvdQ3d1WxdBuug/mnGEP6E48cPokwD8dMBnsFeeAUp0/rb/H2aj0f3mwOiY62gu/Cu5GO44e+SE5nDHyBWMA==
+"@ai-sdk/provider-utils@5.0.83":
+  version "5.0.83"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider-utils/-/provider-utils-5.0.83.tgz#bc0a56a01dc6b2527bc185e09d97748025482d58"
+  integrity sha512-5lInsmNnh64eKi2L3fQjPy5VnV2y69lwyGnZ3vfz82Tlkgy8pWsvYueUrSJGxi8gXOM67jB9tN7LtDjjEFsNLQ==
   dependencies:
-    "@ai-sdk/provider" "4.0.38"
+    "@ai-sdk/provider" "4.0.39"
     "@standard-schema/spec" "^1.1.0"
     "@workflow/serde" "4.1.0"
     eventsource-parser "^3.0.8"
 
-"@ai-sdk/provider@4.0.38":
-  version "4.0.38"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-4.0.38.tgz#0974ad3105069f1cbfbf5896e28abe73849d3191"
-  integrity sha512-GElz70UUCuDFFyD6m6aQJFgRY0HEABQzB5otzgkrisYaF5mnss7o0upAmbBTSD6KWiM9h7lZm1ls2c7xzHR8CA==
+"@ai-sdk/provider@4.0.39":
+  version "4.0.39"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/provider/-/provider-4.0.39.tgz#d356a6f65c991d21234d53a0e2c583acab18b17e"
+  integrity sha512-jRvAhvW23+TeMGVCME2WGejP/TjzyDg7TplUep3t8HcEYnC2/8zqhCy9RRrjjVs1ljcygABZ8pQ21MbCRdF01w==
   dependencies:
     json-schema "^0.4.0"
 
-"@ai-sdk/vue@4.0.173":
-  version "4.0.173"
-  resolved "https://registry.yarnpkg.com/@ai-sdk/vue/-/vue-4.0.173.tgz#6e4605c2839d55f73a0f2d93a37f4060dafad5f6"
-  integrity sha512-oUu3yJzbjLlWFsLB4p/zFuACYFSMJVrXbsoW/R2dqyle9UDD/7u6mzFiyfpkP1Z6HO6nspJ2S75E7BEVkBKjqA==
+"@ai-sdk/vue@4.0.179":
+  version "4.0.179"
+  resolved "https://registry.yarnpkg.com/@ai-sdk/vue/-/vue-4.0.179.tgz#adfcc448da722179d29ab08a2d221af1d40c5924"
+  integrity sha512-HELp320mBtm2qqLLiAeHgFeknUTc7+Fz948TRYkRyJjnGCUO+0RPELkYFkavgbsLTIei3aZDrW3rBS+lZg5Ndw==
   dependencies:
-    "@ai-sdk/provider-utils" "5.0.81"
-    ai "7.0.173"
+    "@ai-sdk/provider-utils" "5.0.83"
+    ai "7.0.179"
     swrv "^1.2.0"
 
 "@babel/helper-string-parser@^7.29.14":
@@ -327,10 +327,10 @@
   dependencies:
     "@tanstack/vue-virtual" "^3.0.0-beta.60"
 
-"@internationalized/date@3.5.4":
-  version "3.5.4"
-  resolved "https://registry.yarnpkg.com/@internationalized/date/-/date-3.5.4.tgz#49ba11634fd4350b7a9308e297032267b4063c44"
-  integrity sha512-qoVJVro+O0rBaw+8HPjUB1iH8Ihf8oziEnqMnvhJUSuVIrHOuZ6eNLHNvzXJKUvAtaDiqMnRlg8Z2mgh09BlUw==
+"@internationalized/date@3.12.4":
+  version "3.12.4"
+  resolved "https://registry.yarnpkg.com/@internationalized/date/-/date-3.12.4.tgz#a391e01d54ca80b3cb4c3d5040d46a0b26c3f20f"
+  integrity sha512-M1dEn4c1U1HsSlaVR8upZtSqvXrTkHDfv18H01uCSJyjVLDxnBR38v/fMxecmlwXKR4i9HeZcmgQAPE6A+aGJQ==
   dependencies:
     "@swc/helpers" "^0.5.0"
 
@@ -397,10 +397,10 @@
   resolved "https://registry.yarnpkg.com/@lezer/common/-/common-1.5.2.tgz#d6840db13779e3f1b42e70c9a97c4086d12fae22"
   integrity sha512-sxQE460fPZyU3sdc8lafxiPwJHBzZRy/udNFynGQky1SePYBdhkBl1kOagA9uT3pxR8K09bOrmTUqA9wb/PjSQ==
 
-"@lezer/common@^1.5.5":
-  version "1.5.6"
-  resolved "https://registry.yarnpkg.com/@lezer/common/-/common-1.5.6.tgz#747a47fba35cf4c10d95006eaf8a3cc565af0696"
-  integrity sha512-NZxu3q49ck+YYbEJPuIPIyFP37XneBvzPIarBHEXBLBVfkZqQieZ/Y2boYnGNYtmjpOZLnAKs/lwqtmDpi365w==
+"@lezer/common@^1.5.6":
+  version "1.5.7"
+  resolved "https://registry.yarnpkg.com/@lezer/common/-/common-1.5.7.tgz#6e09e382f8c4277eb6e3136829a063ea90c4dae7"
+  integrity sha512-3+3PN+M/3xSjrlQz8/wBPOl+JYGJ+G37ZszHfnhphFwj41qPUPxsz4WEic3ZyVpL23rX1qefaGqz0lA7jGUqwg==
 
 "@lezer/css@^1.1.0", "@lezer/css@^1.1.7":
   version "1.3.4"
@@ -603,212 +603,214 @@
   resolved "https://registry.yarnpkg.com/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz#bdb13954851dc43ef5b03992618e0ed5e03c0598"
   integrity sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==
 
-"@scalar/agent-chat@0.12.57":
-  version "0.12.57"
-  resolved "https://registry.yarnpkg.com/@scalar/agent-chat/-/agent-chat-0.12.57.tgz#86b6f3f0af4d6eadbd4401c16fdc5326647e66bb"
-  integrity sha512-K1m6R1TYe3+2Ad7qGmL1CWX5PpO/vcHv7s+lSSIDDT5kdU25g+s/g2anIwu0LpvLS/qtQWSqZIfDsRJnmePvBA==
+"@scalar/agent-chat@0.12.60":
+  version "0.12.60"
+  resolved "https://registry.yarnpkg.com/@scalar/agent-chat/-/agent-chat-0.12.60.tgz#e7c15a0b679f8ffae4035fe8e840dce41c5a9f7e"
+  integrity sha512-vtVdBijUwH70y5OY4PPyl46tUNNQPXGlIyHKcZEKjmaO1EZF5RGDdhuUtIcbrBdmpACG4EjfGsAYaOpYAqJzsQ==
   dependencies:
-    "@ai-sdk/vue" "4.0.173"
-    "@scalar/api-client" "3.28.1"
-    "@scalar/components" "0.35.4"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/json-magic" "0.21.1"
+    "@ai-sdk/vue" "4.0.179"
+    "@scalar/api-client" "3.29.2"
+    "@scalar/components" "0.36.1"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/icons" "0.7.12"
+    "@scalar/json-magic" "0.23.1"
     "@scalar/openapi-types" "0.9.10"
-    "@scalar/schemas" "0.19.0"
-    "@scalar/themes" "0.21.0"
-    "@scalar/types" "0.31.0"
-    "@scalar/use-toasts" "0.10.9"
+    "@scalar/schemas" "0.21.0"
+    "@scalar/themes" "0.22.0"
+    "@scalar/types" "0.33.0"
+    "@scalar/use-toasts" "0.10.11"
     "@scalar/validation" "0.6.9"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/workspace-store" "0.78.0"
     "@vueuse/core" "15.0.0"
-    ai "7.0.173"
-    js-base64 "^3.9.6"
+    ai "7.0.179"
+    js-base64 "^3.9.7"
     neverpanic "0.0.8"
     truncate-json "3.0.1"
-    vue "^3.5.45"
+    vue "^3.5.46"
 
-"@scalar/api-client@3.28.1":
-  version "3.28.1"
-  resolved "https://registry.yarnpkg.com/@scalar/api-client/-/api-client-3.28.1.tgz#097b668518b83473fba6907fa77ce67484b357ff"
-  integrity sha512-VzPa2uunx9Uj2OVO57j3pqFztlu2MoY9lHGO+s1V8DU4Os2f/rGltlq0hdFP4ZiQhn9whvpCCQaPGGhHl7Wzvw==
+"@scalar/api-client@3.29.2":
+  version "3.29.2"
+  resolved "https://registry.yarnpkg.com/@scalar/api-client/-/api-client-3.29.2.tgz#a7562bfffc7ed0bac4062ca6d7b5efeadaf0ff64"
+  integrity sha512-rTM8Xr+zl7T7rXSe4O/dqs5KTaUOK2IE6cDogM86XPjf7Np8PMMv0ATYwuIvCsTIIAps+IonoTLmWH5K8pAiyA==
   dependencies:
     "@headlessui/tailwindcss" "^0.2.2"
     "@headlessui/vue" "1.7.23"
-    "@internationalized/date" "3.5.4"
-    "@scalar/blocks" "0.8.1"
-    "@scalar/components" "0.35.4"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/localization" "0.2.15"
-    "@scalar/oas-utils" "0.20.26"
+    "@internationalized/date" "3.12.4"
+    "@scalar/blocks" "0.11.0"
+    "@scalar/components" "0.36.1"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/icons" "0.7.12"
+    "@scalar/localization" "0.2.17"
+    "@scalar/oas-utils" "0.20.29"
     "@scalar/openapi-types" "0.9.10"
-    "@scalar/sidebar" "0.13.1"
-    "@scalar/snippetz" "0.10.21"
-    "@scalar/themes" "0.21.0"
-    "@scalar/types" "0.31.0"
-    "@scalar/use-codemirror" "0.14.20"
-    "@scalar/use-hooks" "0.4.29"
-    "@scalar/use-toasts" "0.10.9"
+    "@scalar/sidebar" "0.13.4"
+    "@scalar/snippetz" "0.10.24"
+    "@scalar/themes" "0.22.0"
+    "@scalar/types" "0.33.0"
+    "@scalar/use-codemirror" "0.14.21"
+    "@scalar/use-hooks" "0.5.1"
+    "@scalar/use-toasts" "0.10.11"
     "@scalar/validation" "0.6.9"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/workspace-store" "0.78.0"
     "@vueuse/core" "15.0.0"
     "@vueuse/integrations" "15.0.0"
-    focus-trap "^8.2.5"
+    focus-trap "^8.2.6"
     fuse.js "^7.5.0"
-    js-base64 "^3.9.6"
+    js-base64 "^3.9.7"
     jsonc-parser "3.3.1"
-    nanoid "^5.1.16"
+    nanoid "^6.0.2"
     pretty-ms "^10.0.0"
     radix-vue "^1.9.17"
-    set-cookie-parser "3.2.2"
-    vue "^3.5.45"
+    set-cookie-parser "4.0.0"
+    vue "^3.5.46"
     yaml "^2.9.1"
     zod "^4.6.7"
 
-"@scalar/api-reference@1.82.1":
-  version "1.82.1"
-  resolved "https://registry.yarnpkg.com/@scalar/api-reference/-/api-reference-1.82.1.tgz#abacad41f4c665d990f74f535968d7f4c7824da1"
-  integrity sha512-rvZ3aXSrolQ6gqF8Th8agEAwb5/17ZbvEHQoYgZjPA19X35SRul8OcdWIyXsfjNCdGcDMI0mif2JgHgYJnbedw==
+"@scalar/api-reference@1.85.0":
+  version "1.85.0"
+  resolved "https://registry.yarnpkg.com/@scalar/api-reference/-/api-reference-1.85.0.tgz#8daccd8a8fee5b4ece800ad0cf37a5aa9d1dcdab"
+  integrity sha512-FMGdt63LYocZRn9zLolLrJEDD53n6t4rZNlTOmxljJP04i21usm4fbjV75igmZVvW/aYungktWhHVC/OGREeFQ==
   dependencies:
     "@headlessui/vue" "1.7.23"
-    "@scalar/agent-chat" "0.12.57"
-    "@scalar/api-client" "3.28.1"
-    "@scalar/asyncapi-to-markdown" "0.2.13"
-    "@scalar/blocks" "0.8.1"
-    "@scalar/components" "0.35.4"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/localization" "0.2.15"
-    "@scalar/markdown" "0.1.1"
-    "@scalar/oas-utils" "0.20.26"
-    "@scalar/openapi-to-markdown" "1.7.11"
-    "@scalar/schemas" "0.19.0"
-    "@scalar/sidebar" "0.13.1"
-    "@scalar/snippetz" "0.10.21"
-    "@scalar/themes" "0.21.0"
-    "@scalar/types" "0.31.0"
-    "@scalar/use-hooks" "0.4.29"
-    "@scalar/use-toasts" "0.10.9"
+    "@scalar/agent-chat" "0.12.60"
+    "@scalar/api-client" "3.29.2"
+    "@scalar/asyncapi-to-markdown" "0.2.16"
+    "@scalar/blocks" "0.11.0"
+    "@scalar/components" "0.36.1"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/icons" "0.7.12"
+    "@scalar/localization" "0.2.17"
+    "@scalar/markdown" "0.1.3"
+    "@scalar/oas-utils" "0.20.29"
+    "@scalar/openapi-to-markdown" "1.7.14"
+    "@scalar/schemas" "0.21.0"
+    "@scalar/sidebar" "0.13.4"
+    "@scalar/snippetz" "0.10.24"
+    "@scalar/themes" "0.22.0"
+    "@scalar/types" "0.33.0"
+    "@scalar/use-hooks" "0.5.1"
+    "@scalar/use-toasts" "0.10.11"
     "@scalar/validation" "0.6.9"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/workspace-store" "0.78.0"
     "@unhead/vue" "^3.4.3"
     "@vueuse/core" "15.0.0"
     fuse.js "^7.5.0"
     microdiff "1.6.0"
-    nanoid "^5.1.16"
+    nanoid "^6.0.2"
     proto-parser "0.0.9"
-    vue "^3.5.45"
+    vue "^3.5.46"
     yaml "^2.9.1"
 
-"@scalar/asyncapi-to-markdown@0.2.13":
-  version "0.2.13"
-  resolved "https://registry.yarnpkg.com/@scalar/asyncapi-to-markdown/-/asyncapi-to-markdown-0.2.13.tgz#23b4a917bbac83f61612409026a5b7ea5f9b4056"
-  integrity sha512-hpsiDpWtHe9jfT5c7/FILajzCPauH9RbQlN5BgsOvOLhdh4EOcFzJkz4jsETIWJM6jZpaFAwbRy/rxrxW/N7CA==
+"@scalar/asyncapi-to-markdown@0.2.16":
+  version "0.2.16"
+  resolved "https://registry.yarnpkg.com/@scalar/asyncapi-to-markdown/-/asyncapi-to-markdown-0.2.16.tgz#04242b46cf323c49a13a8313a86074b832cad365"
+  integrity sha512-tQNU7QyC8J07pLL8TI4QHlr0Jlgl34u1cDFFoEptJ7zX87NmXC2Um9Ff+jEnshx0eaZjValMtrLKHQ9+Fk5ibA==
   dependencies:
-    "@scalar/asyncapi-upgrader" "0.1.23"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/json-magic" "0.21.1"
-    "@scalar/markdown" "0.1.1"
-    "@scalar/openapi-to-markdown" "1.7.11"
-    "@scalar/types" "0.31.0"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/asyncapi-upgrader" "0.1.25"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/json-magic" "0.23.1"
+    "@scalar/markdown" "0.1.3"
+    "@scalar/openapi-to-markdown" "1.7.14"
+    "@scalar/types" "0.33.0"
+    "@scalar/workspace-store" "0.78.0"
 
-"@scalar/asyncapi-upgrader@0.1.23":
-  version "0.1.23"
-  resolved "https://registry.yarnpkg.com/@scalar/asyncapi-upgrader/-/asyncapi-upgrader-0.1.23.tgz#cc8f9dcba0e98478f4ba3bb4082d11ca84457a32"
-  integrity sha512-AdpJupbcA4hHDNu9lhfn2UMrpxQJDsEW391W3a8h3ccgMjeBcax6c88slFDXdSBMDP1RYiOLhFwDWe7uewotAA==
+"@scalar/asyncapi-upgrader@0.1.25":
+  version "0.1.25"
+  resolved "https://registry.yarnpkg.com/@scalar/asyncapi-upgrader/-/asyncapi-upgrader-0.1.25.tgz#6fa0183dae5f6f9d4545dbfd566fca12656ad507"
+  integrity sha512-PFWUGirK6JrzJdvbdGhwg39FkFprhOW+x839rrxoeUkBEGiEIbe+pspV5ykZBDDhpGvSwFN6mULZ8gAOsrOewg==
   dependencies:
-    "@scalar/helpers" "0.19.0"
+    "@scalar/helpers" "0.20.1"
 
-"@scalar/blocks@0.8.1":
-  version "0.8.1"
-  resolved "https://registry.yarnpkg.com/@scalar/blocks/-/blocks-0.8.1.tgz#ca3fea8f6bc3d49be5936543b6f171d77cef1286"
-  integrity sha512-Rw+qwY2Cln8lGC5aAbzrsrRm9jYOMLssd3yM8IS1nUbTcGLawfpIQ2ZD5RREzWJCIss8A7KFDY6FIDf9yrhqgg==
+"@scalar/blocks@0.11.0":
+  version "0.11.0"
+  resolved "https://registry.yarnpkg.com/@scalar/blocks/-/blocks-0.11.0.tgz#a45a691b37f9f205738a6328f52cf02e02375ba3"
+  integrity sha512-wS9vyGpPw8RqhgkFhMwA6z4LjzCwCYrjH0XKJu/oOP0g5ZTDh7Srqnn3h0dcjsf+7b8aPC2GbCAKchyIroHcXA==
   dependencies:
-    "@scalar/components" "0.35.4"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/localization" "0.2.15"
-    "@scalar/snippetz" "0.10.21"
-    "@scalar/themes" "0.21.0"
-    "@scalar/types" "0.31.0"
-    "@scalar/use-hooks" "0.4.29"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/components" "0.36.1"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/icons" "0.7.12"
+    "@scalar/localization" "0.2.17"
+    "@scalar/snippetz" "0.10.24"
+    "@scalar/themes" "0.22.0"
+    "@scalar/types" "0.33.0"
+    "@scalar/use-hooks" "0.5.1"
+    "@scalar/workspace-store" "0.78.0"
     "@types/har-format" "^1.2.16"
     "@vueuse/core" "15.0.0"
-    js-base64 "^3.9.6"
-    vue "^3.5.45"
+    js-base64 "^3.9.7"
+    vue "^3.5.46"
 
-"@scalar/components@0.35.4":
-  version "0.35.4"
-  resolved "https://registry.yarnpkg.com/@scalar/components/-/components-0.35.4.tgz#17c1ab9f2d1e056ad3fad850830e044a1254e979"
-  integrity sha512-paY75QDxkNK3GEi/ZYSZs9AHbnqQnfeKP2GHFXwu+AUO+Hbd1uegMJ9f9tZu8QZSyLYgctPMnevES+6v0TsKJg==
+"@scalar/components@0.36.1":
+  version "0.36.1"
+  resolved "https://registry.yarnpkg.com/@scalar/components/-/components-0.36.1.tgz#0f16935fc5b045d58688f9eb924899bcf26e2b8c"
+  integrity sha512-L0zubVcFIG9IaOpa7DsGwRZTEJs7U5xCr6jlJGdzHRJATfG+Py0/XLwosGER2mqkIpN3AJllXF/JHXM6PNzhYg==
   dependencies:
     "@floating-ui/utils" "0.2.12"
     "@floating-ui/vue" "2.0.1"
     "@headlessui/tailwindcss" "^0.2.2"
     "@headlessui/vue" "1.7.23"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/highlight" "0.8.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/markdown" "0.1.1"
-    "@scalar/themes" "0.21.0"
-    "@scalar/use-hooks" "0.4.29"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/highlight" "0.9.0"
+    "@scalar/icons" "0.7.12"
+    "@scalar/markdown" "0.1.3"
+    "@scalar/themes" "0.22.0"
+    "@scalar/use-hooks" "0.5.1"
     "@vueuse/core" "15.0.0"
     cva "1.0.0-beta.4"
     radix-vue "^1.9.17"
-    vue "^3.5.45"
+    vue "^3.5.46"
     vue-component-type-helpers "^3.3.14"
 
-"@scalar/helpers@0.19.0":
-  version "0.19.0"
-  resolved "https://registry.yarnpkg.com/@scalar/helpers/-/helpers-0.19.0.tgz#1bd1d94a9f55c24555ce2f5fe3d3dc91bf836be7"
-  integrity sha512-h2yJ2QD5Y41gKszVymILKVMCWfK2vpdsro3+rp8doqWWBN09kkWHmMXTJl9EyP/jgswxJhrnjECCAHqeAeSdvg==
+"@scalar/helpers@0.20.1":
+  version "0.20.1"
+  resolved "https://registry.yarnpkg.com/@scalar/helpers/-/helpers-0.20.1.tgz#11964475b4489e6f2832ced79c21c42e2e8b66a8"
+  integrity sha512-5Tgfrn5+zqaa/AQy9qiys2s1wvvnGisAvF0eKpszjLnm9trtyUu4PXxlFfpdni8ACLIP+RsS2Gu898DNa93FdA==
 
-"@scalar/highlight@0.8.0":
-  version "0.8.0"
-  resolved "https://registry.yarnpkg.com/@scalar/highlight/-/highlight-0.8.0.tgz#fd90b3a4734e2f781a96474cbe7ebe1291fc94b9"
-  integrity sha512-36Fbq3NDsxyROk+ivlHv2QiZ7McUguKOr3etH+NGRNEcJeeIWr85fMO7opZKBKJssxQR+Nznb12USOtwW1RUJQ==
+"@scalar/highlight@0.9.0":
+  version "0.9.0"
+  resolved "https://registry.yarnpkg.com/@scalar/highlight/-/highlight-0.9.0.tgz#cf710b7648546da3f29af58276fcf72037741d0e"
+  integrity sha512-RUe87wbtLTpGpUghtw623jjdtktIJ+h/U0nXDAP+VHTotiAPj4CpuJ65KWDS2Zx14TkNP5j1skoPg3b+ubSU3A==
   dependencies:
     "@types/hast" "^3.0.5"
 
-"@scalar/icons@0.7.11":
-  version "0.7.11"
-  resolved "https://registry.yarnpkg.com/@scalar/icons/-/icons-0.7.11.tgz#21af222c3ba039219e2fab816b93b4ccf1edaaf1"
-  integrity sha512-kBZt55esBWii4CQHyPmvCb3w9eU+sF1O0xeso0/sKI+2Hs4mLan5/rDzrOPvosE1RWl4ZOL4Jkb+bKBjBnajAw==
+"@scalar/icons@0.7.12":
+  version "0.7.12"
+  resolved "https://registry.yarnpkg.com/@scalar/icons/-/icons-0.7.12.tgz#c6224ef95971e1f91e10d5b3b47ff970d6a9e9e3"
+  integrity sha512-mgap3Eld8E/d24A6IRN8160ykFMASU9VPQDGNzUOdlSPncHWjrTqxffKEUXFLWLqIxwIlyzb3Sp3xCURU9h3zg==
   dependencies:
     "@phosphor-icons/core" "^2.1.1"
     "@types/node" "^24.19.2"
     chalk "^6.0.1"
-    vue "^3.5.45"
+    vue "^3.5.46"
 
-"@scalar/json-magic@0.21.1":
-  version "0.21.1"
-  resolved "https://registry.yarnpkg.com/@scalar/json-magic/-/json-magic-0.21.1.tgz#01d5710a3896c80287f5014ca288fbf8e9fd3256"
-  integrity sha512-rLhkfwRCEo1pqevRqQOXk95mhXAsz2jH3U80/piK7+W72XxXZVE91GEyVNccVLvMK1D5cCS/9FN1DNamPCImgg==
+"@scalar/json-magic@0.23.1":
+  version "0.23.1"
+  resolved "https://registry.yarnpkg.com/@scalar/json-magic/-/json-magic-0.23.1.tgz#bbea39e284fcc3683ad7af335658dd7a055b3bc0"
+  integrity sha512-2cPr8SJkCwq6wDQNYCHRDbWbh3q5aZ4ztg8ezLFSkAbY5CuElku3/og8i9zd2ypRWI3QRDcmIuX/RMPkHWJayQ==
   dependencies:
-    "@scalar/helpers" "0.19.0"
+    "@scalar/helpers" "0.20.1"
     pathe "^2.0.3"
-    undici "^8.12.4"
+    undici "^8.13.1"
     yaml "^2.9.1"
 
-"@scalar/localization@0.2.15":
-  version "0.2.15"
-  resolved "https://registry.yarnpkg.com/@scalar/localization/-/localization-0.2.15.tgz#c5da2172269151aa7e9008e3167ca4a37287365f"
-  integrity sha512-zGUctGkZi1a8ou7cm/KljOC32G6MzpLwk65aISfw52NqfrssacW7uRUPP8+TZWewW0/2t08kl4gYk31m91K76Q==
+"@scalar/localization@0.2.17":
+  version "0.2.17"
+  resolved "https://registry.yarnpkg.com/@scalar/localization/-/localization-0.2.17.tgz#7b4652ad12b4961e9b1719d18b73425a9bdcf9b7"
+  integrity sha512-ZgLxZApgo/klQuK2WUuidc28tizlhApQmzzbUkIAM9IaTV4eTc5luBUC6DmD1yyb0iCQm0vKyxsGVtiPRo4JZw==
   dependencies:
-    "@scalar/helpers" "0.19.0"
+    "@scalar/helpers" "0.20.1"
     type-fest "^5.10.0"
-    vue "^3.5.45"
+    vue "^3.5.46"
 
-"@scalar/markdown@0.1.1":
-  version "0.1.1"
-  resolved "https://registry.yarnpkg.com/@scalar/markdown/-/markdown-0.1.1.tgz#dc14770cce2d287e1dfb54fed74413dffc89e0a5"
-  integrity sha512-+qWPJPR2EmchAsP3QBwApELULgrfqSaX0mHBmSKrKul23+Gy/rG9t23upwq5KFbEyp3WHVp2UT2WbJnvULEyYA==
+"@scalar/markdown@0.1.3":
+  version "0.1.3"
+  resolved "https://registry.yarnpkg.com/@scalar/markdown/-/markdown-0.1.3.tgz#dbabf980d1a64e8c6ae8bb439562eb8095f545b6"
+  integrity sha512-ZmiG9YdO5f/UQWL+ItJoElw/AIYSfL+f5Tw2DQKoBMI604G6cNYl7OTvvrExQynUV5GLHMDdbL+l4DQwqYZLAA==
   dependencies:
-    "@scalar/highlight" "0.8.0"
-    hast-util-to-text "^4.0.2"
+    "@scalar/highlight" "0.9.0"
+    "@types/hast" "^3.0.5"
+    "@types/mdast" "^4.0.4"
+    hast-util-to-text "^4.0.5"
     rehype-external-links "^3.0.0"
     rehype-format "^5.0.1"
     rehype-parse "^9.0.1"
@@ -823,100 +825,100 @@
     unified "^11.0.5"
     unist-util-visit "^5.1.0"
 
-"@scalar/oas-utils@0.20.26":
-  version "0.20.26"
-  resolved "https://registry.yarnpkg.com/@scalar/oas-utils/-/oas-utils-0.20.26.tgz#52a955ff9208f5e75d1cc2a351adfcd5bbf1976a"
-  integrity sha512-VJo0l2GHTDZev+B5i+Ygm3jbA7ZYmMXKBPrCMFVDt/G1J99xPmkFBJVSiAdn06IohrhQxsyfBdCqm+mvUq0+OA==
+"@scalar/oas-utils@0.20.29":
+  version "0.20.29"
+  resolved "https://registry.yarnpkg.com/@scalar/oas-utils/-/oas-utils-0.20.29.tgz#dbdfcd86435a0686bac54a92b35c7faa1f77cee6"
+  integrity sha512-XPiM636pTTIUGevCWmGhgRjUq5Rk/1YnYDgGZp4SQA9G3CeUDixzK+iwGwUBsKrW2KBPXAI5nuw0TyQwRtcvUA==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    "@scalar/themes" "0.21.0"
-    "@scalar/types" "0.31.0"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/themes" "0.22.0"
+    "@scalar/types" "0.33.0"
+    "@scalar/workspace-store" "0.78.0"
     flatted "^3.4.4"
-    vue "^3.5.45"
+    vue "^3.5.46"
     yaml "^2.9.1"
 
-"@scalar/openapi-to-markdown@1.7.11":
-  version "1.7.11"
-  resolved "https://registry.yarnpkg.com/@scalar/openapi-to-markdown/-/openapi-to-markdown-1.7.11.tgz#f2dd3531646f4d7f962297390d10d50238928019"
-  integrity sha512-5vhzHb5L4LalyBx1DHhwmibaVWaQoiHDI4rBy3QnNEh+PL5ogjSzW3YUhAFJMI1LERFSbqvqwyhfXrthgZxkyQ==
+"@scalar/openapi-to-markdown@1.7.14":
+  version "1.7.14"
+  resolved "https://registry.yarnpkg.com/@scalar/openapi-to-markdown/-/openapi-to-markdown-1.7.14.tgz#5f25991dc27dcec0046596b9bc2ff49457960330"
+  integrity sha512-6RpMzihfUWaPsyF6HUVWmuXFK4Ur+2fmqanwy+x/C4NJQmp+Y2R70iPifU5bJMKWq6Jtkak6hqh1aTBQmSCmQQ==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    "@scalar/json-magic" "0.21.1"
-    "@scalar/markdown" "0.1.1"
-    "@scalar/openapi-upgrader" "0.5.1"
-    "@scalar/workspace-store" "0.75.0"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/json-magic" "0.23.1"
+    "@scalar/markdown" "0.1.3"
+    "@scalar/openapi-upgrader" "0.5.3"
+    "@scalar/workspace-store" "0.78.0"
 
 "@scalar/openapi-types@0.9.10":
   version "0.9.10"
   resolved "https://registry.yarnpkg.com/@scalar/openapi-types/-/openapi-types-0.9.10.tgz#94b8258c656d9814f41f1dde8095d993a330faa0"
   integrity sha512-rQVlvSLXvP3ljCY7BqKeJ07EjqtzJyaj1OTMVRVRBftmNmxupmmx1xNTnuLnaJIfGnrNEFLW7kyJofzH43wUPg==
 
-"@scalar/openapi-upgrader@0.5.1":
-  version "0.5.1"
-  resolved "https://registry.yarnpkg.com/@scalar/openapi-upgrader/-/openapi-upgrader-0.5.1.tgz#9645c14c88fe6eaab27b398836d53b5681e964fd"
-  integrity sha512-SIiLyJKYGEShGD5vhsDT5nGr+YbtiYs/eES6jUuHCQlTkzEZf/OE2B1dBhh8991zIWHuvYZWfpnYKClWQhQxKw==
+"@scalar/openapi-upgrader@0.5.3":
+  version "0.5.3"
+  resolved "https://registry.yarnpkg.com/@scalar/openapi-upgrader/-/openapi-upgrader-0.5.3.tgz#384aec67e0e5e245b56b405d116209fd78531e79"
+  integrity sha512-oaXEsXRmia9JOwxRySySoAPG0kKUkWct42cygcwAt9TcNqRaopuwvNB941ma+Qz0Rffz6OwBwX+vmWvfg7zOfw==
   dependencies:
-    "@scalar/helpers" "0.19.0"
+    "@scalar/helpers" "0.20.1"
     "@scalar/openapi-types" "0.9.10"
 
-"@scalar/schemas@0.19.0":
-  version "0.19.0"
-  resolved "https://registry.yarnpkg.com/@scalar/schemas/-/schemas-0.19.0.tgz#3513ff204dd56b04f130a2ea95d5ed4de84f5587"
-  integrity sha512-IZFZMj4HFSDtbZtNSFB896N2GpE5rSpYalXTJowXwX1VD9gyimD7rLBkYLYu+KgK1TF3xTeyyzW6Nn8xpjiuJw==
+"@scalar/schemas@0.21.0":
+  version "0.21.0"
+  resolved "https://registry.yarnpkg.com/@scalar/schemas/-/schemas-0.21.0.tgz#0fb56b6052067bad053f0507aa2a2308e777ebc6"
+  integrity sha512-Qx6xyETewKTbptSDu8a59dgjGnFcXevyXLanp5+r4BEWnLmUrboJNOAe72ZJcuzVpnxX1h5wtC8IeG1P/XN8HA==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    "@scalar/types" "0.31.0"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/types" "0.33.0"
     "@scalar/validation" "0.6.9"
 
-"@scalar/sidebar@0.13.1":
-  version "0.13.1"
-  resolved "https://registry.yarnpkg.com/@scalar/sidebar/-/sidebar-0.13.1.tgz#5841b8c06424e0f3c2c23837e13e307323731a35"
-  integrity sha512-waijDYECBMV7cYd8MeqCTquUxwTybrOfGZEoKVpTm+McSwldGNQJSlNDLAeSUwL19XJo37ac92/vanF9oUmmPA==
+"@scalar/sidebar@0.13.4":
+  version "0.13.4"
+  resolved "https://registry.yarnpkg.com/@scalar/sidebar/-/sidebar-0.13.4.tgz#393f5af253372ca426216c1de30995987aeb8715"
+  integrity sha512-tDaldXS9u/OcoK3ALahVmLEcU6U8BEwcK7dtmuroEpLuE3PiQkiMkDI94kE76ISurSVD8kz6EE8hnUGuBsx4Vw==
   dependencies:
-    "@scalar/components" "0.35.4"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/icons" "0.7.11"
-    "@scalar/themes" "0.21.0"
-    "@scalar/use-hooks" "0.4.29"
-    "@scalar/workspace-store" "0.75.0"
-    vue "^3.5.45"
+    "@scalar/components" "0.36.1"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/icons" "0.7.12"
+    "@scalar/themes" "0.22.0"
+    "@scalar/use-hooks" "0.5.1"
+    "@scalar/workspace-store" "0.78.0"
+    vue "^3.5.46"
 
-"@scalar/snippetz@0.10.21":
-  version "0.10.21"
-  resolved "https://registry.yarnpkg.com/@scalar/snippetz/-/snippetz-0.10.21.tgz#893a806823ac29c1bdab5a0811fafe658b281f2b"
-  integrity sha512-Da3tZmqnFdrOcG835yTFyeDFHZfoh3NXwcYatKGwM11ZCAYEXU2tbvHAX1DA6L3/j979+hNRFaB74Zy+i23erg==
+"@scalar/snippetz@0.10.24":
+  version "0.10.24"
+  resolved "https://registry.yarnpkg.com/@scalar/snippetz/-/snippetz-0.10.24.tgz#03c96f5711e24e6320de22728fe2d0509d2efdbc"
+  integrity sha512-yk3x/i7TI89RkAFLWM1W6Mz3WcsLOR6ltTAWbaWiWQw43srohOQ1wmn3VMVbY46I4BLuo5swFCavOTRS/0M3mw==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    "@scalar/types" "0.31.0"
-    js-base64 "^3.9.6"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/types" "0.33.0"
+    js-base64 "^3.9.7"
 
-"@scalar/themes@0.21.0":
-  version "0.21.0"
-  resolved "https://registry.yarnpkg.com/@scalar/themes/-/themes-0.21.0.tgz#3c68cd6a68f8e401d7595bcdf43140611daeb5c5"
-  integrity sha512-HdJbygndEqOLcWY60ZEGT903NqVPGNJw6WAEIq4O8rcyCnO7g7oCSppAlfecvfWQGSSeTe9f2Zat/UVtUMrouA==
+"@scalar/themes@0.22.0":
+  version "0.22.0"
+  resolved "https://registry.yarnpkg.com/@scalar/themes/-/themes-0.22.0.tgz#57f39bafcce754db268161fc638be30aaa888760"
+  integrity sha512-Pp5ymvId906Vr7R3klPI9Vs/46PAYgw5LR71Sd8vy7QV5MdXAW3v+9guoPWfJkgDTnnDaJ+EVkx4dXnHn9JOCg==
   dependencies:
-    nanoid "^5.1.16"
+    nanoid "^6.0.2"
 
 "@scalar/typebox@0.1.4":
   version "0.1.4"
   resolved "https://registry.yarnpkg.com/@scalar/typebox/-/typebox-0.1.4.tgz#5f010ca6f67c3d52fce2d34766b1d5a6c21a1221"
   integrity sha512-HIneHpbcBnB7aSHQQjb88gh41ZVECjRvS6oDkq24atjjJkO+Gzc6zFrMeuypLyFEq/DHMikBgFnNnT2T3rdbaA==
 
-"@scalar/types@0.31.0":
-  version "0.31.0"
-  resolved "https://registry.yarnpkg.com/@scalar/types/-/types-0.31.0.tgz#0b823877bda24bee4aa121f595b6e2c00c771433"
-  integrity sha512-PFNIaZymTaisk0OlTEsDzGBX/ilmR43IobsEGKbFReKWCdEpAKN4lnjZ/GuRD9B3iKMHDM52erP/kXkhrihszA==
+"@scalar/types@0.33.0":
+  version "0.33.0"
+  resolved "https://registry.yarnpkg.com/@scalar/types/-/types-0.33.0.tgz#e780604e891578969dcfb6ba71f8a3e7af1f3130"
+  integrity sha512-KpNe/hnNj4R188FYjRCjiV7bDim9x22QVOjwlimQG5A2fWhnyI5wsTO5Ako+zJrDFgX0lf5BpZzuYT7LnsK8HA==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    nanoid "^5.1.16"
+    "@scalar/helpers" "0.20.1"
+    nanoid "^6.0.2"
     type-fest "^5.10.0"
     zod "^4.6.7"
 
-"@scalar/use-codemirror@0.14.20":
-  version "0.14.20"
-  resolved "https://registry.yarnpkg.com/@scalar/use-codemirror/-/use-codemirror-0.14.20.tgz#3b2fcb55f057a79cb3e2c69c15abb17917355247"
-  integrity sha512-88U07J76Bpp+rXZQJHP6K4eH72z+d2+RQ9j5dbH2JuzLsd+c/4aG1TLj/nybx1nddq3xuPVMd5z+nYrqbYq8vA==
+"@scalar/use-codemirror@0.14.21":
+  version "0.14.21"
+  resolved "https://registry.yarnpkg.com/@scalar/use-codemirror/-/use-codemirror-0.14.21.tgz#7a55acb7cfe747d742cf4748ad64433b826aa9ac"
+  integrity sha512-0OzS5pSA9AaOo/ccLFic1kKjKIYNDZEc7EhUFk6PL2KqKJGLT1y5gQG+uJww8tfkr7zx+k47ghj0SuAhOhvlhg==
   dependencies:
     "@codemirror/autocomplete" "^6.20.4"
     "@codemirror/commands" "^6.11.1"
@@ -929,29 +931,29 @@
     "@codemirror/lint" "^6.9.8"
     "@codemirror/state" "^6.7.6"
     "@codemirror/view" "^6.43.15"
-    "@lezer/common" "^1.5.5"
+    "@lezer/common" "^1.5.6"
     "@lezer/highlight" "^1.2.5"
-    vue "^3.5.45"
+    vue "^3.5.46"
 
-"@scalar/use-hooks@0.4.29":
-  version "0.4.29"
-  resolved "https://registry.yarnpkg.com/@scalar/use-hooks/-/use-hooks-0.4.29.tgz#177652920343ce816e3d0d687fab4d24afede7b8"
-  integrity sha512-J2qwZlgP/yIqVmMwNLU+WXP2Ao1z/nBN+iASYH6DfVIhPZjTYEEJ0OwjcqQoQNWLmaJEYAMWlcbuTNRrwCDn3g==
+"@scalar/use-hooks@0.5.1":
+  version "0.5.1"
+  resolved "https://registry.yarnpkg.com/@scalar/use-hooks/-/use-hooks-0.5.1.tgz#1c05cbfb56a45a008d9d7b9a5e02be8eaa78eaad"
+  integrity sha512-PxOAmnr2rbDZtWMgw7ExC69p42qELztiSGnDKD98GVKAitslNgIyPvEPzZEvpdIZBa8MfdrYxvE0Cfd4xz0rAQ==
   dependencies:
-    "@scalar/helpers" "0.19.0"
-    "@scalar/use-toasts" "0.10.9"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/use-toasts" "0.10.11"
     "@scalar/validation" "0.6.9"
     "@vueuse/core" "15.0.0"
     cva "1.0.0-beta.4"
-    tailwind-merge "3.7.0"
-    vue "^3.5.45"
+    tailwind-merge "3.7.1"
+    vue "^3.5.46"
 
-"@scalar/use-toasts@0.10.9":
-  version "0.10.9"
-  resolved "https://registry.yarnpkg.com/@scalar/use-toasts/-/use-toasts-0.10.9.tgz#e14cc4995a34231b2f2acd33e014e8ad563b85fe"
-  integrity sha512-qxE/IIg4cdfOvuVl5UdnulCE2UyNMFXuxHXiJJSGEpYU7sdcXoCf6GWgDTmW4oFQcogX5AZyaMUaUJJLpfUbrw==
+"@scalar/use-toasts@0.10.11":
+  version "0.10.11"
+  resolved "https://registry.yarnpkg.com/@scalar/use-toasts/-/use-toasts-0.10.11.tgz#1b533176e2292c2123cfd339cc8b7ff2e0a14f74"
+  integrity sha512-g8JbqBtel/ZvA7xQEmgmP5SrBjD0vatunYNff6soKoW5+q6bSYvNb47Wbnwf+a6zx79mkluBN0Rz+F0HZQOGdg==
   dependencies:
-    vue "^3.5.45"
+    vue "^3.5.46"
     vue-sonner "^2.0.9"
 
 "@scalar/validation@0.6.9":
@@ -959,23 +961,23 @@
   resolved "https://registry.yarnpkg.com/@scalar/validation/-/validation-0.6.9.tgz#6920703aa377a9e102d6df0c67b7706866d5f32d"
   integrity sha512-ep4aZE96geACbUjIyx+jr7QCouCs4FUZjVnHrDPYqGQX93LeVyy0K93dtDkb0IDEqyC3iSNF2t0SUhCR2KcQdw==
 
-"@scalar/workspace-store@0.75.0":
-  version "0.75.0"
-  resolved "https://registry.yarnpkg.com/@scalar/workspace-store/-/workspace-store-0.75.0.tgz#b0ea4ebae1ebf1852e8a944c479d24f2f843648d"
-  integrity sha512-836bkcMgFfpsmhNcpx+tYG0vjwWa9VaST8o0ZC1/Tok6WYn6XQF0WVUyIFDeo2AbFYYg2mDhbqowFThbvNPt4g==
+"@scalar/workspace-store@0.78.0":
+  version "0.78.0"
+  resolved "https://registry.yarnpkg.com/@scalar/workspace-store/-/workspace-store-0.78.0.tgz#06489617e75658f57aa6f1147c5e2894303c202b"
+  integrity sha512-eVlmdMNFua7j/QSmy2oO2LbkZWPqLo07tH9W+tHACMPWi12xZ53p4RAYNxuhVkk3y5FF+TGuow+1AirYI+CA1A==
   dependencies:
-    "@scalar/asyncapi-upgrader" "0.1.23"
-    "@scalar/helpers" "0.19.0"
-    "@scalar/json-magic" "0.21.1"
-    "@scalar/openapi-upgrader" "0.5.1"
-    "@scalar/schemas" "0.19.0"
-    "@scalar/snippetz" "0.10.21"
+    "@scalar/asyncapi-upgrader" "0.1.25"
+    "@scalar/helpers" "0.20.1"
+    "@scalar/json-magic" "0.23.1"
+    "@scalar/openapi-upgrader" "0.5.3"
+    "@scalar/schemas" "0.21.0"
+    "@scalar/snippetz" "0.10.24"
     "@scalar/typebox" "0.1.4"
-    "@scalar/types" "0.31.0"
+    "@scalar/types" "0.33.0"
     "@scalar/validation" "0.6.9"
-    js-base64 "^3.9.6"
+    js-base64 "^3.9.7"
     type-fest "^5.10.0"
-    vue "^3.5.45"
+    vue "^3.5.46"
     yaml "^2.9.1"
 
 "@standard-schema/spec@^1.1.0":
@@ -1170,7 +1172,7 @@
   resolved "https://registry.yarnpkg.com/@types/marked/-/marked-4.3.2.tgz#e2e0ad02ebf5626bd215c5bae2aff6aff0ce9eac"
   integrity sha512-a79Yc3TOk6dGdituy8hmTTJXjOkZ7zsFYV10L337ttq/rec8lRMDBpV7fL3uLx6TgbFCa5DU/h8FmIBQPSbU0w==
 
-"@types/mdast@^4.0.0":
+"@types/mdast@^4.0.0", "@types/mdast@^4.0.4":
   version "4.0.4"
   resolved "https://registry.yarnpkg.com/@types/mdast/-/mdast-4.0.4.tgz#7ccf72edd2f1aa7dd3437e180c64373585804dd6"
   integrity sha512-kGaNbPh1k7AFzgpud/gMdvIm5xuECykRR+JnWKQno9TAXVa6WIVCGTPvYGekIDL4uwCZQSYbUxNBSb1aUo79oA==
@@ -1375,14 +1377,14 @@
   resolved "https://registry.yarnpkg.com/@workflow/serde/-/serde-4.1.0.tgz#82dbbaf2370f7b8ae46d9a9a4ab0917258f8db62"
   integrity sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==
 
-ai@7.0.173:
-  version "7.0.173"
-  resolved "https://registry.yarnpkg.com/ai/-/ai-7.0.173.tgz#a940a73e6d7b0ead5da103be6e02e400075aca1e"
-  integrity sha512-dLea37zT1h7cjkUsBprU4Rq35HJqhtHHaq1jTAXjHQoyfpeswpgCrhjZJWdWc10gjEAxmz114py7iLGQ3xIMxw==
+ai@7.0.179:
+  version "7.0.179"
+  resolved "https://registry.yarnpkg.com/ai/-/ai-7.0.179.tgz#e66328a930aedc290be96693ffef31f6198cae2d"
+  integrity sha512-WT2ad3qEQPLne/5RDE/utNMSKYUuNpnGkI46AO/6Lv+IbEJ3kRwbatLX3HNfk25Y7N8LpdqOcSnMLcdw11VyIQ==
   dependencies:
-    "@ai-sdk/gateway" "4.0.146"
-    "@ai-sdk/provider" "4.0.38"
-    "@ai-sdk/provider-utils" "5.0.81"
+    "@ai-sdk/gateway" "4.0.152"
+    "@ai-sdk/provider" "4.0.39"
+    "@ai-sdk/provider-utils" "5.0.83"
 
 aria-hidden@^1.2.4:
   version "1.2.6"
@@ -1669,7 +1671,7 @@ flatted@^3.4.4:
   resolved "https://registry.yarnpkg.com/flatted/-/flatted-3.4.4.tgz#aeeca2a506303f0cee61c59e6c9f2a88d2f29fc6"
   integrity sha512-5+ybhBZANEJxaH3X5evAFatUxLfEHSr7n6kYJ+1Qd0mUqr4eu9gIf6GDbWHf8RJijHrjjO8G+la14SlL2SeS1Q==
 
-focus-trap@^8.2.5:
+focus-trap@^8.2.6:
   version "8.2.6"
   resolved "https://registry.yarnpkg.com/focus-trap/-/focus-trap-8.2.6.tgz#d5013d1cfef4ab21a3828f3c72ee4e46ce17eb26"
   integrity sha512-4V7uTf/7Ax3ynfbey6K3o8NOfIz+go9atKNtFU+KCP5NWhyvn2M/Qk4HY+9kOi8NWujpglRGe0y6G3r/L5M/Pw==
@@ -1890,7 +1892,7 @@ hast-util-to-parse5@^8.0.0:
     web-namespaces "^2.0.0"
     zwitch "^2.0.0"
 
-hast-util-to-text@^4.0.0, hast-util-to-text@^4.0.2:
+hast-util-to-text@^4.0.0:
   version "4.0.2"
   resolved "https://registry.yarnpkg.com/hast-util-to-text/-/hast-util-to-text-4.0.2.tgz#57b676931e71bf9cb852453678495b3080bfae3e"
   integrity sha512-KK6y/BN8lbaq654j7JgBydev7wuNMcID54lkRav1P0CaE1e47P72AWWPiGKXTJU271ooYzcvTAn/Zt0REnvc7A==
@@ -1899,6 +1901,13 @@ hast-util-to-text@^4.0.0, hast-util-to-text@^4.0.2:
     "@types/unist" "^3.0.0"
     hast-util-is-element "^3.0.0"
     unist-util-find-after "^5.0.0"
+
+hast-util-to-text@^4.0.5:
+  version "4.0.5"
+  resolved "https://registry.yarnpkg.com/hast-util-to-text/-/hast-util-to-text-4.0.5.tgz#63670a216b4c47013d81264aa010e1b1d73fec44"
+  integrity sha512-zQdBtSMatDIbQeO3FuKwl6O+FAol/HtTa8lT4HYd1+w+t+yYqcySxpj9k7+VBNnXBuHiD/ctVUJgyEgIZB2a9Q==
+  dependencies:
+    "@types/hast" "^3.0.0"
 
 hast-util-whitespace@^3.0.0:
   version "3.0.0"
@@ -2001,10 +2010,10 @@ jquery@^3.8.0:
   resolved "https://registry.yarnpkg.com/jquery/-/jquery-3.8.0.tgz#3bf83324052cc9e7148718e9d6ea3cde1b2b9f5a"
   integrity sha512-AOYt0viqPysMUTq45O8gF9DuOnBT3Il/8WtM/TT8z/2QeGsZ70ImwSJtNFxznn2R71v8yIgaEunOGo82OY/f0g==
 
-js-base64@^3.9.6:
-  version "3.9.7"
-  resolved "https://registry.yarnpkg.com/js-base64/-/js-base64-3.9.7.tgz#1e785286e6be004a60b976e165d9b82a6e86d942"
-  integrity sha512-UT2XYOCbXOXYoymbytretRDFnb6E6vYPqC1blehA/alnG6vRC0mNTQ6ijXYAPtiCG9o1FDNJXJvQtCwbChFDRQ==
+js-base64@^3.9.7:
+  version "3.9.8"
+  resolved "https://registry.yarnpkg.com/js-base64/-/js-base64-3.9.8.tgz#7242146acfccdf4d091a5f083b635bdd57d225a9"
+  integrity sha512-7NWSBPIxE0LY7ShjVwJYA2YnuzNghaxIj6S6hUbbAOqTf89Kp5UoJCVQ+3rKy1Wa+oK76bGtg/d8kgmTlXQtlw==
 
 json-schema@^0.4.0:
   version "0.4.0"
@@ -2592,10 +2601,15 @@ nanoid@^3.3.20:
   resolved "https://registry.yarnpkg.com/nanoid/-/nanoid-3.3.20.tgz#dfd4444d85aa10111ef66ba85ed72e08ba0855d8"
   integrity sha512-uKdg2G3GNCKQn9byYOpxbGqrT2fGO5KRt5J/8b3pok8rT6qxGWF6hxMyJiEYtAf+FVyYuD9hRaDqX5uPFYJ4ZQ==
 
-nanoid@^5.0.7, nanoid@^5.1.16:
+nanoid@^5.0.7:
   version "5.1.16"
   resolved "https://registry.yarnpkg.com/nanoid/-/nanoid-5.1.16.tgz#fe345c0a1f9007c32fbb5c139e1208bfd3f41ef7"
   integrity sha512-kVrnsrJqMR8+oLJnGEmSWw9BivK5mt7H3FZatVRjrc5wGqFYuBxX1yG7+A7Gi5AefkX6t/oCkizcQgpu0cY1dQ==
+
+nanoid@^6.0.2:
+  version "6.0.2"
+  resolved "https://registry.yarnpkg.com/nanoid/-/nanoid-6.0.2.tgz#21f04be37e204d616b694de1564a9d89d123d788"
+  integrity sha512-hIvVOb9Qr1p/9CNNLOe0OlWvgx/ziTsVwKN/GDSsuArN2K0wDiafP3s0SWmsm7o2BdnyS8Z9Z64NFBUbn6ziBg==
 
 neverpanic@0.0.8:
   version "0.0.8"
@@ -2869,10 +2883,10 @@ select@^1.1.2:
   resolved "https://registry.yarnpkg.com/select/-/select-1.1.2.tgz#0e7350acdec80b1108528786ec1d4418d11b396d"
   integrity sha512-OwpTSOfy6xSs1+pwcNrv0RBMOzI39Lp3qQKUTPVVPRjCdNa5JH/oPRiqsesIskK8TVgmRiHwO4KXlV2Li9dANA==
 
-set-cookie-parser@3.2.2:
-  version "3.2.2"
-  resolved "https://registry.yarnpkg.com/set-cookie-parser/-/set-cookie-parser-3.2.2.tgz#e1aded19f953adcc2a7bc2904837c32067df46a8"
-  integrity sha512-df017qMeYuXo4emL09nlyMpi2i2MtEIKS/6jtXH3vmjFgIRsOi852/5RmhJ4EkvN3ZF8jXadM/EkTPXgc8yPIw==
+set-cookie-parser@4.0.0:
+  version "4.0.0"
+  resolved "https://registry.yarnpkg.com/set-cookie-parser/-/set-cookie-parser-4.0.0.tgz#e6188e0227953d5ca7581f3376d8fd31882a427b"
+  integrity sha512-B7qK2v4dYyZCwpvJceZHlx6b40AFv6LvNq8btHNERdMrBArAOiwnD5s9gGrKctQiSNpp/D8v8OJpaEBtoSjLMA==
 
 setimmediate@^1.0.5:
   version "1.0.5"
@@ -2939,10 +2953,10 @@ tagged-tag@^1.0.0:
   resolved "https://registry.yarnpkg.com/tagged-tag/-/tagged-tag-1.0.0.tgz#a0b5917c2864cba54841495abfa3f6b13edcf4d6"
   integrity sha512-yEFYrVhod+hdNyx7g5Bnkkb0G6si8HJurOoOEgC8B/O0uXLHlaey/65KRv6cuWBNhBgHKAROVpc7QyYqE5gFng==
 
-tailwind-merge@3.7.0:
-  version "3.7.0"
-  resolved "https://registry.yarnpkg.com/tailwind-merge/-/tailwind-merge-3.7.0.tgz#61e9a67ab11b64138dea7d4fa5b74a33e17f2c87"
-  integrity sha512-XPPUyAc+cvspz3lHTcR/QgPfW2A0lv/xQNIjX3HGhLR+Nq2lHaLq5MtTesHn8GUr3W3DguT2KT5x3NVgRtYwmA==
+tailwind-merge@3.7.1:
+  version "3.7.1"
+  resolved "https://registry.yarnpkg.com/tailwind-merge/-/tailwind-merge-3.7.1.tgz#9991f80b90d80306ca17ff89eb655b8e773192e2"
+  integrity sha512-v7y4BV4FUlO8exj/4M5UXKeoowDiuugVUg3tkMNIyOUCOHy5xp8+5aWQeXCtZ2491sUV1YPsVeM9EveZ6/xuZQ==
 
 tailwindcss@4.3.3:
   version "4.3.3"
@@ -3017,7 +3031,7 @@ typo-js@*:
   resolved "https://registry.yarnpkg.com/undici-types/-/undici-types-7.24.6.tgz#61275b485d7fd4e9d269c7cf04ec2873c9cc0f91"
   integrity sha512-WRNW+sJgj5OBN4/0JpHFqtqzhpbnV0GuB+OozA9gCL7a993SmU+1JBZCzLNxYsbMfIeDL+lTsphD5jN5N+n0zg==
 
-undici@^7.30.1, undici@^8.12.4:
+undici@^7.30.1, undici@^8.13.1:
   version "7.30.1"
   resolved "https://registry.yarnpkg.com/undici/-/undici-7.30.1.tgz#360b3de104b94abc52729aa1a4a07e027aa71f73"
   integrity sha512-03KrMbjIFDWQR5RNPrSw3bd1r12JpyFQl9/yxjUbJtqkjmllqC5lFjZh6ujeuJCKr8EOQvRW872Oy/az+nLYxg==
@@ -3157,7 +3171,7 @@ vue-sonner@^2.0.9:
   resolved "https://registry.yarnpkg.com/vue-sonner/-/vue-sonner-2.0.9.tgz#32ec9a394eb8903bb40e48d974ce55ffa6be8dc4"
   integrity sha512-i6BokNlNDL93fpzNxN/LZSn6D6MzlO+i3qXt6iVZne3x1k7R46d5HlFB4P8tYydhgqOrRbIZEsnRd3kG7qGXyw==
 
-vue@^3.5.45:
+vue@^3.5.46:
   version "3.5.46"
   resolved "https://registry.yarnpkg.com/vue/-/vue-3.5.46.tgz#98965097ad440bb48f5f0dcae61e4e60329f40d5"
   integrity sha512-0kW5CgfjMPBqmH158049SaE1muufp+K/ZyrwvSEwrwYky6QB7zL2y8kXfruneKb9O12eh0xAJL6CVSpzb9o0Kg==
