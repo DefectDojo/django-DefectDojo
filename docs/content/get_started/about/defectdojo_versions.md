@@ -91,7 +91,7 @@ Each table below covers one part of a vulnerability management program. **The va
 
 | Capability | Open-Source | Pro | The value to users |
 |---|---|---|---|
-| MCP server | ❌ Not included | ✅ A built-in [MCP server](/metrics_reports/ai/mcp_server_pro/) lets AI assistants (Claude, OpenAI and Gemini clients, for example) read your DefectDojo data, and do work in it, with each user's own permissions. See [The MCP server](#the-mcp-server) below | Analysts can ask questions of their findings, and build reports and dashboards, from the AI assistant they already use. |
+| MCP server | ✅ The separate, open source [defectdojo-mcp](/automation/api/mcp_ai_assistants/) server connects AI assistants such as Claude to your instance through the API. It is read-only unless you turn on writes | ✅ A built-in [MCP server](/metrics_reports/ai/mcp_server_pro/) lets AI assistants (Claude, OpenAI and Gemini clients, for example) read your DefectDojo data, and do work in it, with each user's own permissions. See [The MCP server](#the-mcp-server) below | Analysts can ask questions of their findings, and build reports and dashboards, from the AI assistant they already use. |
 | Sensei | ❌ Not included | ✅ [Sensei](/sensei/about_sensei/) scans code repositories (GitHub, GitLab, Bitbucket, Azure DevOps) and cloud accounts (AWS, Azure, GCP) and opens pull requests that fix what it finds (Sensei license) | Findings turn into ready-to-review fixes, not just tickets. |
 | Threat modeling | ❌ Not included | ✅ [Threat Modeling](/sensei/threat_modeling/) reads a design document or architecture diagram and lists the likely threats (using STRIDE), attack paths and security requirements, which can be added to DefectDojo as findings (Sensei license) | Design flaws are caught and tracked before there is code to scan. |
 | Configuration advice | ❌ Not included | ✅ [Sensei Advisor](/sensei/sensei_advisor/) suggests changes to your deduplication and prioritization settings and shows how each would affect your own findings. Nothing changes until someone applies it, and applied changes can be undone (Sensei license) | Tuning is based on what your own data shows, not guesswork, and it is safe to try. |
@@ -160,7 +160,12 @@ New rules start in **Simulate** mode, which shows what a rule would do to your r
 
 ### The MCP server
 
-The [MCP server](/metrics_reports/ai/mcp_server_pro/) connects AI assistants such as Claude, OpenAI and Gemini clients to your Pro instance, on Cloud and self-hosted alike. Open **Sensei + AI > MCP** in the sidebar for the connection details.
+Both editions can connect to AI assistants over MCP, in different ways.
+
+- **Open Source** uses [defectdojo-mcp](/automation/api/mcp_ai_assistants/), a separate open source MCP server. You run it yourself, and it reaches your instance through the REST API with one API user's key. It is read-only by default. When you turn on writes, it can also import scans, change finding statuses, add notes and accept risks. It works with Pro too.
+- **Pro** has its own built-in MCP server with more toolsets, described below.
+
+Pro's built-in [MCP server](/metrics_reports/ai/mcp_server_pro/) connects AI assistants such as Claude, OpenAI and Gemini clients to your Pro instance, on Cloud and self-hosted alike. Open **Sensei + AI > MCP** in the sidebar for the connection details.
 
 - **It uses your own access.** The assistant connects over HTTPS with your API token, so it can never see or change more than you can.
 - **Read tools are always on**: findings and Finding summaries, Assets, Organizations, Engagements, Tests, users, groups and roles. It also provides reference material (the OWASP Top 10, the OWASP Agentic Top 10, CWE-to-OWASP mappings and the EU Cyber Resilience Act) and ready-made prompts for a security landscape report and a SAST review.
