@@ -9846,3 +9846,7 @@ msgstr "لطفاً داده‌های فرم را بررسی کرده و دوبا
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "ورودی‌ای با این نام از قبل وجود دارد."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "این نمودار میله‌ای تعداد اشکالات دسته‌بندی‌شده بر اساس شدت را برای هر مورد در رتبه‌بندی نشان می‌دهد. محور x موارد را فهرست می‌کند و محور y نمایانگر تعداد اشکالات برای هر شدت است. جدول زیر همان داده‌ها را در قالب متنی نشان می‌دهد."

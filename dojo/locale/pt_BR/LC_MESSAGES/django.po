@@ -11295,3 +11295,7 @@ msgstr "Verifique os dados do formulário e tente novamente."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Já existe um registro com este nome."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Este gráfico de barras representa o número de bugs categorizados por severidade para cada item do ranking. O eixo x lista os itens, e o eixo y representa a contagem de bugs para cada severidade. A tabela a seguir representa os mesmos dados em formato de texto."
