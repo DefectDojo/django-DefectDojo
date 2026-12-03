@@ -43,13 +43,16 @@ helps:
 python3 scripts/docs_check_page_urls.py --base origin/dev
 ```
 
-It fails on a moved page (translations included: `Name.de.md` serves `/de/...`) whose old URL has
-no alias, an alias that is another page's URL, an alias two pages list, or a new link to an old URL
+It fails on a moved page (translations included: `Name.de.md` serves `/de/...`) whose old URL has no
+alias, an alias that is another page's URL, an alias two pages list, or a new link to an old URL
 (markdown, reference-style or HTML `href`). It warns on a missing `description:` or an `Index` title
-on an English page the branch adds or whose front matter it changes. `--all` checks every page. It sees only this repo's aliases, so a link to a URL only dojo-pro-docs aliases (a Pro page's
-old URL) passes here; the full-site audit in dojo-pro-docs catches those. In 2026-12, 125 parser
-pages linked the hashcode explanation through `/en/working_with_findings/...`, and 394 pages had no
-description.
+on an English page the branch adds or whose front matter it changes. `--all` checks every page. It
+sees only this repo's aliases, so a link to a URL only dojo-pro-docs aliases (a Pro page's old URL)
+passes here; the full-site audit in dojo-pro-docs catches those. In 2026-12, 125 parser pages linked
+the hashcode explanation through `/en/working_with_findings/...`, and 394 pages had no description.
+A page that moves to the DefectDojo Pro docs repository (it became Pro-owned) gets its alias there,
+which this check cannot see: list its old content path in `docs/.pages-moved-out` and the move only
+warns. Links inside fenced code blocks are examples and are not checked.
 
 The docs preview here (`cd docs && npm run dev`) builds the aliases too: open the old URL in it to
 see where it lands.
@@ -89,6 +92,7 @@ current page path, never `/en/...`, and link the edition's own page: in 2026-12 
 (`dojo/templates/dojo/add_tests.html`, `import_scan_results.html`) linked an old URL that landed on
 the **Pro** import page instead of `/import_data/import_scan_files/os__import_scan_ui/`.
 
+"Docs: links from the app" (`docs_links_in_app.yml`) refuses a new one on every pull request.
 Find them with `git grep -n 'docs.defectdojo.com/en/' -- . ':!docs' ':!unittests'`. Leave
 `dojo/api_v3/errors.py` alone: it builds problem `type` URIs from
 `/en/api/api-v3-alpha-docs/#error-`, which API clients may match on, so it changes only with the

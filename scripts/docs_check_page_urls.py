@@ -21,6 +21,10 @@ branch changed since it left --base (or every page with --all) and reports:
   desc       an English page with no `description:` (search results show the site default
              "Documentation for DefectDojo")
 
+A page moved to the other docs repository is listed in .pages-moved-out beside the content
+directory (content-relative, one per line); its alias lives there, so its move only warns. Links
+inside fenced code blocks are examples and are not checked.
+
 Exit 1 on moved, chain, duplicate, or old-link in changed lines. title and desc are warnings,
 and without --all only for pages the branch adds or whose front matter it changes. Nothing is
 written. Same file in dojo-pro-docs (scripts/check_page_urls.py, run by ci.yml) and
@@ -73,13 +77,14 @@ def scalar(fm: str, key: str) -> str | None:
 
 
 def aliases(fm: str) -> list[str]:
-    m = re.search(r"^aliases:\s*(\[.*?\])?\s*$((?:\n\s*-\s*.*)*)", fm, re.MULTILINE)
+    # A block list may hold blank and comment lines between its items.
+    m = re.search(r"^aliases:[ \t]*(\[.*?\])?[ \t]*$((?:\n(?:[ \t]*-[ \t]*.*|[ \t]*#.*|[ \t]*))*)", fm, re.MULTILINE)
     if not m:
         return []
     if m.group(1):
         items = re.findall(r"[\"']?([^,\"'\[\]]+)[\"']?", m.group(1))
     else:
-        items = re.findall(r"^\s*-\s*(.*)$", m.group(2), re.MULTILINE)
+        items = re.findall(r"^[ \t]*-[ \t]*(.*?)(?:[ \t]+#.*)?$", m.group(2), re.MULTILINE)
     return [norm(i.strip().strip("\"'")) for i in items if i.strip()]
 
 
@@ -90,6 +95,38 @@ def norm(url: str) -> str:
     if not url.endswith("/"):
         url += "/"
     return url.lower()
+
+
+def has_description(fm: str) -> bool:
+    """A non-empty `description:`, or a non-empty `seo:` `description:` (which Hugo's SEO partial prefers)."""
+    if scalar(fm, "description"):
+        return True
+    return re.search(r"^[ \t]+description:[ \t]*[\"']?[^\"'\s#]", fm, re.MULTILINE) is not None
+
+
+def fenced_lines(text: str) -> set[int]:
+    """Line numbers inside fenced code blocks, where a link is an example, not a link."""
+    inside, fence, nums = False, "", set()
+    for n, line in enumerate(text.splitlines(), 1):
+        m = re.match(r"^[ \t]*(`{3,}|~{3,})", line)
+        if m and (not inside or (m.group(1)[0] == fence[0] and len(m.group(1)) >= len(fence))):
+            inside, fence = not inside, m.group(1)
+            nums.add(n)
+        elif inside:
+            nums.add(n)
+    return nums
+
+
+def moved_out(top: Path, content: Path) -> set[str]:
+    """
+    Pages moved to the other docs repository, listed (content-relative, one per line) in
+    .pages-moved-out beside the content directory. Their old URL gets its alias there, which
+    this check cannot see, so a move listed here is not an error.
+    """
+    f = content.parent / ".pages-moved-out"
+    if not f.exists():
+        return set()
+    return {ln.strip() for ln in f.read_text().splitlines() if ln.strip() and not ln.lstrip().startswith("#")}
 
 
 def page_url(rel: str, fm: str) -> str:
@@ -144,6 +181,7 @@ def main() -> int:
     # Pages moved or deleted since --base must keep their old URL as an alias somewhere.
     changed: set[str] = set()
     added: set[str] = set()
+    elsewhere = moved_out(top, content)
     if not args.all:
         diff = git("diff", "--name-status", "-M", f"{args.base}...HEAD", "--", prefix)
         diff += git("diff", "--name-status", "-M", "HEAD", "--", prefix)  # uncommitted work too
@@ -155,6 +193,9 @@ def main() -> int:
                     old_fm = front(git("show", f"{args.base}:{prefix}{paths[0]}"))
                 except subprocess.CalledProcessError:
                     continue  # added and removed inside this branch
+                if paths[0] in elsewhere:
+                    warnings.append(f"moved: {prefix}{paths[0]} is listed in .pages-moved-out; its old URL needs an alias in the other docs repository")
+                    continue
                 old = page_url(paths[0], old_fm)
                 if old not in alias_owner and old not in urls:
                     errors.append(f"moved: {prefix}{paths[0]} was {old}; add `- {old}` to `aliases:` of the page that replaces it")
@@ -200,12 +241,10 @@ def main() -> int:
             title = scalar(fm, "title")
             if not title or title in {"Index", "_index"}:
                 warnings.append(f"title: {prefix}{rel} has title {title!r}; give it a title that names the topic")
-            if not scalar(fm, "description") and not re.search(r"^\s+description:", fm, re.MULTILINE):
+            if not has_description(fm):
                 warnings.append(f"desc: {prefix}{rel} has no description; search results show the site default")
-        if args.all:
-            lines = enumerate(text.splitlines(), 1)
-        else:
-            lines = ((n, line) for n, line in enumerate(text.splitlines(), 1) if n in nums)
+        code = fenced_lines(text)
+        lines = ((n, line) for n, line in enumerate(text.splitlines(), 1) if n not in code and (args.all or n in nums))
         for n, line in lines:
             for target in (t for groups in LINK.findall(line) for t in groups if t):
                 if ASSET.search(target):

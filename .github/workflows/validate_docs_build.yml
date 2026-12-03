@@ -69,20 +69,6 @@ jobs:
           BASE: ${{ github.base_ref }}
         run: python3 scripts/docs_check_page_urls.py --base "origin/$BASE"
 
-      - name: Refuse old /en/ docs URLs in the app and README
-        # The pages moved off /en/ in 2026. Those URLs still redirect, but links from
-        # the app and the README are where readers and search engines arrive from,
-        # so they link the current page. dojo/api_v3/errors.py is exempt: its /en/
-        # URL is part of the API's error type identifiers.
-        run: |
-          set -euo pipefail
-          if git grep -n 'docs\.defectdojo\.com/en/' -- dojo README.md readme-docs .github/pull_request_template.md ':!dojo/api_v3/errors.py'; then
-            echo >&2
-            echo 'Link the current docs page instead of the old /en/ URL above:' >&2
-            echo 'open the /en/ URL, and use the address it redirects to.' >&2
-            exit 1
-          fi
-
       - name: Check front matter titles for (Pro) / (Open Source)
         # Page titles must not hardcode the edition — that's what the
         # `audience` front matter field is for.
