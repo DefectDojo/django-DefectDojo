@@ -55,7 +55,7 @@ DefectDojo 可供大型团队使用，我们强烈建议设置[基于规则的�
 
 无论您是小型组织中的一人安全团队，还是负责监督大量软件项目的 CISO，您都可以轻松组织[基于角色的访问控制（RBAC）](/admin/user_management/about_perms_and_roles/)，以便为每位团队成员妥善建立上下文，并控制对基础设施某些部分的访问。
 
-通常，角色和权限分配发生在[产品类型/产品级别](/asset_modelling/os_hierarchy/product_hierarchy/)。每位团队成员可以被赋予与一个或多个产品或产品类型相关的角色，用于管理其在其中与漏洞数据的交互方式（例如只读、读写或完全控制）。
+通常，角色和权限分配发生在[产品类型/产品级别](/asset_modelling/os_hierarchy/os__asset_hierarchy/)。每位团队成员可以被赋予与一个或多个产品或产品类型相关的角色，用于管理其在其中与漏洞数据的交互方式（例如只读、读写或完全控制）。
 
 ## 导入工作流
 
@@ -76,7 +76,7 @@ DefectDojo 支持来自[超过 500 种](/supported_tools/)商业和开源安全�
 
 打个比方：如果您是一名会计，您可以用 Import 来记录一张单独的收据，而用 Reimport 来记录一份持续更新的费用账本
 
-这两种方法在去重方面的使用也不同：同一产品下两个各自独立的已导入测试会分别识别并标记重复的发现项，而 Reimport 则不会在测试中创建它识别为[重复项](/en/working_with_findings/finding_deduplication/avoiding_duplicates_via_reimport/)的任何发现项。
+这两种方法在去重方面的使用也不同：同一产品下两个各自独立的已导入测试会分别识别并标记重复的发现项，而 Reimport 则不会在测试中创建它识别为[重复项](/triage_findings/finding_deduplication/avoid_excess_duplicates/)的任何发现项。
 
 一般来说，如果您需要的是某个时间点的报告，Import 是最佳方法。如果您在持续运行并摄取来自某个工具的报告，Reimport 则更适合保持数据的条理性。
 
