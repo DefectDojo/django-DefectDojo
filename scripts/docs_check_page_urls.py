@@ -2,7 +2,7 @@
 """
 Check a docs change for the URL and search mistakes that cost docs.defectdojo.com traffic.
 
-    python3 check_page_urls.py [--content <dir>] [--base origin/dev] [--all]
+    python3 scripts/docs_check_page_urls.py [--content <dir>] [--base origin/dev] [--all]
 
 Run it from the repo root. --content defaults to `content` (dojo-pro-docs) or `docs/content`
 (django-DefectDojo), whichever exists. It looks at the English pages the branch changed since
@@ -20,8 +20,9 @@ Run it from the repo root. --content defaults to `content` (dojo-pro-docs) or `d
              in search results)
 
 Exit 1 on moved, chain, or old-link in changed lines; title and desc are warnings. Nothing is
-written. Same file in dojo-pro-docs (.claude/skills/docs-seo/) and django-DefectDojo
-(.claude/skills/docs-seo/); keep the two in step.
+written. Same file in dojo-pro-docs (scripts/check_page_urls.py, run by ci.yml) and
+django-DefectDojo (scripts/docs_check_page_urls.py, run by validate_docs_build.yml); keep the
+two in step.
 """
 
 import argparse

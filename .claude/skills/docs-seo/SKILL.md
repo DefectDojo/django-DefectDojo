@@ -10,9 +10,10 @@ pages lost about 3K clicks over six months and branded queries slipped ("defectd
 went from position 2.7 to 30). This skill stops the next move from doing the same.
 
 The site itself (theme, layouts, config, menus, robots and sitemaps) and the Pro pages live in
-DefectDojo-Inc/dojo-pro-docs, which has the same skill with a full-site audit (`audit_site.py`). This
-repo holds the Open Source and shared pages, mounted into that site at the same paths. Both repos
-carry the same `check_page_urls.py`; keep the two copies in step.
+DefectDojo-Inc/dojo-pro-docs, which has the same skill with a full-site audit (`scripts/audit_site.py`). This
+repo holds the Open Source and shared pages, mounted into that site at the same paths. The page
+check is `scripts/docs_check_page_urls.py` here and `scripts/check_page_urls.py` there, the same
+file; keep the two in step.
 
 ## How the site redirects
 
@@ -35,10 +36,11 @@ helps:
    not a section index.
 4. **Update every link to the old URL**: `git grep '<old path>' -- docs dojo README.md readme-docs`,
    and tell the dojo-pro-docs side if a Pro page links it.
-5. **Run the check** and paste its output into the PR:
+5. **Run the check** (CI runs it too, in "Docs: Dry Run Production Deployment") and paste its
+   output into the PR:
 
 ```bash
-python3 .claude/skills/docs-seo/check_page_urls.py --base origin/dev
+python3 scripts/docs_check_page_urls.py --base origin/dev
 ```
 
 It fails on a moved page whose old URL has no alias, an alias that is another page's URL, or a new
@@ -62,15 +64,17 @@ default "Documentation for DefectDojo").
   scan results into DefectDojo").
 - **A title that names the topic.** Never `Index` (`supported_tools/_index.md` was titled "Index" while
   Search Console showed the Supported tools page down about 45% in impressions), no emoji.
-- **No two English pages share a title.** In 2026-12 three were titled "SonarQube" (the Pro connector,
-  the file parser, the API import) and three "Jira". When an Open Source page has a Pro twin, or a parser
-  page shares a tool name with a Pro connector, set `seo.title` so each says what it covers:
+- **No two English pages share a search title.** The site's title template (in dojo-pro-docs,
+  `layouts/_partials/seo/title.html`) already appends " (Pro)" or " (Open Source)" to the `<title>`
+  of every page with `audience:` set, and " (File Import)" or " (API Import)" to an English parser
+  page whose title another page shares. Never put the edition in `title:` (CI refuses it). For any
+  other clash, such as a section `_index.md` and the page inside it with the same title, give one a
+  `seo.title`, which is the whole `<title>`:
 
   ```yaml
-  title: "SonarQube"
+  title: "Questionnaires"
   seo:
-    title: "SonarQube Scan Import (Parser) | DefectDojo Documentation"
-  description: "Import SonarQube issue reports into DefectDojo: supported formats, field mapping and deduplication."
+    title: "Questionnaires Overview (Open Source) | DefectDojo Documentation"
   ```
 
 - **One page per topic.** Before writing a new page, look for an existing one on the topic and
@@ -95,7 +99,7 @@ a refresh means it is an alias; link its target instead.
 
 ## Reviewing a docs PR
 
-Add these to the review-pr attempts when a PR touches `docs/content`: run `check_page_urls.py`
+Add these to the review-pr attempts when a PR touches `docs/content`: run `scripts/docs_check_page_urls.py`
 against the PR head; for every renamed or deleted file confirm the old URL is an alias on the
 replacement; confirm each new or retitled page has its own `description:` and a title no other page
 uses.
