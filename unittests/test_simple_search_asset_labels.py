@@ -42,12 +42,15 @@ class TestSimpleSearchAssetLabels(DojoTestCase):
 
         # Result tab: "Assets (1)", not "Products (1)".
         self.assertRegex(content, rf">\s*{re.escape(str(self.labels.ASSET_PLURAL_LABEL))} \(1\)\s*</a>")
-        self.assertNotRegex(content, r">\s*Products \(\d+\)")
         # Column header and the Tagged table's type cell.
         self.assertIn(f"<th>{self.labels.ASSET_LABEL}</th>", content)
         self.assertIn(f"<td>{self.labels.ASSET_LABEL}</td>", content)
-        self.assertNotIn("<th>Product</th>", content)
-        self.assertNotIn("<td>Product</td>", content)
+        # With the relabel off (DD_ENABLE_V3_ORGANIZATION_ASSET_RELABEL=False) the label *is* "Product",
+        # so the hard-coded strings can only be told apart from the label when it is something else.
+        if str(self.labels.ASSET_LABEL) != "Product":
+            self.assertNotRegex(content, r">\s*Products \(\d+\)")
+            self.assertNotIn("<th>Product</th>", content)
+            self.assertNotIn("<td>Product</td>", content)
 
     def test_generic_results_name_the_asset(self):
         content = self.search(self.product.name)
@@ -63,4 +66,5 @@ class TestSimpleSearchAssetLabels(DojoTestCase):
         self.assertIn(str(self.labels.ASSET_LABEL), type_cells)
         # Other model types still show their class name.
         self.assertIn("Finding", type_cells)
-        self.assertNotIn("Product", type_cells)
+        if str(self.labels.ASSET_LABEL) != "Product":
+            self.assertNotIn("Product", type_cells)
