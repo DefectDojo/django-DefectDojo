@@ -12,8 +12,9 @@ Run it from the repo root. --content defaults to `content` (dojo-pro-docs) or `d
              starts to 404 and its search ranking is lost)
   chain      an alias that is itself an old alias target, or a page whose own URL another page
              lists as an alias (two pages claim one URL)
-  old-link   a link to an old URL (/en/..., or any URL that is now only an alias) instead of
-             the page's current path, so every click goes through a redirect
+  old-link   a link (absolute, relative or https://docs.defectdojo.com/...) to a URL that is now
+             only an alias, or to an unknown /en/... URL, instead of the page's current path,
+             so every click goes through a redirect
   title      a `title:` of "Index" or "_index", or no title
   desc       no `description:` (the page shows the site default "Documentation for DefectDojo"
              in search results)
@@ -28,10 +29,13 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from urllib.parse import urljoin
 
 LANGS = ("de", "es", "fr", "it", "ja", "pt-br", "zh-hans")
 FRONT = re.compile(r"\A---\n(.*?)\n---(?:\n|\Z)", re.DOTALL)
-OLD_LINK = re.compile(r"\]\(\s*((?:https?://docs\.defectdojo\.com)?/en/[^)\s]*|https?://docs\.defectdojo\.com/[^)\s]*)")
+# A markdown link to a site page: absolute (/a/b/), relative (../b/), or a full docs.defectdojo.com URL.
+LINK = re.compile(r"\]\(\s*((?:https?://docs\.defectdojo\.com)?/[^)\s]*|\.\.?/[^)\s]*)")
+ASSET = re.compile(r"\.(png|jpe?g|gif|svg|webp|pdf|zip|json|xml|txt|ya?ml)(#.*)?$", re.IGNORECASE)
 
 
 def git(*args: str) -> str:
@@ -163,13 +167,18 @@ def main() -> int:
                 nums.update(range(start, start + count))
             lines = ((n, line) for n, line in enumerate(text.splitlines(), 1) if n in nums)
         for n, line in lines:
-            for target in OLD_LINK.findall(line):
-                path = norm(target)
+            for target in LINK.findall(line):
+                if ASSET.search(target):
+                    continue
+                path = norm(urljoin(url_of[rel], target)) if target.startswith(".") else norm(target)
                 if path in urls:
-                    continue  # an absolute link to a live page: fine
+                    continue  # a live page
                 fix = alias_owner.get(path)
-                hint = f"; link {url_of[fix]}" if fix else "; no page or alias in this repo has this URL (check the other docs repo)"
-                errors.append(f"old-link: {prefix}{rel}:{n} links {target}{hint}")
+                if fix:
+                    anchor = "#" + target.split("#", 1)[1] if "#" in target else ""
+                    errors.append(f"old-link: {prefix}{rel}:{n} links {target}, an alias; link {url_of[fix]}{anchor}")
+                elif path.startswith("/en/"):
+                    errors.append(f"old-link: {prefix}{rel}:{n} links {target}; no page or alias in this repo has it (check the other docs repo)")
 
     out = [f"warning {w}" for w in warnings] + [f"error   {e}" for e in errors]
     out.append(f"{len(errors)} errors, {len(warnings)} warnings")

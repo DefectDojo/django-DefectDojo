@@ -43,11 +43,10 @@ python3 .claude/skills/docs-seo/check_page_urls.py --base origin/dev
 
 It fails on a moved page whose old URL has no alias, an alias that is another page's URL, or a new
 link to an old URL, and warns on a missing `description:` or an `Index` title. `--all` checks every
-page; on `dev` at 2026-12-02 it reports 126 old links (125 parser pages link the hashcode
-explanation at `/en/working_with_findings/finding_deduplication/about_deduplication/`; link
-`/triage_findings/finding_deduplication/about_deduplication/`) and 394 pages with no description.
-One old link points at a Pro alias (`/import_data/pro/connectors/about_connectors/`); the check
-cannot see Pro aliases, so it says so.
+page. It sees only this repo's aliases, so a link to a URL only dojo-pro-docs aliases (a Pro page's
+old URL) passes here; the full-site audit in dojo-pro-docs catches those. In 2026-12, 125 parser
+pages linked the hashcode explanation through `/en/working_with_findings/...`, and 394 pages had no
+description.
 
 The docs preview here (`cd docs && npm run dev`) builds the aliases too: open the old URL in it to
 see where it lands.
@@ -61,10 +60,10 @@ default "Documentation for DefectDojo").
 - **Give every page a `description:`** of 120 to 160 characters saying what the reader can do,
   with the words people search for. Parser pages: name the tool and the format ("Import Trivy JSON
   scan results into DefectDojo").
-- **A title that names the topic.** Never `Index` (`supported_tools/_index.md` is titled "Index";
+- **A title that names the topic.** Never `Index` (`supported_tools/_index.md` was titled "Index" while
   Search Console showed the Supported tools page down about 45% in impressions), no emoji.
-- **No two English pages share a title.** Three are titled "SonarQube" (the Pro connector, the file
-  parser, the API import) and three "Jira". When an Open Source page has a Pro twin, or a parser
+- **No two English pages share a title.** In 2026-12 three were titled "SonarQube" (the Pro connector,
+  the file parser, the API import) and three "Jira". When an Open Source page has a Pro twin, or a parser
   page shares a tool name with a Pro connector, set `seo.title` so each says what it covers:
 
   ```yaml
@@ -80,17 +79,15 @@ default "Documentation for DefectDojo").
 ## Links from the app and the README
 
 The app and the GitHub README send a lot of readers, and search engines, to the docs. Link the
-current page path, never `/en/...`:
+current page path, never `/en/...`, and link the edition's own page: in 2026-12 the README linked
+`/en/open_source/api-v2-docs/`, which returned **404**, and the Open-Source import forms
+(`dojo/templates/dojo/add_tests.html`, `import_scan_results.html`) linked an old URL that landed on
+the **Pro** import page instead of `/import_data/import_scan_files/os__import_scan_ui/`.
 
-- `README.md` links `https://docs.defectdojo.com/en/open_source/api-v2-docs/`, which returns
-  **404** (checked 2026-12-02). The page is `/automation/api/api-v2-docs/`.
-- `dojo/templates/dojo/add_tests.html` and `import_scan_results.html` link
-  `/en/connecting_your_tools/import_scan_files/import_scan_ui/`, an alias that lands on the **Pro**
-  import page (`/import_data/import_scan_files/pro__import_scan_ui/`).
-- `dojo/settings/settings.py` (a comment) links `/en/open_source/installation/configuration/`;
-  the page is `/get_started/open_source/configuration/`.
-- `dojo/api_v3/errors.py` builds problem `type` URIs from `/en/api/api-v3-alpha-docs/#error-`.
-  Those are identifiers API clients may match on, so change them only with the API owners.
+Find them with `git grep -n 'docs.defectdojo.com/en/' -- . ':!docs' ':!unittests'`. Leave
+`dojo/api_v3/errors.py` alone: it builds problem `type` URIs from
+`/en/api/api-v3-alpha-docs/#error-`, which API clients may match on, so it changes only with the
+API owners.
 
 Check a link with
 `curl -s https://docs.defectdojo.com<path> | grep -oE 'http-equiv=refresh[^>]*|<title>[^<]*'`:
