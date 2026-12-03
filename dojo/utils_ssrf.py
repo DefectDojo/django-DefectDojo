@@ -165,6 +165,12 @@ class _SSRFSafeAdapter(HTTPAdapter):
         # only affects this adapter's pool manager.
         self.poolmanager.pool_classes_by_scheme = _SAFE_POOL_CLASSES
 
+    def send(self, request, *args, **kwargs):
+        # Through a proxy urllib3 never opens a socket to the target, so the pinned
+        # connections above do not run. requests calls send() for every redirect hop.
+        validate_url_for_ssrf(request.url)
+        return super().send(request, *args, **kwargs)
+
 
 def make_ssrf_safe_session() -> requests.Session:
     """
