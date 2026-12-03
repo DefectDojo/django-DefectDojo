@@ -55,7 +55,7 @@ L'assegnazione di ruoli e permessi avviene generalmente a livello di Tipo di pro
 
 Che tu sia un team di sicurezza composto da una sola persona per una piccola organizzazione, o un CISO che supervisiona un ampio numero di progetti software,puoi organizzare facilmente il [Controllo degli accessi basato sui ruoli (RBAC)](/admin/user_management/about_perms_and_roles/) per stabilire correttamente il contesto di ciascun membro del team e controllare l'accesso a determinate parti dell'infrastruttura.
 
-In genere, l'assegnazione di ruoli e permessi avviene a [livello di Tipo di prodotto/Prodotto](/asset_modelling/os_hierarchy/product_hierarchy/). Ogni membro del team può ricevere un ruolo relativo a uno o più Prodotti o Tipi di prodotto, che determina come può interagire con i dati sulle vulnerabilità in essi contenuti (ad es. sola lettura, lettura-scrittura o controllo completo). 
+In genere, l'assegnazione di ruoli e permessi avviene a [livello di Tipo di prodotto/Prodotto](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Ogni membro del team può ricevere un ruolo relativo a uno o più Prodotti o Tipi di prodotto, che determina come può interagire con i dati sulle vulnerabilità in essi contenuti (ad es. sola lettura, lettura-scrittura o controllo completo). 
 
 ## Flussi di lavoro di importazione
 
@@ -76,7 +76,7 @@ Per comprendere la differenza, può essere utile pensare a Import come alla regi
 
 Ecco un'analogia; se fossi un contabile, potresti usare Import per registrare una singola ricevuta, mentre useresti Reimport per tenere un registro continuo delle spese
 
-Entrambi i metodi utilizzano anche la Deduplicazione in modo diverso: mentre due Test Importati distinti nello stesso Prodotto identificheranno ed etichetteranno i Riscontri duplicati separatamente, Reimport non creerà alcun Riscontro che identifica come [duplicato](/en/working_with_findings/finding_deduplication/avoiding_duplicates_via_reimport/) all'interno del Test.
+Entrambi i metodi utilizzano anche la Deduplicazione in modo diverso: mentre due Test Importati distinti nello stesso Prodotto identificheranno ed etichetteranno i Riscontri duplicati separatamente, Reimport non creerà alcun Riscontro che identifica come [duplicato](/triage_findings/finding_deduplication/avoid_excess_duplicates/) all'interno del Test.
 
 In generale, se hai bisogno di un report puntuale, Import è il metodo migliore da utilizzare. Se esegui e acquisisci continuamente report da uno strumento, Reimport è il metodo più adatto per mantenere tutto organizzato.
 

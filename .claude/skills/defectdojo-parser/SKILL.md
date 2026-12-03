@@ -191,6 +191,11 @@ link to `https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/s
 default severity, sample link). **Do not put source-code line numbers in the field-mapping
 table** — they drift and get rejected in review.
 
+The meta-test does not check search fields, so also give the page a `description:` that names the
+tool and the file format ("Import Trivy JSON scan results into DefectDojo"), and link other docs
+pages by their current path (`/triage_findings/finding_deduplication/about_deduplication/`), never an
+old `/en/...` URL. `$docs-seo` has the rules and `scripts/docs_check_page_urls.py`.
+
 ## Reviewer checklist (highest-frequency issues)
 
 1. **Dedup registered** in `settings.dist.py` — both the algorithm map and (for hashcode)
