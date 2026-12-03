@@ -1,6 +1,8 @@
 ---
 title: "Jira"
-description: "Work with the Jira integration"
+description: "Enable Jira in DefectDojo Open-Source, connect a Jira instance, and push Findings from Assets and Engagements to Jira Spaces, one way or bidirectionally."
+seo:
+  title: "Set Up the Jira Integration (Open-Source) | DefectDojo Documentation"
 weight: 2
 audience: opensource
 aliases:

@@ -55,7 +55,7 @@ A atribuição de papéis e permissões geralmente ocorre no nível de Tipo de p
 
 Seja você uma equipe de segurança de uma única pessoa em uma organização pequena ou um CISO supervisionando um grande número de projetos de software, você pode organizar facilmente o [Controle de Acesso Baseado em Papéis (RBAC)](/admin/user_management/about_perms_and_roles/) para estabelecer adequadamente o contexto de cada membro da equipe e controlar o acesso a determinadas partes da infraestrutura.
 
-Geralmente, a atribuição de papéis e permissões ocorre no nível de [Tipo de produto/Produto](/asset_modelling/os_hierarchy/product_hierarchy/). Cada membro da equipe pode receber um papel referente a um ou mais Produtos ou Tipos de produto que determina como ele pode interagir com os dados de vulnerabilidade contidos ali (por exemplo, somente leitura, leitura e escrita, ou controle total).
+Geralmente, a atribuição de papéis e permissões ocorre no nível de [Tipo de produto/Produto](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Cada membro da equipe pode receber um papel referente a um ou mais Produtos ou Tipos de produto que determina como ele pode interagir com os dados de vulnerabilidade contidos ali (por exemplo, somente leitura, leitura e escrita, ou controle total).
 
 ## Fluxos de trabalho de importação
 

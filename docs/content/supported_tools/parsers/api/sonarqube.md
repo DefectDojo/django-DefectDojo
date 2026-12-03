@@ -1,5 +1,6 @@
 ---
 title: "SonarQube API Import"
+description: "Pull SonarQube issues into DefectDojo through a Tool Configuration. Deprecated since 3.2.0; use the SonarQube connector or a file import."
 toc_hide: true
 aliases:
   - "/en/connecting_your_tools/parsers/api/sonarqube/"

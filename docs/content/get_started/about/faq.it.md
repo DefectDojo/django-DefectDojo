@@ -55,7 +55,7 @@ L'assegnazione di ruoli e permessi avviene generalmente a livello di Tipo di pro
 
 Che tu sia un team di sicurezza composto da una sola persona per una piccola organizzazione, o un CISO che supervisiona un ampio numero di progetti software,puoi organizzare facilmente il [Controllo degli accessi basato sui ruoli (RBAC)](/admin/user_management/about_perms_and_roles/) per stabilire correttamente il contesto di ciascun membro del team e controllare l'accesso a determinate parti dell'infrastruttura.
 
-In genere, l'assegnazione di ruoli e permessi avviene a [livello di Tipo di prodotto/Prodotto](/asset_modelling/os_hierarchy/product_hierarchy/). Ogni membro del team può ricevere un ruolo relativo a uno o più Prodotti o Tipi di prodotto, che determina come può interagire con i dati sulle vulnerabilità in essi contenuti (ad es. sola lettura, lettura-scrittura o controllo completo). 
+In genere, l'assegnazione di ruoli e permessi avviene a [livello di Tipo di prodotto/Prodotto](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Ogni membro del team può ricevere un ruolo relativo a uno o più Prodotti o Tipi di prodotto, che determina come può interagire con i dati sulle vulnerabilità in essi contenuti (ad es. sola lettura, lettura-scrittura o controllo completo). 
 
 ## Flussi di lavoro di importazione
 

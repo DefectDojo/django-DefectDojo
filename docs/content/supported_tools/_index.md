@@ -1,5 +1,8 @@
 ---
-title: "Index"
+title: "Supported Tools"
+description: "Every security tool and report format DefectDojo can import, with a parser page per scan type, plus the tools Pro Connectors and Smart Upload support."
+seo:
+  title: "Supported Tools and Scan Types | DefectDojo Documentation"
 date: 2021-02-02T20:46:29+01:00
 draft: false
 type: docs
