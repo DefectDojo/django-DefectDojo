@@ -95,18 +95,19 @@
                         <th> Engineer</th>
 
                     </tr>
-                    {% for detail in details %}
+                    {% for finding in details %}
                         <tr>
-                            <td>{{ detail.0 }}</td>
-                            <td>{{ detail.1 }}</td>
-                            <td>{{ detail.2 }}</td>
-                            <td>{{ detail.3 }}</td>
-                            <td>{{ detail.4 }}</td>
-                            <td>{{ detail.5 }}</td>
-                            <td>{{ detail.6 }}</td>
+                            <td>{{ finding.test.engagement.product.prod_type.name }}</td>
+                            <td>{{ finding.test.engagement.product.name }}</td>
+                            <td>{{ finding.severity }}</td>
+                            <td>{{ finding.title }}</td>
+                            <td>{{ finding.age }}</td>
+                            <td>{% if finding.risk_accepted %}Accepted{% else %}Active{% endif %}</td>
+                            <td>{{ finding.reporter }}</td>
                         </tr>
                     {% endfor %}
                 </table>
+                {% include "dojo/paging_snippet.html" with page=details prefix="details" page_size=True %}
             </div>
             <!-- /.panel -->
         </div>
