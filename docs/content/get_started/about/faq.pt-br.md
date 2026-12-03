@@ -76,7 +76,7 @@ Para entender a diferença, é útil pensar no Import como o registro de uma ún
 
 Aqui está uma analogia: se você fosse um contador, poderia usar o Import para registrar um único recibo, enquanto usaria o Reimport para manter um livro-razão contínuo de despesas
 
-Ambos os métodos também usam a Deduplicação de forma diferente: enquanto dois Testes Importados distintos no mesmo Produto identificarão e rotularão Achados duplicados separadamente, o Reimport não criará nenhum Achado que identificar como [duplicado](/en/working_with_findings/finding_deduplication/avoiding_duplicates_via_reimport/) dentro do Teste.
+Ambos os métodos também usam a Deduplicação de forma diferente: enquanto dois Testes Importados distintos no mesmo Produto identificarão e rotularão Achados duplicados separadamente, o Reimport não criará nenhum Achado que identificar como [duplicado](/triage_findings/finding_deduplication/avoid_excess_duplicates/) dentro do Teste.
 
 De forma geral, se o que você precisa é de um relatório pontual, o Import é o melhor método a ser usado. Se você está executando e ingerindo relatórios de uma ferramenta continuamente, o Reimport é o melhor método para manter tudo organizado.
 
