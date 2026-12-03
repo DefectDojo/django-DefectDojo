@@ -76,6 +76,7 @@ class MetricsAssetLabelsTest(DojoTestCase):
 
 
 class MetricsDescriptionCatalogTest(DojoTestCase):
+
     """
     The new chart description is translated in every catalog.
 
