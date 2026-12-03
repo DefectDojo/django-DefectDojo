@@ -2505,6 +2505,10 @@ msgstr "بازنمایی رشته‌ای یک مکان مشخص. این فیلد
 msgid "Tags"
 msgstr "برچسب‌ها"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "برچسب‌دار"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "برچسبی که می‌توان برای متمایزسازی یک مکان استفاده کرد"
@@ -9842,7 +9846,3 @@ msgstr "لطفاً داده‌های فرم را بررسی کرده و دوبا
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "ورودی‌ای با این نام از قبل وجود دارد."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "برچسب‌دار"

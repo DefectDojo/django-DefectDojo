@@ -2596,6 +2596,10 @@ msgstr ""
 msgid "Tags"
 msgstr "குறிச்சொற்கள்"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "குறிச்சொல்லிடப்பட்டவை"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "ஒரு இடத்தை வேறுபடுத்தப் பயன்படுத்தக்கூடிய ஒரு குறிச்சொல்"
@@ -10086,7 +10090,3 @@ msgstr "படிவத் தரவைச் சரிபார்த்து 
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "இந்தப் பெயரில் ஒரு பதிவு ஏற்கனவே உள்ளது."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "குறிச்சொல்லிடப்பட்டவை"

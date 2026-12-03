@@ -2602,6 +2602,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Mga Tag"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Naka-tag"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Isang tag na maaaring gamitin upang pag-ibahin ang isang Location"
@@ -10132,7 +10136,3 @@ msgstr "Mangyaring suriin ang datos ng form at subukang muli."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "May entry na sa pangalang ito."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "Naka-tag"

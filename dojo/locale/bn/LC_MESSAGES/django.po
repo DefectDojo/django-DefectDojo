@@ -2543,6 +2543,10 @@ msgstr ""
 msgid "Tags"
 msgstr "ট্যাগ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ট্যাগযুক্ত"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "একটি ট্যাগ যা একটি Location পৃথক করতে ব্যবহার করা যেতে পারে"
@@ -9948,7 +9952,3 @@ msgstr "অনুগ্রহ করে ফর্ম ডেটা চেক ক�
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "এই নামে একটি এন্ট্রি ইতিমধ্যে বিদ্যমান।"
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "ট্যাগযুক্ত"

@@ -2494,6 +2494,10 @@ msgstr "التمثيل النصي لموقع معيّن. تتم إدارة هذ�
 msgid "Tags"
 msgstr "الوسوم"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "الموسومة"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "وسم يمكن استخدامه للتمييز بين المواقع"
@@ -9811,7 +9815,3 @@ msgstr "يرجى التحقق من بيانات النموذج والمحاول�
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "يوجد بالفعل إدخال بهذا الاسم."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "الموسومة"

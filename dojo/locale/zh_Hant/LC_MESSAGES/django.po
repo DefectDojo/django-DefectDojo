@@ -2383,6 +2383,10 @@ msgstr "特定位置的字串表示法。此欄位為自動管理"
 msgid "Tags"
 msgstr "標籤"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "已加標籤"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "可用於區分位置的標籤"
@@ -9455,7 +9459,3 @@ msgstr "請檢查表單資料並再試一次。"
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "已存在同名項目。"
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "已加標籤"

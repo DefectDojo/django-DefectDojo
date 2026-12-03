@@ -2458,6 +2458,10 @@ msgstr "ייצוג המחרוזת של location נתון. שדה זה מנוהל
 msgid "Tags"
 msgstr "תגיות"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "מתויגים"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "תגית שניתן להשתמש בה כדי להבחין בין Location"
@@ -9692,7 +9696,3 @@ msgstr "אנא בדוק את נתוני הטופס ונסה שוב."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "כבר קיימת רשומה בשם זה."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "מתויגים"

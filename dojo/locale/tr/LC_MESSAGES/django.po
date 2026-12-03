@@ -2538,6 +2538,10 @@ msgstr "Belirli bir konumun dize gösterimi. Bu alan otomatik olarak yönetilir"
 msgid "Tags"
 msgstr "Etiketler"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Etiketli"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Bir Konumu ayırt etmek için kullanılabilecek bir etiket"
@@ -9949,7 +9953,3 @@ msgstr "Lütfen form verilerini kontrol edip tekrar deneyin."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Bu ada sahip bir kayıt zaten var."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "Etiketli"

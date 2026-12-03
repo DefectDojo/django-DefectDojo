@@ -2582,6 +2582,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Tag"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Con tag"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Un tag che può essere utilizzato per differenziare una Location"
@@ -10085,7 +10089,3 @@ msgstr "Controllare i dati del modulo e riprovare."
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Esiste già una voce con questo nome."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "Con tag"

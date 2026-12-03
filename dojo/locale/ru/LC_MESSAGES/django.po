@@ -2743,6 +2743,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Теги"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "С тегами"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Тег, который можно использовать для различения локации"
@@ -11253,7 +11257,3 @@ msgstr "Пожалуйста, проверьте данные формы и по
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "Запись с таким именем уже существует."
-
-#: dojo/templates/dojo/simple_search.html
-msgid "Tagged"
-msgstr "С тегами"
