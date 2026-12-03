@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 from django.conf import settings
 from django.db import OperationalError, connection, router, transaction
-from django.db.models import Count, Exists, OuterRef
+from django.db.models import BooleanField, Case, Count, Exists, F, OuterRef, Value, When
 from django.db.models.query_utils import Q
 from django.db.models.signals import post_delete, post_save, pre_delete
 from django.db.utils import IntegrityError
@@ -53,6 +53,7 @@ from dojo.models import (
 )
 from dojo.notes.helper import delete_related_notes
 from dojo.notifications.helper import create_notification
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools import tool_issue_updater
 from dojo.url.models import URL
 from dojo.utils import (
@@ -66,6 +67,27 @@ from dojo.vulnerability.manager import persist_for_finding
 
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
+
+# The active flag of a duplicate promoted to an original because its original was deleted
+# (reconfigure_duplicate_cluster, resolve_inbound_duplicate_references). The promoted finding
+# keeps its own status, never the deleted original's: a duplicate is inactive because it is a
+# duplicate, so it is active again unless it is closed for a reason of its own. is_mitigated and
+# mitigated stay its own. verified is its own OR the deleted original's: a promoted finding stays
+# as eligible for the verified-only workflows (Jira "Push All Issues") as the finding it
+# replaces (#14911), and is never made unverified. A false positive never takes the deleted
+# original's verified: a finding cannot be both (the API refuses every later edit of it).
+PROMOTED_ORIGINAL_ACTIVE = Case(
+    When(Q(is_mitigated=True) | Q(false_p=True) | Q(out_of_scope=True) | Q(risk_accepted=True), then=Value(False)),  # noqa: FBT003
+    default=Value(True),  # noqa: FBT003
+    output_field=BooleanField(),
+)
+# The verified of a promoted finding whose deleted original was verified: its own when it is a
+# false positive, else True.
+PROMOTED_ORIGINAL_INHERITED_VERIFIED = Case(
+    When(false_p=True, then=F("verified")),
+    default=Value(True),  # noqa: FBT003
+    output_field=BooleanField(),
+)
 
 OPEN_FINDINGS_QUERY = Q(active=True)
 VERIFIED_FINDINGS_QUERY = Q(active=True, verified=True)
@@ -228,7 +250,7 @@ def deleted_finding_ids(finding_ids) -> set[int]:
 
 
 def can_edit_mitigated_data(user):
-    return settings.EDITABLE_MITIGATED_DATA and user and getattr(user, "is_superuser", False)
+    return get_behaviour_setting("EDITABLE_MITIGATED_DATA") and user and getattr(user, "is_superuser", False)
 
 
 def create_finding_group(finds, finding_group_name):
@@ -751,7 +773,7 @@ def finding_delete(instance, *, push_to_jira=DELETE_JIRA_SYNC_UNSET, **kwargs):
     jira_issue_reassigned = False
     duplicate_cluster = instance.original_finding.all()
     if duplicate_cluster:
-        if settings.DUPLICATE_CLUSTER_CASCADE_DELETE:
+        if get_behaviour_setting("DUPLICATE_CLUSTER_CASCADE_DELETE"):
             # Lock the original and its cluster's finding rows, in id order, before the delete
             # touches any of their child rows: the order the excess-duplicate delete and
             # bulk_delete_findings take them in (lock_findings_for_delete). The queryset delete
@@ -892,6 +914,24 @@ def _reassign_jira_issue_to_new_original(deleted_finding, new_original, *, push_
         jira_instance_id,
         comment,
     )
+    push_reassigned_jira_status(deleted_finding, new_original.id)
+    return True
+
+
+def push_reassigned_jira_status(deleted_finding, new_original_id):
+    """
+    Push a reassigned Jira issue's new finding when its status differs from the deleted one's.
+
+    The issue was kept in step with the deleted finding. The new original keeps its own status
+    (reconfigure_duplicate_cluster), so an issue closed for a mitigated finding could otherwise
+    sit on an active one, or an open issue on a mitigated one. Returns whether a push was queued.
+    """
+    new_original = Finding.objects.filter(id=new_original_id).first()
+    if new_original is None:
+        return False
+    if (new_original.active, new_original.is_mitigated) == (deleted_finding.active, deleted_finding.is_mitigated):
+        return False
+    jira_services.push(new_original)
     return True
 
 
@@ -904,7 +944,7 @@ def reconfigure_duplicate_cluster(original, cluster_outside):
     if original is None or cluster_outside is None or len(cluster_outside) == 0:
         return None
 
-    if settings.DUPLICATE_CLUSTER_CASCADE_DELETE:
+    if get_behaviour_setting("DUPLICATE_CLUSTER_CASCADE_DELETE"):
         # Don't delete here: the caller deletes the outside-scope duplicates itself
         # (prepare_duplicates_for_delete via bulk_delete_findings, finding_delete via a
         # locked queryset delete).
@@ -915,13 +955,13 @@ def reconfigure_duplicate_cluster(original, cluster_outside):
     if new_original:
         logger.debug("changing original of duplicate cluster %d to: %s:%s", original.id, new_original.id, new_original.title)
 
-        # Use .update() to avoid triggering Finding.save() signals
+        # Use .update() to avoid triggering Finding.save() signals. The new original keeps its own
+        # status: copying the deleted original's left it is_mitigated with no mitigation date.
         Finding.objects.filter(id=new_original.id).update(
             duplicate=False,
             duplicate_finding=None,
-            active=original.active,
-            verified=original.verified,
-            is_mitigated=original.is_mitigated,
+            active=PROMOTED_ORIGINAL_ACTIVE,
+            **({"verified": PROMOTED_ORIGINAL_INHERITED_VERIFIED} if original.verified else {}),
         )
         new_original.found_by.set(original.found_by.all())
 
@@ -951,7 +991,7 @@ def prepare_duplicates_for_delete(obj, *, preview_only=False):
         return 0 if preview_only else None
 
     if preview_only:
-        if not settings.DUPLICATE_CLUSTER_CASCADE_DELETE:
+        if not get_behaviour_setting("DUPLICATE_CLUSTER_CASCADE_DELETE"):
             return 0
         scope_ids_subquery = Finding.objects.filter(**{scope_field: obj}).values_list("id", flat=True)
         return Finding.objects.filter(
@@ -1006,7 +1046,7 @@ def prepare_duplicates_for_delete(obj, *, preview_only=False):
     # Match legacy finding_delete(): delete outside-scope cluster members that point at
     # in-scope originals (duplicate_cluster.order_by("-id").delete()). Transitive duplicate
     # chains do not need a separate expansion pass — fix_loop_duplicates above normalizes them.
-    if settings.DUPLICATE_CLUSTER_CASCADE_DELETE:
+    if get_behaviour_setting("DUPLICATE_CLUSTER_CASCADE_DELETE"):
         outside_cascade_qs = Finding.objects.filter(
             duplicate_finding_id__in=scope_ids_subquery,
         ).exclude(id__in=scope_ids_subquery)
@@ -1263,7 +1303,8 @@ def resolve_inbound_duplicate_references(chunk_ids, delete_scope_ids):
     finding to another goes away with the row that holds it.
 
     Each survivor is re-pointed at its chain's first ancestor outside the delete set, and
-    promoted to an original (``duplicate_finding = None, duplicate = False``) when the
+    promoted to an original (``duplicate_finding = None, duplicate = False``, its own status:
+    ``PROMOTED_ORIGINAL_ACTIVE``) when the
     chain dead-ends inside it or circles back to the survivor -- mirroring how
     fix_loop_duplicates treats parentless duplicates rather than fabricating a self-loop.
 
@@ -1311,7 +1352,23 @@ def resolve_inbound_duplicate_references(chunk_ids, delete_scope_ids):
     for root_id, survivor_ids in repoint_groups.items():
         Finding.objects.filter(id__in=survivor_ids).update(duplicate_finding_id=root_id)
     if promote_ids:
-        Finding.objects.filter(id__in=promote_ids).update(duplicate_finding=None, duplicate=False)
+        # Like reconfigure_duplicate_cluster: a survivor whose deleted original was verified stays verified.
+        parent_of = dict(survivors)
+        verified_parents = set(
+            Finding.objects
+            .filter(id__in={parent_of[survivor_id] for survivor_id in promote_ids}, verified=True)
+            .values_list("id", flat=True),
+        )
+        inherit_verified = [survivor_id for survivor_id in promote_ids if parent_of[survivor_id] in verified_parents]
+        Finding.objects.filter(id__in=promote_ids).update(
+            duplicate_finding=None,
+            duplicate=False,
+            active=PROMOTED_ORIGINAL_ACTIVE,
+            **({"verified": Case(
+                When(id__in=inherit_verified, false_p=False, then=Value(True)),  # noqa: FBT003
+                default=F("verified"),
+            )} if inherit_verified else {}),
+        )
 
     return len(survivors)
 

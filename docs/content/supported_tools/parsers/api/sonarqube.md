@@ -1,5 +1,6 @@
 ---
 title: "SonarQube API Import"
+description: "Pull SonarQube issues into DefectDojo through a Tool Configuration. Deprecated since 3.2.0; use the SonarQube connector or a file import."
 toc_hide: true
 aliases:
   - "/en/connecting_your_tools/parsers/api/sonarqube/"
@@ -53,6 +54,8 @@ For on-premise installations using the dojo-compose-cli:
 dojo-compose-cli environment add --key DD_SONARQUBE_API_PARSER_HOTSPOTS --value "False"
 dojo-compose-cli app stop && dojo-compose-cli app start
 ```
+
+You can instead turn off **SonarQube API hotspots** in System Settings, which needs no restart. The field takes the environment variable's value the first time it is read and then keeps its own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
 
 Note that this setting is instance-wide and affects all SonarQube API imports. There is currently no per-tool-configuration or per-import toggle for hotspots. If you need hotspots for some projects but not others, you will need to build a custom middleware to filter results before importing.
 

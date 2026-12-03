@@ -1,6 +1,8 @@
 ---
 title: "DefectDojo Documentation"
-description: "Docs for DefectDojo, the open-source vulnerability management and ASPM platform that imports, deduplicates and tracks findings from 500+ security tools."
+description: "Install and use DefectDojo, open-source vulnerability management and ASPM: import results from 500+ security tools, triage and deduplicate Findings, and report."
+seo:
+  title: "DefectDojo Docs: Open-Source and Pro Vulnerability Management"
 date: 2021-02-02T20:46:29+01:00
 draft: false
 ---
