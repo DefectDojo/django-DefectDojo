@@ -14,9 +14,9 @@ branch changed since it left --base (or every page with --all) and reports:
   chain      an alias that is the URL of another page (two pages claim one URL)
   duplicate  an alias two pages list (only one of them gets it)
   old-link   a link (markdown, reference-style or HTML href; absolute, relative or
-             https://docs.defectdojo.com/...) to a URL that is now only an alias, or to an
-             unknown /en/... URL, instead of the page's current path, so every click goes
-             through a redirect
+             https://docs.defectdojo.com/...) to a URL that is now only an alias, instead of
+             the page's current path, so every click goes through a redirect. A /en/... URL
+             neither a page nor an alias here only warns: it may be the other repo's.
   title      an English page with a `title:` of "Index" or "_index", or no title
   desc       an English page with no `description:` (search results show the site default
              "Documentation for DefectDojo")
@@ -257,7 +257,9 @@ def main() -> int:
                     anchor = "#" + target.split("#", 1)[1] if "#" in target else ""
                     errors.append(f"old-link: {prefix}{rel}:{n} links {target}, an alias; link {url_of[fix]}{anchor}")
                 elif path.startswith("/en/"):
-                    errors.append(f"old-link: {prefix}{rel}:{n} links {target}; no page or alias in this repo has it (check the other docs repo)")
+                    # It may be a page or alias in the other docs repository, which this check
+                    # cannot see; the site build's link check fails if it resolves nowhere.
+                    warnings.append(f"old-link: {prefix}{rel}:{n} links {target}; no page or alias in this repo has it, so check it resolves in the other docs repo and link its current path")
 
     out = [f"warning {w}" for w in warnings] + [f"error   {e}" for e in errors]
     out.append(f"{len(errors)} errors, {len(warnings)} warnings")
