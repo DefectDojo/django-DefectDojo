@@ -40,7 +40,9 @@ class DataTablesColumnVisibilityCssTest(SimpleTestCase):
 
     def test_popover_floats_above_the_page(self):
         rules = declarations(self.css, r"(div\.dt-container )?div\.dt-button-collection")
-        self.assertEqual(rules.get("position"), "absolute", "popover is not absolutely positioned")
+        # fixed, not absolute: an absolute popover is clipped by the .table-responsive panel (overflow: auto)
+        # around most tables, which hid most of the column list on a short table.
+        self.assertEqual(rules.get("position"), "fixed", "popover is not fixed-positioned")
         self.assertIn("z-index", rules)
         background = rules.get("background-color", rules.get("background", ""))
         self.assertTrue(background, "popover has no background")
