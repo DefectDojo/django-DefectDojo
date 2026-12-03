@@ -842,19 +842,6 @@
                                                                 {% trans "Edit Custom Fields" %}
                                                             </a>
                                                         </li>
-                                                        <li role="separator" class="divider"></li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'add_api_scan_configuration' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-plus"></i>
-                                                                {% trans "Add API Scan Configuration" %}
-                                                            </a>
-                                                        </li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'view_api_scan_configurations' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-rectangle-list"></i>
-                                                                {% trans "View API Scan Configurations" %}
-                                                            </a>
-                                                        </li>
                                                         {% if system_settings.enable_product_tracking_files %}
                                                             <li role="separator" class="divider"></li>
                                                             <li role="presentation">

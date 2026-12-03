@@ -402,10 +402,6 @@ class System_Settings(models.Model):
         null=True, blank=True, default=None,
         verbose_name=_("Qualys WAS weakness is a vulnerability"),
         help_text=_("Import Qualys WAS weaknesses as findings. Empty takes DD_QUALYS_WAS_WEAKNESS_IS_VULN once, on the next read."))
-    sonarqube_api_parser_hotspots = models.BooleanField(
-        null=True, blank=True, default=None,
-        verbose_name=_("SonarQube API hotspots"),
-        help_text=_("Import security hotspots from the SonarQube API. Empty takes DD_SONARQUBE_API_PARSER_HOTSPOTS once, on the next read."))
     jira_webhook_allow_finding_group_reopen = models.BooleanField(
         null=True, blank=True, default=None,
         verbose_name=_("Jira webhook reopens finding groups"),

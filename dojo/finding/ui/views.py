@@ -105,7 +105,6 @@ from dojo.notifications.helper import create_notification
 from dojo.tags.utils import bulk_add_tags_to_instances
 from dojo.test.queries import get_authorized_tests
 from dojo.test.ui.filters import TestImportFilter, TestImportFindingActionFilter
-from dojo.tools import tool_issue_updater
 from dojo.utils import (
     FileIterWrapper,
     Product_Tab,
@@ -2868,8 +2867,6 @@ def _bulk_push_to_jira(finds, form, note):
     error_counts = defaultdict(lambda: 0)
     success_count = 0
     for finding in finds:
-        tool_issue_updater.async_tool_issue_update(finding)
-
         # Because we never call finding.save() in a bulk update, we need to actually
         # push the JIRA stuff here, rather than in finding.save()
         # can't use helper as when push_all_jira_issues is True,

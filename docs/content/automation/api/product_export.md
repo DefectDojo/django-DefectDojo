@@ -150,7 +150,7 @@ A reader with a line limit must raise it. For example, Go's `bufio.Scanner` stop
 
 | `type` | What the line holds |
 |--------|---------------------|
-| `header` | `schema` (`1`), `generated_at`, `max_file_bytes`, `source` (as in the manifest), `product`, `engagement_presets` and `api_scan_configurations`. `product` is the product as `/api/v2/products/` returns it, with its `prod_type` as a nested object and without `findings_count` and `findings_list`. The `product_meta` key inside `product` holds the metadata of the product. See [Presets and API scan configurations](#presets-and-api-scan-configurations) for the other two. |
+| `header` | `schema` (`1`), `generated_at`, `max_file_bytes`, `source` (as in the manifest), `product` and `engagement_presets`. `product` is the product as `/api/v2/products/` returns it, with its `prod_type` as a nested object and without `findings_count` and `findings_list`. The `product_meta` key inside `product` holds the metadata of the product. See [Engagement presets](#engagement-presets) for the presets. |
 | `engagement` | `data`: the engagement as `/api/v2/engagements/` returns it, with the changes in [Engagement lines](#engagement-lines). `files` holds file entries. `risk_acceptance` holds the ids of every risk acceptance linked to the engagement. |
 | `test` | `data`: the test as `/api/v2/tests/` returns it. `files` holds file entries. `finding_groups` holds every finding group of the test, a group with no findings included. |
 | `finding` | `data`: the finding as `/api/v2/findings/` returns it, with the changes below. `finding_meta` holds the metadata of the finding. |
@@ -168,17 +168,17 @@ A reader with a line limit must raise it. For example, Go's `bufio.Scanner` stop
 An example `header` line, shortened:
 
 ```text
-{"type": "header", "schema": 1, "generated_at": "...", "max_file_bytes": 10485760, "source": {"version": "...", "install_id": "...", "url": "...", "locations_enabled": true}, "product": {"id": 2, "name": "Security How-to", "prod_type": {"id": 2, "name": "ebooks", ...}, ...}, "engagement_presets": [...], "api_scan_configurations": [...]}
+{"type": "header", "schema": 1, "generated_at": "...", "max_file_bytes": 10485760, "source": {"version": "...", "install_id": "...", "url": "...", "locations_enabled": true}, "product": {"id": 2, "name": "Security How-to", "prod_type": {"id": 2, "name": "ebooks", ...}, ...}, "engagement_presets": [...]}
 ```
 
 User fields, for example `lead`, `reporter` and `mitigated_by`, stay user ids.
 Look them up in the manifest's `reference.users`.
 Notes are nested on each line, with their author.
 
-### Presets and API scan configurations
+### Engagement presets
 
-The `header` line carries the engagement presets and the API scan configurations of the product.
-Each key is a list, sorted by id. The list is empty when the product has none.
+The `header` line carries the engagement presets of the product.
+The key is a list, sorted by id. The list is empty when the product has none.
 The stream has no separate line type for them.
 
 Each entry of `engagement_presets` has these keys:
@@ -192,14 +192,6 @@ Each entry of `engagement_presets` has these keys:
 | `created` | The time the preset was created. |
 | `test_type` | A list of test type names, not ids. |
 | `network_locations` | A list of network locations, as strings. |
-
-Each entry of `api_scan_configurations` has these keys:
-
-| Key | What it holds |
-|-----|---------------|
-| `id` | The configuration id. The `api_scan_configuration` field of a test line holds this id. |
-| `tool_configuration` | The id of an entry in the manifest's `reference.tool_configurations`. |
-| `service_key_1`, `service_key_2`, `service_key_3` | The service keys. Each one is `null` when it is not set. |
 
 An entry has no `product` key. The header already names the product.
 

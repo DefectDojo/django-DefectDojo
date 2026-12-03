@@ -1062,7 +1062,6 @@ _LAZY_VIEWSET_EXPORTS = {
     "JiraProjectViewSet":                 "dojo.jira.api.views",
     "NoteTypeViewSet":                    "dojo.note_type.api.views",
     "NotesViewSet":                       "dojo.notes.api.views",
-    "ProductAPIScanConfigurationViewSet": "dojo.product.api.views",
     "ProductTypeViewSet":                 "dojo.product_type.api.views",
     "RiskAcceptanceViewSet":              "dojo.risk_acceptance.api.views",
     "SystemSettingsViewSet":              "dojo.system_settings.api.views",

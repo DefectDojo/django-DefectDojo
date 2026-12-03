@@ -78,7 +78,6 @@ from dojo.models import (
     Notes,
     Objects_Product,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Regulation,
     Risk_Acceptance,
@@ -100,7 +99,6 @@ from dojo.product.queries import (
     get_authorized_dojo_meta,
     get_authorized_engagement_presets,
     get_authorized_languages,
-    get_authorized_product_api_scan_configurations,
     get_authorized_products,
 )
 from dojo.product_type.queries import get_authorized_product_types
@@ -184,10 +182,6 @@ for model, helper in (
     (App_Analysis, get_authorized_app_analysis),  # AppAnalysisViewSet
     (Languages, get_authorized_languages),  # LanguageViewSet
     (Engagement_Presets, get_authorized_engagement_presets),  # EngagementPresetsViewset
-    (
-        Product_API_Scan_Configuration,
-        get_authorized_product_api_scan_configurations,
-    ),  # ProductAPIScanConfigurationViewSet
     (Tool_Product_Settings, get_authorized_tool_product_settings),  # ToolProductSettingsViewSet
     (JIRA_Project, get_authorized_jira_projects),  # JiraProjectViewSet
     (JIRA_Issue, get_authorized_jira_issues),  # JiraIssuesViewSet

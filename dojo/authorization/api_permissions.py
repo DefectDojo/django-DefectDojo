@@ -28,7 +28,6 @@ from dojo.models import (
     Finding,
     Finding_Group,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Regulation,
     SLA_Configuration,
@@ -852,28 +851,17 @@ class UserHasReimportPermission(permissions.BasePermission):
 
 class UserHasTestPermission(permissions.BasePermission):
     def has_permission(self, request, view):
-        return (
-            check_post_permission(
-                request, Engagement, "engagement", "add",
-            )
-            and check_post_permission(
-                request, Product_API_Scan_Configuration,
-                "api_scan_configuration", "view", required=False,
-            )
+        return check_post_permission(
+            request, Engagement, "engagement", "add",
         )
 
     def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "view", "api_scan_configuration",
-            )
+        return check_object_permission(
+            request,
+            obj,
+            "view",
+            "edit",
+            "delete",
         )
 
 
@@ -937,54 +925,6 @@ class UserHasLanguagePermission(permissions.BasePermission):
             )
             and check_update_permission(
                 request, obj, "add", "product",
-            )
-        )
-
-
-class UserHasProductAPIScanConfigurationPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request,
-            Product,
-            "product",
-            "add",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "add", "product",
-            )
-        )
-
-
-class UserHasAssetAPIScanConfigurationPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request,
-            Product,
-            "asset",
-            "add",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "add", "asset", "product",
             )
         )
 

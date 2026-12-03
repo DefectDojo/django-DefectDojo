@@ -52,7 +52,6 @@ from dojo.api_v2.views import (
     SonarqubeIssueViewSet,
 )
 from dojo.asset.api.views import (
-    AssetAPIScanConfigurationViewSet,
     AssetViewSet,
 )
 from dojo.authorization.roles_permissions import Permissions, permission_to_action
@@ -90,7 +89,6 @@ from dojo.models import (
     Notification_Webhooks,
     Notifications,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Sonarqube_Issue,
@@ -107,7 +105,7 @@ from dojo.notifications.api.views import NotificationsViewSet, NotificationWebho
 from dojo.organization.api.views import (
     OrganizationViewSet,
 )
-from dojo.product.api.views import ProductAPIScanConfigurationViewSet, ProductViewSet
+from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
@@ -2841,70 +2839,6 @@ class SonarqubeIssuesTransitionTest(BaseClass.BaseClassTest):
         self.update_fields = {"sonarqube_status": "CLOSED"}
         self.test_type = TestType.STANDARD
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class Product_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "product_api_scan_configurations"
-        self.viewname = "product_api_scan_configuration"
-        self.viewset = ProductAPIScanConfigurationViewSet
-        self.payload = {
-            "product": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
-
-
-@versioned_fixtures
-class Asset_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "asset_api_scan_configurations"
-        self.viewname = "asset_api_scan_configuration"
-        self.viewset = AssetAPIScanConfigurationViewSet
-        self.payload = {
-            "asset": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
 
 
 @versioned_fixtures
