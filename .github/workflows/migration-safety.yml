@@ -1,0 +1,68 @@
+name: Migration Safety
+
+# Says whether the migrations a pull request adds or edits can be applied while the previous
+# release still runs.
+#
+# A rolling upgrade migrates the database first and replaces the running containers afterwards,
+# so for a while the previous release's code runs against the new schema. A migration that drops
+# a column that code still selects, or adds a NOT NULL column its INSERTs do not name, breaks it
+# for that window. scripts/check_migration_safety.py reads the migrations (ast only: no Django,
+# no database, about a second), reports each such operation on its line in the diff, and says
+# how to split the change across releases.
+#
+# Advisory: the job reports and stays green. Drop --advisory below to make a breaking operation
+# fail it; a migration then passes by being reworked, or by acknowledging the decision in the
+# file: `# migration-safety: ok <rule> (<reason>)`.
+#
+# "The previous release" is origin/master, so the verdict can change with no push: a column drop
+# reported today is fine once the release that stopped using the column has shipped.
+#
+# Only pull_request, and only when a migration (or the check itself) changes. If this check is
+# ever made required, remove the paths filter first: a required check that never ran stays
+# pending forever, and the script exits 0 in well under a second when no migration changed.
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - dojo/db_migrations/**
+      - scripts/check_migration_safety.py
+      - unittests/test_migration_safety.py
+      - .github/workflows/migration-safety.yml
+
+permissions:
+  contents: read
+
+jobs:
+  migration-safety:
+    # Release PRs and merge-backs are merged without waiting for CI, as in migration-graph.yml:
+    # a release/merge-* head with the release-management label.
+    if: >-
+      ${{ !(
+        github.event_name == 'pull_request' && startsWith(github.head_ref, 'release/merge-') && contains(github.event.pull_request.labels.*.name, 'release-management')
+      ) }}
+    name: Migration Safety Check
+    runs-on: ubuntu-latest
+    steps:
+      # A pull request is checked out as its merge with the base, so HEAD^1 is the base and two
+      # commits are enough. A manual run compares the branch with dev and needs the history.
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+
+      # Only the file list of master is read, so one commit of it is enough. A manual run has
+      # every branch already, and a shallow fetch there would cut its history short.
+      - name: Fetch the release line
+        if: github.event_name == 'pull_request'
+        run: git fetch --no-tags --depth=1 origin +refs/heads/master:refs/remotes/origin/master
+
+      # The unit-test image has no git, so the tests of how the check reads git are skipped
+      # there. They run here, where git is.
+      - name: Test the check
+        run: python3 -m unittest unittests.test_migration_safety
+
+      - name: Classify the new and changed migrations
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || 'origin/dev' }}
+        run: python3 scripts/check_migration_safety.py --base "$BASE" --released origin/master --advisory
