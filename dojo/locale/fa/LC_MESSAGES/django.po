@@ -2505,6 +2505,10 @@ msgstr "بازنمایی رشته‌ای یک مکان مشخص. این فیلد
 msgid "Tags"
 msgstr "برچسب‌ها"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "برچسب‌دار"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "برچسبی که می‌توان برای متمایزسازی یک مکان استفاده کرد"

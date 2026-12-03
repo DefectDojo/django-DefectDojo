@@ -2625,6 +2625,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Étiquettes"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Étiquetés"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Une étiquette qui peut être utilisée pour différencier un emplacement"

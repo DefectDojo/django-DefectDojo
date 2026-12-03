@@ -2596,6 +2596,10 @@ msgstr ""
 msgid "Tags"
 msgstr "குறிச்சொற்கள்"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "குறிச்சொல்லிடப்பட்டவை"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "ஒரு இடத்தை வேறுபடுத்தப் பயன்படுத்தக்கூடிய ஒரு குறிச்சொல்"

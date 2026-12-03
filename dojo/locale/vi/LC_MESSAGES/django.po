@@ -2542,6 +2542,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Thẻ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Đã gắn thẻ"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Một thẻ có thể được dùng để phân biệt một Vị trí"

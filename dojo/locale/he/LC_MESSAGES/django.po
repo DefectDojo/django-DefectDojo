@@ -2458,6 +2458,10 @@ msgstr "ייצוג המחרוזת של location נתון. שדה זה מנוהל
 msgid "Tags"
 msgstr "תגיות"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "מתויגים"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "תגית שניתן להשתמש בה כדי להבחין בין Location"

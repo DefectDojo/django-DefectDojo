@@ -2512,6 +2512,10 @@ msgstr "การแสดงผลแบบสตริงของ location �
 msgid "Tags"
 msgstr "แท็ก"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ติดแท็กแล้ว"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "แท็กที่สามารถใช้แยกความแตกต่างของ Location"

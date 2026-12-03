@@ -86,10 +86,7 @@
             {% endif %}
             {% if tagged_findings or tagged_finding_templates or tagged_products or tagged_tests or tagged_endpoints or tagged_engagements %}
                 <li role="presentation" :class="activeTab === 'tabs-10' && 'active'">
-                    <a href="#tabs-10" role="tab" @click.prevent="activeTab = 'tabs-10'">Tagged
-                        ({{ tagged_findings|length }}, {{ tagged_products|length }}, {{ tagged_engagements|length }}, {{ tagged_tests|length }}, {{ tagged_endpoints|length }},
-                        {{ tagged_finding_templates|length }})
-                    </a>
+                    <a href="#tabs-10" role="tab" @click.prevent="activeTab = 'tabs-10'">{% trans "Tagged" %} ({{ tagged_count }})</a>
                 </li>
             {% endif %}
             {% if generic %}
@@ -379,31 +376,11 @@
                         </tr>
                         </thead>
                         <tbody>
-                        {% if tagged_tests %}
-                            {% for test in tagged_tests %}
-                                <tr>
-                                    <td>{% trans "Test" %}</td>
-                                    <td>
-                                        <a class="search-finding" href="{% url 'view_test' test.id %}">{{ test }}</a>
-                                        {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
-                                    </td>
-                                </tr>
-                            {% endfor %}
-                        {% endif %}
                         {% for finding in tagged_findings %}
                             <tr>
                                 <td>{% trans "Finding" %}</td>
                                 <td><a class="search-finding"
                                        href="{% url 'view_finding' finding.id %}">{{ finding.title }}</a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        {% for finding_template in tagged_finding_templates %}
-                            <tr>
-                                <td>{% trans "Finding Template" %}</td>
-                                <td>
-                                    <a class="search-finding" href="{% url 'edit_template' finding_template.id %}">{{ finding_template.title }}</a>
-                                    {% include "dojo/snippets/tags.html" with tags=finding_template.tags.all %}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -416,6 +393,26 @@
                                 </td>
                             </tr>
                         {% endfor %}
+                        {% for eng in tagged_engagements %}
+                            <tr>
+                                <td>{% trans "Engagement" %}</td>
+                                <td>
+                                    <a class="search-finding" href="{% url 'view_engagement' eng.id %}">{{ eng }}</a>
+                                    {% include "dojo/snippets/tags.html" with tags=eng.tags.all %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        {% if tagged_tests %}
+                            {% for test in tagged_tests %}
+                                <tr>
+                                    <td>{% trans "Test" %}</td>
+                                    <td>
+                                        <a class="search-finding" href="{% url 'view_test' test.id %}">{{ test }}</a>
+                                        {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        {% endif %}
                         {% for endpoint in tagged_endpoints %}
                             <tr>
                                 <td>{% trans "Endpoint" %}</td>
@@ -425,12 +422,12 @@
                                 </td>
                             </tr>
                         {% endfor %}
-                        {% for eng in tagged_engagements %}
+                        {% for finding_template in tagged_finding_templates %}
                             <tr>
-                                <td>{% trans "Engagement" %}</td>
+                                <td>{% trans "Finding Template" %}</td>
                                 <td>
-                                    <a class="search-finding" href="{% url 'view_engagement' eng.id %}">{{ eng }}</a>
-                                    {% include "dojo/snippets/tags.html" with tags=eng.tags.all %}
+                                    <a class="search-finding" href="{% url 'edit_template' finding_template.id %}">{{ finding_template.title }}</a>
+                                    {% include "dojo/snippets/tags.html" with tags=finding_template.tags.all %}
                                 </td>
                             </tr>
                         {% endfor %}

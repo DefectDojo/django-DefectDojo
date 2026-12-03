@@ -2538,6 +2538,10 @@ msgstr "Belirli bir konumun dize gösterimi. Bu alan otomatik olarak yönetilir"
 msgid "Tags"
 msgstr "Etiketler"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Etiketli"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Bir Konumu ayırt etmek için kullanılabilecek bir etiket"

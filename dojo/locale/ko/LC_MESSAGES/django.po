@@ -2401,6 +2401,10 @@ msgstr "지정된 location의 문자열 표현입니다. 이 필드는 자동으
 msgid "Tags"
 msgstr "태그"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "태그됨"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Location을 구별하는 데 사용할 수 있는 태그"

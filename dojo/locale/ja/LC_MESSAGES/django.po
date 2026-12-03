@@ -2391,6 +2391,10 @@ msgstr "指定したLocationの文字列表現。このフィールドは自動�
 msgid "Tags"
 msgstr "タグ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "タグ付き"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Locationを区別するために使用できるタグ"
