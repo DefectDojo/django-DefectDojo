@@ -43,9 +43,10 @@ helps:
 python3 scripts/docs_check_page_urls.py --base origin/dev
 ```
 
-It fails on a moved page whose old URL has no alias, an alias that is another page's URL, or a new
-link to an old URL, and warns on a missing `description:` or an `Index` title. `--all` checks every
-page. It sees only this repo's aliases, so a link to a URL only dojo-pro-docs aliases (a Pro page's
+It fails on a moved page (translations included: `Name.de.md` serves `/de/...`) whose old URL has
+no alias, an alias that is another page's URL, an alias two pages list, or a new link to an old URL
+(markdown, reference-style or HTML `href`). It warns on a missing `description:` or an `Index` title
+on an English page the branch adds or whose front matter it changes. `--all` checks every page. It sees only this repo's aliases, so a link to a URL only dojo-pro-docs aliases (a Pro page's
 old URL) passes here; the full-site audit in dojo-pro-docs catches those. In 2026-12, 125 parser
 pages linked the hashcode explanation through `/en/working_with_findings/...`, and 394 pages had no
 description.

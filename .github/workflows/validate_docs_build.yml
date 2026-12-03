@@ -10,6 +10,10 @@ on:
       - 'README.md'
       - 'readme-docs/**'
       - '.github/pull_request_template.md'
+      # Where the app links the docs: a change there runs the /en/ link refusal
+      # and the in-app link check on the pull request, not only in the merge queue.
+      - 'dojo/templates/**'
+      - 'dojo/settings/**'
   # Build the docs on the merge queue's speculative merge commit too, so a docs
   # PR shows this check in the queue and a docs break is caught before landing.
   # merge_group does not support paths filters, so this runs on every merge
