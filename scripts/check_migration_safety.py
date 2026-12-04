@@ -24,10 +24,13 @@ A column that a released migration already removed from the model, leaving it in
 be dropped, because no running code reads it any more. That is what lets a change split over two
 releases pass on its second half, and what fails it while both halves sit in one release.
 
-To acknowledge a breaking operation, when breaking it is the decision, put a comment anywhere in
-the migration that names the rule and gives a reason::
+To acknowledge a breaking operation, when breaking it is the decision, put a comment on the line
+above it that names the rule and gives a reason::
 
     # migration-safety: ok not-null-add (only the nightly task inserts here, and it retries)
+    migrations.AddField(model_name="widget", name="size", field=models.IntegerField(default=0)),
+
+It covers that operation and no other: a second one the same rule reports needs a comment of its own.
 
 Standalone, like check_migration_leaves.py: ``ast`` and ``git`` only, no Django and no database.
 The file is the same in the open source and the Pro repository, and finds whichever migrations
@@ -39,6 +42,9 @@ Usage::
     python3 scripts/check_migration_safety.py --base HEAD^1    # CI, on a pull request's merge commit
     python3 scripts/check_migration_safety.py --advisory       # warn only: exit 0 whatever is found
     python3 scripts/check_migration_safety.py 0373_drop_x      # these migrations, whatever git says
+
+    # A pin move: migrations another checkout holds, reported on the line of this repository's pin.
+    python3 scripts/check_migration_safety.py --dir dev/open_source/dojo/db_migrations --annotate-on .github/oss-pin
 """
 
 from __future__ import annotations
@@ -142,8 +148,8 @@ RULES = {
         BREAKING,
         scales=False,
         advice=(
-            "Write it as `# migration-safety: ok <rule>[, <rule>] (<reason>)`, with a rule this check reports "
-            "and a reason."
+            "Write it as `# migration-safety: ok <rule>[, <rule>] (<reason>)` on the line above the operation "
+            "it is about, with a rule this check reports and a reason."
         ),
     ),
     "type-change": Rule(
@@ -211,7 +217,18 @@ RULES = {
             "reaches new installs only, and the two then differ. Put the change in a new migration."
         ),
     ),
+    "unused-acknowledgement": Rule(
+        CAUTION,
+        scales=False,
+        advice=(
+            "An acknowledgement covers one operation: the one that starts on the next line of code, when it "
+            "reports that rule. This one covers nothing. Put it on a line of its own directly above the "
+            "operation, or delete it."
+        ),
+    ),
 }
+# The rules about the comments themselves: there is nothing in them to acknowledge.
+NOT_ACKNOWLEDGEABLE = frozenset({"bad-acknowledgement", "unused-acknowledgement"})
 
 # Positional parameters, in order, of the operations this check reads arguments from.
 OPERATION_ARGS = {
@@ -302,8 +319,14 @@ ACKNOWLEDGEMENT_BODY = re.compile(r"ok\s+([a-z-]+(?:\s*,\s*[a-z-]+)*)\s*\((.*\S.
 
 IDENTIFIER = r'(?:"?\w+"?\.)?"?(\w+)"?'
 SQL_COMMENT = re.compile(r"--[^\n]*|/\*.*?\*/", re.DOTALL)
-# A function body: its statements run when the function is called, not when the migration is.
-DOLLAR_QUOTED = re.compile(r"\$(\w*)\$.*?\$\1\$", re.DOTALL)
+DOLLAR_QUOTED = re.compile(r"\$(\w*)\$(.*?)\$\1\$", re.DOTALL)
+# What sits in front of a DO block's body, back to the start of its statement.
+DO_BLOCK = re.compile(r"(?:^|;)\s*DO\s+(?:LANGUAGE\s+\w+\s+)?$", re.IGNORECASE)
+# Where a statement this check reads starts, past the BEGIN, IF ... THEN or LOOP a DO block puts in front.
+SQL_COMMAND = re.compile(
+    r"\b(?:ALTER\s+TABLE|DROP\s+TABLE|CREATE\s+(?:UNIQUE\s+)?INDEX|UPDATE|DELETE|INSERT|TRUNCATE|MERGE)\b",
+    re.IGNORECASE,
+)
 NOT_A_COLUMN = frozenset({"CONSTRAINT", "PRIMARY", "UNIQUE", "CHECK", "FOREIGN", "EXCLUDE"})
 
 
@@ -397,6 +420,13 @@ class State:
         if retired is not None:
             return _retirement(retired)
         return True, "no model field maps to it, so it is assumed to be in use"
+
+    def inserts_name(self, table: str, column: str) -> bool:
+        """Whether running code names the column when it inserts: a field it was built with maps to it."""
+        model = self.by_table(table)
+        return model is not None and any(
+            candidate.released and candidate.column(name) == column for name, candidate in model.fields.items()
+        )
 
     def table_in_use(self, table: str) -> tuple[bool, str]:
         """Whether running code queries the table, and how that is known."""
@@ -717,6 +747,40 @@ def judge_alter(before: Field | None, after: Field, name: str, line: int, subjec
     return findings
 
 
+def sql_statements(sql: str) -> list[str]:
+    """
+    The statements that run when the migration does, each on one line.
+
+    A dollar-quoted body is a ``DO`` block, a function body or a string. Only the ``DO`` block runs
+    with the migration, so its statements are kept, each from its SQL command on. The other two are
+    dropped: a function's statements run when it is called.
+    """
+    text = SQL_COMMENT.sub(" ", sql)
+
+    def body(quoted: re.Match[str]) -> str:
+        if not DO_BLOCK.search(text, 0, quoted.start()):
+            return " "
+        commands = (SQL_COMMAND.search(part) for part in quoted.group(2).split(";"))
+        return ";" + ";".join(found.string[found.start() :] for found in commands if found) + ";"
+
+    return [" ".join(raw.split()) for raw in DOLLAR_QUOTED.sub(body, text).split(";")]
+
+
+def split_actions(text: str) -> list[str]:
+    """ALTER TABLE's actions: split on the commas outside parentheses, so ``numeric(10,2)`` stays whole."""
+    actions, depth, start = [], 0, 0
+    for index, character in enumerate(text):
+        if character == "(":
+            depth += 1
+        elif character == ")":
+            depth -= 1
+        elif character == "," and depth <= 0:
+            actions.append(text[start:index])
+            start = index + 1
+    actions.append(text[start:])
+    return [action.strip() for action in actions]
+
+
 def judge_sql(node: ast.expr | None, line: int, state: State, migration: Migration) -> list[Finding]:
     """Hand-written SQL, by pattern: what it drops, renames, retypes, indexes and rewrites."""
     if node is None or ast.unparse(node).endswith("RunSQL.noop"):
@@ -734,15 +798,14 @@ def judge_sql(node: ast.expr | None, line: int, state: State, migration: Migrati
         else:
             safe.append(f"{what} ({why})")
 
-    for raw in DOLLAR_QUOTED.sub(" ", SQL_COMMENT.sub(" ", sql)).split(";"):
-        statement = " ".join(raw.split())
+    # (table, column) -> NOT NULL, for the columns this SQL adds itself.
+    added: dict[tuple[str, str], bool] = {}
+
+    for statement in sql_statements(sql):
         upper = statement.upper()
         alter = re.match(rf"ALTER TABLE (?:IF EXISTS )?(?:ONLY )?{IDENTIFIER} ?(.*)", statement, re.IGNORECASE)
         if alter:
             table, rest = alter.group(1).lower(), alter.group(2)
-            for column in re.findall(rf"\bDROP COLUMN (?:IF EXISTS )?{IDENTIFIER}", rest, re.IGNORECASE):
-                in_use = state.column_in_use(table, column.lower())
-                judged("column-drop", f"drops {table}.{column.lower()}", in_use, table)
             if re.match(r"RENAME TO\b", rest, re.IGNORECASE):
                 judged("table-rename", f"renames {table}", state.table_in_use(table), table)
             elif not re.match(r"RENAME CONSTRAINT\b", rest, re.IGNORECASE):
@@ -750,19 +813,37 @@ def judge_sql(node: ast.expr | None, line: int, state: State, migration: Migrati
                 if renamed:
                     column = renamed.group(1).lower()
                     judged("column-rename", f"renames {table}.{column}", state.column_in_use(table, column), table)
-            findings.extend(
-                Finding("type-change", line, f"RunSQL retypes {table}.{column.lower()}", table=table)
-                for column in re.findall(rf"\bALTER (?:COLUMN )?{IDENTIFIER} (?:SET DATA )?TYPE\b", rest, re.IGNORECASE)
-            )
-            for column in re.findall(rf"\bALTER (?:COLUMN )?{IDENTIFIER} SET NOT NULL\b", rest, re.IGNORECASE):
-                what = f"sets {table}.{column.lower()} NOT NULL"
-                judged("set-not-null", what, state.column_in_use(table, column.lower()), table)
-            if re.search(r"\bADD CONSTRAINT\b", rest, re.IGNORECASE) and "NOT VALID" not in upper:
-                findings.append(Finding("constraint-add", line, f"RunSQL adds a constraint to {table}", table=table))
-            for added in re.finditer(rf"\bADD (?:COLUMN )?(?:IF NOT EXISTS )?{IDENTIFIER}([^,]*)", rest, re.IGNORECASE):
-                column, definition = added.group(1), added.group(2).upper()
-                if column.upper() not in NOT_A_COLUMN and "NOT NULL" in definition and "DEFAULT" not in definition:
-                    judged("not-null-add", f"adds {table}.{column.lower()}", state.table_in_use(table), table)
+            for action in split_actions(rest):
+                # PostgreSQL does not require the word COLUMN, in a drop or in an add.
+                dropped = re.match(rf"DROP (?:COLUMN )?(?:IF EXISTS )?{IDENTIFIER}", action, re.IGNORECASE)
+                if dropped and not re.match(r"DROP CONSTRAINT\b", action, re.IGNORECASE):
+                    column = dropped.group(1).lower()
+                    judged("column-drop", f"drops {table}.{column}", state.column_in_use(table, column), table)
+                if re.match(r"ADD CONSTRAINT\b", action, re.IGNORECASE) and "NOT VALID" not in action.upper():
+                    what = f"RunSQL adds a constraint to {table}"
+                    findings.append(Finding("constraint-add", line, what, table=table))
+                new = re.match(rf"ADD (?:COLUMN )?(?:IF NOT EXISTS )?{IDENTIFIER}(.*)", action, re.IGNORECASE)
+                if new and new.group(1).upper() not in NOT_A_COLUMN:
+                    column, definition = new.group(1).lower(), new.group(2).upper()
+                    added[table, column] = "NOT NULL" in definition
+                    if "NOT NULL" in definition and "DEFAULT" not in definition:
+                        judged("not-null-add", f"adds {table}.{column}", state.table_in_use(table), table)
+                altered = re.match(rf"ALTER (?:COLUMN )?{IDENTIFIER} (.*)", action, re.IGNORECASE)
+                if altered is None:
+                    continue
+                column, change = altered.group(1).lower(), altered.group(2).upper()
+                if re.match(r"(?:SET DATA )?TYPE\b", change):
+                    findings.append(Finding("type-change", line, f"RunSQL retypes {table}.{column}", table=table))
+                elif change.startswith("SET NOT NULL"):
+                    added[table, column] = True
+                    what = f"sets {table}.{column} NOT NULL"
+                    judged("set-not-null", what, state.column_in_use(table, column), table)
+                elif change.startswith("DROP DEFAULT") and added.get((table, column), True):
+                    # What Django does after an AddField, written by hand: the column keeps NOT NULL and
+                    # loses the value that satisfied it. Only code that names the column can still insert.
+                    if not state.inserts_name(table, column):
+                        what = f"drops the DEFAULT of {table}.{column}"
+                        judged("not-null-add", what, state.table_in_use(table), table)
             continue
         dropped = re.match(r"DROP TABLE (?:IF EXISTS )?(.+?)(?: CASCADE| RESTRICT)?$", statement, re.IGNORECASE)
         if dropped:
@@ -955,33 +1036,68 @@ def analyze(
     return {name: sorted(set(found), key=lambda f: (f.line, f.rule, f.subject)) for name, found in results.items()}
 
 
-def acknowledgements(source: str) -> tuple[dict[str, str], list[Finding]]:
-    """The rules a migration's comments acknowledge, each with its reason, and the comments that do not parse."""
-    acknowledged: dict[str, str] = {}
-    malformed: list[Finding] = []
+def acknowledgements(
+    source: str,
+    findings: Iterable[Finding],
+) -> tuple[dict[tuple[int, str], str], list[Finding]]:
+    """
+    What a migration's comments acknowledge, as ``(line, rule) -> reason``, and the comments that acknowledge nothing.
+
+    A comment covers the operation that starts on the next line of code, and only the rules it names.
+    Anywhere-in-the-file would let a comment written for one column cover the next one a later commit
+    adds to the same migration.
+    """
+    reported = {(finding.line, finding.rule) for finding in findings}
+    acknowledged: dict[tuple[int, str], str] = {}
+    problems: list[Finding] = []
+    # (the comment's line, its text, its rules, its reason), until the code they sit above is reached.
+    waiting: list[tuple[int, str, list[str], str]] = []
+
+    def settle(line: int | None) -> None:
+        for comment_line, comment, rules, reason in waiting:
+            covered = [rule for rule in rules if (line, rule) in reported]
+            acknowledged.update({(line, rule): reason for rule in covered})
+            if not covered:
+                why = f"no operation on the next line of code reports {', '.join(rules)}"
+                problems.append(Finding("unused-acknowledgement", comment_line, comment, why))
+        waiting.clear()
+
     for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type in {tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT}:
+            continue
         marker = ACKNOWLEDGEMENT.match(token.string) if token.type == tokenize.COMMENT else None
         if marker is None:
+            if token.type != tokenize.COMMENT:
+                settle(None if token.type == tokenize.ENDMARKER else token.start[0])
             continue
+        comment = token.string.strip()
         body = ACKNOWLEDGEMENT_BODY.match(marker.group(1))
         rules = [rule.strip() for rule in body.group(1).split(",")] if body else []
-        unknown = [rule for rule in rules if rule not in RULES or rule == "bad-acknowledgement"]
+        unknown = [rule for rule in rules if rule not in RULES or rule in NOT_ACKNOWLEDGEABLE]
         if body is None or unknown:
             why = f"unknown rule: {', '.join(unknown)}" if unknown else "it has no rule or no reason"
-            malformed.append(Finding("bad-acknowledgement", token.start[0], token.string.strip(), why))
-            continue
-        acknowledged.update(dict.fromkeys(rules, body.group(2).strip()))
-    return acknowledged, malformed
+            problems.append(Finding("bad-acknowledgement", token.start[0], comment, why))
+        elif not token.line.lstrip().startswith("#"):
+            # After code on the same line: the next line of code is the operation after the one it means.
+            why = "it follows code on its line, so it is not above an operation"
+            problems.append(Finding("unused-acknowledgement", token.start[0], comment, why))
+        else:
+            waiting.append((token.start[0], comment, rules, body.group(2).strip()))
+    return acknowledged, problems
 
 
 class Report(NamedTuple):
     migration: Migration
     findings: list[Finding]
-    acknowledged: dict[str, str]
+    # (the operation's line, the rule) -> the reason its comment gives.
+    acknowledged: dict[tuple[int, str], str]
+
+    def reason(self, finding: Finding) -> str | None:
+        return self.acknowledged.get((finding.line, finding.rule))
 
     def level(self, finding: Finding) -> str:
         level = RULES[finding.rule].level
-        return "acknowledged" if level == BREAKING and finding.rule in self.acknowledged else level
+        return "acknowledged" if level == BREAKING and self.reason(finding) is not None else level
 
     @property
     def verdict(self) -> str:
@@ -1006,8 +1122,8 @@ def check(directory: Path, targets: Iterable[str], released: Iterable[str]) -> l
     migrations = load_migrations(directory)
     reports = []
     for name, findings in analyze(migrations, targets, released, directory.parent.name).items():
-        acknowledged, malformed = acknowledgements(migrations[name].source)
-        reports.append(Report(migrations[name], sorted(findings + malformed, key=lambda f: f.line), acknowledged))
+        acknowledged, problems = acknowledgements(migrations[name].source, findings)
+        reports.append(Report(migrations[name], sorted(findings + problems, key=lambda f: f.line), acknowledged))
     return reports
 
 
@@ -1056,7 +1172,7 @@ def render_text(reports: Sequence[Report], released_ref: str, label: str) -> str
             detail = f" ({finding.detail})" if finding.detail else ""
             lines.append(f"  line {finding.line}: {report.level(finding)}: {finding.rule}: {finding.subject}{detail}")
             if report.level(finding) == "acknowledged":
-                lines.append(f"      acknowledged: {report.acknowledged[finding.rule]}")
+                lines.append(f"      acknowledged: {report.reason(finding)}")
             elif finding.rule not in advised:
                 advised.add(finding.rule)
                 lines.append(f"      {RULES[finding.rule].advice}")
@@ -1064,9 +1180,28 @@ def render_text(reports: Sequence[Report], released_ref: str, label: str) -> str
     return "\n".join(lines)
 
 
-def render_annotations(reports: Sequence[Report], repo: Path, *, advisory: bool = False) -> list[str]:
+def first_line(path: Path) -> int:
+    """The first line of a file that is neither blank nor a comment: in a pin file, the pin."""
+    if path.is_file():
+        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
+            if line.strip() and not line.lstrip().startswith("#"):
+                return number
+    return 1
+
+
+def render_annotations(
+    reports: Sequence[Report],
+    repo: Path,
+    *,
+    advisory: bool = False,
+    label: str = "",
+    annotate_on: Path | None = None,
+) -> list[str]:
     """
     One GitHub annotation per finding, on the migration's own line in the diff.
+
+    ``annotate_on`` is for migrations another repository holds: the pull request's diff has no such
+    file, so each finding goes on the line of the file that brought them in, and names its migration.
 
     An advisory run fails nothing, so it calls nothing an error: GitHub shows an error annotation
     as a failed check on that line. Each level moves down one instead.
@@ -1078,18 +1213,19 @@ def render_annotations(reports: Sequence[Report], repo: Path, *, advisory: bool 
     )
     annotations = []
     for report in reports:
-        path = _escape(report.migration.path.relative_to(repo).as_posix(), attribute=True)
+        own = annotate_on is None
+        path = report.migration.path.relative_to(repo) if own else annotate_on
         for finding in report.findings:
             level = report.level(finding)
             detail = f" ({finding.detail})" if finding.detail else ""
             advice = (
-                f"Acknowledged: {report.acknowledged[finding.rule]}"
-                if level == "acknowledged"
-                else RULES[finding.rule].advice
+                f"Acknowledged: {report.reason(finding)}" if level == "acknowledged" else RULES[finding.rule].advice
             )
+            where = f"file={_escape(path.as_posix(), attribute=True)},line={finding.line if own else first_line(path)}"
+            source = "" if own else f"{label}.{report.migration.name}, line {finding.line}: "
             title = _escape(f"Migration safety: {finding.rule}", attribute=True)
-            message = _escape(f"{finding.subject}{detail}. {advice}")
-            annotations.append(f"::{commands[level]} file={path},line={finding.line},title={title}::{message}")
+            message = _escape(f"{source}{finding.subject}{detail}. {advice}")
+            annotations.append(f"::{commands[level]} {where},title={title}::{message}")
     return annotations
 
 
@@ -1116,7 +1252,7 @@ def render_summary(reports: Sequence[Report], released_ref: str, label: str) -> 
             detail = f" ({finding.detail})" if finding.detail else ""
             lines.append(f"- **{level}** `{finding.rule}`, line {finding.line}: {finding.subject}{detail}")
             if level == "acknowledged":
-                lines.append(f"  - Acknowledged: {report.acknowledged[finding.rule]}")
+                lines.append(f"  - Acknowledged: {report.reason(finding)}")
             elif finding.rule not in advised:
                 advised.add(finding.rule)
                 lines.append(f"  - {RULES[finding.rule].advice}")
@@ -1153,6 +1289,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="warn, but exit 0 whatever is found (a check that could not run still exits 2)",
     )
+    parser.add_argument(
+        "--annotate-on",
+        type=Path,
+        metavar="FILE",
+        help=(
+            "on GitHub, put the annotations on this file's first line that is not a comment, not on the "
+            "migrations: for migrations another repository holds, the file whose change brought them in"
+        ),
+    )
     options = parser.parse_args(argv)
 
     directory = options.dir or next((path for path in MIGRATION_DIR_CANDIDATES if path.is_dir()), None)
@@ -1188,7 +1333,14 @@ def main(argv: Sequence[str] | None = None) -> int:
 
     _say(render_text(reports, options.released, label))
     if os.environ.get("GITHUB_ACTIONS") == "true":
-        _say("\n".join(render_annotations(reports, repo, advisory=options.advisory)))
+        annotations = render_annotations(
+            reports,
+            repo,
+            advisory=options.advisory,
+            label=label,
+            annotate_on=options.annotate_on,
+        )
+        _say("\n".join(annotations))
     _append("GITHUB_STEP_SUMMARY", render_summary(reports, options.released, label))
     failing = [report for report in reports if report.verdict == "not additive"]
     cautious = any(report.findings for report in reports)
@@ -1202,8 +1354,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         _say("Advisory run: not additive, reported only.")
     elif failing:
         _say(
-            "Not additive. Rework the migration as described above, or acknowledge the decision in the file: "
-            "# migration-safety: ok <rule> (<reason>)",
+            "Not additive. Rework the migration as described above, or acknowledge the decision on the line "
+            "above the operation: # migration-safety: ok <rule> (<reason>)",
         )
         return 1
     return 0

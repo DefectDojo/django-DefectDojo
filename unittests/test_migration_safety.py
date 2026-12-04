@@ -375,6 +375,55 @@ class OtherOperationsTest(SafetyCase):
         self.build(change={"0002_change": f'migrations.RunSQL("{function}"),'})
         self.assertEqual(self.rules(), ["raw-sql"])
 
+    def sql_rules(self, sql: str) -> list[str]:
+        self.build(change={"0002_change": f'migrations.RunSQL("{sql}"),'})
+        return self.rules()
+
+    def test_a_do_block_runs_with_the_migration_so_its_statements_are_read(self) -> None:
+        """Unlike a function body: read as one, a drop wrapped in DO came out additive."""
+        block = f"DO $$ BEGIN ALTER TABLE {APP}_widget DROP COLUMN note; END $$;"
+        self.assertEqual(self.sql_rules(block), ["column-drop", "raw-sql"])
+
+    def test_a_statement_behind_a_condition_in_a_do_block_is_read_too(self) -> None:
+        block = f"DO LANGUAGE plpgsql $do$ BEGIN IF to_regclass('x') IS NULL THEN DROP TABLE {APP}_widget; END IF; END $do$;"
+        self.assertEqual(self.sql_rules(block), ["raw-sql", "table-drop"])
+
+    def test_a_column_dropped_without_the_word_column_is_still_a_drop(self) -> None:
+        """PostgreSQL takes ``DROP note`` as it takes ``DROP COLUMN note``."""
+        self.assertEqual(self.sql_rules(f"ALTER TABLE {APP}_widget DROP note"), ["column-drop", "raw-sql"])
+
+    def test_dropping_something_that_is_not_a_column_is_not_a_column_drop(self) -> None:
+        sql = f"ALTER TABLE {APP}_widget DROP CONSTRAINT widget_name_key, ALTER COLUMN note DROP NOT NULL"
+        self.assertEqual(self.sql_rules(sql), ["raw-sql"])
+
+    def test_not_null_is_seen_past_a_comma_inside_the_column_type(self) -> None:
+        """Cut at the first comma, ``numeric(10,2) NOT NULL`` lost its NOT NULL."""
+        sql = f"ALTER TABLE {APP}_widget ADD COLUMN price numeric(10,2) NOT NULL"
+        self.assertEqual(self.sql_rules(sql), ["not-null-add", "raw-sql"])
+
+    def test_each_action_of_one_alter_table_is_judged(self) -> None:
+        sql = f"ALTER TABLE {APP}_widget ADD COLUMN price numeric(10,2) NOT NULL DEFAULT 0, DROP note"
+        self.assertEqual(self.sql_rules(sql), ["column-drop", "raw-sql"])
+
+    def test_adding_a_column_with_a_default_and_dropping_the_default_is_a_not_null_add(self) -> None:
+        """What Django does for an AddField, written by hand: old code's INSERTs then get no value for it."""
+        sql = (
+            f"ALTER TABLE {APP}_widget ADD COLUMN size integer NOT NULL DEFAULT 0; "
+            f"ALTER TABLE {APP}_widget ALTER COLUMN size DROP DEFAULT"
+        )
+        self.assertEqual(self.sql_rules(sql), ["not-null-add", "raw-sql"])
+
+    def test_dropping_the_default_of_a_nullable_column_the_sql_added_is_additive(self) -> None:
+        sql = (
+            f"ALTER TABLE {APP}_widget ADD COLUMN size integer DEFAULT 0; "
+            f"ALTER TABLE {APP}_widget ALTER COLUMN size DROP DEFAULT"
+        )
+        self.assertEqual(self.sql_rules(sql), ["raw-sql"])
+
+    def test_dropping_the_default_of_a_column_running_code_names_is_additive(self) -> None:
+        """Django names every field it knows in an INSERT, so the release never relied on that default."""
+        self.assertEqual(self.sql_rules(f"ALTER TABLE {APP}_widget ALTER COLUMN name DROP DEFAULT"), ["raw-sql"])
+
     def test_a_squash_beside_the_migrations_it_replaces_is_not_judged(self) -> None:
         """A database that ran the originals never runs the squash, whatever its operations look like."""
         self.build(
@@ -441,7 +490,41 @@ class AcknowledgementTest(SafetyCase):
         self.build(change={"0002_change": f"# migration-safety: ok not-null-add ({reason})\n{NOT_NULL_SIZE}"})
         report = self.reports()["0002_change"]
         self.assertEqual(report.verdict, "not additive, acknowledged")
-        self.assertEqual(report.acknowledged, {"not-null-add": reason})
+        self.assertEqual(report.acknowledged, {(9, "not-null-add"): reason})
+
+    def test_an_acknowledgement_covers_the_operation_under_it_and_no_other(self) -> None:
+        """A branch is folded into one migration, so a later commit adds its column to the file that has the comment."""
+        owner = 'migrations.AddField(model_name="widget", name="owner_code", field=models.CharField(max_length=20)),'
+        self.build(
+            change={
+                "0002_change": f"# migration-safety: ok not-null-add (the importer is stopped)\n{NOT_NULL_SIZE}\n{owner}",
+            },
+        )
+        report = self.reports()["0002_change"]
+        self.assertEqual(
+            [(finding.subject, report.level(finding)) for finding in report.findings],
+            [("AddField widget.size", "acknowledged"), ("AddField widget.owner_code", cms.BREAKING)],
+        )
+        self.assertEqual(report.verdict, "not additive")
+
+    def test_an_acknowledgement_that_is_not_above_its_operation_covers_nothing_and_says_so(self) -> None:
+        nullable = 'migrations.AddField(model_name="widget", name="colour", field=models.TextField(null=True)),'
+        self.build(
+            change={
+                "0002_change": f"# migration-safety: ok not-null-add (somewhere above)\n{nullable}\n{NOT_NULL_SIZE}",
+            },
+        )
+        report = self.reports()["0002_change"]
+        self.assertEqual(self.rules(), ["unused-acknowledgement", "not-null-add"])
+        self.assertEqual(report.verdict, "not additive")
+
+    def test_an_acknowledgement_after_the_operation_on_its_line_does_not_cover_the_next_one(self) -> None:
+        """The next line of code after a trailing comment is the following operation, which it was not written for."""
+        owner = 'migrations.AddField(model_name="widget", name="owner_code", field=models.CharField(max_length=20)),'
+        self.build(change={"0002_change": f"{NOT_NULL_SIZE}  # migration-safety: ok not-null-add (trailing)\n{owner}"})
+        report = self.reports()["0002_change"]
+        self.assertEqual(report.acknowledged, {})
+        self.assertEqual(self.rules(), ["not-null-add", "unused-acknowledgement", "not-null-add"])
 
     def test_acknowledging_one_rule_does_not_cover_another(self) -> None:
         self.build(change={"0002_change": f"# migration-safety: ok column-drop (not what this does)\n{NOT_NULL_SIZE}"})
@@ -456,6 +539,12 @@ class AcknowledgementTest(SafetyCase):
         """A typo in the rule would otherwise read as an acknowledgement that covers nothing."""
         self.build(change={"0002_change": f"# migration-safety: ok not-nul-add (a typo)\n{NOT_NULL_SIZE}"})
         self.assertIn("bad-acknowledgement", self.rules())
+
+    def test_one_acknowledgement_covers_every_column_its_statement_drops(self) -> None:
+        """One RunSQL is one operation: its findings share a line, and the comment above it is about all of them."""
+        drop = f'migrations.RunSQL("ALTER TABLE {APP}_widget DROP COLUMN note, DROP COLUMN name"),'
+        self.build(change={"0002_change": f"# migration-safety: ok column-drop (nothing reads either)\n{drop}"})
+        self.assertEqual(self.reports()["0002_change"].verdict, "not additive, acknowledged")
 
 
 class TablesTest(SafetyCase):
@@ -699,6 +788,20 @@ class CommandLineTest(SafetyCase):
         # The verdict a later job reads is the same one a failing run would publish.
         self.assertIn("verdict=not-additive", output.read_text(encoding="utf-8").splitlines())
 
+    def test_migrations_another_repository_holds_are_annotated_on_the_file_that_brought_them_in(self) -> None:
+        """A pin move: the pull request has no such migration file, so an annotation on its path lands nowhere."""
+        self.build(change={"0002_change": NOT_NULL_SIZE})
+        pin = self.repo / "oss-pin"
+        pin.write_text("# The commit CI builds.\n#\n0123456789abcdef\n", encoding="utf-8")
+        code, out, _ = self.cli("--advisory", "--annotate-on", str(pin), env={"GITHUB_ACTIONS": "true"})
+        self.assertEqual(code, 0)
+        self.assertIn(
+            f"::warning file={pin.as_posix()},line=3,title=Migration safety%3A not-null-add::"
+            f"{APP}.0002_change, line 8: AddField widget.size. ",
+            out,
+        )
+        self.assertNotIn(f"file={MIGRATIONS}", out)
+
     def test_an_advisory_run_still_exits_2_when_it_could_not_check(self) -> None:
         """Advisory covers what the check found. A check that did not run has found nothing, and says so."""
         self.build(change={"0002_change": NOT_NULL_SIZE})
@@ -718,6 +821,18 @@ class RealMigrationsTest(unittest.TestCase):
         """A shape the reader cannot follow must come out as a finding, never as an exception."""
         results = cms.analyze(self.migrations, self.migrations, [], APP)
         self.assertEqual(set(results), set(self.migrations))
+
+    def test_the_field_rules_are_reached_on_the_real_history(self) -> None:
+        """
+        With nothing released every table counts as new, and no AddField, AlterField, RemoveField or
+        RenameField is ever judged. Releasing the first two thirds puts the rest through those rules,
+        so a shape they cannot follow fails here and not on somebody's pull request.
+        """
+        cut = len(self.order) * 2 // 3
+        results = cms.analyze(self.migrations, self.order[cut:], self.order[:cut], APP)
+        self.assertEqual(set(results), set(self.order[cut:]))
+        reached = {finding.rule for findings in results.values() for finding in findings}
+        self.assertLessEqual({"not-null-add", "index-not-concurrent", "type-change"}, reached)
 
     def test_retiring_and_dropping_a_column_in_one_migration_is_still_a_drop(self) -> None:
         """0293 removes the field from the model and drops the column together: the release before it read it."""

@@ -11,11 +11,16 @@ name: Migration Safety
 # how to split the change across releases.
 #
 # Advisory: the job reports and stays green. Drop --advisory below to make a breaking operation
-# fail it; a migration then passes by being reworked, or by acknowledging the decision in the
-# file: `# migration-safety: ok <rule> (<reason>)`.
+# fail it; a migration then passes by being reworked, or by acknowledging the decision on the
+# line above the operation: `# migration-safety: ok <rule> (<reason>)`. A comment covers that one
+# operation.
 #
-# "The previous release" is origin/master, so the verdict can change with no push: a column drop
-# reported today is fine once the release that stopped using the column has shipped.
+# "The previous release" is origin/master, so the verdict can change with no push, in both
+# directions. A column drop reported today is fine once the release that stopped using the column
+# has shipped. And a drop of a column added since the last release is additive today and a
+# column-drop once a release has shipped that column: a pull request checked before a release and
+# merged after it carries a verdict that no longer holds. Re-run the job on one that sat open
+# across a release.
 #
 # Only pull_request, and only when a migration (or the check itself) changes. If this check is
 # ever made required, remove the paths filter first: a required check that never ran stays
