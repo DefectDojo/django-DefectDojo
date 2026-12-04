@@ -567,6 +567,13 @@ form ul#id_accepted_findings input {
 
 /* Removed: .pagination base rules — now in tailwind.css */
 
+/* tailwind.css gives the current page a teal background and white text, but inside @layer components.
+   This file is unlayered, so the global `a { color: ... }` above outranks that rule and paints the
+   current page's number in the same teal as its background. Restore the white text here. */
+.pagination > li.active > a {
+    color: #fff;
+}
+
 /* Inside a card, the count / page size row shares the card's 1.25rem inset. */
 .pagination-in-panel {
     margin: 0;

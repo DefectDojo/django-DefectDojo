@@ -25,7 +25,6 @@ from dojo.deprecations import (
     overdue_deprecations,
     register_deprecation,
 )
-from dojo.product.ui import views as product_views
 from dojo.tool_config.ui import views as tool_config_views
 from dojo.tool_type.ui import views as tool_type_views
 
@@ -106,7 +105,7 @@ class TestOverdue(SimpleTestCase):
 
 class TestOpenSourceDeclarations(SimpleTestCase):
     def test_the_pull_parser_features_go_in_3_6_0(self):
-        for key in ("tool_type", "tool_configuration", "api_scan_configuration"):
+        for key in ("tool_type", "tool_configuration"):
             with self.subTest(key=key):
                 entry = get_deprecation(key)
                 self.assertEqual("3.6.0", entry.removal_version)
@@ -167,10 +166,6 @@ class TestDeprecatedView(SimpleTestCase):
             tool_config_views.new_tool_config: "tool_configuration",
             tool_config_views.edit_tool_config: "tool_configuration",
             tool_config_views.tool_config: "tool_configuration",
-            product_views.add_api_scan_configuration: "api_scan_configuration",
-            product_views.view_api_scan_configurations: "api_scan_configuration",
-            product_views.edit_api_scan_configuration: "api_scan_configuration",
-            product_views.delete_api_scan_configuration: "api_scan_configuration",
         }
         for view, key in expected.items():
             with self.subTest(view=view.__name__):
