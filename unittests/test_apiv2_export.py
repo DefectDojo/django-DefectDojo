@@ -1552,11 +1552,24 @@ class TestExportJira(DojoAPITestCase):
                 "id", "project_key", "issue_template_dir", "component", "custom_fields", "close_transition_fields",
                 "reopen_transition_fields", "default_assignee", "jira_labels", "add_vulnerability_id_to_jira_label",
                 "push_all_issues", "enable_engagement_epic_mapping", "epic_issue_type_name", "push_notes",
-                "product_jira_sla_notification", "risk_acceptance_expiration_notification", "enabled", "jira_instance",
-                "product", "engagement",
+                "product_jira_sla_notification", "suppress_sla_notification_comments",
+                "risk_acceptance_expiration_notification", "enabled", "jira_instance", "product", "engagement",
             ],
             list(project),
         )
+
+    def test_jira_project_suppress_sla_notification_comments_crosses_both_ways(self):
+        for value in (True, False):
+            with self.subTest(value=value):
+                JIRA_Project.objects.filter(id__in=[self.product_project.id, self.engagement_project.id]).update(
+                    suppress_sla_notification_comments=value,
+                )
+                lines = self.export(jira="true")
+                self.assertIs(value, lines[0]["jira_projects"][0]["suppress_sla_notification_comments"])
+                engagement = next(
+                    line["data"] for line in lines if line["type"] == "engagement" and line["data"]["id"] == self.engagement.id
+                )
+                self.assertIs(value, engagement["jira_project"]["suppress_sla_notification_comments"])
 
     def test_jira_lines(self):
         lines = self.export(jira="true")
