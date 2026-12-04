@@ -170,7 +170,6 @@ from dojo.notes.models import (  # noqa: E402, F401 -- re-export; Notes used by 
 )
 from dojo.product.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     Product,
-    Product_API_Scan_Configuration,  # noqa: F401 -- re-export
     Product_Line,  # noqa: F401 -- re-export
 )
 from dojo.product_type.models import Product_Type  # noqa: E402, F401 -- re-export

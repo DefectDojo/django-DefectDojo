@@ -8,9 +8,8 @@
 #
 # Usage:
 #   ./new-parser-checklist.sh <parser_dir>
-# Examples:
+# Example:
 #   ./new-parser-checklist.sh acunetix
-#   ./new-parser-checklist.sh api_bugcrowd
 
 set -uo pipefail
 
@@ -26,15 +25,9 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../../.." && pwd)"
 cd "$REPO_ROOT" || { echo "ERROR: cannot cd to repo root $REPO_ROOT" >&2; exit 1; }
 
-# Docs category + name mirror test_parsers.py: an "api_" prefix maps to the api/
-# docs folder with the prefix stripped; everything else is a file parser.
-if [[ "$DIR" == api_* ]]; then
-  CATEGORY="api"
-  DOC_NAME="${DIR#api_}"
-else
-  CATEGORY="file"
-  DOC_NAME="$DIR"
-fi
+# Docs category + name mirror test_parsers.py: every parser is a file parser.
+CATEGORY="file"
+DOC_NAME="$DIR"
 
 PARSER_PY="dojo/tools/${DIR}/parser.py"
 INIT_PY="dojo/tools/${DIR}/__init__.py"

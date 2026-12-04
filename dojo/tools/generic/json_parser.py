@@ -259,11 +259,16 @@ class GenericJSONParser:
                 component_name = item.get("component_name")
                 component_version = item.get("component_version")
                 file_path = item.get("file_path")
-                if not (purl or component_name or component_version or file_path) and (purl_type or namespace):
+                # A blank component counts as not set, so it names no package.
+                names_a_package = bool(purl or _stripped(component_name) or _stripped(component_version))
+                if not names_a_package and (purl_type or namespace):
                     logger.warning(
                         "Generic Findings Import: ignoring purl_type and namespace, the finding names no component",
                     )
-                if purl or component_name or component_version or file_path:
+                # Only a finding that names a package gets a dependency location. A bare
+                # file_path is a code coordinate (the code location below), not a package:
+                # building a dependency from it stored an unnamed placeholder component.
+                if names_a_package:
                     finding.unsaved_locations.append(
                         LocationData.dependency(
                             purl=purl.to_string() if purl else "",

@@ -69,7 +69,7 @@ Cada vez que se ejecuta Sync, comparará los datos de escaneo más recientes con
 * Si se detectan nuevos Hallazgos, se añadirán al Test como nuevos Hallazgos.
 * Si hay Hallazgos que no se detectan en el escaneo más reciente, se marcarán como Inactivos en el Test.
 
-Para obtener más información sobre Productos, Compromisos, Tests y Hallazgos, consulte nuestra [Descripción general de la jerarquía de productos](/asset_modelling/os_hierarchy/product_hierarchy/).
+Para obtener más información sobre Productos, Compromisos, Tests y Hallazgos, consulte nuestra [Descripción general de la jerarquía de productos](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Ejecutar Sync manualmente
 

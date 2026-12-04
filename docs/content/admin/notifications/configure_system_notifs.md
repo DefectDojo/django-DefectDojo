@@ -6,7 +6,7 @@ aliases:
   - /en/customize_dojo/notifications/configure_system_notifs
 ---
 
-<span style="background-color:rgba(242, 86, 29, 0.3)">Note: In DefectDojo Pro, notification settings live in the Pro UI as three separate pages rather than one page with a Scope drop-down: **Settings \> Notifications \> Personal Notifications**, **System Notifications** and **Notification Template**. System Notifications and the Notification Template are visible to superusers only. Notification Webhooks moved alongside them, under **Settings \> Notifications \> Notification Webhooks**.</span>
+<span style="background-color:rgba(242, 86, 29, 0.3)">Note: In DefectDojo Pro, notification settings live in the Pro UI as three separate pages rather than one page with a Scope drop-down: **Settings \> Notifications \> Personal Notifications**, **System Notifications** and **Notification Template**. Only superusers can change System Notifications and the Notification Template. A user whose Global Role carries the **Notifications** View configuration permission can open both read-only. Notification Webhooks moved alongside them, under **Settings \> Notifications \> Notification Webhooks**.</span>
 DefectDojo has two different kinds of notifications: **Personal** (sent to a single account) and **System** (which are sent to all users).
 
 In the Pro UI, System Notifications are configured from **Settings > Notifications > System Notifications**, and Personal Notifications from **Settings > Notifications > Personal Notifications**. In the Classic UI, both are configured from the same page: **⚙️Configuration \> Notifications** in the sidebar.

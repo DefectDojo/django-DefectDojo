@@ -8,7 +8,6 @@ from django.urls import reverse
 from django.utils.translation import gettext as _
 
 from dojo.decorators import deprecated_view
-from dojo.tool_config.factory import create_API
 from dojo.tool_config.models import Tool_Configuration
 from dojo.tool_config.ui.forms import ToolConfigForm
 from dojo.utils import add_breadcrumb, dojo_crypto_encrypt
@@ -22,26 +21,12 @@ def new_tool_config(request):
         tform = ToolConfigForm(request.POST)
         if tform.is_valid():
             form_copy = tform.save(commit=False)
-            try:
-                api = create_API(form_copy)
-                if api and hasattr(api, "test_connection"):
-                    result = api.test_connection()
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         f"API connection successful with message: {result}.",
-                                         extra_tags="alert-success")
-                form_copy.save()
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("Tool Configuration successfully updated."),
-                                     extra_tags="alert-success")
-                return HttpResponseRedirect(reverse("tool_config"))
-            except Exception as e:
-                logger.exception("Unable to connect to API")
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
+            form_copy.save()
+            messages.add_message(request,
+                                 messages.SUCCESS,
+                                 _("Tool Configuration successfully updated."),
+                                 extra_tags="alert-success")
+            return HttpResponseRedirect(reverse("tool_config"))
     else:
         tform = ToolConfigForm()
         if "tool_type" in request.GET:
@@ -69,26 +54,12 @@ def edit_tool_config(request, ttid):
             form_copy.password = stored["password"] if reuse and not submitted["password"] else dojo_crypto_encrypt(submitted["password"])
             form_copy.ssh = stored["ssh"] if reuse and not submitted["ssh"] else dojo_crypto_encrypt(submitted["ssh"])
             form_copy.api_key = stored["api_key"] if reuse and not submitted["api_key"] else submitted["api_key"]
-            try:
-                api = create_API(form_copy)
-                if api and hasattr(api, "test_connection"):
-                    result = api.test_connection()
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         f"API connection successful with message: {result}.",
-                                         extra_tags="alert-success")
-                form_copy.save()
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("Tool Configuration successfully updated."),
-                                     extra_tags="alert-success")
-                return HttpResponseRedirect(reverse("tool_config"))
-            except Exception as e:
-                logger.info(e)
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
+            form_copy.save()
+            messages.add_message(request,
+                                 messages.SUCCESS,
+                                 _("Tool Configuration successfully updated."),
+                                 extra_tags="alert-success")
+            return HttpResponseRedirect(reverse("tool_config"))
     else:
         tform = ToolConfigForm(instance=tool_config)
     add_breadcrumb(title="Edit Tool Configuration", top_level=False, request=request)

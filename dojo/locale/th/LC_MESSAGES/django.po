@@ -2512,6 +2512,10 @@ msgstr "การแสดงผลแบบสตริงของ location �
 msgid "Tags"
 msgstr "แท็ก"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ติดแท็กแล้ว"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "แท็กที่สามารถใช้แยกความแตกต่างของ Location"
@@ -9838,3 +9842,11 @@ msgstr "อัปเดตไฟล์สำเร็จแล้ว"
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "โปรดตรวจสอบข้อมูลแบบฟอร์มและลองอีกครั้ง"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "มีรายการที่ใช้ชื่อนี้อยู่แล้ว"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "แผนภูมิแท่งนี้แสดงจำนวนข้อบกพร่องที่จัดหมวดหมู่ตามความรุนแรงสำหรับแต่ละรายการในการจัดอันดับ แกน x แสดงรายการต่างๆ และแกน y แสดงจำนวนข้อบกพร่องสำหรับแต่ละความรุนแรง ตารางต่อไปนี้แสดงข้อมูลเดียวกันในรูปแบบข้อความ"

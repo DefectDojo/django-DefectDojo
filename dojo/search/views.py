@@ -407,6 +407,10 @@ def simple_search(request):
         "tagged_products": tagged_products,
         "tagged_endpoints": tagged_endpoints,
         "tagged_engagements": tagged_engagements,
+        # One total for the Tagged tab; each list is already evaluated (and capped at max_results) above.
+        "tagged_count": sum(len(tagged) for tagged in (
+            tagged_findings, tagged_products, tagged_engagements, tagged_tests, tagged_endpoints, tagged_finding_templates,
+        ) if tagged),
         "engagements": engagements,
         "endpoints": endpoints,
         "vulnerability_ids": vulnerability_ids,

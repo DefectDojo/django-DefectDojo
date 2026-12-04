@@ -2546,6 +2546,10 @@ msgstr ""
 msgid "Tags"
 msgstr "टैग"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "टैग किए गए"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr ""
@@ -9955,3 +9959,11 @@ msgstr "फ़ाइलें सफलतापूर्वक अपडेट 
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "कृपया फ़ॉर्म डेटा जाँचें और पुनः प्रयास करें।"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "इस नाम की एक प्रविष्टि पहले से मौजूद है।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "यह बार चार्ट रैंकिंग की प्रत्येक प्रविष्टि के लिए गंभीरता के अनुसार वर्गीकृत बगों की संख्या को दर्शाता है। x-अक्ष प्रविष्टियों को सूचीबद्ध करता है, और y-अक्ष प्रत्येक गंभीरता के लिए बगों की गणना को दर्शाता है। निम्नलिखित तालिका उसी डेटा को पाठ रूप में दर्शाती है।"
