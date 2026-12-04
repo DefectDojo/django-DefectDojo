@@ -75,7 +75,6 @@ from dojo.models import (
 from dojo.notifications.helper import async_create_notification
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tags.utils import bulk_add_tags_to_instances
-from dojo.tools import tool_issue_updater
 from dojo.tools.factory import get_parser
 from dojo.tools.parser_test import ParserTest
 from dojo.tools.utils import drop_ambiguous_repeated_unique_ids
@@ -1106,53 +1105,6 @@ class BaseImporter(ImporterOptions):
             self.test.test_type.dynamic_tool = dynamic_tool
         self.test.test_type.save()
 
-    def verify_tool_configuration_from_test(self):
-        """
-        Verify that the Tool_Configuration supplied along with the
-        test is found on the product. If not, then raise a validation
-        error that will bubble up back to the user
-
-        if f there is a case where the Tool_Configuration supplied to
-        this function does not match the one saved on the test, then
-        we will user the one supplied rather than the one on the test.
-        """
-        # Do not bother with any of the verification if a Tool_Configuration is not supplied
-        if self.api_scan_configuration is None:
-            # Return early as there is no value in validating further
-            return
-        # Validate that the test has a value
-        if self.test is not None:
-            # Make sure the Tool_Configuration is connected to the product that the test is
-            if self.api_scan_configuration.product != self.test.engagement.product:
-                msg = "API Scan Configuration has to be from same product as the Test"
-                raise ValidationError(msg)
-            # If the Tool_Configuration on the test is not the same as the one supplied, then lets
-            # use the one that is supplied
-            if self.test.api_scan_configuration != self.api_scan_configuration:
-                self.test.api_scan_configuration = self.api_scan_configuration
-                self.test.save()
-
-    def verify_tool_configuration_from_engagement(self):
-        """
-        Verify that the Tool_Configuration supplied along with the
-        engagement is found on the product. If not, then raise a validation
-        error that will bubble up back to the user
-
-        if there is a case where the Tool_Configuration supplied to
-        this function does not match the one saved on the engagement, then
-        we will user the one supplied rather than the one on the engagement.
-        """
-        # Do not bother with any of the verification if a Tool_Configuration is not supplied
-        if self.api_scan_configuration is None:
-            # Return early as there is no value in validating further
-            return
-        # Validate that the engagement has a value
-        if self.engagement is not None:
-            # Make sure the Tool_Configuration is connected to the engagement that the test is
-            if self.api_scan_configuration.product != self.engagement.product:
-                msg = "API Scan Configuration has to be from same product as the Engagement"
-                raise ValidationError(msg)
-
     def sanitize_severity(
         self,
         finding: Finding,
@@ -1637,8 +1589,6 @@ class BaseImporter(ImporterOptions):
                 # batch out of each other's history, which closing one at a time does not.
                 for finding in findings:
                     finding_helper.do_false_positive_history(finding)
-        for finding in findings:
-            tool_issue_updater.async_tool_issue_update(finding)
         if product_grading_option and system_settings.enable_product_grade:
             for product_id in {finding.test.engagement.product_id for finding in findings}:
                 finding_helper.schedule_product_grade(product_id)

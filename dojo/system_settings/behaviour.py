@@ -44,7 +44,6 @@ SETTING_FIELDS = {
     "USE_QUALYS_LEGACY_SEVERITY_PARSING": "qualys_legacy_severity_parsing",
     "QUALYS_WAS_UNIQUE_ID": "qualys_was_unique_id",
     "QUALYS_WAS_WEAKNESS_IS_VULN": "qualys_was_weakness_is_vuln",
-    "SONARQUBE_API_PARSER_HOTSPOTS": "sonarqube_api_parser_hotspots",
     "JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN": "jira_webhook_allow_finding_group_reopen",
     "ALERT_REFRESH": "alert_refresh",
     "DISABLE_ALERT_COUNTER": "disable_alert_counter",

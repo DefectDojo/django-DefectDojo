@@ -32,7 +32,6 @@ from dojo.models import (
     JIRA_Project,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Test,
@@ -265,15 +264,6 @@ def _get_authorized_engagement_presets(permission):
 
 
 register_auth_filter("product.get_authorized_engagement_presets", _get_authorized_engagement_presets)
-
-
-def _get_authorized_product_api_scan_configurations(permission):
-    return _filter_by_authorized_products(
-        Product_API_Scan_Configuration.objects.all(), "product", permission,
-    )
-
-
-register_auth_filter("product.get_authorized_product_api_scan_configurations", _get_authorized_product_api_scan_configurations)
 
 
 def _get_authorized_jira_projects(permission, user=None):

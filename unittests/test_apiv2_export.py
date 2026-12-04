@@ -78,7 +78,6 @@ from dojo.models import (
     Objects_Product,
     Objects_Review,
     Product,
-    Product_API_Scan_Configuration,
     Product_Platform,
     Report_Type,
     Risk_Acceptance,
@@ -408,7 +407,6 @@ class TestProductExportStream(DojoAPITestCase):
         cls.preset.test_type.add(*Test_Type.objects.filter(name__in=["ZAP Scan", "BURP Scan"]))
         cls.preset.network_locations.add(Network_Locations.objects.create(location="VPN"))
         Engagement_Presets.objects.create(title="Other", scope="", product_id=1)
-        Product_API_Scan_Configuration.objects.create(product_id=1, tool_configuration_id=3, service_key_1="other")
         seed_check_lists(cls)
         cls.url = reverse("export-product", args=[2])
         client = APIClient()
@@ -520,7 +518,7 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertNotIn("findings_count", header["product"])
         datetime.fromisoformat(header["generated_at"])
 
-    def test_header_carries_engagement_presets_and_api_scan_configurations(self):
+    def test_header_carries_engagement_presets(self):
         header = self.lines[0]
         (preset,) = header["engagement_presets"]
         self.assertEqual(self.preset.id, preset["id"])
@@ -529,12 +527,9 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertEqual(["VPN"], preset["network_locations"])
         self.assertNotIn("product", preset)
         self.assertFalse({"archived_at", "archive_batch"} & preset.keys())
-        self.assertEqual(
-            [{"id": 1, "tool_configuration": 3, "service_key_1": "dojo_sonar_key", "service_key_2": None, "service_key_3": None}],
-            header["api_scan_configurations"],
-        )
+        self.assertNotIn("api_scan_configurations", header)
         empty = ndjson_lines(self.client.get(reverse("export-product", args=[3])))[0]
-        self.assertEqual(([], []), (empty["engagement_presets"], empty["api_scan_configurations"]))
+        self.assertEqual([], empty["engagement_presets"])
 
     def test_the_stream_adds_no_new_line_type(self):
         self.assertEqual(

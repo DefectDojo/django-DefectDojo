@@ -113,8 +113,6 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         - Update the test progress
         """
         logger.debug(f"REIMPORT_SCAN: parameters: {locals()}")
-        # Validate the Tool_Configuration
-        self.verify_tool_configuration_from_test()
         # Fetch the parser based upon the string version of the scan type
         parser = self.get_parser()
         # Get the findings from the parser based on what methods the parser supplies

@@ -45,7 +45,6 @@ from dojo.models import (
     Network_Locations,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     SLA_Configuration,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
@@ -61,7 +60,6 @@ from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
-    requires_tool_type,
 )
 from dojo.utils import is_scan_file_too_large
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
@@ -347,11 +345,8 @@ from dojo.notes.api.serializer import (  # noqa: E402, F401 -- re-export; prefet
 
 # Product serializers live in dojo/product/api/serializer.py. ProductSerializer is
 # re-exported because ReportGenerateSerializer (below) still references it;
-# ProductMetaSerializer because dojo/asset/api/serializers.py imports it;
-# ProductAPIScanConfigurationSerializer so the prefetcher can discover it via this
-# module (enables prefetching Product_API_Scan_Configuration on the /tests/ endpoint).
+# ProductMetaSerializer because dojo/asset/api/serializers.py imports it.
 from dojo.product.api.serializer import (  # noqa: E402 -- backward compat
-    ProductAPIScanConfigurationSerializer,  # noqa: F401 -- prefetcher discovery
     ProductMetaSerializer,  # noqa: F401 -- backward compat
     ProductSerializer,
 )
@@ -495,11 +490,6 @@ class CommonImportScanSerializer(serializers.Serializer):
     commit_hash = serializers.CharField(
         required=False, help_text=_("Commit that was scanned."),
     )
-    api_scan_configuration = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        default=None,
-        queryset=Product_API_Scan_Configuration.objects.all(),
-    )
     service = serializers.CharField(
         required=False,
         help_text=_("A service is a self-contained piece of functionality within a Product. "
@@ -639,16 +629,6 @@ class CommonImportScanSerializer(serializers.Serializer):
         if file and is_scan_file_too_large(file):
             msg = f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
-        tool_type = requires_tool_type(scan_type)
-        if tool_type:
-            api_scan_configuration = data.get("api_scan_configuration")
-            if (
-                api_scan_configuration
-                and tool_type
-                != api_scan_configuration.tool_configuration.tool_type.name
-            ):
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise serializers.ValidationError(msg)
         return data
 
     def validate_scan_date(self, value: str) -> None:

@@ -8,13 +8,9 @@ mirroring the v2 ``UserHasTestPermission`` permission class exactly:
 
 - create (POST):   ``add`` permission on the target ``engagement`` referenced in the payload
                    (404 if it doesn't exist, 403 if unauthorized -- mirrors
-                   ``check_post_permission(request, Engagement, "engagement", "add")``), plus
-                   ``view`` on ``api_scan_configuration`` when present (mirrors the ``required=False``
-                   sibling check).
-- update (PATCH):  object ``edit`` permission, plus ``view`` on a *reassigned*
-                   ``api_scan_configuration`` (mirrors
-                   ``check_update_permission(request, obj, "view", "api_scan_configuration")``).
-                   ``engagement`` is not writable on update (``editable=False``, mirrors v2).
+                   ``check_post_permission(request, Engagement, "engagement", "add")``).
+- update (PATCH):  object ``edit`` permission. ``engagement`` is not writable on update
+                   (``editable=False``, mirrors v2).
 - delete (DELETE): object ``delete`` permission (staff-only for non-staff members, legacy model)
 - read:            object ``view`` via the authorized queryset (404 for unknown-or-unauthorized)
 
@@ -59,7 +55,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     Engagement,
-    Product_API_Scan_Configuration,
     Test,
     Test_Type,
 )
@@ -150,17 +145,6 @@ def _resolve_simple_fk(field: str, pk: int):
     return obj
 
 
-def _authorize_api_scan_configuration(request: HttpRequest, pk: int) -> Product_API_Scan_Configuration:
-    """Mirror check_post_permission(..., 'view'): 404 if it doesn't exist, 403 if no view perm."""
-    config = get_object_or_none(Product_API_Scan_Configuration, pk=pk)
-    if config is None:
-        msg = f"Product_API_Scan_Configuration {pk} not found"
-        raise not_found_problem(msg)
-    if not user_has_permission(request.user, config, Permissions.Product_API_Scan_Configuration_View):
-        raise PermissionDenied
-    return config
-
-
 def _destroy(instance: Test) -> None:
     """Mirror v2 ``TestsViewSet.destroy`` exactly (no Endpoint context wrapper -- §12)."""
     if get_setting("ASYNC_OBJECT_DELETE"):
@@ -174,9 +158,6 @@ def _apply_relations_and_scalars(request: HttpRequest, instance: Test, data: dic
         if field in data:
             pk = data.pop(field)
             setattr(instance, field, _resolve_simple_fk(field, pk) if pk is not None else None)
-    if "api_scan_configuration" in data:
-        pk = data.pop("api_scan_configuration")
-        instance.api_scan_configuration = _authorize_api_scan_configuration(request, pk) if pk is not None else None
     for key, value in data.items():
         setattr(instance, key, value)
 
@@ -291,7 +272,7 @@ def build_tests_router(
         # exclude_unset, so omitted optionals reset to their schema defaults (§4.11). ``engagement``
         # is not in the replace schema -- it is editable=False and never reassigned on update, so
         # PUT mirrors PATCH exactly (§12). Permission ladder identical to PATCH: authorized-view
-        # resolve (404) then object Edit (403); a supplied api_scan_configuration is view-gated.
+        # resolve (404) then object Edit (403).
         instance = _base_queryset(request, queryset_hook).filter(pk=test_id).first()
         if instance is None:
             msg = f"Test {test_id} not found"

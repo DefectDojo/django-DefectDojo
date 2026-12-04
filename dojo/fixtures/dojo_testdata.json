@@ -2347,15 +2347,6 @@
   },
   {
     "pk": 1,
-    "model": "dojo.product_api_scan_configuration",
-    "fields": {
-      "product": 2,
-      "service_key_1": "dojo_sonar_key",
-      "tool_configuration": 3
-    }
-  },
-  {
-    "pk": 1,
     "model": "dojo.tool_product_settings",
     "fields": {
       "product": 1,
@@ -3054,7 +3045,6 @@
       "build_id": "",
       "commit_hash": "",
       "branch_tag": "",
-      "api_scan_configuration": null,
       "notes": [],
       "files": [],
       "tags": [],
@@ -3214,7 +3204,6 @@
       "build_id": "",
       "commit_hash": "",
       "branch_tag": "",
-      "api_scan_configuration": null,
       "notes": [],
       "files": [],
       "tags": [],
