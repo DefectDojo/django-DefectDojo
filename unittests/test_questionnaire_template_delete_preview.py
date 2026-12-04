@@ -17,6 +17,7 @@ from unittests.dojo_test_case import DojoTestCase
 
 HIDDEN_ANSWER = "qn_tpl_preview_other_product_answer"
 OWN_ANSWER = "qn_tpl_preview_own_product_answer"
+HIDDEN_MESSAGE = "The preview is hidden because some answers to this questionnaire belong to engagements you cannot view."
 
 
 @override_settings(DELETE_PREVIEW=True)
@@ -58,12 +59,14 @@ class QuestionnaireTemplateDeletePreviewTests(DojoTestCase):
         page = self.preview(self.manager)
         self.assertNotIn(HIDDEN_ANSWER, page)
         self.assertNotIn(OWN_ANSWER, page)
+        self.assertIn(HIDDEN_MESSAGE, page)
 
     def test_preview_lists_answers_when_the_user_can_view_every_engagement(self):
         self.other_engagement.product.authorized_users.add(self.manager)
         page = self.preview(self.manager)
         self.assertIn(HIDDEN_ANSWER, page)
         self.assertIn(OWN_ANSWER, page)
+        self.assertNotIn(HIDDEN_MESSAGE, page)
 
     def test_superuser_sees_the_full_preview(self):
         page = self.preview(Dojo_User.objects.create(username="qn_tpl_preview_admin", is_superuser=True, is_active=True))
