@@ -275,11 +275,13 @@ class TagTests(DojoAPITestCase):
         finding.tags = ["tag1"]
         finding.save()
         url = reverse("finding-detail", args=(finding.id,))
-        response = self.client.patch(url, {"tags": "[" * 100000 + "]" * 100000}, format="json")
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("Invalid json list", str(response.data["tags"]))
-        persisted = [tag.name for tag in Finding.objects.get(id=finding.id).tags.all()]
-        self.assertEqual(["tag1"], persisted, msg=f"persisted={persisted}")
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                response = self.client.patch(url, {"tags": "[" * depth + "]" * depth}, format="json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["tags"]))
+                persisted = [tag.name for tag in Finding.objects.get(id=finding.id).tags.all()]
+                self.assertEqual(["tag1"], persisted, msg=f"persisted={persisted}")
 
     def test_finding_create_tags_with_slashes(self):
         tags = ["a/b/c"]

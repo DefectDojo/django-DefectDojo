@@ -53,6 +53,7 @@ from dojo.models import (
 )
 from dojo.notifications.helper import async_create_notification
 from dojo.user.queries import get_authorized_users
+from dojo.utils import parse_json_string
 
 logger = logging.getLogger(__name__)
 
@@ -120,8 +121,8 @@ class RequestResponseSerializerField(serializers.ListSerializer):
             if not data:
                 data = []
             try:
-                data = json.loads(data)
-            except (ValueError, RecursionError):
+                data = parse_json_string(data)
+            except ValueError:
                 self.fail("invalid_json")
 
         if not isinstance(data, list):

@@ -1962,11 +1962,13 @@ class FindingRequestResponseTest(DojoAPITestCase):
     # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
     def test_request_response_post_deeply_nested_string_is_invalid_json(self):
         length = BurpRawRequestResponse.objects.count()
-        payload = {"req_resp": "[" * 100000 + "]" * 100000}
-        response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("Invalid json list", str(response.data["req_resp"]))
-        self.assertEqual(BurpRawRequestResponse.objects.count(), length)
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                payload = {"req_resp": "[" * depth + "]" * depth}
+                response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["req_resp"]))
+                self.assertEqual(BurpRawRequestResponse.objects.count(), length)
 
     def test_request_response_get(self):
         response = self.client.get("/api/v2/findings/7/request_response/", format="json")
@@ -2771,10 +2773,11 @@ class JiraProjectTest(BaseClass.BaseClassTest):
     def test_json_field_deeply_nested_string_is_invalid_json(self):
         count = JIRA_Project.objects.count()
         for field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
-            with self.subTest(field=field):
-                response = self.client.post(self.url, {**self.payload, field: "[" * 100000 + "]" * 100000}, format="json")
-                self.assertEqual(400, response.status_code, response.content[:1000])
-                self.assertIn("Invalid JSON", str(response.data[field]))
+            for depth in (10001, 100000):
+                with self.subTest(field=field, depth=depth):
+                    response = self.client.post(self.url, {**self.payload, field: "[" * depth + "]" * depth}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("Invalid JSON", str(response.data[field]))
         self.assertEqual(count, JIRA_Project.objects.count())
 
     # A payload written before suppress_sla_notification_comments existed keeps working, and both SLA
