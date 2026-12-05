@@ -1,4 +1,5 @@
 import binascii
+import json
 import logging
 import os
 from contextlib import contextmanager
@@ -23,7 +24,14 @@ from dojo.models import (
     Test_Import_Finding_Action,
 )
 from dojo.notifications.signals import create_default_notifications
-from dojo.utils import dojo_crypto_encrypt, encrypt, get_db_key, prepare_for_save, prepare_for_view
+from dojo.utils import (
+    dojo_crypto_encrypt,
+    encrypt,
+    get_db_key,
+    parse_json_string,
+    prepare_for_save,
+    prepare_for_view,
+)
 
 from .dojo_test_case import DojoTestCase
 
@@ -187,3 +195,27 @@ def assertImportModelsCreated(test_case, tests=0, engagements=0, products=0, pro
                 product_type_count,
                 endpoint_count,
               )
+
+
+class TestParseJsonString(DojoTestCase):
+    def test_depth_at_limit_parses(self):
+        self.assertIsInstance(parse_json_string("[" * 10000 + "]" * 10000), list)
+
+    def test_depth_over_limit_is_decode_error(self):
+        with self.assertRaisesRegex(json.JSONDecodeError, "Nesting deeper than 10000 levels"):
+            parse_json_string("[" * 10001 + "]" * 10001)
+
+    def test_nested_objects_count(self):
+        with self.assertRaises(json.JSONDecodeError):
+            parse_json_string('{"a":' * 10001 + "1" + "}" * 10001)
+
+    def test_brackets_inside_strings_do_not_count(self):
+        self.assertEqual(["[" * 20000], parse_json_string(json.dumps(["[" * 20000])))
+
+    def test_escaped_quote_stays_inside_string(self):
+        value = 'a"' + "[" * 20000
+        self.assertEqual([value], parse_json_string(json.dumps([value])))
+
+    def test_recursion_error_becomes_decode_error(self):
+        with patch("dojo.utils.json.loads", side_effect=RecursionError), self.assertRaises(json.JSONDecodeError):
+            parse_json_string("[[]]")
