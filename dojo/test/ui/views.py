@@ -48,7 +48,6 @@ from dojo.models import (
     Finding_Group,
     Finding_Template,
     Note_Type,
-    Product_API_Scan_Configuration,
     Test,
     Test_Import,
 )
@@ -886,8 +885,6 @@ class ReImportScanResultsView(View):
             request,
             test,
             endpoints=endpoints,
-            api_scan_configuration=test.api_scan_configuration,
-            api_scan_configuration_queryset=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, test)
@@ -941,7 +938,6 @@ class ReImportScanResultsView(View):
             "branch_tag": form.cleaned_data.get("branch_tag") or None,
             "build_id": form.cleaned_data.get("build_id") or None,
             "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
             "service": form.cleaned_data.get("service") or None,
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
             "apply_tags_to_endpoints": form.cleaned_data.get("apply_tags_to_endpoints", False),

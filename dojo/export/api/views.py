@@ -31,7 +31,6 @@ from dojo.export.api.serializers import (
     CHECK_LIST_ISSUE_FIELDS,
     ExportAnnouncementSerializer,
     ExportAnsweredSurveySerializer,
-    ExportAPIScanConfigurationSerializer,
     ExportAuditEventSerializer,
     ExportBenchmarkResultSerializer,
     ExportBenchmarkTypeSerializer,
@@ -96,7 +95,6 @@ from dojo.models import (
     JIRA_Project,
     Objects_Product,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Sonarqube_Issue_Transition,
@@ -473,9 +471,6 @@ def product_lines(
         "engagement_presets": ExportEngagementPresetSerializer(
             Engagement_Presets.objects.filter(product=product).order_by("id").prefetch_related("test_type", "network_locations"),
             many=True,
-        ).data,
-        "api_scan_configurations": ExportAPIScanConfigurationSerializer(
-            Product_API_Scan_Configuration.objects.filter(product=product).order_by("id"), many=True,
         ).data,
     })
     counts = dict.fromkeys(COUNT_KEYS, 0)

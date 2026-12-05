@@ -600,14 +600,6 @@ else
         fail "$test"
     fi
 
-    test="Tool Config integration tests"
-    echo "Running: $test"
-    if python3 tests/tool_config.py ; then
-        success "$test"
-    else
-        fail "$test"
-    fi
-
     test="OpenAPI schema validation"
     echo "Running: $test"
     if java -jar /usr/local/bin/openapi-generator-cli.jar validate -i "$DD_BASE_URL/api/v2/oa3/schema/?format=json" --recommend; then

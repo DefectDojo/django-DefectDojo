@@ -3451,7 +3451,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3478,7 +3477,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3507,7 +3505,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3534,7 +3531,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3563,7 +3559,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3592,7 +3587,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3621,7 +3615,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3648,7 +3641,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3677,7 +3669,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3706,7 +3697,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3735,7 +3725,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3764,7 +3753,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3793,7 +3781,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3822,7 +3809,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3851,7 +3837,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3880,7 +3865,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3909,7 +3893,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3938,7 +3921,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77726,7 +77708,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77754,7 +77735,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77784,7 +77764,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77812,7 +77791,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77842,7 +77820,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77872,7 +77849,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77902,7 +77878,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77930,7 +77905,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77960,7 +77934,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -77990,7 +77963,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78020,7 +77992,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78050,7 +78021,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78080,7 +78050,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78110,7 +78079,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78140,7 +78108,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78170,7 +78137,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78200,7 +78166,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -78230,7 +78195,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,

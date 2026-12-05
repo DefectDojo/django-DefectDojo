@@ -93,7 +93,6 @@ from dojo.models import (
     Note_Type,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     Risk_Acceptance,
     System_Settings,
     Test,
@@ -808,7 +807,6 @@ class ImportScanResultsView(View):
             request,
             environment=environment,
             endpoints=endpoints,
-            api_scan_configuration=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, engagement_or_product)
@@ -948,7 +946,6 @@ class ImportScanResultsView(View):
             "branch_tag": form.cleaned_data.get("branch_tag") or None,
             "build_id": form.cleaned_data.get("build_id") or None,
             "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
             "service": form.cleaned_data.get("service") or None,
             "close_old_findings": form.cleaned_data.get("close_old_findings", None),
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),

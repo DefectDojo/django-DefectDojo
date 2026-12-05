@@ -42,7 +42,6 @@ from dojo.models import (
     JIRA_Issue,
     JIRA_Project,
     Objects_Product,
-    Product_API_Scan_Configuration,
     Question,
     Report_Type,
     Risk_Acceptance,
@@ -545,12 +544,6 @@ class ExportEngagementPresetSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Engagement_Presets
-        exclude = ("product", "archived_at", "archive_batch")
-
-
-class ExportAPIScanConfigurationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product_API_Scan_Configuration
         exclude = ("product", "archived_at", "archive_batch")
 
 

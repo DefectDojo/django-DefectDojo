@@ -62,7 +62,6 @@ Tests store a variety of metadata that helps to document various components of e
 - Start and end date 
 - The Environment in which the Test was run (e.g., Development, Staging, Pre-Production, Production, etc.)
 - Version / Branch / Build ID / Commit Hash
-- API scan configuration 
 - Additional files that can be used for later audits or re-imports
 - The parent Engagement, Asset, and Organization 
 - Import and reimport history

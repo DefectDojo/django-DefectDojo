@@ -185,7 +185,6 @@ class TestWrite(Schema):
     build_id: str | None = None
     commit_hash: str | None = None
     branch_tag: str | None = None
-    api_scan_configuration: int | None = None
     tags: list[str] | None = None
 
 
@@ -208,7 +207,6 @@ class TestUpdate(Schema):
     build_id: str | None = None
     commit_hash: str | None = None
     branch_tag: str | None = None
-    api_scan_configuration: int | None = None
     tags: list[str] | None = None
 
 
@@ -240,5 +238,4 @@ class TestReplace(Schema):
     build_id: str | None = None
     commit_hash: str | None = None
     branch_tag: str | None = None
-    api_scan_configuration: int | None = None
     tags: list[str] | None = None
