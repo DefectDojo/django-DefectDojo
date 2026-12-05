@@ -1959,6 +1959,14 @@ class FindingRequestResponseTest(DojoAPITestCase):
         self.assertEqual(200, response.status_code, response.content[:1000])
         self.assertEqual(BurpRawRequestResponse.objects.count(), length + 1)
 
+    # Regression: an empty req_resp string answered a 500
+    def test_request_response_post_empty_string_matches_empty_list(self):
+        url = "/api/v2/findings/7/request_response/"
+        empty_list = self.client.post(url, dumps({"req_resp": []}), content_type="application/json")
+        empty_string = self.client.post(url, dumps({"req_resp": ""}), content_type="application/json")
+        self.assertLess(empty_string.status_code, 500, empty_string.content[:1000])
+        self.assertEqual(empty_list.status_code, empty_string.status_code, empty_string.content[:1000])
+
     # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
     def test_request_response_post_deeply_nested_string_is_invalid_json(self):
         length = BurpRawRequestResponse.objects.count()
