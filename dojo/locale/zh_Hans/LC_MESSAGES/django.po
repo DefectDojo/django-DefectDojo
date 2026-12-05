@@ -9461,3 +9461,8 @@ msgstr "已存在同名条目。"
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "此条形图展示排名中每一项按严重程度分类的缺陷数量。 x 轴列出各项，y 轴表示各严重程度的缺陷计数。 下表以文本格式展示相同的数据。"
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "此简单搜索功能返回标题、URL、描述、端点、标签、参考资料、语言或技术包含搜索查询的发现项和发现项模板。名称、标签或描述包含搜索查询的%(asset_plural_label)s也会被返回（product: 将结果限定为%(asset_plural_label)s）。<br>高级搜索操作符（将结果限定为特定类型）：product:、engagement:、finding:、endpoint:、tag:、language:、technology: 或 vulnerability_id:。test-tag 和 test-tags 显示带有所提供标签的测试中的发现项，engagement-tag、engagement-tags、product-tag 和 product-tags 也类似。提交搜索查询后，将以选项卡形式显示结果。发现项选项卡可以按状态字段、测试类型等进行更精细的筛选。"
