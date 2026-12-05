@@ -93,12 +93,41 @@ from dojo.site_url import absolute_url, site_url
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 WEEKDAY_FRIDAY = 4  # date.weekday() starts with 0
+MAX_JSON_NESTING_DEPTH = 10000
 
 labels = get_labels()
 
 """
 Helper functions for DefectDojo
 """
+
+
+def parse_json_string(value):
+    if value.count("[") + value.count("{") > MAX_JSON_NESTING_DEPTH:
+        depth = 0
+        in_string = escaped = False
+        for pos, char in enumerate(value):
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+            elif char == '"':
+                in_string = True
+            elif char in "[{":
+                depth += 1
+                if depth > MAX_JSON_NESTING_DEPTH:
+                    msg = f"Nesting deeper than {MAX_JSON_NESTING_DEPTH} levels"
+                    raise json.JSONDecodeError(msg, value, pos)
+            elif char in "]}":
+                depth -= 1
+    try:
+        return json.loads(value)
+    except RecursionError as e:
+        msg = "Nesting too deep"
+        raise json.JSONDecodeError(msg, value, 0) from e
 
 
 def get_visible_scan_types():

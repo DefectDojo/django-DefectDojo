@@ -12,6 +12,7 @@ from dojo.models import (
     JIRA_Project,
 )
 from dojo.system_settings.behaviour import jira_issue_type_choices
+from dojo.utils import parse_json_string
 
 
 class JIRAIssueSerializer(serializers.ModelSerializer):
@@ -113,7 +114,7 @@ class JIRAProjectSerializer(serializers.ModelSerializer):
         for json_field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
             if json_field in data and isinstance(data[json_field], str):
                 try:
-                    data[json_field] = json.loads(data[json_field])
+                    data[json_field] = parse_json_string(data[json_field])
                 except json.JSONDecodeError as e:
                     raise serializers.ValidationError({json_field: f"Invalid JSON: {e}"}) from e
 

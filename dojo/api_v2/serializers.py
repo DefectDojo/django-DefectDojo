@@ -61,7 +61,7 @@ from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -154,7 +154,7 @@ class TagListSerializerField(serializers.ListField):
             if not data.strip():
                 return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
