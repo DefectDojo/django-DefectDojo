@@ -1,6 +1,8 @@
 ---
 title: "❓ Frequently Asked Questions"
-description: "DefectDojo FAQ"
+description: "Answers to common DefectDojo questions: choosing between Open-Source and Pro, moving your data to Pro, and where the two editions differ."
+seo:
+  title: "DefectDojo FAQ: Open-Source and Pro | DefectDojo Documentation"
 draft: "false"
 weight: 2
 chapter: true

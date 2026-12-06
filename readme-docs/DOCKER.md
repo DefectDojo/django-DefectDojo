@@ -4,9 +4,9 @@ The docker-compose.yml file in this repository is fully functional to evaluate D
 
 Although Docker Compose is one of the supported installation methods to deploy a containerized DefectDojo in a production environment, the docker-compose.yml file is not intended for production use without first customizing it to your particular situation.
 
-[Running in Production](https://docs.defectdojo.com/en/open_source/installation/running-in-production/) gives advice on which adjustments are useful for performance and operational reliability.
+[Running in Production](https://docs.defectdojo.com/get_started/open_source/running-in-production/) gives advice on which adjustments are useful for performance and operational reliability.
 
-[Configuration](https://docs.defectdojo.com/en/open_source/installation/configuration/) explains the different ways to adjust settings and environment variables.
+[Configuration](https://docs.defectdojo.com/get_started/open_source/configuration/) explains the different ways to adjust settings and environment variables.
 
 Docker images for `linux/amd64` are published to https://hub.docker.com/u/defectdojo. Expiremental builds for `linux/arm64` are available since 2.45.0.
 

@@ -63,7 +63,6 @@ Tests speichern eine Vielzahl von Metadaten, die dabei helfen, verschiedene Komp
 - Start- und Enddatum
 - Die Umgebung, in der der Test ausgeführt wurde (z. B. Development, Staging, Pre-Production, Production usw.)
 - Version / Branch / Build-ID / Commit-Hash
-- API-Scan-Konfiguration
 - Zusätzliche Dateien, die für spätere Audits oder Reimporte verwendet werden können
 - Das übergeordnete Engagement, Asset und die Organisation
 - Import- und Reimport-Historie

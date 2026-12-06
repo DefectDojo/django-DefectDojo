@@ -191,7 +191,7 @@ Einige der API-Wrapper enthalten recht viel Logik, um das Scannen und Importiere
 ## Import
 Der Import über die API erfolgt über den Endpunkt [import-scan](https://demo.defectdojo.org/api/v2/doc/).
 
-Wie in der [Produkthierarchie](/asset_modelling/os_hierarchy/product_hierarchy/) beschrieben, wird ein Test innerhalb eines Engagements erstellt, das wiederum innerhalb eines Produkts liegt, das wiederum innerhalb eines Produkttyps liegt.
+Wie in der [Produkthierarchie](/asset_modelling/os_hierarchy/os__asset_hierarchy/) beschrieben, wird ein Test innerhalb eines Engagements erstellt, das wiederum innerhalb eines Produkts liegt, das wiederum innerhalb eines Produkttyps liegt.
 
 Ein Import kann durchgeführt werden, indem die Namen dieser Entitäten in der API-Anfrage angegeben werden:
 
@@ -281,7 +281,7 @@ Ein Bericht wird mit einer `POST`-Anfrage an eine `generate_report/`-Aktion erst
 | `POST /api/v2/product_types/{id}/generate_report/` | Ein Produkttyp |
 | `POST /api/v2/endpoints/{id}/generate_report/` | Ein Endpunkt |
 
-Die Pro-Objekt-Aliase bieten dieselbe Aktion: `/api/v2/assets/{id}/generate_report/`, `/api/v2/organizations/{id}/generate_report/` und `/api/v2/location/{id}/generate_report/`.
+Die Pro-Objekt-Aliase bieten dieselbe Aktion: `/api/v2/assets/{id}/generate_report/` und `/api/v2/organizations/{id}/generate_report/`.
 
 ### Anfrageoptionen
 

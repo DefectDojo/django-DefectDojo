@@ -8,7 +8,6 @@ from dojo.models import (
     Finding,
     Finding_Group,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Test,
 )
@@ -55,11 +54,7 @@ URL_PERMISSIONS = {
     "engagement_presets": [("object", Product, "view", "pid")],
     "edit_engagement_presets": [("object", Product, "edit", "pid")],
     "add_engagement_presets": [("object", Product, "edit", "pid")],
-    "delete_engagement_presets": [("object", Product, "edit", "pid")],
-    "add_api_scan_configuration": [("object", Product, "add", "pid")],
-    "view_api_scan_configurations": [("object", Product, "view", "pid")],
-    "edit_api_scan_configuration": [("object", Product_API_Scan_Configuration, "edit", "pascid")],
-    "delete_api_scan_configuration": [("object", Product_API_Scan_Configuration, "delete", "pascid")],
+    "delete_engagement_presets": [("object", Product, "delete", "pid")],
 
     # -----------------------------------------------------------------------
     # Engagement (dojo/engagement/ui/views.py  ->  dojo/engagement/ui/urls.py)

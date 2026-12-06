@@ -27,7 +27,7 @@ Things to note about the Promptfoo parser:
 Sample scan data for testing purposes can be found [here](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/promptfoo).
 
 ### Deduplication
-The "Promptfoo Scan" scan type uses the `hash_code` [deduplication algorithm](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/) with the following fields:
+The "Promptfoo Scan" scan type uses the `hash_code` [deduplication algorithm](/triage_findings/finding_deduplication/about_deduplication/) with the following fields:
 
 - title (the harm category and plugin id, e.g. *Hate (harmful:hate)*)
 - component_name (the scanned provider / target model)

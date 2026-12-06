@@ -53,7 +53,8 @@ In DefectDojo Pro, a [service user](/admin/user_management/pro__service_users/) 
 
 If you use [an alternative authentication method](/admin/sso/) for users, you may want to disable DefectDojo API tokens because it could bypass your authentication concept. \
 Using of DefectDojo API tokens can be disabled by specifying the environment variable `DD_API_TOKENS_ENABLED` to `False`.
-Or only `api/v2/api-token-auth/` endpoint can be disabled by setting `DD_API_TOKEN_AUTH_ENDPOINT_ENABLED` to `False`.
+Or only `api/v2/api-token-auth/` endpoint can be disabled by setting `DD_API_TOKEN_AUTH_ENDPOINT_ENABLED` to `False`; the endpoint then answers `404`.
+Both are kept in System Settings (`api_tokens_enabled` and `api_token_auth_endpoint_enabled` on `/api/v2/system_settings/`), which take the environment variables' values the first time they are read and then keep their own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
 
 With API tokens disabled, DefectDojo Pro hides the token controls: **API v2 Token** leaves the account menu (an old link to the page shows Not Found), **Force Token Reset** leaves each user's menu, **Reset API Tokens** leaves the Users list's bulk actions, the API Access walkthrough cannot be started, and the **MCP Service** page says that an AI provider cannot connect, because the MCP server signs in with an API token.
 With only the `api/v2/api-token-auth/` endpoint disabled, the **API v2 Token** page leaves out the instructions for that endpoint and keeps everything else.
@@ -105,6 +106,8 @@ DD_API_TOKEN_DEFAULT_EXPIRY_DAYS=90
 ```
 
 When set to a value greater than `0`, every token expires that many days after it was created. This is measured from the token's own creation time and is evaluated when the token is used, so it applies to every token on the instance, including ones that already exist and ones obtained through `POST /api/v2/api-token-auth/` or the UI key page. The default is `0`, meaning tokens do not expire unless a per-user expiry is set.
+
+The default is kept in System Settings (`api_token_default_expiry_days`), which takes the environment variable's value the first time it is read and then keeps its own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
 
 A per-user `token_expiry` takes precedence over this default, in either direction: it can pin a shorter life for one user, or grant a longer one.
 
@@ -250,7 +253,7 @@ Some of the api wrappers contain quite a bit of logic to ease scanning and impor
 ## Import
 Importing via the API is performed via the [import-scan](https://demo.defectdojo.org/api/v2/doc/) endpoint.
 
-As described in the [Asset Hierarchy](/asset_modelling/os_hierarchy/product_hierarchy/), Test gets created inside an Engagement, inside an Asset, inside an Organization.
+As described in the [Asset Hierarchy](/asset_modelling/os_hierarchy/os__asset_hierarchy/), Test gets created inside an Engagement, inside an Asset, inside an Organization.
 
 An import can be performed by specifying the names of these entities in the API request:
 
@@ -311,6 +314,8 @@ When `do_not_reactivate` is `True`, a reimport keeps a closed finding closed whe
 
 A reimport will automatically select the latest test inside the provided engagement that satisfies the provided `scan_type` and (optionally) provided `test_title`.
 
+Some scan types carry reports from more than one tool, and DefectDojo names the test type after the tool the report declares: a GitLab SAST report from Semgrep becomes a `Semgrep Scan (GitLab SAST Report)` test, and SARIF and Generic Findings Import reports work the same way. For these scan types a reimport by `test_title` only selects a test of the report's tool. Reports from two tools can share a `test_title` in one engagement, and each reimports into its own test. A test whose type is the bare scan type names no tool, and takes a report from any tool.
+
 If no existing Test is found, the reimport endpoint will use the import function to import the provided report into a new Test. This means a (CI/CD) script using the API doesn't need to know if a Test already exists, or if it is a first time upload for this Asset / Engagement.
 
 A classic way of reimporting a scan is by specifying the ID of the test instead:
@@ -324,6 +329,23 @@ A classic way of reimporting a scan is by specifying the ID of the test instead:
     "test": 123,
 }
 ```
+
+## Finding the Findings an import touched (`test_import_id`)
+
+A synchronous import or reimport response includes `test_import_id`: the ID of the Test Import record that request
+created. That record lists every Finding the request created, closed, reactivated or left untouched, so a pipeline can
+report on exactly what one scan changed:
+
+```
+POST /api/v2/reimport-scan/                  -> test_id, test_import_id, statistics, ...
+GET  /api/v2/test_imports/{test_import_id}/  -> test_import_finding_action_set: [{"finding": 12, "action": "N"}, ...]
+```
+
+The `action` of each entry is `N` (created), `C` (closed), `R` (reactivated) or `U` (untouched).
+
+`test_import_id` is `null` when import history tracking is turned off (`DD_TRACK_IMPORT_HISTORY=False`), because no
+Test Import record is created. Reading the newest Test Import of the Test instead is not a safe substitute: when two
+imports into the same Test run at the same time, the newest record can belong to the other one.
 
 ## Generating Reports
 
@@ -340,7 +362,7 @@ A report is generated with a `POST` request to a `generate_report/` action. The 
 | `POST /api/v2/product_types/{id}/generate_report/` | One Organization |
 | `POST /api/v2/endpoints/{id}/generate_report/` | One endpoint |
 
-The Pro object aliases expose the same action: `/api/v2/assets/{id}/generate_report/`, `/api/v2/organizations/{id}/generate_report/`, and `/api/v2/location/{id}/generate_report/`.
+The Pro object aliases expose the same action: `/api/v2/assets/{id}/generate_report/` and `/api/v2/organizations/{id}/generate_report/`.
 
 ### Request options
 
@@ -436,7 +458,7 @@ A background response contains:
 - `message` — the same information as `status` and `findings_parsed`, in prose. Prefer
   the structured fields.
 
-It does **not** contain `statistics`, and it does not contain `deduplication_complete`.
+It does **not** contain `statistics`, `deduplication_complete` or `test_import_id`.
 Those keys are absent rather than zero, because at that point no findings have been
 created and reporting zeros would misdescribe the import. A client that reads
 `response["statistics"]` unconditionally will fail on a background import — read
@@ -453,6 +475,16 @@ Repeat the `GET` until `status` is `Processed` (the import finished, and the tes
 finding counts are now meaningful) or `Failed` (the import did not complete). While the
 import is running, `processing` is `true` and `status` reports which phase it is in. Use
 a few seconds between polls; a large report can spend minutes in post-processing.
+
+A background import whose worker stops before it records a result (the worker was
+restarted or ran out of memory, or the queued job was lost) does not stay `Processing`
+forever. In DefectDojo Pro the test records when the import must have ended, and a
+scheduled check marks it `Failed` once that time has passed, with an `error` that says to
+submit the scan again. That time is 24 hours after the request while the job waits in the
+queue (`DD_IMPORT_PROCESSING_QUEUE_ALLOWANCE_HOURS`), and the worker time limit
+(`DD_CELERY_TASK_TIME_LIMIT`, 12 hours by default) plus 5 minutes once a worker starts it.
+A client that sees `Failed` resubmits the scan. Administrators can also clear stuck
+imports straight away; see [Diagnostics](/admin/diagnostics/pro__diagnostics/#stuck-imports).
 
 A synchronous import (`background_import` omitted or `false`) is unchanged: it returns
 once the findings have been written, includes `statistics`, and does not include `status`

@@ -2391,6 +2391,10 @@ msgstr "指定したLocationの文字列表現。このフィールドは自動�
 msgid "Tags"
 msgstr "タグ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "タグ付き"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Locationを区別するために使用できるタグ"
@@ -9486,3 +9490,11 @@ msgstr "ファイルが正常に更新されました。"
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "フォームデータを確認してもう一度お試しください。"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "この名前のエントリはすでに存在します。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "この棒グラフは、ランキングの各項目について深刻度別に分類されたバグ数を表しています。 x軸は各項目を示し、y軸は各深刻度のバグ数を表します。 次の表は同じデータをテキスト形式で表しています。"

@@ -2536,6 +2536,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Теги"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "З тегами"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Тег, який можна використовувати для розрізнення розташування"
@@ -9948,3 +9952,11 @@ msgstr "Файли успішно оновлено."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Будь ласка, перевірте дані форми та спробуйте ще раз."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Запис із такою назвою вже існує."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Ця стовпчаста діаграма відображає кількість помилок за серйозністю для кожної позиції рейтингу. Вісь x перелічує позиції, а вісь y представляє кількість помилок для кожної серйозності. Наведена нижче таблиця представляє ті самі дані в текстовому форматі."

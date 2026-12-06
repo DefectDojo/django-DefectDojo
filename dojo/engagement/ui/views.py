@@ -1,10 +1,9 @@
 import logging
 import mimetypes
-import operator
 import re
 import time
 from datetime import datetime, timedelta
-from functools import partial, reduce
+from functools import partial
 from tempfile import NamedTemporaryFile
 from time import strftime
 
@@ -94,7 +93,6 @@ from dojo.models import (
     Note_Type,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     Risk_Acceptance,
     System_Settings,
     Test,
@@ -121,6 +119,7 @@ from dojo.utils import (
     async_delete,
     generate_file_response_from_file_path,
     get_cal_event,
+    get_lead_filter,
     get_page_items,
     get_return_url,
     get_setting,
@@ -140,16 +139,9 @@ def engagement_calendar(request):
     if not get_system_setting("enable_calendar"):
         raise Resolver404
 
-    if "lead" not in request.GET or "0" in request.GET.getlist("lead"):
-        engagements = get_authorized_engagements("view")
-    else:
-        filters = []
-        leads = request.GET.getlist("lead", "")
-        if "-1" in request.GET.getlist("lead"):
-            leads.remove("-1")
-            filters.append(Q(lead__isnull=True))
-        filters.append(Q(lead__in=leads))
-        engagements = get_authorized_engagements("view").filter(reduce(operator.or_, filters))
+    engagements = get_authorized_engagements("view")
+    if (lead_filter := get_lead_filter(request.GET.getlist("lead"))) is not None:
+        engagements = engagements.filter(lead_filter)
 
     engagements = engagements.select_related("lead")
     engagements = engagements.prefetch_related("product")
@@ -815,7 +807,6 @@ class ImportScanResultsView(View):
             request,
             environment=environment,
             endpoints=endpoints,
-            api_scan_configuration=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, engagement_or_product)
@@ -955,7 +946,6 @@ class ImportScanResultsView(View):
             "branch_tag": form.cleaned_data.get("branch_tag") or None,
             "build_id": form.cleaned_data.get("build_id") or None,
             "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
             "service": form.cleaned_data.get("service") or None,
             "close_old_findings": form.cleaned_data.get("close_old_findings", None),
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
@@ -1220,7 +1210,7 @@ def add_risk_acceptance(request, eid, fid=None):
     eng = get_object_or_404(Engagement, id=eid)
     finding = None
     if fid:
-        finding = get_object_or_404(Finding, id=fid)
+        finding = get_object_or_404(Finding, id=fid, test__engagement=eng)
 
     if not eng.product.enable_full_risk_acceptance:
         raise PermissionDenied
@@ -1313,7 +1303,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
         # deleting before instantiating the form otherwise django messes up and we end up with an empty path value
         if len(request.FILES) > 0:
             logger.debug("new proof uploaded")
-            risk_acceptance.path.delete()
+            ra_helper.delete_proof(risk_acceptance)
 
         if "decision" in request.POST:
             old_expiration_date = risk_acceptance.expiration_date
