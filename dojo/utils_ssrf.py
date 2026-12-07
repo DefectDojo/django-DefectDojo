@@ -5,13 +5,19 @@ Provides a requests.Session that validates outbound URLs against private/reserve
 IP ranges at socket-creation time, closing the DNS rebinding (TOCTOU) window that
 exists when validation is performed only as a pre-flight step.
 
+Through an HTTP proxy the session never opens a socket to the target, so the
+socket-level check does not run. There every request (each redirect hop included)
+gets the pre-flight check in the adapter's send() instead. The proxy resolves the
+name again, so through a proxy the DNS rebinding window stays open.
+
 Usage:
     from dojo.utils_ssrf import make_ssrf_safe_session, validate_url_for_ssrf, SSRFError
 
     # Pre-flight validation (raises SSRFError with a human-readable message):
     validate_url_for_ssrf(url)
 
-    # Safe session (validates at socket-creation time on every request):
+    # Safe session (validates at socket-creation time on every request; through a
+    # proxy, a pre-flight check on every request instead):
     session = make_ssrf_safe_session()
     response = session.get(url)
 """
@@ -181,6 +187,10 @@ def make_ssrf_safe_session() -> requests.Session:
     the OS socket is opened, preventing both:
     - Direct requests to internal IP ranges
     - DNS rebinding attacks
+
+    Through a proxy no socket is opened to the target, so each request (each
+    redirect hop included) is checked with a pre-flight resolve in send() instead.
+    The proxy resolves the name again, so that path does not close DNS rebinding.
     """
     session = requests.Session()
     adapter = _SSRFSafeAdapter(pool_maxsize=DEFAULT_POOLSIZE)
