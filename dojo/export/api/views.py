@@ -53,7 +53,6 @@ from dojo.export.api.serializers import (
     ExportTestImportSerializer,
     ExportTestSerializer,
     ExportTestTypeSerializer,
-    ExportToolConfigurationSerializer,
     ExportTrackingFileSerializer,
     ExportUserSerializer,
     ManifestParamsSerializer,
@@ -110,7 +109,6 @@ from dojo.product_attributes.api.serializer import (
     ProductPlatformSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer
-from dojo.tool_type.api.serializer import ToolTypeSerializer
 from dojo.user.authentication import token_expires_at
 from dojo.utils import get_system_setting
 from dojo.vulnerability.queries import vulnerability_id_prefetch
@@ -149,8 +147,6 @@ REFERENCE_SERIALIZERS = {
     "product_lifecycles": ProductLifecycleSerializer,
     "product_origins": ProductOriginSerializer,
     "finding_templates": FindingTemplateSerializer,
-    "tool_types": ToolTypeSerializer,
-    "tool_configurations": ExportToolConfigurationSerializer,
     "contacts": ExportContactSerializer,
     "report_types": ExportReportTypeSerializer,
     "general_surveys": ExportGeneralSurveySerializer,

@@ -33,7 +33,6 @@ from dojo.models import (
     Testing_Guide_Category,
     TextAnswer,
     TextQuestion,
-    Tool_Product_History,
     UserAnnouncement,
 )
 from dojo.urls import v2_api
@@ -129,7 +128,6 @@ class ApiEndpoints(DojoTestCase):
             GITHUB_Clone,
             GITHUB_Details_Cache,
             GITHUB_PKey,
-            Tool_Product_History,
             Objects_Review,
             Objects_Product,
             Testing_Guide_Category,
