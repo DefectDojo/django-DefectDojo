@@ -488,22 +488,6 @@ else
         fail "$test"
     fi
 
-    test="Tool Type integration tests"
-    echo "Running: $test"
-    if python3 tests/tool_type_test.py ; then
-        success "$test"
-    else
-        fail "$test"
-    fi
-
-    test="Tool Product integration tests"
-    echo "Running: $test"
-    if python3 tests/tool_product_test.py ; then
-        success "$test"
-    else
-        fail "$test"
-    fi
-
     test="Risk Acceptance integration tests"
     echo "Running: $test"
     if python3 tests/risk_acceptance_test.py ; then

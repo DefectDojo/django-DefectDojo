@@ -43,9 +43,6 @@ from dojo.models import (
     Sonarqube_Issue,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
 )
 
 from .dojo_test_case import DojoTestCase
@@ -208,27 +205,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
         self._assert_rejected(r)
         analysis.refresh_from_db()
         self.assertEqual(analysis.product_id, self.product_src.id)
-
-    # ────────────────────────────────────────────────────────────────────
-    # ToolProductSettingsSerializer.product
-    # ────────────────────────────────────────────────────────────────────
-    def test_tool_product_settings_product_reassignment_blocked(self):
-        tool_type, _ = Tool_Type.objects.get_or_create(name="FK Reassign Tool Type")
-        tool_config = Tool_Configuration.objects.create(
-            name="FK Reassign Tool Config", tool_type=tool_type,
-        )
-        setting = Tool_Product_Settings.objects.create(
-            name="FK Reassign Setting", product=self.product_src,
-            tool_configuration=tool_config,
-        )
-        r = self._client().patch(
-            reverse("tool_product_settings-detail", args=(setting.id,)),
-            {"product": self.product_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r)
-        setting.refresh_from_db()
-        self.assertEqual(setting.product_id, self.product_src.id)
 
     # ────────────────────────────────────────────────────────────────────
     # LanguageSerializer.product

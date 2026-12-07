@@ -320,27 +320,6 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
         return has_permission_result
 
 
-class UserHasToolProductSettingsPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request, Product, "product", "edit",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj.product,
-                "view",
-                "edit",
-                "edit",
-            )
-            and check_update_permission(
-                request, obj, "edit", "product",
-            )
-        )
-
-
 # TODO: Delete this after the move to Locations
 class UserHasEndpointPermission(permissions.BasePermission):
     def has_permission(self, request, view):

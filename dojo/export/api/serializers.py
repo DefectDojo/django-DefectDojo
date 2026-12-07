@@ -54,8 +54,6 @@ from dojo.product.api.serializer import ProductSerializer
 from dojo.product_type.api.serializer import ProductTypeSerializer
 from dojo.risk_acceptance.api.serializer import RiskAcceptanceSerializer
 from dojo.test.api.serializer import TestSerializer
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer
-from dojo.tool_config.models import Tool_Configuration
 from dojo.user.api.serializer import UserContactInfoSerializer, UserSerializer
 from dojo.user.utils import get_configuration_permissions_fields
 
@@ -529,13 +527,6 @@ class ExportLegacyAuditEntrySerializer(serializers.BaseSerializer):
         }
         data["content_type"] = f"{entry.content_type.app_label}.{entry.content_type.model}"
         return data
-
-
-class ExportToolConfigurationSerializer(ToolConfigurationSerializer):
-    class Meta:
-        model = Tool_Configuration
-        exclude = ("extras",)
-        extra_kwargs = ToolConfigurationSerializer.Meta.extra_kwargs
 
 
 class ExportEngagementPresetSerializer(serializers.ModelSerializer):

@@ -151,7 +151,7 @@ class ValidationErrorMessageOverTheApiTest(APITestCase):
 
     @override_settings(SECURE_SSL_REDIRECT=False)
     def test_a_v2_create_missing_a_field_answers_a_readable_message(self):
-        response = self.client.post(reverse("tool_type-list"), {}, format="json")
+        response = self.client.post(reverse("development_environment-list"), {}, format="json")
         self.assertEqual(400, response.status_code, response.data)
         self.assertEqual(["This field is required."], response.data["name"])
         self.assertEqual("name: This field is required.", response.data["message"])

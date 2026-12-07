@@ -5,7 +5,7 @@ from django.utils.http import urlencode
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from dojo.models import JIRA_Instance, Tool_Configuration, Tool_Type
+from dojo.models import JIRA_Instance
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
 URL = "https://jira.example.com"
@@ -119,23 +119,3 @@ class JIRAInstanceEditTest(DojoTestCase):
         self.assertEqual(200, response.status_code, response.content[:500])
         self.jira_instance.refresh_from_db()
         self.assertEqual(self.stored_password, self.jira_instance.password)
-
-    def test_api_tool_configuration_url_change(self):
-        tool_type, _ = Tool_Type.objects.get_or_create(name="Edit Test Tool")
-        tool_config = Tool_Configuration.objects.create(
-            name="edit test", tool_type=tool_type, url=URL,
-            authentication_type="API", password=PASSWORD, ssh="key", api_key="api-key",
-        )
-        path = reverse("tool_configuration-detail", args=(tool_config.id,))
-
-        response = self._api_client().patch(path, {"name": "renamed"}, format="json")
-        self.assertEqual(200, response.status_code, response.content[:500])
-        tool_config.refresh_from_db()
-        self.assertEqual("api-key", tool_config.api_key)
-
-        response = self._api_client().patch(path, {"url": OTHER_URL, "api_key": "new-key"}, format="json")
-        self.assertEqual(200, response.status_code, response.content[:500])
-        tool_config.refresh_from_db()
-        self.assertEqual("new-key", tool_config.api_key)
-        self.assertFalse(tool_config.password)
-        self.assertFalse(tool_config.ssh)
