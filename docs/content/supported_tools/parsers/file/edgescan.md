@@ -4,7 +4,7 @@ toc_hide: true
 aliases:
   - "/supported_tools/file/edgescan"
 ---
-Import Edgescan vulnerabilities by JSON file or [API - no file required](../../api/edgescan)
+Import Edgescan vulnerabilities by JSON file.
 
 
 ### Default Deduplication Hashcode Fields

@@ -1021,12 +1021,10 @@ from dojo.notifications.helper import process_tag_notifications  # noqa: E402, F
 # time they are saved.
 #
 # REMOVAL TRACKING (legacy OFB path):
-# Migration 0272_reencrypt_tool_config_credentials_aes_gcm eagerly re-encrypts
-# every stored Tool_Configuration credential to "AES.2", so after it has run in
-# every environment there should be no "AES.1" values left in the database.
-# Once that migration is squashed/baked into the release floor (i.e. no upgrade
-# path can skip it) and any external integrations have been confirmed not to
-# persist their own "AES.1" values, the entire legacy path can be deleted:
+# Open source no longer stores any credential with these helpers: the Tool
+# Configurations that did were dropped by migration 0318. Once any external
+# integrations that call them have been confirmed not to persist their own
+# "AES.1" values, the entire legacy path can be deleted:
 #   - encrypt() / decrypt() / _pad_string() / _unpad_string() below
 #   - the OFB import at the top of this module
 #   - the "AES.1" else-branch in prepare_for_view()
@@ -1151,7 +1149,11 @@ def get_lead_filter(lead_values: list[str]) -> Q | None:
 
 
 def get_setting(setting):
-    return getattr(settings, setting)
+    # A behaviour setting the System Settings row can hold (dojo.system_settings.behaviour) reads the
+    # row first; every other name is the Django setting.
+    from dojo.system_settings.behaviour import get_setting as get_behaviour_setting  # noqa: PLC0415 circular import
+
+    return get_behaviour_setting(setting)
 
 
 def grade_product(crit, high, med, low):
@@ -1603,7 +1605,7 @@ def file_size_mb(file_obj):
 def is_scan_file_too_large(scan_file):
     if hasattr(settings, "SCAN_FILE_MAX_SIZE"):
         size = file_size_mb(scan_file)
-        if size > settings.SCAN_FILE_MAX_SIZE:
+        if size > get_setting("SCAN_FILE_MAX_SIZE"):
             return True
     return False
 

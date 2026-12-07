@@ -12,9 +12,9 @@ Das Wesen von DefectDojo besteht darin, Sicherheitsdaten zu importieren, sie zu 
 
 ### DefectDojo Open-Source
 
-1. Open-Source-Nutzer können damit beginnen, ihren ersten [Produkttyp und Produkt](/asset_modelling/os_hierarchy/product_hierarchy/) zu erstellen. Sobald diese erstellt sind, können sie über die UI [eine Datei importieren](/import_data/import_scan_files/os__import_scan_ui/) in eines dieser Produkte.
+1. Open-Source-Nutzer können damit beginnen, ihren ersten [Produkttyp und Produkt](/asset_modelling/os_hierarchy/os__asset_hierarchy/) zu erstellen. Sobald diese erstellt sind, können sie über die UI [eine Datei importieren](/import_data/import_scan_files/os__import_scan_ui/) in eines dieser Produkte.
 
-2. Nachdem Sie nun Daten in DefectDojo haben, sollten Sie erwägen, Ihr Produktlayout zu erweitern: [Übersicht über die Produkthierarchie](/asset_modelling/os_hierarchy/product_hierarchy/). Die Produkthierarchie erstellt ein Arbeitsinventar Ihrer Apps, das Ihnen hilft, Ihre Daten in logische Kategorien zu unterteilen. Diese Kategorien können verwendet werden, um Zugriffskontrollregeln anzuwenden oder Ihre Berichte an das richtige Team zu segmentieren.
+2. Nachdem Sie nun Daten in DefectDojo haben, sollten Sie erwägen, Ihr Produktlayout zu erweitern: [Übersicht über die Produkthierarchie](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Die Produkthierarchie erstellt ein Arbeitsinventar Ihrer Apps, das Ihnen hilft, Ihre Daten in logische Kategorien zu unterteilen. Diese Kategorien können verwendet werden, um Zugriffskontrollregeln anzuwenden oder Ihre Berichte an das richtige Team zu segmentieren.
 
 3. Verwenden Sie den [Berichts-Builder](/metrics_reports/reports/using-the-report-builder/#opening-the-report-builder), um die von Ihnen importierten Daten zusammenzufassen. Berichte können verwendet werden, um Befunde schnell mit Stakeholdern wie Produktverantwortlichen zu teilen.
 

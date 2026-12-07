@@ -7,8 +7,8 @@ Covers two validation paths for FKs referenced by the serializer:
    re-parents it into a tenant they have no membership on.
 
 2. **POST cross-tenant linking** — a create payload references a
-   sibling FK pointing at someone else's tenant (e.g. a Test whose
-   ``api_scan_configuration`` belongs to another asset).
+   sibling FK pointing at someone else's tenant (e.g. an Engagement whose
+   ``preset`` belongs to another asset).
 """
 import base64
 import datetime
@@ -39,14 +39,10 @@ from dojo.models import (
     Language_Type,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Sonarqube_Issue,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
 )
 
 from .dojo_test_case import DojoTestCase
@@ -131,20 +127,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
             severity="High", numerical_severity="S1", reporter=cls.user,
         )
 
-        # Sibling FKs used in POST cross-tenant linking tests. Owned variant
-        # lives in product_src (user has Owner); outside variant lives
-        # in product_outside (user has zero access).
-        tool_type, _ = Tool_Type.objects.get_or_create(name="FK Reassign Tool Type")
-        tool_config = Tool_Configuration.objects.create(
-            name="FK Reassign Tool Config", tool_type=tool_type,
-        )
-        cls.scan_config_owned = Product_API_Scan_Configuration.objects.create(
-            product=cls.product_src, tool_configuration=tool_config,
-        )
-        cls.scan_config_outside = Product_API_Scan_Configuration.objects.create(
-            product=cls.product_outside, tool_configuration=tool_config,
-        )
-
         cls.token = Token.objects.create(user=cls.user)
 
     def _client(self):
@@ -225,27 +207,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
         self.assertEqual(analysis.product_id, self.product_src.id)
 
     # ────────────────────────────────────────────────────────────────────
-    # ToolProductSettingsSerializer.product
-    # ────────────────────────────────────────────────────────────────────
-    def test_tool_product_settings_product_reassignment_blocked(self):
-        tool_type, _ = Tool_Type.objects.get_or_create(name="FK Reassign Tool Type")
-        tool_config = Tool_Configuration.objects.create(
-            name="FK Reassign Tool Config", tool_type=tool_type,
-        )
-        setting = Tool_Product_Settings.objects.create(
-            name="FK Reassign Setting", product=self.product_src,
-            tool_configuration=tool_config,
-        )
-        r = self._client().patch(
-            reverse("tool_product_settings-detail", args=(setting.id,)),
-            {"product": self.product_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r)
-        setting.refresh_from_db()
-        self.assertEqual(setting.product_id, self.product_src.id)
-
-    # ────────────────────────────────────────────────────────────────────
     # LanguageSerializer.product
     # ────────────────────────────────────────────────────────────────────
     def test_language_product_reassignment_blocked(self):
@@ -261,26 +222,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
         self._assert_rejected(r)
         lang.refresh_from_db()
         self.assertEqual(lang.product_id, self.product_src.id)
-
-    # ────────────────────────────────────────────────────────────────────
-    # ProductAPIScanConfigurationSerializer.product
-    # ────────────────────────────────────────────────────────────────────
-    def test_product_api_scan_configuration_product_reassignment_blocked(self):
-        tool_type, _ = Tool_Type.objects.get_or_create(name="FK Reassign API Scan Tool Type")
-        tool_config = Tool_Configuration.objects.create(
-            name="FK Reassign API Scan Tool Config", tool_type=tool_type,
-        )
-        scan_config = Product_API_Scan_Configuration.objects.create(
-            product=self.product_src, tool_configuration=tool_config,
-        )
-        r = self._client().patch(
-            reverse("product_api_scan_configuration-detail", args=(scan_config.id,)),
-            {"product": self.product_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r)
-        scan_config.refresh_from_db()
-        self.assertEqual(scan_config.product_id, self.product_src.id)
 
     # ────────────────────────────────────────────────────────────────────
     # EngagementPresetsSerializer.product
@@ -465,60 +406,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
         self._assert_rejected(r)
         issue.refresh_from_db()
         self.assertEqual(issue.finding_id, self.finding_src.id)
-
-    # ────────────────────────────────────────────────────────────────────
-    # POST cross-tenant linking: TestCreateSerializer.api_scan_configuration
-    # (UserHasTestPermission validates engagement; api_scan_configuration
-    # is mass-assignable and points at another product's tool config.)
-    # ────────────────────────────────────────────────────────────────────
-    def test_test_create_with_unauthorized_api_scan_config_blocked(self):
-        """POST test under own engagement, linking a scan config from another tenant."""
-        test_type = Test_Type.objects.get(name="Manual Code Review")
-        r = self._client().post(
-            reverse("test-list"),
-            {
-                "engagement": self.engagement_src.id,
-                "api_scan_configuration": self.scan_config_outside.id,
-                "test_type": test_type.id,
-                "target_start": "2024-01-01T00:00:00Z",
-                "target_end": "2024-12-31T00:00:00Z",
-            },
-            format="json",
-        )
-        self._assert_rejected(r)
-        self.assertFalse(
-            Test.objects.filter(
-                engagement=self.engagement_src,
-                api_scan_configuration=self.scan_config_outside,
-            ).exists(),
-        )
-
-    def test_test_create_with_owned_api_scan_config_allowed(self):
-        """Same shape but the scan config is in the user's own product."""
-        test_type = Test_Type.objects.get(name="Manual Code Review")
-        r = self._client().post(
-            reverse("test-list"),
-            {
-                "engagement": self.engagement_src.id,
-                "api_scan_configuration": self.scan_config_owned.id,
-                "test_type": test_type.id,
-                "target_start": "2024-01-01T00:00:00Z",
-                "target_end": "2024-12-31T00:00:00Z",
-            },
-            format="json",
-        )
-        self.assertEqual(r.status_code, 201, r.content[:500])
-
-    def test_test_patch_api_scan_config_to_unauthorized_blocked(self):
-        """PATCH an existing test to attach a scan config from another tenant."""
-        r = self._client().patch(
-            reverse("test-detail", args=(self.test_src.id,)),
-            {"api_scan_configuration": self.scan_config_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r)
-        self.test_src.refresh_from_db()
-        self.assertIsNone(self.test_src.api_scan_configuration_id)
 
     # ────────────────────────────────────────────────────────────────────
     # sonarqube_issue: the model is superuser-only, so the relation is not

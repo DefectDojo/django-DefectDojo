@@ -1640,7 +1640,6 @@ import importlib  # noqa: E402
 # creates circular imports. Instead expose them lazily via PEP 562 __getattr__,
 # which only resolves the target module when the name is actually accessed.
 from dojo.auditlog.filters import LogEntryFilter, PgHistoryFilter  # noqa: E402, F401 -- backward compat
-from dojo.models import Product_API_Scan_Configuration  # noqa: E402, F401 -- backward compat re-export
 
 _LAZY_FILTER_EXPORTS = {
     "ApiEndpointFilter":                        "dojo.endpoint.api.filters",

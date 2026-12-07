@@ -63,7 +63,6 @@ Les Tests stockent diverses métadonnées qui aident à documenter les différen
 - Date de début et de fin 
 - L'Environnement dans lequel le Test a été exécuté (par ex., Développement, Staging, Pré-production, Production, etc.)
 - Version / Branche / ID de build / Hash de commit
-- Configuration de scan API 
 - Fichiers supplémentaires pouvant être utilisés pour des audits ultérieurs ou des réimportations
 - L'Engagement, l'Actif et l'Organisation parents 
 - Historique d'import et de réimport

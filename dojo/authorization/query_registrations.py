@@ -32,12 +32,10 @@ from dojo.models import (
     JIRA_Project,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Test,
     Test_Import,
-    Tool_Product_Settings,
 )
 from dojo.request_cache import cache_for_request_or_task
 from dojo.vulnerability.models import FindingVulnerabilityReference, Vulnerability
@@ -267,15 +265,6 @@ def _get_authorized_engagement_presets(permission):
 register_auth_filter("product.get_authorized_engagement_presets", _get_authorized_engagement_presets)
 
 
-def _get_authorized_product_api_scan_configurations(permission):
-    return _filter_by_authorized_products(
-        Product_API_Scan_Configuration.objects.all(), "product", permission,
-    )
-
-
-register_auth_filter("product.get_authorized_product_api_scan_configurations", _get_authorized_product_api_scan_configurations)
-
-
 def _get_authorized_jira_projects(permission, user=None):
     user = _resolve_user(user)
     if user is None or getattr(user, "is_anonymous", False):
@@ -309,13 +298,6 @@ def _get_authorized_jira_issues(permission):
 
 
 register_auth_filter("jira_link.get_authorized_jira_issues", _get_authorized_jira_issues)
-
-
-def _get_authorized_tool_product_settings(permission):
-    return _filter_by_authorized_products(Tool_Product_Settings.objects.all(), "product", permission)
-
-
-register_auth_filter("tool_product.get_authorized_tool_product_settings", _get_authorized_tool_product_settings)
 
 
 # ---------------------------------------------------------------------------

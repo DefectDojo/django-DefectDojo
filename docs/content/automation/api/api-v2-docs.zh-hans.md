@@ -189,7 +189,7 @@ API](https://www.django-rest-framework.org/)。
 ## Import
 通过 API 进行导入是通过 [import-scan](https://demo.defectdojo.org/api/v2/doc/) 端点完成的。
 
-如[产品层级结构](/asset_modelling/os_hierarchy/product_hierarchy/)中所述，测试（Test）创建在测试活动（Engagement）内部，测试活动创建在产品（Product）内部，产品创建在产品类型（Product Type）内部。
+如[产品层级结构](/asset_modelling/os_hierarchy/os__asset_hierarchy/)中所述，测试（Test）创建在测试活动（Engagement）内部，测试活动创建在产品（Product）内部，产品创建在产品类型（Product Type）内部。
 
 可以通过在 API 请求中指定这些实体的名称来执行导入：
 

@@ -403,12 +403,6 @@
                                 <a href="{% url 'system_settings' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "System Settings" %}</a>
                                 <a href="{% url 'celery_status' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Celery Status" %}</a>
                             {% endif %}
-                            {% if "dojo.view_tool_configuration"|has_configuration_permission:request %}
-                                <a href="{% url 'tool_config' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Tool Configuration" %}</a>
-                            {% endif %}
-                            {% if "dojo.view_tool_type"|has_configuration_permission:request %}
-                                <a href="{% url 'tool_type' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Tool Type" %}</a>
-                            {% endif %}
                             {% if "dojo.view_cicdinfrastructure"|has_configuration_permission:request %}
                                 <a href="{% url 'cicd_infrastructure' %}" class="block py-1.5 pl-12 pr-4 text-sm">{% trans "CI/CD Infrastructure" %}</a>
                             {% endif %}
@@ -842,19 +836,6 @@
                                                                 {% trans "Edit Custom Fields" %}
                                                             </a>
                                                         </li>
-                                                        <li role="separator" class="divider"></li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'add_api_scan_configuration' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-plus"></i>
-                                                                {% trans "Add API Scan Configuration" %}
-                                                            </a>
-                                                        </li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'view_api_scan_configurations' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-rectangle-list"></i>
-                                                                {% trans "View API Scan Configurations" %}
-                                                            </a>
-                                                        </li>
                                                         {% if system_settings.enable_product_tracking_files %}
                                                             <li role="separator" class="divider"></li>
                                                             <li role="presentation">
@@ -870,19 +851,6 @@
                                                                 </a>
                                                             </li>
                                                         {% endif %}
-                                                        <li role="separator" class="divider"></li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'new_tool_product' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-plus"></i>
-                                                                {% trans "Add Tools" %}
-                                                            </a>
-                                                        </li>
-                                                        <li role="presentation">
-                                                            <a href="{% url 'all_tool_product' product_tab.product.id %}">
-                                                                <i class="fa-solid fa-rectangle-list"></i>
-                                                                {% trans "View Tools" %}
-                                                            </a>
-                                                        </li>
                                                         <li role="separator" class="divider"></li>
                                                         <li role="presentation">
                                                             <a href="{% url 'add_engagement_presets' product_tab.product.id %}">
