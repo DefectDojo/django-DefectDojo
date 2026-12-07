@@ -1,8 +1,8 @@
 apiVersion: v2
-appVersion: "3.6.0"
+appVersion: "3.7.0-dev"
 description: A Helm chart for Kubernetes to install DefectDojo
 name: defectdojo
-version: 1.9.75
+version: 1.9.76-dev
 icon: https://defectdojo.com/hubfs/DefectDojo_favicon.png
 maintainers:
   - name: madchap
@@ -33,9 +33,5 @@ dependencies:
 #   - kind: security
 #     description: Critical bug
 annotations:
-  artifacthub.io/prerelease: "false"
-  artifacthub.io/changes: |
-    - kind: fixed
-      description: Raise the default uwsgi memory limit from 512Mi to 1Gi so the first login is not OOM-killed
-    - kind: changed
-      description: Bump DefectDojo to 3.6.0
+  artifacthub.io/prerelease: "true"
+  artifacthub.io/changes: ""
