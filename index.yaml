@@ -5,6 +5,36 @@ entries:
       artifacthub.io/changes: |
         - kind: fixed
           description: Raise the default uwsgi memory limit from 512Mi to 1Gi so the first login is not OOM-killed
+        - kind: changed
+          description: Bump DefectDojo to 3.6.0
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 3.6.0
+    created: "2026-12-07T18:53:44.516650075Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://us-docker.pkg.dev/os-public-container-registry/defectdojo
+      version: 16.7.27
+    - condition: valkey.enabled
+      name: valkey
+      repository: oci://registry-1.docker.io/cloudpirates
+      version: 0.25.13
+    description: A Helm chart for Kubernetes to install DefectDojo
+    digest: 59a97be9c2a61c1668d6a91c14da8510733a3c4ebfaa2c9ae6008e3037773f83
+    icon: https://defectdojo.com/hubfs/DefectDojo_favicon.png
+    maintainers:
+    - email: defectdojo-project@owasp.org
+      name: madchap
+      url: https://github.com/DefectDojo/django-DefectDojo
+    name: defectdojo
+    urls:
+    - https://github.com/DefectDojo/django-DefectDojo/releases/download/3.6.0/defectdojo-1.9.75.tgz
+    version: 1.9.75
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: fixed
+          description: Raise the default uwsgi memory limit from 512Mi to 1Gi so the first login is not OOM-killed
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 3.6.0-dev
@@ -11212,4 +11242,4 @@ entries:
     urls:
     - https://github.com/DefectDojo/django-DefectDojo/releases/download/1.15.0/defectdojo-1.6.1.tgz
     version: 1.6.1
-generated: "2026-12-07T05:10:19.81170603Z"
+generated: "2026-12-07T18:53:44.507549576Z"
