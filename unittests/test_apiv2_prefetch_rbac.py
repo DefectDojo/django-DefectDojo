@@ -25,9 +25,6 @@ from dojo.models import (
     Product_Member,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
 )
 from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
 
@@ -42,7 +39,7 @@ class PrefetchRBACTest(DojoAPITestCase):
     def setUp(self):
         # A regular (non-superuser) user with Owner role on product 1 -- the
         # bypass under test would have allowed this account to enumerate
-        # users, tool configurations, and notes despite the superuser-only
+        # users and notes despite the superuser-only
         # guard on those viewsets.
         self.reader = Dojo_User.objects.get(username="user2")
         self.reader.is_superuser = False
@@ -103,24 +100,6 @@ class PrefetchRBACTest(DojoAPITestCase):
         )
         self.finding.notes.add(self.private_note)
 
-        # A Tool_Configuration linked to the product through Tool_Product_Settings
-        # is the exact shape exploited in sub-vector 4b.
-        tool_type, _ = Tool_Type.objects.get_or_create(name="prefetch-rbac-tt")
-        self.tool_config = Tool_Configuration.objects.create(
-            name="Internal-Tool-prefetch-rbac",
-            url="https://internal.example.invalid",
-            username="svc-account-prefetch-rbac",
-            authentication_type="API",
-            api_key="should-not-leak",
-            tool_type=tool_type,
-        )
-        self.tool_product_settings = Tool_Product_Settings.objects.create(
-            name="prefetch-rbac-tps",
-            product=self.product,
-            tool_configuration=self.tool_config,
-            url="https://internal.example.invalid",
-        )
-
     # ---- 4a: user enumeration via Finding.reporter -----------------------
 
     def _client(self, token):
@@ -172,33 +151,6 @@ class PrefetchRBACTest(DojoAPITestCase):
         prefetch = resp.json().get("prefetch", {})
         self.assertIn("reporter", prefetch)
         self.assertIn(str(self.admin.pk), prefetch["reporter"])
-
-    # ---- 4b: tool configuration disclosure -------------------------------
-
-    def test_admin_can_prefetch_tool_configuration(self):
-        resp = self._client(self.admin_token).get(
-            f"/api/v2/tool_product_settings/{self.tool_product_settings.pk}/?prefetch=tool_configuration",
-        )
-        self.assertEqual(200, resp.status_code, resp.content[:500])
-        prefetch = resp.json().get("prefetch", {})
-        self.assertIn("tool_configuration", prefetch)
-        self.assertIn(str(self.tool_config.pk), prefetch["tool_configuration"])
-
-    def test_reader_cannot_prefetch_tool_configuration(self):
-        """
-        Sub-vector 4b -- prefetching tool_configuration must not leak the
-        URL, service-account username, or extras field to a non-superuser.
-        """
-        resp = self._client(self.reader_token).get(
-            f"/api/v2/tool_product_settings/{self.tool_product_settings.pk}/?prefetch=tool_configuration",
-        )
-        self.assertEqual(200, resp.status_code, resp.content[:500])
-        prefetch = resp.json().get("prefetch", {})
-        leaked = prefetch.get("tool_configuration", {})
-        self.assertFalse(
-            leaked,
-            f"tool_configuration disclosed via prefetch to non-superuser: {leaked!r}",
-        )
 
     # ---- 4e: private notes disclosure ------------------------------------
 

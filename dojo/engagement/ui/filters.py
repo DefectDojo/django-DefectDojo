@@ -1,4 +1,3 @@
-from django.conf import settings
 from django_filters import (
     BooleanFilter,
     CharFilter,
@@ -16,13 +15,13 @@ from dojo.models import (
     Dojo_User,
     Engagement,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Test,
     Test_Type,
 )
 from dojo.product_attributes.choices import lifecycle_value_choices
 from dojo.product_type.queries import get_authorized_product_types
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.user.queries import get_authorized_users
 
 labels = get_labels()
@@ -290,8 +289,9 @@ class ProductEngagementFilterWithoutObjectLookups(ProductEngagementFilterHelper,
 
 class EngagementTestFilterHelper(FilterSet):
     version = CharFilter(lookup_expr="icontains", label="Version")
-    if settings.TRACK_IMPORT_HISTORY:
-        test_import__version = CharFilter(field_name="test_import__version", lookup_expr="icontains", label="Reimported Version")
+    # Declared always and dropped per request when the instance does not track import history
+    # (_drop_untracked_filters): a class body runs once per process.
+    test_import__version = CharFilter(field_name="test_import__version", lookup_expr="icontains", label="Reimported Version")
     target_start = DateRangeFilter()
     target_end = DateRangeFilter()
     tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Tag name contains")
@@ -305,19 +305,19 @@ class EngagementTestFilterHelper(FilterSet):
             ("target_start", "target_start"),
             ("target_end", "target_end"),
             ("lead", "lead"),
-            ("api_scan_configuration", "api_scan_configuration"),
         ),
         field_labels={
             "name": "Test Name",
         },
     )
 
+    def _drop_untracked_filters(self):
+        if not get_behaviour_setting("TRACK_IMPORT_HISTORY"):
+            self.filters.pop("test_import__version", None)
+
 
 class EngagementTestFilter(EngagementTestFilterHelper, DojoFilter):
     lead = ModelChoiceFilter(queryset=Dojo_User.objects.none(), label="Lead")
-    api_scan_configuration = ModelChoiceFilter(
-        queryset=Product_API_Scan_Configuration.objects.none(),
-        label="API Scan Configuration")
     tags = ModelMultipleChoiceFilter(
         field_name="tags__name",
         to_field_name="name",
@@ -333,14 +333,14 @@ class EngagementTestFilter(EngagementTestFilterHelper, DojoFilter):
         fields = [
             "title", "test_type", "target_start",
             "target_end", "percent_complete",
-            "version", "api_scan_configuration",
+            "version",
         ]
 
     def __init__(self, *args, **kwargs):
         self.engagement = kwargs.pop("engagement")
         super(DojoFilter, self).__init__(*args, **kwargs)
+        self._drop_untracked_filters()
         self.form.fields["test_type"].queryset = Test_Type.objects.filter(test__engagement=self.engagement).distinct().order_by("name")
-        self.form.fields["api_scan_configuration"].queryset = Product_API_Scan_Configuration.objects.filter(product=self.engagement.product).distinct()
         self.form.fields["lead"].queryset = get_authorized_users("view") \
             .filter(test__lead__isnull=False).distinct()
 
@@ -355,16 +355,6 @@ class EngagementTestFilterWithoutObjectLookups(EngagementTestFilterHelper):
         field_name="lead__username",
         lookup_expr="icontains",
         label="Lead Username Contains",
-        help_text="Search for Lead username that contain a given pattern")
-    api_scan_configuration__tool_configuration__name = CharFilter(
-        field_name="api_scan_configuration__tool_configuration__name",
-        lookup_expr="iexact",
-        label="API Scan Configuration Name",
-        help_text="Search for Lead username that are an exact match")
-    api_scan_configuration__tool_configuration__name_contains = CharFilter(
-        field_name="api_scan_configuration__tool_configuration__name",
-        lookup_expr="icontains",
-        label="API Scan Configuration Name Contains",
         help_text="Search for Lead username that contain a given pattern")
     tags_contains = CharFilter(
         label="Test Tag Contains",
@@ -399,4 +389,5 @@ class EngagementTestFilterWithoutObjectLookups(EngagementTestFilterHelper):
     def __init__(self, *args, **kwargs):
         self.engagement = kwargs.pop("engagement")
         super().__init__(*args, **kwargs)
+        self._drop_untracked_filters()
         self.form.fields["test_type"].queryset = Test_Type.objects.filter(test__engagement=self.engagement).distinct().order_by("name")

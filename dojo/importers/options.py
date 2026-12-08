@@ -21,7 +21,6 @@ from dojo.models import (
     Engagement,
     Finding,
     JIRA_Instance,
-    Product_API_Scan_Configuration,
     Test,
     Test_Import,
 )
@@ -57,7 +56,6 @@ class ImporterOptions:
         **kwargs: dict,
     ):
         self.active: bool = self.validate_active(*args, **kwargs)
-        self.api_scan_configuration: Product_API_Scan_Configuration | None = self.validate_api_scan_configuration(*args, **kwargs)
         self.apply_tags_to_endpoints: bool = self.validate_apply_tags_to_endpoints(*args, **kwargs)
         self.apply_tags_to_findings: bool = self.validate_apply_tags_to_findings(*args, **kwargs)
         self.branch_tag: str = self.validate_branch_tag(*args, **kwargs)
@@ -240,19 +238,6 @@ class ImporterOptions:
         return self.validate(
             "active",
             expected_types=[bool],
-            required=False,
-            default=None,
-            **kwargs,
-        )
-
-    def validate_api_scan_configuration(
-        self,
-        *args: list,
-        **kwargs: dict,
-    ) -> Product_API_Scan_Configuration | None:
-        return self.validate(
-            "api_scan_configuration",
-            expected_types=[Product_API_Scan_Configuration],
             required=False,
             default=None,
             **kwargs,

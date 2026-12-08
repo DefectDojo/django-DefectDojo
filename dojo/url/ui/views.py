@@ -2,7 +2,6 @@ import logging
 from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -36,6 +35,7 @@ from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import DojoMeta, Finding, Product
 from dojo.product.queries import get_authorized_products
 from dojo.reports.ui.views import generate_report
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.url.filters import URLFilter
 from dojo.url.models import URL
 from dojo.url.queries import annotate_host_contents
@@ -48,6 +48,7 @@ from dojo.utils import (
     get_period_counts,
     get_setting,
     is_scan_file_too_large,
+    parse_ids,
     redirect,
 )
 
@@ -212,16 +213,14 @@ def process_endpoint_view(request: HttpRequest, location_id: int, *, host_view=F
     paged_findings = get_page_items(request, active_findings, 25)
     # Add the product tab if we are filtering by a single product
     product_tab = None
-    if "product" in request.GET:
-        product = request.GET.getlist("product", [])
-        if len(product) == 1:
-            # If a single product is selected, get the product and check permissions
-            product = get_object_or_404(Product, id=product[0])
-            user_has_permission_or_403(request.user, product, "view")
-            # Create the product tab for the view
-            product_tab = Product_Tab(product, "Host" if host_view else "Endpoint", tab="endpoints")
-            # Get the status of the location for the selected product
-            status = location.status_from_product(product)
+    if len(product_ids := parse_ids(request.GET.getlist("product"))) == 1:
+        # If a single product is selected, get the product and check permissions
+        product = get_object_or_404(Product, id=product_ids[0])
+        user_has_permission_or_403(request.user, product, "view")
+        # Create the product tab for the view
+        product_tab = Product_Tab(product, "Host" if host_view else "Endpoint", tab="endpoints")
+        # Get the status of the location for the selected product
+        status = location.status_from_product(product)
 
     return render(
         request,
@@ -307,14 +306,12 @@ def process_endpoints_view(request, *, host_view=False, vulnerable=False):
     add_breadcrumb(title=view_name, top_level=not len(request.GET), request=request)
     # Add the product tab if we are filtering by a single product
     product_tab = None
-    if "product" in request.GET:
-        products = request.GET.getlist("product", [])
-        if len(products) == 1:
-            # If a single product is selected, get the product and check permissions
-            product = get_object_or_404(Product, id=products[0])
-            user_has_permission_or_403(request.user, product, "view")
-            # Create the product tab for the view
-            product_tab = Product_Tab(product, view_name, tab="endpoints")
+    if len(product_ids := parse_ids(request.GET.getlist("product"))) == 1:
+        # If a single product is selected, get the product and check permissions
+        product = get_object_or_404(Product, id=product_ids[0])
+        user_has_permission_or_403(request.user, product, "view")
+        # Create the product tab for the view
+        product_tab = Product_Tab(product, view_name, tab="endpoints")
 
     return render(
         request,
@@ -498,7 +495,7 @@ def import_endpoint_meta(request, product_id):
                 messages.add_message(
                     request,
                     messages.ERROR,
-                    f"Report file is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB",
+                    f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB",
                     extra_tags="alert-danger",
                 )
             # Get import options from the cleaned form data

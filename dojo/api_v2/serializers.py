@@ -6,7 +6,6 @@ from datetime import datetime
 
 import django_tagulous as tagulous
 import six
-from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -46,7 +45,6 @@ from dojo.models import (
     Network_Locations,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     SLA_Configuration,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
@@ -58,10 +56,10 @@ from dojo.product_announcements import (
     LargeScanSizeProductAnnouncement,
     ScanTypeProductAnnouncement,
 )
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
-    requires_tool_type,
 )
 from dojo.utils import is_scan_file_too_large
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
@@ -152,8 +150,9 @@ class TagListSerializerField(serializers.ListField):
         if isinstance(data, list) and data == [""] and self.allow_empty:
             return []
         if isinstance(data, six.string_types):
-            if not data:
-                data = []
+            # An empty or blank string is the empty list, the same as [].
+            if not data.strip():
+                return []
             try:
                 data = json.loads(data)
             except ValueError:
@@ -346,11 +345,8 @@ from dojo.notes.api.serializer import (  # noqa: E402, F401 -- re-export; prefet
 
 # Product serializers live in dojo/product/api/serializer.py. ProductSerializer is
 # re-exported because ReportGenerateSerializer (below) still references it;
-# ProductMetaSerializer because dojo/asset/api/serializers.py imports it;
-# ProductAPIScanConfigurationSerializer so the prefetcher can discover it via this
-# module (enables prefetching Product_API_Scan_Configuration on the /tests/ endpoint).
+# ProductMetaSerializer because dojo/asset/api/serializers.py imports it.
 from dojo.product.api.serializer import (  # noqa: E402 -- backward compat
-    ProductAPIScanConfigurationSerializer,  # noqa: F401 -- prefetcher discovery
     ProductMetaSerializer,  # noqa: F401 -- backward compat
     ProductSerializer,
 )
@@ -383,9 +379,6 @@ from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat r
     JIRAProjectSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_product.api.serializer import ToolProductSettingsSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_type.api.serializer import ToolTypeSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
 
 
 class SonarqubeIssueSerializer(serializers.ModelSerializer):
@@ -494,11 +487,6 @@ class CommonImportScanSerializer(serializers.Serializer):
     commit_hash = serializers.CharField(
         required=False, help_text=_("Commit that was scanned."),
     )
-    api_scan_configuration = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        default=None,
-        queryset=Product_API_Scan_Configuration.objects.all(),
-    )
     service = serializers.CharField(
         required=False,
         help_text=_("A service is a self-contained piece of functionality within a Product. "
@@ -527,6 +515,15 @@ class CommonImportScanSerializer(serializers.Serializer):
     product_type_id = serializers.IntegerField(
         read_only=True,
         help_text=_("Also referred to as 'Organization' ID."),
+    )
+    # Deliberately not allow_null: a response that never set the key (a background
+    # import, which has no Test_Import yet) omits it instead of reporting null.
+    test_import_id = serializers.IntegerField(
+        read_only=True,
+        required=False,
+        help_text=_("ID of the Test_Import record this import or reimport created, "
+        "which lists the findings it created, closed, reactivated and left untouched "
+        "(see /api/v2/test_imports/). Null when import history tracking is disabled."),
     )
     statistics = ImportStatisticsSerializer(read_only=True, required=False)
     deduplication_complete = serializers.BooleanField(
@@ -597,13 +594,14 @@ class CommonImportScanSerializer(serializers.Serializer):
             logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             importer = self.get_importer(**context)
-            context["test"], _, _, _, _, _, _ = importer.process_scan(
+            context["test"], _, _, _, _, _, test_import = importer.process_scan(
                 context.pop("scan", None),
             )
             # Update the response body with some new data
             if test := context.get("test"):
                 data["test"] = test.id
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -626,18 +624,8 @@ class CommonImportScanSerializer(serializers.Serializer):
             msg = f"Uploading a Report File is required for {scan_type}"
             raise serializers.ValidationError(msg)
         if file and is_scan_file_too_large(file):
-            msg = f"Report file is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
-        tool_type = requires_tool_type(scan_type)
-        if tool_type:
-            api_scan_configuration = data.get("api_scan_configuration")
-            if (
-                api_scan_configuration
-                and tool_type
-                != api_scan_configuration.tool_configuration.tool_type.name
-            ):
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise serializers.ValidationError(msg)
         return data
 
     def validate_scan_date(self, value: str) -> None:
@@ -893,6 +881,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
             logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             processor = None
+            test_import = None
             if test := context.get("test"):
                 statistics_before = test.statistics
                 processor = self.get_reimporter(**context)
@@ -911,7 +900,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
                 processor = self.get_importer(
                     **{**context, "close_old_findings": False},
                 )
-                context["test"], _, _, _, _, _, _ = processor.process_scan(
+                context["test"], _, _, _, _, _, test_import = processor.process_scan(
                     context.pop("scan", None),
                 )
             else:
@@ -921,6 +910,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
             if test := context.get("test"):
                 data["test"] = test
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -1038,7 +1028,7 @@ class ImportLanguagesSerializer(serializers.Serializer):
 
     def validate(self, data):
         if is_scan_file_too_large(data["file"]):
-            msg = f"File is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"File is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
         return data
 

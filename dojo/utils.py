@@ -20,7 +20,6 @@ from urllib.parse import urlparse
 
 import crum
 import cvss
-import redis as redis_lib
 import vobject
 from amqp.exceptions import ChannelError
 from cryptography.exceptions import InvalidTag
@@ -56,7 +55,6 @@ from django.utils.html import escape, format_html
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 from django.utils.translation import ngettext
-from kombu import Connection
 
 from dojo.celery import app
 from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict
@@ -1023,12 +1021,10 @@ from dojo.notifications.helper import process_tag_notifications  # noqa: E402, F
 # time they are saved.
 #
 # REMOVAL TRACKING (legacy OFB path):
-# Migration 0272_reencrypt_tool_config_credentials_aes_gcm eagerly re-encrypts
-# every stored Tool_Configuration credential to "AES.2", so after it has run in
-# every environment there should be no "AES.1" values left in the database.
-# Once that migration is squashed/baked into the release floor (i.e. no upgrade
-# path can skip it) and any external integrations have been confirmed not to
-# persist their own "AES.1" values, the entire legacy path can be deleted:
+# Open source no longer stores any credential with these helpers: the Tool
+# Configurations that did were dropped by migration 0318. Once any external
+# integrations that call them have been confirmed not to persist their own
+# "AES.1" values, the entire legacy path can be deleted:
 #   - encrypt() / decrypt() / _pad_string() / _unpad_string() below
 #   - the OFB import at the top of this module
 #   - the "AES.1" else-branch in prepare_for_view()
@@ -1139,8 +1135,25 @@ def get_system_setting(setting, default=None):
     return getattr(system_settings, setting, (default if default is not None else None))
 
 
+def parse_ids(values: list[str]) -> list[int]:
+    return [int(value) for value in values if value.isdecimal() and len(value) <= 19]
+
+
+def get_lead_filter(lead_values: list[str]) -> Q | None:
+    if not lead_values or "0" in lead_values:
+        return None
+    lead_filter = Q(lead__in=parse_ids(lead_values))
+    if "-1" in lead_values:
+        return Q(lead__isnull=True) | lead_filter
+    return lead_filter
+
+
 def get_setting(setting):
-    return getattr(settings, setting)
+    # A behaviour setting the System Settings row can hold (dojo.system_settings.behaviour) reads the
+    # row first; every other name is the Django setting.
+    from dojo.system_settings.behaviour import get_setting as get_behaviour_setting  # noqa: PLC0415 circular import
+
+    return get_behaviour_setting(setting)
 
 
 def grade_product(crit, high, med, low):
@@ -1199,7 +1212,13 @@ def schedule_product_grade(product_id, *, force_sync=False):
     return dojo_dispatch_task(calculate_grade, product_id, countdown=window)
 
 
-@app.task
+# acks_late with reject_on_worker_lost: a worker child that dies mid-run (SIGTERM on a pod shutdown or
+# rollout, raised as WorkerLostError) puts the message back on the queue instead of losing it. Without
+# them the message was acknowledged as the task started, and since the task clears the debounce guard
+# first, nothing recalculated the grade until the product's findings changed again. A rerun is safe:
+# the grade is recomputed from the current findings and saved only when it changed, and the task holds
+# one aggregate row in memory, so it cannot be what killed the worker.
+@app.task(acks_late=True, reject_on_worker_lost=True)
 def calculate_grade(product_id, *args, **kwargs):
     cache.delete(grade_debounce_cache_key(product_id))
     product = get_object_or_none(Product, id=product_id)
@@ -1272,9 +1291,21 @@ def get_celery_worker_status():
         return False
 
 
+def _broker_connection():
+    """
+    A connection to the Celery broker, opened the way Celery opens it.
+
+    It carries the broker transport, TLS options and credentials Celery is configured with
+    (``CELERY_BROKER_TRANSPORT``, ``CELERY_BROKER_USE_SSL``, a transport's credential provider),
+    which a client built from ``CELERY_BROKER_URL`` alone would leave out.
+    """
+    from dojo.celery import app  # noqa: PLC0415 circular import
+    return app.connection_for_read()
+
+
 def get_celery_queue_length():
     try:
-        with Connection(settings.CELERY_BROKER_URL) as conn, conn.SimpleQueue("celery") as queue:
+        with _broker_connection() as conn, conn.SimpleQueue("celery") as queue:
             return queue.qsize()
     except ChannelError as e:
         if "NOT_FOUND" in str(e):
@@ -1297,70 +1328,78 @@ _PURGE_MAX_TASKS = 10000  # fallback; prefer DD_CELERY_QUEUE_PURGE_MAX_TASKS
 def purge_celery_queue_by_task_name(task_name):
     """Remove all queued tasks with the given task name. Returns count removed, or None on error."""
     try:
-        client = redis_lib.from_url(settings.CELERY_BROKER_URL)
-        matching = [
-            msg_raw
-            for msg_raw in client.lrange("celery", 0, -1)
-            if json.loads(msg_raw).get("headers", {}).get("task") == task_name
-        ]
-        purge_max_tasks = getattr(settings, "CELERY_QUEUE_PURGE_MAX_TASKS", _PURGE_MAX_TASKS)
-        purge_batch_size = getattr(settings, "CELERY_QUEUE_PURGE_BATCH_SIZE", _PURGE_PIPELINE_BATCH_SIZE)
-        if len(matching) > purge_max_tasks:
-            logger.warning("Capping purge of '%s' to %d tasks (%d found)", task_name, purge_max_tasks, len(matching))
-            matching = matching[:purge_max_tasks]
-        logger.info("Purging %d queued tasks for '%s'", len(matching), task_name)
-        for i in range(0, len(matching), purge_batch_size):
-            batch = matching[i:i + purge_batch_size]
-            logger.debug("Purging batch %d-%d of %d", i + 1, i + len(batch), len(matching))
-            pipe = client.pipeline()
-            for msg_raw in batch:
-                pipe.lrem("celery", 1, msg_raw)
-            pipe.execute()
-        logger.info("Purged %d queued tasks for '%s'", len(matching), task_name)
-        return len(matching)
+        with _broker_connection() as conn:
+            client = conn.default_channel.client
+            matching = [
+                msg_raw
+                for msg_raw in client.lrange("celery", 0, -1)
+                if json.loads(msg_raw).get("headers", {}).get("task") == task_name
+            ]
+            purge_max_tasks = getattr(settings, "CELERY_QUEUE_PURGE_MAX_TASKS", _PURGE_MAX_TASKS)
+            purge_batch_size = getattr(settings, "CELERY_QUEUE_PURGE_BATCH_SIZE", _PURGE_PIPELINE_BATCH_SIZE)
+            if len(matching) > purge_max_tasks:
+                logger.warning("Capping purge of '%s' to %d tasks (%d found)", task_name, purge_max_tasks, len(matching))
+                matching = matching[:purge_max_tasks]
+            logger.info("Purging %d queued tasks for '%s'", len(matching), task_name)
+            for i in range(0, len(matching), purge_batch_size):
+                batch = matching[i:i + purge_batch_size]
+                logger.debug("Purging batch %d-%d of %d", i + 1, i + len(batch), len(matching))
+                pipe = client.pipeline()
+                for msg_raw in batch:
+                    pipe.lrem("celery", 1, msg_raw)
+                pipe.execute()
+            logger.info("Purged %d queued tasks for '%s'", len(matching), task_name)
+            return len(matching)
     except Exception:
         logger.exception("Failed to purge celery queue by task name")
         return None
 
 
 def get_celery_queue_details():
-    """Per-task breakdown of the celery queue. O(N) — expensive for large queues."""
+    """
+    Per-task breakdown of the celery queue. O(N) — expensive for large queues.
+
+    Position 1 is the oldest message, the next one a worker takes. kombu's Redis transport adds
+    messages at the head of the list (LPUSH) and workers take them from the tail (BRPOP), so the
+    list is read tail first.
+    """
     tasks = {}
     try:
-        client = redis_lib.from_url(settings.CELERY_BROKER_URL)
-        for i, msg_raw in enumerate(client.lrange("celery", 0, -1)):
-            try:
-                msg = json.loads(msg_raw)
-                headers = msg.get("headers", {})
-                task_name = headers.get("task", "unknown")
-                eta = headers.get("eta")
-                expires = headers.get("expires")
-            except Exception:
-                task_name = "unknown"
-                eta = None
-                expires = None
-            if task_name not in tasks:
-                tasks[task_name] = {
-                    "task_name": task_name,
-                    "count": 0,
-                    "oldest_position": i + 1,
-                    "newest_position": i + 1,
-                    "oldest_eta": eta,
-                    "newest_eta": eta,
-                    "earliest_expires": expires,
-                    "latest_expires": expires,
-                }
-            else:
-                tasks[task_name]["newest_position"] = i + 1
-                tasks[task_name]["newest_eta"] = eta
-                # ISO 8601 strings are lexicographically sortable
-                if expires is not None:
-                    cur = tasks[task_name]
-                    if cur["earliest_expires"] is None or expires < cur["earliest_expires"]:
-                        cur["earliest_expires"] = expires
-                    if cur["latest_expires"] is None or expires > cur["latest_expires"]:
-                        cur["latest_expires"] = expires
-            tasks[task_name]["count"] += 1
+        with _broker_connection() as conn:
+            client = conn.default_channel.client
+            for i, msg_raw in enumerate(reversed(client.lrange("celery", 0, -1))):
+                try:
+                    msg = json.loads(msg_raw)
+                    headers = msg.get("headers", {})
+                    task_name = headers.get("task", "unknown")
+                    eta = headers.get("eta")
+                    expires = headers.get("expires")
+                except Exception:
+                    task_name = "unknown"
+                    eta = None
+                    expires = None
+                if task_name not in tasks:
+                    tasks[task_name] = {
+                        "task_name": task_name,
+                        "count": 0,
+                        "oldest_position": i + 1,
+                        "newest_position": i + 1,
+                        "oldest_eta": eta,
+                        "newest_eta": eta,
+                        "earliest_expires": expires,
+                        "latest_expires": expires,
+                    }
+                else:
+                    tasks[task_name]["newest_position"] = i + 1
+                    tasks[task_name]["newest_eta"] = eta
+                    # ISO 8601 strings are lexicographically sortable
+                    if expires is not None:
+                        cur = tasks[task_name]
+                        if cur["earliest_expires"] is None or expires < cur["earliest_expires"]:
+                            cur["earliest_expires"] = expires
+                        if cur["latest_expires"] is None or expires > cur["latest_expires"]:
+                            cur["latest_expires"] = expires
+                tasks[task_name]["count"] += 1
     except Exception:
         return None
     return sorted(tasks.values(), key=operator.itemgetter("oldest_position"))
@@ -1572,7 +1611,7 @@ def file_size_mb(file_obj):
 def is_scan_file_too_large(scan_file):
     if hasattr(settings, "SCAN_FILE_MAX_SIZE"):
         size = file_size_mb(scan_file)
-        if size > settings.SCAN_FILE_MAX_SIZE:
+        if size > get_setting("SCAN_FILE_MAX_SIZE"):
             return True
     return False
 

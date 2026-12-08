@@ -191,7 +191,7 @@ Alcuni dei wrapper API contengono una discreta quantità di logica per facilitar
 ## Importazione
 L'importazione tramite API viene eseguita tramite l'endpoint [import-scan](https://demo.defectdojo.org/api/v2/doc/).
 
-Come descritto in [Gerarchia dei Prodotti](/asset_modelling/os_hierarchy/product_hierarchy/), il Test viene creato all'interno di un Engagement, all'interno di un Prodotto, all'interno di un Product Type.
+Come descritto in [Gerarchia dei Prodotti](/asset_modelling/os_hierarchy/os__asset_hierarchy/), il Test viene creato all'interno di un Engagement, all'interno di un Prodotto, all'interno di un Product Type.
 
 Un'importazione può essere eseguita specificando i nomi di queste entità nella richiesta API:
 
@@ -281,7 +281,7 @@ Un report viene generato con una richiesta `POST` a un'azione `generate_report/`
 | `POST /api/v2/product_types/{id}/generate_report/` | Un product type |
 | `POST /api/v2/endpoints/{id}/generate_report/` | Un endpoint |
 
-Gli alias degli oggetti Pro espongono la stessa azione: `/api/v2/assets/{id}/generate_report/`, `/api/v2/organizations/{id}/generate_report/` e `/api/v2/location/{id}/generate_report/`.
+Gli alias degli oggetti Pro espongono la stessa azione: `/api/v2/assets/{id}/generate_report/` e `/api/v2/organizations/{id}/generate_report/`.
 
 ### Opzioni della richiesta
 

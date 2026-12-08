@@ -9,7 +9,7 @@ aliases:
 ---
 Each Asset in DefectDojo can have its own Service Level Agreement (SLA) configuration, which represents the days your organization has to remediate or otherwise manage a Finding.
 
-SLA can be set based on either **[Finding Severity](/asset_modelling/os_hierarchy/product_hierarchy/#findings)** or **[Finding Risk](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro).
+SLA can be set based on either **[Finding Severity](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)** or **[Finding Risk](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro).
 
 ![image](images/sla_multiple.png)
 
@@ -59,6 +59,8 @@ Each Service Level Agreement can have a unique name, along with an optional desc
 When editing an SLA, you can choose whether that SLA will use **Severity** or **Risk** as a benchmark for assigning Days To Remediate.  This is done by selecting the related option from the **Service Level configuration Type** section of the form.
 
 From here, you can set the number of days allowed for each **Severity** or **Risk** level.  You can also selectively enforce SLAs; by unchecking the **Enforce ___ Finding Days** you can ignore SLA calculation for those levels of Severity or Risk.
+
+Each number of days is a whole number from 0 to 36500 (about 100 years). A value of 0 makes a Finding due on the day its SLA starts. Risk levels (Pro) need at least 1 day. A value outside that range is refused when the SLA is saved, in the form and through the API.
 
 ## Apply an SLA Configuration to an Asset (Pro)
 

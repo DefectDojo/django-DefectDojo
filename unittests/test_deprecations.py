@@ -25,11 +25,6 @@ from dojo.deprecations import (
     overdue_deprecations,
     register_deprecation,
 )
-from dojo.product.ui import views as product_views
-from dojo.tool_config.ui import views as tool_config_views
-from dojo.tool_type.ui import views as tool_type_views
-
-UPGRADING_3_2 = "https://docs.defectdojo.com/releases/os_upgrading/3.2/"
 
 
 def widgets(**overrides):
@@ -38,9 +33,21 @@ def widgets(**overrides):
     return Deprecation(**fields)
 
 
+# A declared feature for the view and header tests, so they do not depend on what open source still deprecates.
+PROBE = widgets(key="probe_feature", title="Probe Features", removal_version="3.6.0")
+
+
+def probe_declared():
+    return patch.dict("dojo.deprecations._DEPRECATIONS", {PROBE.key: PROBE})
+
+
 class TestDeprecationSchedule(SimpleTestCase):
     def test_the_date_comes_from_the_release_calendar(self):
         self.assertEqual(date(2026, 11, 2), widgets().removal_date)
+
+    def test_the_calendar_reaches_the_february_2027_minor(self):
+        self.assertEqual(date(2027, 1, 4), widgets(removal_version="3.7.0").removal_date)
+        self.assertEqual("3.8.0 (February 2027)", widgets(removal_version="3.8.0").removal_label)
 
     def test_people_read_the_version_and_the_month(self):
         self.assertEqual("3.5.0 (November 2026)", widgets().removal_label)
@@ -100,25 +107,18 @@ class TestOverdue(SimpleTestCase):
         )
 
 
-class TestOpenSourceDeclarations(SimpleTestCase):
-    def test_the_pull_parser_features_go_in_3_6_0(self):
-        for key in ("tool_type", "tool_configuration", "api_scan_configuration"):
-            with self.subTest(key=key):
-                entry = get_deprecation(key)
-                self.assertEqual("3.6.0", entry.removal_version)
-                self.assertEqual(UPGRADING_3_2, entry.notice_url)
-
+class TestDeprecationMessage(SimpleTestCase):
     def test_the_classic_message_uses_one_sentence_and_one_date_form(self):
         self.assertEqual(
-            "Tool Types are deprecated and will be removed in DefectDojo 3.6.0 (December 2026). "
+            "Probe Features are deprecated and will be removed in DefectDojo 3.6.0 (December 2026). "
             "Please plan to migrate away from this feature.",
-            get_deprecation("tool_type").message(),
+            PROBE.message(),
         )
 
     def test_the_classic_message_never_mixes_two_languages(self):
         with translation.override("de"):
-            message = get_deprecation("tool_type").message()
-        self.assertTrue(message.startswith("Tool Types are deprecated"), message)
+            message = PROBE.message()
+        self.assertTrue(message.startswith("Probe Features are deprecated"), message)
 
 
 def ok_view(request):
@@ -127,15 +127,16 @@ def ok_view(request):
 
 class TestDeprecatedView(SimpleTestCase):
     def shown(self, method):
-        request = getattr(RequestFactory(), method)("/tool_type")
+        request = getattr(RequestFactory(), method)("/probe")
         request.session = {}
         request._messages = FallbackStorage(request)
-        deprecated_view("tool_type")(ok_view)(request)
+        with probe_declared():
+            deprecated_view(PROBE.key)(ok_view)(request)
         return [(message.level, message.message, message.extra_tags) for message in get_messages(request)]
 
     def test_a_get_shows_the_declared_warning(self):
         self.assertEqual(
-            [(messages.WARNING, get_deprecation("tool_type").message(), "alert-warning")],
+            [(messages.WARNING, PROBE.message(), "alert-warning")],
             self.shown("get"),
         )
 
@@ -155,44 +156,28 @@ class TestDeprecatedView(SimpleTestCase):
         with self.assertRaises(ImproperlyConfigured):
             deprecated_view("no_such_feature")
 
-    def test_every_deprecated_classic_view_names_its_declaration(self):
-        expected = {
-            tool_type_views.new_tool_type: "tool_type",
-            tool_type_views.edit_tool_type: "tool_type",
-            tool_type_views.tool_type: "tool_type",
-            tool_config_views.new_tool_config: "tool_configuration",
-            tool_config_views.edit_tool_config: "tool_configuration",
-            tool_config_views.tool_config: "tool_configuration",
-            product_views.add_api_scan_configuration: "api_scan_configuration",
-            product_views.view_api_scan_configurations: "api_scan_configuration",
-            product_views.edit_api_scan_configuration: "api_scan_configuration",
-            product_views.delete_api_scan_configuration: "api_scan_configuration",
-        }
-        for view, key in expected.items():
-            with self.subTest(view=view.__name__):
-                self.assertEqual(key, getattr(view, "deprecation", None))
 
-
-class ToolTypeProbe(DeprecationNoticeMixin, APIView):
+class FeatureProbe(DeprecationNoticeMixin, APIView):
     authentication_classes = ()
     permission_classes = ()
-    deprecation = "tool_type"
+    deprecation = PROBE.key
 
     def get(self, request):
         return Response({})
 
 
-class UndeclaredProbe(ToolTypeProbe):
+class UndeclaredProbe(FeatureProbe):
     deprecation = "no_such_feature"
 
 
-class RemovedProbe(ToolTypeProbe):
+class RemovedProbe(FeatureProbe):
     deprecation = "gone"
 
 
 class TestDeprecationHeaders(SimpleTestCase):
     def test_a_declared_feature_sends_both_headers_from_the_calendar(self):
-        response = ToolTypeProbe.as_view()(APIRequestFactory().get("/"))
+        with probe_declared():
+            response = FeatureProbe.as_view()(APIRequestFactory().get("/"))
         self.assertEqual("True", response["X-Deprecated"])
         self.assertEqual("2026-12-07T00:00:00", response["X-End-Of-Life-Date"])
 

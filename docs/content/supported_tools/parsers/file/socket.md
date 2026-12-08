@@ -46,7 +46,7 @@ connector's own converter tests exercise, with generic package scopes.
 
 ### Default Deduplication Hashcode Fields
 
-By default, DefectDojo identifies duplicate findings using these [hashcode fields](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/):
+By default, DefectDojo identifies duplicate findings using these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
 
 - title
 - severity

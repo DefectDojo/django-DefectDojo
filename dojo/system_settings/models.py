@@ -5,6 +5,11 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext as _
 
+from dojo.system_settings.behaviour import (
+    validate_notifications_system_level_trump,
+    validate_retention_period,
+)
+
 
 class System_Settings(models.Model):
     enable_deduplication = models.BooleanField(
@@ -358,6 +363,127 @@ class System_Settings(models.Model):
             "Superusers can still change System Settings, so they can turn this off. "
             "Turn it on to freeze this instance before a migration.",
         ))
+    # Behaviour settings that used to come only from the environment. Empty (None) until first read: the
+    # first read writes the deployment's DD_* value here, and later reads use only the stored value (see
+    # dojo.system_settings.behaviour). Read them through get_setting, never as settings.NAME.
+    editable_mitigated_data = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Editable mitigated data"),
+        help_text=_("Let superusers edit when a finding was mitigated and by whom. Empty takes DD_EDITABLE_MITIGATED_DATA once, on the next read."))
+    disable_finding_merge = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Disable finding merge"),
+        help_text=_("Hide merging findings from the findings list. Empty takes DD_DISABLE_FINDING_MERGE once, on the next read."))
+    track_import_history = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Track import history"),
+        help_text=_("Record which findings each import and reimport touched. Empty takes DD_TRACK_IMPORT_HISTORY once, on the next read."))
+    delete_preview = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Delete preview"),
+        help_text=_("List the objects a delete removes before it runs. Empty takes DD_DELETE_PREVIEW once, on the next read."))
+    duplicate_cluster_cascade_delete = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Delete duplicate clusters"),
+        help_text=_("Deleting an original finding also deletes its duplicates. Empty takes DD_DUPLICATE_CLUSTER_CASCADE_DELETE once, on the next read."))
+    use_first_seen = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Use first seen date"),
+        help_text=_("Parsers that report both dates use the first-seen date as the finding date. Empty takes DD_USE_FIRST_SEEN once, on the next read."))
+    qualys_legacy_severity_parsing = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Qualys legacy severity parsing"),
+        help_text=_("Map Qualys severities with the legacy 1 to 5 table. Empty takes DD_QUALYS_LEGACY_SEVERITY_PARSING once, on the next read."))
+    qualys_was_unique_id = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Qualys WAS unique id"),
+        help_text=_("Give Qualys WAS findings a unique id from the tool. Empty takes DD_QUALYS_WAS_UNIQUE_ID once, on the next read."))
+    qualys_was_weakness_is_vuln = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Qualys WAS weakness is a vulnerability"),
+        help_text=_("Import Qualys WAS weaknesses as findings. Empty takes DD_QUALYS_WAS_WEAKNESS_IS_VULN once, on the next read."))
+    jira_webhook_allow_finding_group_reopen = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Jira webhook reopens finding groups"),
+        help_text=_("Let a Jira webhook reopen a finding group's findings. Empty takes DD_JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN once, on the next read."))
+    alert_refresh = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Refresh alerts"),
+        help_text=_("Refresh the alert list in the page header. Empty takes DD_ALERT_REFRESH once, on the next read."))
+    disable_alert_counter = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Disable alert counter"),
+        help_text=_("Hide the unread alert count. Empty takes DD_DISABLE_ALERT_COUNTER once, on the next read."))
+    max_alerts_per_user = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(-1)],
+        verbose_name=_("Maximum alerts per user"),
+        help_text=_("Alerts kept for each user; -1 keeps all of them. Empty takes DD_MAX_ALERTS_PER_USER once, on the next read."))
+    notification_scan_added_max_findings = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(0)],
+        verbose_name=_("Findings listed in a scan notification"),
+        help_text=_("Findings a scan-added notification lists. Empty takes DD_NOTIFICATION_SCAN_ADDED_MAX_FINDINGS once, on the next read."))
+    notifications_system_level_trump = models.JSONField(
+        null=True, blank=True, default=None,
+        validators=[validate_notifications_system_level_trump],
+        verbose_name=_("System notifications that override personal ones"),
+        help_text=_("Notification events whose system setting wins over each person's own. Empty takes DD_NOTIFICATIONS_SYSTEM_LEVEL_TRUMP once, on the next read."))
+    sla_notify_pre_breach = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(0)],
+        verbose_name=_("Days before an SLA breach to notify"),
+        help_text=_("Empty takes DD_SLA_NOTIFY_PRE_BREACH once, on the next read."))
+    sla_notify_post_breach = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(0)],
+        verbose_name=_("Days after an SLA breach to keep notifying"),
+        help_text=_("Empty takes DD_SLA_NOTIFY_POST_BREACH once, on the next read."))
+    api_tokens_enabled = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("API tokens enabled"),
+        help_text=_("Let users sign API requests with a personal token. Empty takes DD_API_TOKENS_ENABLED once, on the next read."))
+    api_token_auth_endpoint_enabled = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("API token endpoint enabled"),
+        help_text=_("Let users fetch their token with a username and password at /api/v2/api-token-auth/. Empty takes DD_API_TOKEN_AUTH_ENDPOINT_ENABLED once, on the next read."))
+    api_token_default_expiry_days = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(0)],
+        verbose_name=_("API token expiry (days)"),
+        help_text=_("Days a new API token stays valid; 0 never expires. Empty takes DD_API_TOKEN_DEFAULT_EXPIRY_DAYS once, on the next read."))
+    auditlog_flush_retention_period = models.IntegerField(
+        null=True, blank=True, default=None,
+        validators=[validate_retention_period],
+        verbose_name=_("Audit log retention (months)"),
+        help_text=_("Months of audit log the nightly flush keeps; -1 keeps all of it. Empty takes DD_AUDITLOG_FLUSH_RETENTION_PERIOD once, on the next read."))
+    jira_ssl_verify = models.BooleanField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Verify Jira TLS certificates"),
+        help_text=_("Turn off only for a Jira server with a self-signed certificate. Empty takes DD_JIRA_SSL_VERIFY once, on the next read."))
+    jira_connect_timeout = models.PositiveIntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(1)],
+        verbose_name=_("Jira connect timeout (seconds)"),
+        help_text=_("Empty takes DD_JIRA_CONNECT_TIMEOUT once, on the next read."))
+    jira_read_timeout = models.PositiveIntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(1)],
+        verbose_name=_("Jira read timeout (seconds)"),
+        help_text=_("Empty takes DD_JIRA_READ_TIMEOUT once, on the next read."))
+    jira_max_retries = models.PositiveIntegerField(
+        null=True, blank=True, default=None,
+        verbose_name=_("Jira retries"),
+        help_text=_("Times a failed Jira request is retried. Empty takes DD_JIRA_MAX_RETRIES once, on the next read."))
+    jira_description_max_length = models.PositiveIntegerField(
+        null=True, blank=True, default=None,
+        validators=[MinValueValidator(1000)],
+        verbose_name=_("Jira description length limit"),
+        help_text=_("Characters of a Jira issue description before it is cut short. Empty takes DD_JIRA_DESCRIPTION_MAX_LENGTH once, on the next read."))
+    jira_extra_issue_types = models.CharField(
+        max_length=1000, null=True, blank=True, default=None,
+        verbose_name=_("Extra Jira issue types"),
+        help_text=_("Issue types to offer besides the built-in ones, separated by commas. Empty takes DD_JIRA_EXTRA_ISSUE_TYPES once, on the next read."))
     install_id = models.UUIDField(
         default=uuid4,
         editable=False,
@@ -386,12 +512,43 @@ class System_Settings(models.Model):
     def clean(self):
         super().clean()
 
+        # Only the strict ">" here: ModelForm validation runs this before the
+        # settings view, and the view answers min == max (with the other rules)
+        # as a "Settings cannot be saved" warning. The full rules live in
+        # cross_field_errors(), which the view and the API serializer both apply.
         if (
             self.minimum_password_length is not None
             and self.maximum_password_length is not None
+            and self.minimum_password_length > self.maximum_password_length
         ):
-            if self.minimum_password_length > self.maximum_password_length:
-                msg = "Minimum required password length must be larger than the maximum required password length."
-                raise ValidationError({
-                    "minimum_password_length": msg,
-                })
+            raise ValidationError({
+                "minimum_password_length": _(
+                    "Settings cannot be saved: Minimum required password length must be less than maximum required password length.",
+                ),
+            })
+
+    @staticmethod
+    def cross_field_errors(values):
+        """
+        Return the settings rules that ``values`` breaks, as ``{field: message}``.
+
+        ``values`` maps field names to the values the settings would hold after
+        the save. A missing or ``None`` value never breaks a rule. The order is
+        the order the settings page reports them in.
+        """
+        errors = {}
+        minimum = values.get("minimum_password_length")
+        maximum = values.get("maximum_password_length")
+        if minimum is not None and maximum is not None and minimum >= maximum:
+            errors["minimum_password_length"] = _(
+                "Settings cannot be saved: Minimum required password length must be less than maximum required password length.",
+            )
+        if values.get("enable_deduplication") is True and values.get("false_positive_history") is True:
+            errors["false_positive_history"] = _(
+                "Settings cannot be saved: Deduplicate findings and False positive history can not be set at the same time.",
+            )
+        if values.get("retroactive_false_positive_history") is True and values.get("false_positive_history") is False:
+            errors["retroactive_false_positive_history"] = _(
+                "Settings cannot be saved: Retroactive false positive history can not be set without False positive history.",
+            )
+        return errors

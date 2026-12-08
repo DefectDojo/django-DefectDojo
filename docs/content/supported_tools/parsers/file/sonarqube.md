@@ -1,5 +1,8 @@
 ---
 title: "SonarQube"
+description: "Import SonarQube issues into DefectDojo as a file: REST API JSON (or a ZIP of it) or a soprasteria HTML or JSON report, with deduplication fields."
+seo:
+  title: "SonarQube Scan Import (Parser) | DefectDojo Documentation"
 toc_hide: true
 aliases:
   - "/en/connecting_your_tools/parsers/file/sonarqube/"
