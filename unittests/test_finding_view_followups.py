@@ -221,16 +221,33 @@ class FindingViewFollowupsTest(DojoTestCase):
             self.assertEqual(200, response.status_code, name)
             self.assertNotContains(response, "Followups Other Finding", msg_prefix=name)
             self.assertNotContains(response, f'href="{reverse("view_finding", args=(self.other_finding.id,))}"', msg_prefix=name)
+            if name == "view_finding":
+                # The heading counts only the rows the panel shows: finding 2, not its hidden original.
+                self.assertContains(response, "Duplicate Cluster (1)", msg_prefix=name)
 
-    def _similar_actions(self, finding, similar):
+    def _similar_menu(self, finding, similar):
         request = RequestFactory().get(reverse("view_finding", args=(finding.id,)))
         request.user = self.admin
-        actions = calculate_possible_related_actions_for_similar_finding(request, finding, similar)
-        return [action["action"] for action in actions]
+        return calculate_possible_related_actions_for_similar_finding(request, finding, similar)
+
+    def _similar_actions(self, finding, similar):
+        return [action["action"] for action in self._similar_menu(finding, similar)]
 
     def test_similar_findings_menu_withholds_set_as_original_while_the_original_is_in_another_product(self):
         finding, own = self._point_at_other_product()
-        self.assertNotIn("set_finding_as_original", self._similar_actions(Finding.objects.get(id=finding.id), own))
-        # Back in the page finding's product, the route accepts it again, so the menu offers it.
+        actions = self._similar_actions(Finding.objects.get(id=finding.id), own)
+        self.assertNotIn("set_finding_as_original", actions)
+        # Mark as Duplicate lands the row under the cluster root, which is in another product: the route 404s on it.
+        self.assertNotIn("mark_finding_duplicate", actions)
+        # Back in the page finding's product, the routes accept both again, so the menu offers them.
         Engagement.objects.filter(id=self.other_finding.test.engagement_id).update(product=finding.test.engagement.product)
-        self.assertIn("set_finding_as_original", self._similar_actions(Finding.objects.get(id=finding.id), own))
+        actions = self._similar_actions(Finding.objects.get(id=finding.id), own)
+        self.assertIn("set_finding_as_original", actions)
+        self.assertIn("mark_finding_duplicate", actions)
+
+    def test_similar_findings_menu_gives_the_other_product_as_the_reason(self):
+        finding, own = self._point_at_other_product()
+        menu = self._similar_menu(Finding.objects.get(id=finding.id), own)
+        self.assertEqual(["None"], [action["action"] for action in menu])
+        self.assertIn("in another product", menu[0]["reason"])
+        self.assertNotIn("deduplication on engagement", menu[0]["reason"])

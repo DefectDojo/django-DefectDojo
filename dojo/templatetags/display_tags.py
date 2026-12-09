@@ -987,7 +987,8 @@ def finding_extended_title(finding):
 
 @register.filter
 def finding_duplicate_cluster_size(finding):
-    return len(finding.duplicate_finding_set()) + (1 if finding.duplicate_finding else 0)
+    # An original in another product is not shown in the cluster, so it is not counted either.
+    return len(finding.duplicate_finding_set()) + (1 if finding.duplicate_finding_in_product else 0)
 
 
 @register.filter

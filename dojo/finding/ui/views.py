@@ -533,10 +533,12 @@ class ViewFinding(View):
         finding.related_actions = calculate_possible_related_actions_for_similar_finding(
             request, finding, finding,
         )
-        if finding.duplicate_finding:
-            finding.duplicate_finding.related_actions = (
+        # An original in another product is not rendered, so it needs no actions.
+        original = finding.duplicate_finding_in_product
+        if original:
+            original.related_actions = (
                 calculate_possible_related_actions_for_similar_finding(
-                    request, finding, finding.duplicate_finding,
+                    request, finding, original,
                 )
             )
         filter_string_matching = get_system_setting("filter_string_matching", False)
@@ -3598,10 +3600,20 @@ def calculate_possible_related_actions_for_similar_finding(
     blocked = set()
     # The Set as Original routes refuse a page finding whose cluster root sits in another product.
     root_in_other_product = root is not finding and root.test.engagement.product_id != finding.test.engagement.product_id
+    if root_in_other_product:
+        # Both routes refuse it, so a row left with no action gives this reason, not the engagement one.
+        engagement_mismatch = {
+            "action": "None",
+            "reason": _(
+                "The original of this finding is in another product, so the cluster cannot be changed from this "
+                "page. Use Reset Duplicate Status on this finding first.",
+            ),
+        }
     if page_separated or root_in_other_product:
         blocked.add("set_finding_as_original")
-    # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone).
-    if root_separated or root.duplicate:
+    # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone),
+    # and one in another product.
+    if root_separated or root.duplicate or root_in_other_product:
         blocked.add("mark_finding_duplicate")
     if len(blocked) == 2 and not similar_finding.duplicate_finding:
         # Without a duplicate_finding the row can only offer those two actions, so skip the per-row checks.
