@@ -67,6 +67,9 @@ class SlaNotifyTestBase(DojoTestCase):
     fixtures = ["dojo_testdata.json"]
 
     def setUp(self):
+        # Stores the settings in force (the class's SLA_NOTIFY_* overrides), so the measured runs below
+        # read stored settings rather than storing them on their first read.
+        super().setUp()
         self.system_settings(
             enable_finding_sla=True,
             enable_notify_sla_active=True,

@@ -1021,12 +1021,10 @@ from dojo.notifications.helper import process_tag_notifications  # noqa: E402, F
 # time they are saved.
 #
 # REMOVAL TRACKING (legacy OFB path):
-# Migration 0272_reencrypt_tool_config_credentials_aes_gcm eagerly re-encrypts
-# every stored Tool_Configuration credential to "AES.2", so after it has run in
-# every environment there should be no "AES.1" values left in the database.
-# Once that migration is squashed/baked into the release floor (i.e. no upgrade
-# path can skip it) and any external integrations have been confirmed not to
-# persist their own "AES.1" values, the entire legacy path can be deleted:
+# Open source no longer stores any credential with these helpers: the Tool
+# Configurations that did were dropped by migration 0318. Once any external
+# integrations that call them have been confirmed not to persist their own
+# "AES.1" values, the entire legacy path can be deleted:
 #   - encrypt() / decrypt() / _pad_string() / _unpad_string() below
 #   - the OFB import at the top of this module
 #   - the "AES.1" else-branch in prepare_for_view()
@@ -1137,8 +1135,25 @@ def get_system_setting(setting, default=None):
     return getattr(system_settings, setting, (default if default is not None else None))
 
 
+def parse_ids(values: list[str]) -> list[int]:
+    return [int(value) for value in values if value.isdecimal() and len(value) <= 19]
+
+
+def get_lead_filter(lead_values: list[str]) -> Q | None:
+    if not lead_values or "0" in lead_values:
+        return None
+    lead_filter = Q(lead__in=parse_ids(lead_values))
+    if "-1" in lead_values:
+        return Q(lead__isnull=True) | lead_filter
+    return lead_filter
+
+
 def get_setting(setting):
-    return getattr(settings, setting)
+    # A behaviour setting the System Settings row can hold (dojo.system_settings.behaviour) reads the
+    # row first; every other name is the Django setting.
+    from dojo.system_settings.behaviour import get_setting as get_behaviour_setting  # noqa: PLC0415 circular import
+
+    return get_behaviour_setting(setting)
 
 
 def grade_product(crit, high, med, low):
@@ -1197,7 +1212,13 @@ def schedule_product_grade(product_id, *, force_sync=False):
     return dojo_dispatch_task(calculate_grade, product_id, countdown=window)
 
 
-@app.task
+# acks_late with reject_on_worker_lost: a worker child that dies mid-run (SIGTERM on a pod shutdown or
+# rollout, raised as WorkerLostError) puts the message back on the queue instead of losing it. Without
+# them the message was acknowledged as the task started, and since the task clears the debounce guard
+# first, nothing recalculated the grade until the product's findings changed again. A rerun is safe:
+# the grade is recomputed from the current findings and saved only when it changed, and the task holds
+# one aggregate row in memory, so it cannot be what killed the worker.
+@app.task(acks_late=True, reject_on_worker_lost=True)
 def calculate_grade(product_id, *args, **kwargs):
     cache.delete(grade_debounce_cache_key(product_id))
     product = get_object_or_none(Product, id=product_id)
@@ -1590,7 +1611,7 @@ def file_size_mb(file_obj):
 def is_scan_file_too_large(scan_file):
     if hasattr(settings, "SCAN_FILE_MAX_SIZE"):
         size = file_size_mb(scan_file)
-        if size > settings.SCAN_FILE_MAX_SIZE:
+        if size > get_setting("SCAN_FILE_MAX_SIZE"):
             return True
     return False
 

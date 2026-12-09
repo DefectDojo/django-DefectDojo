@@ -63,7 +63,6 @@ I Test memorizzano una serie di metadati utili a documentare i vari aspetti di c
 - Data di inizio e fine
 - L'Ambiente in cui il Test è stato eseguito (ad es. Development, Staging, Pre-Production, Production, ecc.)
 - Versione / Branch / Build ID / Commit Hash
-- Configurazione della scansione API
 - File aggiuntivi utilizzabili per audit o reimportazioni successive
 - L'Engagement, l'Asset e l'Organizzazione principali
 - Cronologia di importazione e reimportazione

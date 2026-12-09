@@ -78,7 +78,6 @@ from dojo.models import (
     Objects_Product,
     Objects_Review,
     Product,
-    Product_API_Scan_Configuration,
     Product_Platform,
     Report_Type,
     Risk_Acceptance,
@@ -94,8 +93,6 @@ from dojo.models import (
     UserContactInfo,
 )
 from dojo.system_settings.ui.forms import SystemSettingsForm
-from dojo.tool_config.models import Tool_Configuration
-from dojo.tool_type.models import Tool_Type
 from dojo.user.utils import get_configuration_permissions_fields
 from unittests.dojo_test_case import DojoAPITestCase, skip_unless_v2, skip_unless_v3, versioned_fixtures
 
@@ -408,7 +405,6 @@ class TestProductExportStream(DojoAPITestCase):
         cls.preset.test_type.add(*Test_Type.objects.filter(name__in=["ZAP Scan", "BURP Scan"]))
         cls.preset.network_locations.add(Network_Locations.objects.create(location="VPN"))
         Engagement_Presets.objects.create(title="Other", scope="", product_id=1)
-        Product_API_Scan_Configuration.objects.create(product_id=1, tool_configuration_id=3, service_key_1="other")
         seed_check_lists(cls)
         cls.url = reverse("export-product", args=[2])
         client = APIClient()
@@ -520,7 +516,7 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertNotIn("findings_count", header["product"])
         datetime.fromisoformat(header["generated_at"])
 
-    def test_header_carries_engagement_presets_and_api_scan_configurations(self):
+    def test_header_carries_engagement_presets(self):
         header = self.lines[0]
         (preset,) = header["engagement_presets"]
         self.assertEqual(self.preset.id, preset["id"])
@@ -529,12 +525,9 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertEqual(["VPN"], preset["network_locations"])
         self.assertNotIn("product", preset)
         self.assertFalse({"archived_at", "archive_batch"} & preset.keys())
-        self.assertEqual(
-            [{"id": 1, "tool_configuration": 3, "service_key_1": "dojo_sonar_key", "service_key_2": None, "service_key_3": None}],
-            header["api_scan_configurations"],
-        )
+        self.assertNotIn("api_scan_configurations", header)
         empty = ndjson_lines(self.client.get(reverse("export-product", args=[3])))[0]
-        self.assertEqual(([], []), (empty["engagement_presets"], empty["api_scan_configurations"]))
+        self.assertEqual([], empty["engagement_presets"])
 
     def test_the_stream_adds_no_new_line_type(self):
         self.assertEqual(
@@ -2188,8 +2181,7 @@ class TestExportManifest(DojoAPITestCase):
         self.assertEqual(
             {
                 "sla_configurations", "development_environments", "regulations", "test_types", "note_types",
-                "product_platforms", "product_lifecycles", "product_origins", "finding_templates", "tool_types",
-                "tool_configurations", "users", "contacts", "report_types", "questionnaires", "general_surveys",
+                "product_platforms", "product_lifecycles", "product_origins", "finding_templates", "users", "contacts", "report_types", "questionnaires", "general_surveys",
                 "open_survey_responses", "benchmark_types", "configuration_permissions",
             },
             set(reference),
@@ -2219,43 +2211,14 @@ class TestExportManifest(DojoAPITestCase):
             row,
         )
 
-    def test_reference_carries_finding_templates_tool_types_and_tool_configurations(self):
+    def test_reference_carries_finding_templates(self):
         reference = self.manifest["reference"]
-        for key, model in (
-            ("finding_templates", Finding_Template),
-            ("tool_types", Tool_Type),
-            ("tool_configurations", Tool_Configuration),
-        ):
-            ids = [entry["id"] for entry in reference[key]]
-            self.assertTrue(ids, key)
-            self.assertEqual(list(model.objects.order_by("id").values_list("id", flat=True)), ids, key)
+        ids = [entry["id"] for entry in reference["finding_templates"]]
+        self.assertTrue(ids)
+        self.assertEqual(list(Finding_Template.objects.order_by("id").values_list("id", flat=True)), ids)
         template = self.get_results_by_id(reference["finding_templates"], 1)
         self.assertEqual(Finding_Template.objects.get(id=1).title, template["title"])
         self.assertEqual(Finding_Template.objects.get(id=1).severity, template["severity"])
-        tool_type = self.get_results_by_id(reference["tool_types"], 1)
-        self.assertEqual("Tool Type 1", tool_type["name"])
-        configuration = self.get_results_by_id(reference["tool_configurations"], 1)
-        self.assertEqual(
-            (1, "Tool Configuration 1", "http://www.example.com", "Password", "user1"),
-            (
-                configuration["tool_type"], configuration["name"], configuration["url"],
-                configuration["authentication_type"], configuration["username"],
-            ),
-        )
-
-    def test_tool_configurations_carry_no_secret(self):
-        secrets = {
-            "password": "hunter2", "ssh": "PRIVATE-KEY-MATERIAL", "api_key": "TOKEN-VALUE", "extras": "ORG-TOKEN",
-        }
-        Tool_Configuration.objects.filter(id=1).update(**secrets)
-        manifest = self.client.get(self.url).json()
-        self.assertTrue(manifest["reference"]["tool_configurations"])
-        for entry in manifest["reference"]["tool_configurations"]:
-            for field in secrets:
-                self.assertNotIn(field, entry)
-        body = json.dumps(manifest)
-        for value in secrets.values():
-            self.assertNotIn(value, body)
 
     def test_features_list_check_lists_the_history_parts_and_product_extras(self):
         self.assertEqual(["check_lists", "import_history", "audit_history", "product_extras", "jira", "external_issues"], self.manifest["features"])

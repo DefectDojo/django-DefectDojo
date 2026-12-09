@@ -2596,6 +2596,10 @@ msgstr ""
 msgid "Tags"
 msgstr "குறிச்சொற்கள்"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "குறிச்சொல்லிடப்பட்டவை"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "ஒரு இடத்தை வேறுபடுத்தப் பயன்படுத்தக்கூடிய ஒரு குறிச்சொல்"
@@ -10082,3 +10086,11 @@ msgstr "கோப்புகள் வெற்றிகரமாகப் ப�
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "படிவத் தரவைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "இந்தப் பெயரில் ஒரு பதிவு ஏற்கனவே உள்ளது."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "இந்த பட்டை விளக்கப்படம் தரவரிசையில் உள்ள ஒவ்வொரு உள்ளீட்டிற்கும் தீவிரத்தின் அடிப்படையில் வகைப்படுத்தப்பட்ட பிழைகளின் எண்ணிக்கையைக் குறிக்கிறது. x-அச்சு உள்ளீடுகளைப் பட்டியலிடுகிறது, மேலும் y-அச்சு ஒவ்வொரு தீவிரத்திற்கும் பிழைகளின் எண்ணிக்கையைக் குறிக்கிறது. பின்வரும் அட்டவணை அதே தரவை உரை வடிவத்தில் குறிக்கிறது."

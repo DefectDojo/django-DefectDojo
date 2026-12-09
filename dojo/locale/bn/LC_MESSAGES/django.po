@@ -2543,6 +2543,10 @@ msgstr ""
 msgid "Tags"
 msgstr "ট্যাগ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ট্যাগযুক্ত"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "একটি ট্যাগ যা একটি Location পৃথক করতে ব্যবহার করা যেতে পারে"
@@ -9944,3 +9948,11 @@ msgstr "ফাইল সফলভাবে হালনাগাদ করা �
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "অনুগ্রহ করে ফর্ম ডেটা চেক করে আবার চেষ্টা করুন।"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "এই নামে একটি এন্ট্রি ইতিমধ্যে বিদ্যমান।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "এই বার চার্টটি ক্রমতালিকার প্রতিটি এন্ট্রির জন্য তীব্রতা অনুসারে শ্রেণীবদ্ধ বাগের সংখ্যা উপস্থাপন করে। x-অক্ষ এন্ট্রিগুলোর তালিকা দেখায়, এবং y-অক্ষ প্রতিটি তীব্রতার জন্য বাগের সংখ্যা উপস্থাপন করে। নিম্নলিখিত টেবিলটি একই ডেটা পাঠ্য ফরম্যাটে উপস্থাপন করে।"
