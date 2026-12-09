@@ -2107,10 +2107,10 @@ lightningcss@1.32.0:
     lightningcss-win32-arm64-msvc "1.32.0"
     lightningcss-win32-x64-msvc "1.32.0"
 
-linebreak@^2.0.0:
-  version "2.0.0"
-  resolved "https://registry.yarnpkg.com/linebreak/-/linebreak-2.0.0.tgz#9ce27690c52e74746317bbe5a49861a2990c9330"
-  integrity sha512-QG56WhCZhziLQNfXGGNHiwQFBQLkRyd9L8xCPNiTON5p6Kw6ZT+zcN+4+cg3UB7QyGZCoFTR8vkG5NYeeriohQ==
+linebreak@^2.0.0, linebreak@^2.1.0:
+  version "2.2.0"
+  resolved "https://registry.yarnpkg.com/linebreak/-/linebreak-2.2.0.tgz#91b3360a69ffa0c98454c962f545b8050301af87"
+  integrity sha512-9Unc1KSp/iHJ1coR/CXVTuu99AoEjsnYq3W1Yn1Vevlq+m3DETyvD2aBbZquzzAl5hzBhlUY1GG5z9bi6UiQBQ==
   dependencies:
     unicode-trie "^3.0.0"
 
@@ -2641,14 +2641,14 @@ pdfkit@^0.21.0:
     linebreak "^2.0.0"
     png-js "^3.0.0"
 
-pdfmake@^0.3.15:
-  version "0.3.15"
-  resolved "https://registry.yarnpkg.com/pdfmake/-/pdfmake-0.3.15.tgz#5eedfe499a08a7be5367f73e9e156a15514f378c"
-  integrity sha512-szzvtHyDEf8N/ZSPKy2t41fCiGnZgwaFXdZqAl6MhBj3O5l36/MDEq4GJRjIojdvgC2ICb3lrSO5LDDhuf3njg==
+pdfmake@^0.3.16:
+  version "0.3.16"
+  resolved "https://registry.yarnpkg.com/pdfmake/-/pdfmake-0.3.16.tgz#4064bc2cf95906a51f227a99f4c6a00972ae0389"
+  integrity sha512-wrdckurUpvIl8xcROjIoC1bCN5/t8+sezUR2yeKYqS+QE7HDWFom5acWmWEKZ5V1sIq5k/jCc68qvg+G1qzI/w==
   dependencies:
     "@noble/hashes" "^2.4.0"
     "@pdfmake/svg-to-pdfkit" "~0.2.0"
-    linebreak "^2.0.0"
+    linebreak "^2.1.0"
     pdfkit "^0.21.0"
     xmldoc "^2.0.3"
 
