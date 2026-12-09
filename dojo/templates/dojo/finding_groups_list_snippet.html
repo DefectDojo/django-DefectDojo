@@ -35,9 +35,7 @@
                             <tr>
                                 {% block header %}
                                     <th>{% dojo_sort request "Name" "name" %}</th>
-                                    <th class="nowrap centered severity-sort">
-                                        {% trans "Severity" %}
-                                    </th>
+                                    <th class="nowrap centered">{% dojo_sort request "Severity" "numerical_severity" %}</th>
                                     <th>{% dojo_sort request "Findings Count" "findings_count" %}</th>
                                     <th>{% trans "Age" %}</th>
                                     <th>{% trans "SLA" %}</th>
@@ -55,7 +53,7 @@
                                         {{ finding_group.name }}
                                     </a>
                                 </td>
-                                <td class="centered severity-sort" data-severity="{{ finding_group.severity }}">
+                                <td class="centered">
                                     <span class="label severity severity-{{ finding_group.severity }}">
                                         {{ finding_group.severity }}
                                     </span>
@@ -151,31 +149,11 @@
         {% endblock %}
     </script>
     <script type="application/javascript">
-        $.fn.dataTable.ext.order['severity-asc'] = function (settings, col) {
-            return this.api().column(col, { order: 'index' }).nodes().map(function (td, i) {
-                var severity = $(td).data('severity');
-                switch (severity) {
-                    case 'Info':
-                        return 1;
-                    case 'Low':
-                        return 2;
-                    case 'Medium':
-                        return 3;
-                    case 'High':
-                        return 4;
-                    case 'Critical':
-                        return 5;
-                    default:
-                        return 1;
-                }
-            });
-        };
-
         $(document).ready(function() {
             // Disable DataTables' client-side ordering on columns that sort server-side via dojo_sort
             // (?o=), so a header click does ONE sort (server reload) instead of an instant client
             // re-sort that "flashes" before the reload. (upstream issue #1811)
-            var serverSortDataKeys = new Set(['name', 'findings_count', 'creator', 'sla_deadline']);
+            var serverSortDataKeys = new Set(['name', 'severity', 'findings_count', 'creator', 'sla_deadline']);
             var serverSortTargets = [];
             for (var i = 0; i < datatables_columns.length; i++) {
                 if (serverSortDataKeys.has(datatables_columns[i]["data"])) { serverSortTargets.push(i); }
@@ -194,10 +172,6 @@
                     {
                         orderable: false,
                         targets: serverSortTargets
-                    },
-                    {
-                        targets: 'severity-sort',
-                        orderDataType: 'severity-asc'
                     },
                 ],
                 dom: 'Bfrtip',
