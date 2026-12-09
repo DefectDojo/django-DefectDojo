@@ -4,12 +4,14 @@ from unittest.mock import patch
 
 from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
+from django.test import RequestFactory
 from django.urls import reverse
 from PIL import Image
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.file_uploads.models import FileAccessToken, FileUpload
+from dojo.finding.ui.views import calculate_possible_related_actions_for_similar_finding
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
@@ -219,3 +221,16 @@ class FindingViewFollowupsTest(DojoTestCase):
             self.assertEqual(200, response.status_code, name)
             self.assertNotContains(response, "Followups Other Finding", msg_prefix=name)
             self.assertNotContains(response, f'href="{reverse("view_finding", args=(self.other_finding.id,))}"', msg_prefix=name)
+
+    def _similar_actions(self, finding, similar):
+        request = RequestFactory().get(reverse("view_finding", args=(finding.id,)))
+        request.user = self.admin
+        actions = calculate_possible_related_actions_for_similar_finding(request, finding, similar)
+        return [action["action"] for action in actions]
+
+    def test_similar_findings_menu_withholds_set_as_original_while_the_original_is_in_another_product(self):
+        finding, own = self._point_at_other_product()
+        self.assertNotIn("set_finding_as_original", self._similar_actions(Finding.objects.get(id=finding.id), own))
+        # Back in the page finding's product, the route accepts it again, so the menu offers it.
+        Engagement.objects.filter(id=self.other_finding.test.engagement_id).update(product=finding.test.engagement.product)
+        self.assertIn("set_finding_as_original", self._similar_actions(Finding.objects.get(id=finding.id), own))

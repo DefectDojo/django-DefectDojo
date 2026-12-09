@@ -159,7 +159,7 @@ def prefetch_for_similar_findings(findings):
             "risk_acceptance_set__accepted_findings",
         )
         prefetched_findings = prefetched_findings.prefetch_related("original_finding")
-        prefetched_findings = prefetched_findings.prefetch_related("duplicate_finding")
+        prefetched_findings = prefetched_findings.prefetch_related("duplicate_finding__test__engagement")
         # filter out noop reimport actions from finding status history
         prefetched_findings = prefetched_findings.prefetch_related(
             Prefetch(
@@ -3599,7 +3599,9 @@ def calculate_possible_related_actions_for_similar_finding(
     page_separated = is_deduplication_on_engagement_mismatch(similar_finding, finding)
     root_separated = page_separated if root is finding else is_deduplication_on_engagement_mismatch(similar_finding, root)
     blocked = set()
-    if page_separated or (finding.duplicate_finding and not finding.duplicate_finding_in_product):
+    # The Set as Original routes refuse a page finding whose cluster root sits in another product.
+    root_in_other_product = root is not finding and root.test.engagement.product_id != finding.test.engagement.product_id
+    if page_separated or root_in_other_product:
         blocked.add("set_finding_as_original")
     # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone).
     if root_separated or root.duplicate:
