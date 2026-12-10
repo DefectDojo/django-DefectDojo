@@ -1,4 +1,5 @@
 from dojo.models import Finding
+from dojo.tools.trivy_operator.service import build_service
 from dojo.tools.trivy_operator.uniform_vulnid import UniformTrivyVulnID
 
 TRIVY_SEVERITIES = {
@@ -17,9 +18,7 @@ class TrivyChecksHandler:
         resource_kind = labels.get("trivy-operator.resource.kind", "")
         resource_name = labels.get("trivy-operator.resource.name", "")
         container_name = labels.get("trivy-operator.container.name", "")
-        service = f"{resource_namespace}/{resource_kind}/{resource_name}"
-        if container_name:
-            service = f"{service}/{container_name}"
+        service = build_service(labels)
         for check in checks:
             check_title = check.get("title")
             check_severity = TRIVY_SEVERITIES[check.get("severity")]

@@ -1,7 +1,10 @@
 from datetime import date
 
+from django.test import SimpleTestCase
+
 from dojo.models import Test
 from dojo.tools.trivy_operator.parser import TrivyOperatorParser
+from dojo.tools.trivy_operator.service import build_service
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
@@ -63,6 +66,16 @@ class TestTrivyOperatorParser(DojoTestCase):
             self.assertEqual("7.87.0-r2", finding.mitigation)
             self.assertEqual(4.2, finding.cvssv3_score)
             self.assertEqual(True, finding.fix_available)
+
+    def test_vulnerabilityreport_service_drops_replicaset_hash(self):
+        with sample_path("vulnerabilityreport_single_vuln.json").open(encoding="utf-8") as test_file:
+            parser = TrivyOperatorParser()
+            findings = parser.get_findings(test_file, Test())
+            self.assertEqual(
+                "default/ReplicaSet/nginx-deployment/nginx",
+                findings[0].service,
+                "service should not contain the ReplicaSet hash, which changes on every rollout",
+            )
 
     def test_vulnerabilityreport_many(self):
         with sample_path("vulnerabilityreport_many.json").open(encoding="utf-8") as test_file:
@@ -223,3 +236,46 @@ class TestTrivyOperatorParserImageLocations(DojoTestCase):
         expected = {"registry": "index.docker.io", "repository": "library/nginx", "digest": "", "tag": "alpine", "oci_source": "", "oci_revision": ""}
         with_image = [f for f in findings if any(loc.type == "image" and loc.data == expected for loc in f.unsaved_locations)]
         self.assertEqual(41, len(with_image))
+
+
+class TestTrivyOperatorService(SimpleTestCase):
+
+    def labels(self, kind, name, container="nginx"):
+        return {
+            "trivy-operator.resource.namespace": "default",
+            "trivy-operator.resource.kind": kind,
+            "trivy-operator.resource.name": name,
+            "trivy-operator.container.name": container,
+        }
+
+    def test_service_is_stable_across_rollouts(self):
+        before = build_service(self.labels("ReplicaSet", "nginx-deployment-965685897"))
+        after = build_service(self.labels("ReplicaSet", "nginx-deployment-c868466d4"))
+        self.assertEqual(before, after, "two rollouts of one Deployment should share a service")
+        self.assertEqual("default/ReplicaSet/nginx-deployment/nginx", after)
+
+    def test_service_keeps_names_of_other_workloads_apart(self):
+        first = build_service(self.labels("ReplicaSet", "frontend-6c6c4b7994"))
+        second = build_service(self.labels("ReplicaSet", "backend-6c6c4b7994"))
+        self.assertNotEqual(first, second, "different Deployments in one namespace must not share a service")
+
+    def test_service_keeps_suffix_that_is_not_a_pod_template_hash(self):
+        self.assertEqual(
+            "default/ReplicaSet/test-deployment-12345/nginx",
+            build_service(self.labels("ReplicaSet", "test-deployment-12345")),
+            "a suffix with characters outside the hash alphabet is part of the name",
+        )
+
+    def test_service_keeps_name_for_other_kinds(self):
+        self.assertEqual(
+            "default/Pod/ubuntu-7f456874f4/nginx",
+            build_service(self.labels("Pod", "ubuntu-7f456874f4")),
+            "only ReplicaSet names carry a generated hash to remove",
+        )
+
+    def test_service_without_container(self):
+        self.assertEqual(
+            "default/ReplicaSet/nginx-deployment",
+            build_service(self.labels("ReplicaSet", "nginx-deployment-965685897", container="")),
+            "container is only appended when the report names one",
+        )
