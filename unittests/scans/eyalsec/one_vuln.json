@@ -1,0 +1,28 @@
+{
+  "count": 1,
+  "events": [
+    {
+      "id": "90213",
+      "created_at": "2026-10-14T09:12:00Z",
+      "severity": "critical",
+      "agent_kind": "python",
+      "machine": "web-01",
+      "sink": "os system",
+      "source": "",
+      "value": "ping -c1 example.com; id",
+      "count": "2",
+      "page_or_context": "",
+      "origin": "socket:connected",
+      "repr_created": "'example.com; id'",
+      "trace": "/srv/app/app/tools.py:31 ping\n/srv/app/app/views.py:58 diagnostics\n/usr/lib/python3.13/site-packages/flask/app.py:902 dispatch_request",
+      "suppressed": "false",
+      "sanitize_reason": "This value was not sanitized.",
+      "impact_tags": "command injection:critical",
+      "taint_chain": "",
+      "exploitability": "unproven",
+      "exploitability_reason": "Nothing on this path proves that every input is safe."
+    }
+  ],
+  "max_rows": 50000,
+  "truncated": false
+}

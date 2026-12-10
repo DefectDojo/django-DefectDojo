@@ -2014,6 +2014,9 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     # The parser builds a stable unique_id_from_tool for every finding (detector, kind, target, path and the
     # certificate or image that tells findings at one path apart), so no hash_code fallback is needed.
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
+    # unique_id_from_tool is the EyalSec event id, taken verbatim from the export. EyalSec keeps one event per flow
+    # and counts its occurrences, so the id is the same in every export.
+    "EyalSec es-python Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
