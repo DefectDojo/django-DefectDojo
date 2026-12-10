@@ -62,6 +62,18 @@ class TestOpenVASParserV2(DojoTestCase):
         self.assertEqual(42, self.get_unsaved_locations(finding)[0].port)
         self.assertEqual("tcp", self.get_unsaved_locations(finding)[0].protocol)
 
+    def test_openvas_xml_report_only(self):
+        """Ensure the inner <report> alone, as gvmd alerts send it, parses like GSA's download"""
+        with openvas_open("one_vuln.xml") as f:
+            findings_download = self.setup_openvas_v2_test(f)
+        with openvas_open("one_vuln_report_only.xml") as f:
+            findings_report_only = self.setup_openvas_v2_test(f)
+        self.assertEqual(1, len(findings_report_only))
+        self.assertEqual(
+            [(f.title, f.severity, f.vuln_id_from_tool) for f in findings_download],
+            [(f.title, f.severity, f.vuln_id_from_tool) for f in findings_report_only],
+        )
+
     def test_openvas_parser_xml_detail(self):
         """Ensure finding contains report data as expected"""
         with openvas_open("report_detail_v2.xml") as f:
@@ -206,6 +218,23 @@ class TestOpenVASParser(DojoTestCase):
 
     def test_openvas_xml_one_vuln(self):
         with (get_unit_tests_scans_path("openvas") / "one_vuln.xml").open(encoding="utf-8") as f:
+            test = Test()
+            test.engagement = Engagement()
+            test.engagement.product = Product()
+            parser = OpenVASParser()
+            findings = parser.get_findings(f, test)
+            self.validate_locations(findings)
+            self.assertEqual(1, len(findings))
+            with self.subTest(i=0):
+                finding = findings[0]
+                self.assertEqual(
+                    "Mozilla Firefox Security Update (mfsa_2023-32_2023-36) - Windows_10.0.101.2_general/tcp",
+                    finding.title,
+                )
+                self.assertEqual("High", finding.severity)
+
+    def test_openvas_xml_one_vuln_report_only(self):
+        with (get_unit_tests_scans_path("openvas") / "one_vuln_report_only.xml").open(encoding="utf-8") as f:
             test = Test()
             test.engagement = Engagement()
             test.engagement.product = Product()
