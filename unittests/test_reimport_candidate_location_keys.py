@@ -13,11 +13,13 @@ from unittest.mock import patch
 
 from crum import impersonate
 from django.core.files.base import ContentFile
+from django.test import override_settings
 from django.utils import timezone
 
 from dojo.finding import deduplication
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
+from dojo.location.feature import locations_enabled
 from dojo.models import (
     Development_Environment,
     Dojo_User,
@@ -28,6 +30,7 @@ from dojo.models import (
     User,
     UserContactInfo,
 )
+from dojo.tools.generic.json_parser import GenericJSONParser
 
 from .dojo_test_case import DojoTestCase
 
@@ -47,6 +50,69 @@ def _report(hosts):
         for index in range(hosts)
     ]
     return ContentFile(json.dumps({"findings": findings}).encode(), name="report.json")
+
+
+def _hosts_by_finding(test):
+    """Each finding of ``test`` and the hosts it holds, read from its endpoints or its URL locations."""
+    hosts = {}
+    for finding in Finding.objects.filter(test=test).order_by("id"):
+        if locations_enabled():
+            hosts[finding.id] = sorted(url.host for url in deduplication.finding_locations(finding.locations.all()))
+        else:
+            hosts[finding.id] = sorted(finding.endpoints.values_list("host", flat=True))
+    return hosts
+
+
+def _finding(*urls):
+    """An unsaved finding reporting ``urls``, built as the generic parser builds it (endpoints or locations)."""
+    data = {"findings": [{"title": "t", "severity": "High", "description": "d", "endpoints": list(urls)}]}
+    if not urls:
+        del data["findings"][0]["endpoints"]
+    return GenericJSONParser()._get_test_json(data).findings[0]
+
+
+class TestLocationsCovered(DojoTestCase):
+
+    """``locations_covered``: every location the new finding reports is already on the existing one."""
+
+    def test_an_existing_finding_with_every_location_and_more_covers(self):
+        new = _finding("https://a.example.com/login")
+        existing = _finding("https://a.example.com/login", "https://b.example.com/login")
+        self.assertTrue(deduplication.locations_covered(new, existing))
+
+    def test_a_new_finding_with_a_location_the_existing_one_lacks_is_not_covered(self):
+        new = _finding("https://a.example.com/login", "https://b.example.com/login")
+        existing = _finding("https://a.example.com/login")
+        self.assertFalse(deduplication.locations_covered(new, existing))
+
+    def test_disjoint_locations_are_not_covered(self):
+        new = _finding("https://a.example.com/login")
+        existing = _finding("https://b.example.com/login")
+        self.assertFalse(deduplication.locations_covered(new, existing))
+
+    def test_an_existing_finding_with_no_location_covers_nothing(self):
+        self.assertFalse(deduplication.locations_covered(_finding("https://a.example.com/login"), _finding()))
+
+    def test_a_new_finding_with_no_location_is_covered(self):
+        self.assertTrue(deduplication.locations_covered(_finding(), _finding("https://a.example.com/login")))
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=["host"])
+    def test_only_the_configured_fields_are_compared(self):
+        new = _finding("https://a.example.com/other")
+        existing = _finding("https://a.example.com/login")
+        self.assertTrue(deduplication.locations_covered(new, existing))
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=["host", "path"])
+    def test_a_compared_field_that_differs_is_not_covered(self):
+        new = _finding("https://a.example.com/other")
+        existing = _finding("https://a.example.com/login")
+        self.assertFalse(deduplication.locations_covered(new, existing))
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=[])
+    def test_with_no_fields_to_compare_everything_is_covered(self):
+        new = _finding("https://a.example.com/login")
+        existing = _finding("https://b.example.com/login")
+        self.assertTrue(deduplication.locations_covered(new, existing))
 
 
 class TestReimportCandidateLocationKeys(DojoTestCase):
@@ -88,6 +154,12 @@ class TestReimportCandidateLocationKeys(DojoTestCase):
         self._import()
         findings = Finding.objects.filter(test=self.test)
         self.assertEqual(HOSTS, findings.count())
+        before = _hosts_by_finding(self.test)
+        self.assertEqual(
+            {f"host{index}.example.com" for index in range(HOSTS)},
+            {host for hosts in before.values() for host in hosts},
+        )
+        self.assertTrue(all(len(hosts) == 1 for hosts in before.values()), before)
         self.assertEqual(1, findings.values("hash_code").distinct().count(), "the findings must share one matching key")
 
         with patch.object(
@@ -96,8 +168,11 @@ class TestReimportCandidateLocationKeys(DojoTestCase):
             self._reimport()
 
         # Every incoming finding is read once and every candidate once. Reading every candidate
-        # again for every incoming finding took 2 * HOSTS * HOSTS calls.
+        # again for every incoming finding took 2 * HOSTS * HOSTS calls; none would mean the
+        # locations were never compared.
         self.assertLessEqual(comparable_locations.call_count, 2 * HOSTS)
-        # And the outcome is unchanged: each host's finding matched itself again.
-        self.assertEqual(HOSTS, Finding.objects.filter(test=self.test).count())
+        self.assertGreaterEqual(comparable_locations.call_count, HOSTS)
+        # And each host's finding matched itself again: no finding gained another host's
+        # location, none was created, and every one stayed open.
+        self.assertEqual(before, _hosts_by_finding(self.test))
         self.assertEqual(HOSTS, Finding.objects.filter(test=self.test, active=True).count())
