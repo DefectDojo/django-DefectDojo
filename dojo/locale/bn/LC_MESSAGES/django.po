@@ -127,11 +127,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "'Organization' নাম হিসেবেও উল্লেখ করা হয়।"
+msgstr "'সংস্থা' নাম হিসেবেও উল্লেখ করা হয়।"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "'Asset' নাম হিসেবেও উল্লেখ করা হয়।"
+msgstr "'অ্যাসেট' নাম হিসেবেও উল্লেখ করা হয়।"
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -186,11 +186,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "'Asset' ID হিসেবেও উল্লেখ করা হয়।"
+msgstr "'অ্যাসেট' ID হিসেবেও উল্লেখ করা হয়।"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "'Organization' ID হিসেবেও উল্লেখ করা হয়।"
+msgstr "'সংস্থা' ID হিসেবেও উল্লেখ করা হয়।"
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -281,112 +281,112 @@ msgstr ""
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "অ্যাসেট"
 
 #: dojo/asset/labels.py
 msgid "Assets"
-msgstr "Assets"
+msgstr "অ্যাসেটসমূহ"
 
 #: dojo/asset/labels.py
 msgid "All Assets"
-msgstr "সমস্ত Assets"
+msgstr "সমস্ত অ্যাসেট"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset '%(name)s'"
-msgstr "Asset '%(name)s'"
+msgstr "অ্যাসেট '%(name)s'"
 
 #: dojo/asset/labels.py
 msgid "No Assets found."
-msgstr "কোনো Assets পাওয়া যায়নি।"
+msgstr "কোনো অ্যাসেট পাওয়া যায়নি।"
 
 #: dojo/asset/labels.py
 msgid "Asset Manager"
-msgstr "Asset ম্যানেজার"
+msgstr "অ্যাসেট ম্যানেজার"
 
 #: dojo/asset/labels.py
 msgid "The global role will be applied to all Organizations and Assets."
-msgstr "গ্লোবাল রোলটি সমস্ত Organizations এবং Assets-এ প্রয়োগ করা হবে।"
+msgstr "গ্লোবাল রোলটি সমস্ত সংস্থা এবং অ্যাসেটে প্রয়োগ করা হবে।"
 
 #: dojo/asset/labels.py
 msgid "These are your personal settings for this Asset."
-msgstr "এগুলি এই Asset-এর জন্য আপনার ব্যক্তিগত সেটিংস।"
+msgstr "এগুলি এই অ্যাসেটের জন্য আপনার ব্যক্তিগত সেটিংস।"
 
 #: dojo/asset/labels.py
 msgid "Asset Options"
-msgstr "Asset বিকল্প"
+msgstr "অ্যাসেট বিকল্প"
 
 #: dojo/asset/labels.py
 msgid "Asset Options Menu"
-msgstr "Asset বিকল্প মেনু"
+msgstr "অ্যাসেট বিকল্প মেনু"
 
 #: dojo/asset/labels.py
 msgid "Asset Count"
-msgstr "Asset সংখ্যা"
+msgstr "অ্যাসেট সংখ্যা"
 
 #: dojo/asset/labels.py
 msgid "Engagements by Asset"
-msgstr "Asset অনুযায়ী এনগেজমেন্ট"
+msgstr "অ্যাসেট অনুযায়ী এনগেজমেন্ট"
 
 #: dojo/asset/labels.py
 msgid "Asset Lifecycle"
-msgstr "Asset লাইফসাইকেল"
+msgstr "অ্যাসেট লাইফসাইকেল"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag"
-msgstr "Asset ট্যাগ"
+msgstr "অ্যাসেট ট্যাগ"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Counts"
-msgstr "Asset ট্যাগ সংখ্যা"
+msgstr "অ্যাসেট ট্যাগ সংখ্যা"
 
 #: dojo/asset/labels.py
 msgid "Please choose month and year and the Asset Tag."
-msgstr "অনুগ্রহ করে মাস ও বছর এবং Asset ট্যাগ বেছে নিন।"
+msgstr "অনুগ্রহ করে মাস ও বছর এবং অ্যাসেট ট্যাগ বেছে নিন।"
 
 #: dojo/asset/labels.py
 msgid "Critical Asset Metrics"
-msgstr "গুরুতর Asset মেট্রিক্স"
+msgstr "গুরুতর অ্যাসেট মেট্রিক্স"
 
 #: dojo/asset/labels.py
 msgid "No Critical Assets registered"
-msgstr "কোনো গুরুতর Assets নিবন্ধিত নেই"
+msgstr "কোনো গুরুতর অ্যাসেট নিবন্ধিত নেই"
 
 #: dojo/asset/labels.py
 msgid "Top 10 Assets by bug severity"
-msgstr "বাগের তীব্রতা অনুযায়ী শীর্ষ ১০টি Assets"
+msgstr "বাগের তীব্রতা অনুযায়ী শীর্ষ ১০টি অ্যাসেট"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(name)s has been created successfully."
-msgstr "Asset %(name)s সফলভাবে তৈরি করা হয়েছে।"
+msgstr "অ্যাসেট %(name)s সফলভাবে তৈরি করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Asset Report"
-msgstr "Asset প্রতিবেদন"
+msgstr "অ্যাসেট প্রতিবেদন"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset Report: %(name)s"
-msgstr "Asset প্রতিবেদন: %(name)s"
+msgstr "অ্যাসেট প্রতিবেদন: %(name)s"
 
 #: dojo/asset/labels.py
 msgid "Add Tracked Files to an Asset"
-msgstr "একটি Asset-এ ট্র্যাককৃত ফাইল যোগ করুন"
+msgstr "একটি অ্যাসেটে ট্র্যাককৃত ফাইল যোগ করুন"
 
 #: dojo/asset/labels.py
 msgid "Added Tracked File to an Asset"
-msgstr "একটি Asset-এ ট্র্যাককৃত ফাইল যোগ করা হয়েছে"
+msgstr "একটি অ্যাসেটে ট্র্যাককৃত ফাইল যোগ করা হয়েছে"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(asset_id)s does not match Asset of Object %(object_asset_id)s"
 msgstr ""
-"Asset %(asset_id)s, অবজেক্ট %(object_asset_id)s-এর Asset-এর সাথে মেলে না"
+"অ্যাসেট %(asset_id)s, অবজেক্ট %(object_asset_id)s-এর অ্যাসেটের সাথে মেলে না"
 
 #: dojo/asset/labels.py
 msgid "Close old findings within this Asset"
-msgstr "এই Asset-এর মধ্যে পুরোনো অনুসন্ধানগুলি বন্ধ করুন"
+msgstr "এই অ্যাসেটের মধ্যে পুরোনো অনুসন্ধানগুলি বন্ধ করুন"
 
 #: dojo/asset/labels.py
 msgid ""
@@ -398,145 +398,145 @@ msgstr ""
 "ইম্পোর্ট করার সময় নতুন প্রতিবেদনে আর উপস্থিত নেই এমন পুরোনো অনুসন্ধানগুলি "
 "প্রশমিত হিসেবে বন্ধ হয়ে যায়। যদি সার্ভিস সেট করা থাকে, তাহলে কেবল এই "
 "সার্ভিসের অনুসন্ধানগুলি বন্ধ করা হবে; যদি কোনো সার্ভিস সেট করা না থাকে, "
-"তাহলে কেবল সার্ভিসবিহীন অনুসন্ধানগুলি বন্ধ করা হবে। এটি একই Asset-এর মধ্যকার"
-" অনুসন্ধানগুলিকে প্রভাবিত করে।"
+"তাহলে কেবল সার্ভিসবিহীন অনুসন্ধানগুলি বন্ধ করা হবে। এটি একই অ্যাসেটের "
+"মধ্যকার অনুসন্ধানগুলিকে প্রভাবিত করে।"
 
 #: dojo/asset/labels.py dojo/system_settings/labels.py
 msgid "Enable Asset Tag Inheritance"
-msgstr "Asset ট্যাগ উত্তরাধিকার সক্ষম করুন"
+msgstr "অ্যাসেট ট্যাগ উত্তরাধিকার সক্ষম করুন"
 
 #: dojo/asset/labels.py
 msgid ""
 "Enables Asset tag inheritance. Any tags added on an Asset will automatically"
 " be added to all Engagements, Tests, and Findings."
 msgstr ""
-"Asset ট্যাগ উত্তরাধিকার সক্ষম করে। একটি Asset-এ যোগ করা যেকোনো ট্যাগ "
+"অ্যাসেট ট্যাগ উত্তরাধিকার সক্ষম করে। একটি অ্যাসেটে যোগ করা যেকোনো ট্যাগ "
 "স্বয়ংক্রিয়ভাবে সমস্ত এনগেজমেন্ট, পরীক্ষা এবং অনুসন্ধানে যোগ হবে।"
 
 #: dojo/asset/labels.py
 msgid "The Asset this Endpoint should be associated with."
-msgstr "এই এন্ডপয়েন্টটি যে Asset-এর সাথে সংযুক্ত থাকা উচিত।"
+msgstr "এই এন্ডপয়েন্টটি যে অ্যাসেটের সাথে সংযুক্ত থাকা উচিত।"
 
 #: dojo/asset/labels.py
 msgid "Add Asset"
-msgstr "Asset যোগ করুন"
+msgstr "অ্যাসেট যোগ করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset added successfully."
-msgstr "Asset সফলভাবে যোগ করা হয়েছে।"
+msgstr "অ্যাসেট সফলভাবে যোগ করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Asset List"
-msgstr "Asset তালিকা"
+msgstr "অ্যাসেট তালিকা"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset"
-msgstr "Asset সম্পাদনা করুন"
+msgstr "অ্যাসেট সম্পাদনা করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset updated successfully."
-msgstr "Asset সফলভাবে আপডেট করা হয়েছে।"
+msgstr "অ্যাসেট সফলভাবে আপডেট করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid ""
 "All SLA expiration dates for Findings within this Asset will be recalculated"
 " asynchronously for the newly assigned SLA configuration."
 msgstr ""
-"এই Asset-এর মধ্যকার অনুসন্ধানগুলির সমস্ত SLA মেয়াদ শেষের তারিখ নতুন "
+"এই অ্যাসেটের মধ্যকার অনুসন্ধানগুলির সমস্ত SLA মেয়াদ শেষের তারিখ নতুন "
 "বরাদ্দকৃত SLA কনফিগারেশনের জন্য অ্যাসিনক্রোনাসভাবে পুনরায় গণনা করা হবে।"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset"
-msgstr "Asset মুছে ফেলুন"
+msgstr "অ্যাসেট মুছে ফেলুন"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Delete Asset %(name)s"
-msgstr "Asset %(name)s মুছে ফেলুন"
+msgstr "অ্যাসেট %(name)s মুছে ফেলুন"
 
 #: dojo/asset/labels.py
 msgid ""
 "Deleting this Asset will remove any related objects associated with it. "
 "These relationships are listed below: "
 msgstr ""
-"এই Asset মুছে ফেললে এর সাথে সংযুক্ত যেকোনো সম্পর্কিত অবজেক্ট সরিয়ে ফেলা "
+"এই অ্যাসেট মুছে ফেললে এর সাথে সংযুক্ত যেকোনো সম্পর্কিত অবজেক্ট সরিয়ে ফেলা "
 "হবে। এই সম্পর্কগুলি নিচে তালিকাভুক্ত করা হয়েছে: "
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships removed."
-msgstr "Asset এবং সম্পর্কসমূহ সরানো হয়েছে।"
+msgstr "অ্যাসেট এবং সম্পর্কসমূহ সরানো হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships will be removed in the background."
-msgstr "Asset এবং সম্পর্কসমূহ পটভূমিতে সরিয়ে ফেলা হবে।"
+msgstr "অ্যাসেট এবং সম্পর্কসমূহ পটভূমিতে সরিয়ে ফেলা হবে।"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted"
-msgstr "Asset \"%(name)s\" মুছে ফেলা হয়েছিল"
+msgstr "অ্যাসেট \"%(name)s\" মুছে ফেলা হয়েছিল"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted by %(user)s"
-msgstr "Asset \"%(name)s\" %(user)s দ্বারা মুছে ফেলা হয়েছিল"
+msgstr "অ্যাসেট \"%(name)s\" %(user)s দ্বারা মুছে ফেলা হয়েছিল"
 
 #: dojo/asset/labels.py
 msgid "Asset Name"
-msgstr "Asset নাম"
+msgstr "অ্যাসেট নাম"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that are an exact match"
-msgstr "হুবহু মিলে এমন Asset নামের জন্য অনুসন্ধান করুন"
+msgstr "হুবহু মিলে এমন অ্যাসেট নামের জন্য অনুসন্ধান করুন"
 
 #: dojo/asset/labels.py
 msgid "Exact Asset Name"
-msgstr "হুবহু Asset নাম"
+msgstr "হুবহু অ্যাসেট নাম"
 
 #: dojo/asset/labels.py
 msgid "Asset Name Contains"
-msgstr "Asset নামে রয়েছে"
+msgstr "অ্যাসেট নামে রয়েছে"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that contain a given pattern"
-msgstr "প্রদত্ত প্যাটার্ন রয়েছে এমন Asset নামের জন্য অনুসন্ধান করুন"
+msgstr "প্রদত্ত প্যাটার্ন রয়েছে এমন অ্যাসেট নামের জন্য অনুসন্ধান করুন"
 
 #: dojo/asset/labels.py
 msgid "Tags (Asset)"
-msgstr "ট্যাগ (Asset)"
+msgstr "ট্যাগ (অ্যাসেট)"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets with the given tags"
-msgstr "প্রদত্ত ট্যাগসহ Assets-এর জন্য ফিল্টার করুন"
+msgstr "প্রদত্ত ট্যাগসহ অ্যাসেটগুলোর জন্য ফিল্টার করুন"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets that do not have the given tags"
-msgstr "প্রদত্ত ট্যাগ নেই এমন Assets-এর জন্য ফিল্টার করুন"
+msgstr "প্রদত্ত ট্যাগ নেই এমন অ্যাসেটগুলোর জন্য ফিল্টার করুন"
 
 #: dojo/asset/labels.py
 msgid "Assets without tags"
-msgstr "ট্যাগবিহীন Assets"
+msgstr "ট্যাগবিহীন অ্যাসেটগুলো"
 
 #: dojo/asset/labels.py
 msgid ""
 "Search for tags on an Asset that contain a given pattern, and exclude them"
 msgstr ""
-"একটি Asset-এ প্রদত্ত প্যাটার্ন রয়েছে এমন ট্যাগের জন্য অনুসন্ধান করুন এবং "
+"একটি অ্যাসেটে প্রদত্ত প্যাটার্ন রয়েছে এমন ট্যাগের জন্য অনুসন্ধান করুন এবং "
 "সেগুলি বাদ দিন"
 
 #: dojo/asset/labels.py
 msgid "Asset with tags"
-msgstr "ট্যাগসহ Asset"
+msgstr "ট্যাগসহ অ্যাসেট"
 
 #: dojo/asset/labels.py
 msgid "Filter Assets by the selected tags"
-msgstr "নির্বাচিত ট্যাগ অনুযায়ী Assets ফিল্টার করুন"
+msgstr "নির্বাচিত ট্যাগ অনুযায়ী অ্যাসেটগুলো ফিল্টার করুন"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags present on Asset (uses OR for multiple "
 "values)"
 msgstr ""
-"Asset-এ উপস্থিত হুবহু ট্যাগের কমা দিয়ে পৃথক করা তালিকা (একাধিক মানের জন্য "
+"অ্যাসেটে উপস্থিত হুবহু ট্যাগের কমা দিয়ে পৃথক করা তালিকা (একাধিক মানের জন্য "
 "OR ব্যবহার করে)"
 
 #: dojo/asset/labels.py
@@ -544,65 +544,66 @@ msgid ""
 "Comma separated list of exact tags to match with an AND expression present "
 "on Asset"
 msgstr ""
-"Asset-এ উপস্থিত AND এক্সপ্রেশন দিয়ে মেলানোর জন্য হুবহু ট্যাগের কমা দিয়ে "
+"অ্যাসেটে উপস্থিত AND এক্সপ্রেশন দিয়ে মেলানোর জন্য হুবহু ট্যাগের কমা দিয়ে "
 "পৃথক করা তালিকা"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact tags not present on Asset"
-msgstr "Asset-এ উপস্থিত নেই এমন হুবহু ট্যাগের কমা দিয়ে পৃথক করা তালিকা"
+msgstr "অ্যাসেটে উপস্থিত নেই এমন হুবহু ট্যাগের কমা দিয়ে পৃথক করা তালিকা"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact Asset lifecycles"
-msgstr "হুবহু Asset লাইফসাইকেলের কমা দিয়ে পৃথক করা তালিকা"
+msgstr "হুবহু অ্যাসেট লাইফসাইকেলের কমা দিয়ে পৃথক করা তালিকা"
 
 #: dojo/asset/labels.py
 msgid "Asset Tags"
-msgstr "Asset ট্যাগ"
+msgstr "অ্যাসেট ট্যাগ"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match"
-msgstr "একটি Asset-এ হুবহু মিলে এমন ট্যাগের জন্য অনুসন্ধান করুন"
+msgstr "একটি অ্যাসেটে হুবহু মিলে এমন ট্যাগের জন্য অনুসন্ধান করুন"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tags"
-msgstr "Asset ট্যাগ নয়"
+msgstr "অ্যাসেট ট্যাগ নয়"
 
 #: dojo/asset/labels.py
 msgid "Asset without tags"
-msgstr "ট্যাগবিহীন Asset"
+msgstr "ট্যাগবিহীন অ্যাসেট"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Contains"
-msgstr "Asset ট্যাগে রয়েছে"
+msgstr "অ্যাসেট ট্যাগে রয়েছে"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that contain a given pattern"
-msgstr "একটি Asset-এ প্রদত্ত প্যাটার্ন রয়েছে এমন ট্যাগের জন্য অনুসন্ধান করুন"
+msgstr ""
+"একটি অ্যাসেটে প্রদত্ত প্যাটার্ন রয়েছে এমন ট্যাগের জন্য অনুসন্ধান করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Does Not Contain"
-msgstr "Asset ট্যাগে নেই"
+msgstr "অ্যাসেট ট্যাগে নেই"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tag"
-msgstr "Asset ট্যাগ নয়"
+msgstr "অ্যাসেট ট্যাগ নয়"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match, and exclude them"
 msgstr ""
-"একটি Asset-এ হুবহু মিলে এমন ট্যাগের জন্য অনুসন্ধান করুন এবং সেগুলি বাদ দিন"
+"একটি অ্যাসেটে হুবহু মিলে এমন ট্যাগের জন্য অনুসন্ধান করুন এবং সেগুলি বাদ দিন"
 
 #: dojo/asset/labels.py
 msgid "Assets this User can access"
-msgstr "এই ব্যবহারকারী যে Assets অ্যাক্সেস করতে পারেন"
+msgstr "এই ব্যবহারকারী যে অ্যাসেটগুলো অ্যাক্সেস করতে পারেন"
 
 #: dojo/asset/labels.py
 msgid "This User is not assigned to any Assets."
-msgstr "এই ব্যবহারকারী কোনো Assets-এ বরাদ্দ করা হয়নি।"
+msgstr "এই ব্যবহারকারীকে কোনো অ্যাসেটে বরাদ্দ করা হয়নি।"
 
 #: dojo/asset/labels.py
 msgid "Add Assets"
-msgstr "Assets যোগ করুন"
+msgstr "অ্যাসেটগুলো যোগ করুন"
 
 #: dojo/asset/labels.py dojo/templates/dojo/view_product_details.html
 #: dojo/templates/dojo/view_product_type.html
@@ -613,71 +614,71 @@ msgstr "ব্যবহারকারী যোগ করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset Member"
-msgstr "Asset সদস্য"
+msgstr "অ্যাসেট সদস্য"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Member"
-msgstr "Asset সদস্য যোগ করুন"
+msgstr "অ্যাসেট সদস্য যোগ করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset members added successfully."
-msgstr "Asset সদস্য সফলভাবে যোগ করা হয়েছে।"
+msgstr "অ্যাসেট সদস্য সফলভাবে যোগ করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Member"
-msgstr "Asset সদস্য সম্পাদনা করুন"
+msgstr "অ্যাসেট সদস্য সম্পাদনা করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset member updated successfully."
-msgstr "Asset সদস্য সফলভাবে আপডেট করা হয়েছে।"
+msgstr "অ্যাসেট সদস্য সফলভাবে আপডেট করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Member"
-msgstr "Asset সদস্য মুছে ফেলুন"
+msgstr "অ্যাসেট সদস্য মুছে ফেলুন"
 
 #: dojo/asset/labels.py
 msgid "Asset member deleted successfully."
-msgstr "Asset সদস্য সফলভাবে মুছে ফেলা হয়েছে।"
+msgstr "অ্যাসেট সদস্য সফলভাবে মুছে ফেলা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Assets this Group can access"
-msgstr "এই গ্রুপ যে Assets অ্যাক্সেস করতে পারে"
+msgstr "এই গ্রুপ যে অ্যাসেটগুলো অ্যাক্সেস করতে পারে"
 
 #: dojo/asset/labels.py
 msgid "This Group cannot access any Assets."
-msgstr "এই গ্রুপ কোনো Assets অ্যাক্সেস করতে পারে না।"
+msgstr "এই গ্রুপ কোনো অ্যাসেট অ্যাক্সেস করতে পারে না।"
 
 #: dojo/asset/labels.py
 msgid "Asset Group"
-msgstr "Asset গ্রুপ"
+msgstr "অ্যাসেট গ্রুপ"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Group"
-msgstr "Asset গ্রুপ যোগ করুন"
+msgstr "অ্যাসেট গ্রুপ যোগ করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset groups added successfully."
-msgstr "Asset গ্রুপ সফলভাবে যোগ করা হয়েছে।"
+msgstr "অ্যাসেট গ্রুপ সফলভাবে যোগ করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Group"
-msgstr "Asset গ্রুপ সম্পাদনা করুন"
+msgstr "অ্যাসেট গ্রুপ সম্পাদনা করুন"
 
 #: dojo/asset/labels.py
 msgid "Asset group updated successfully."
-msgstr "Asset গ্রুপ সফলভাবে আপডেট করা হয়েছে।"
+msgstr "অ্যাসেট গ্রুপ সফলভাবে আপডেট করা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Group"
-msgstr "Asset গ্রুপ মুছে ফেলুন"
+msgstr "অ্যাসেট গ্রুপ মুছে ফেলুন"
 
 #: dojo/asset/labels.py
 msgid "Asset group deleted successfully."
-msgstr "Asset গ্রুপ সফলভাবে মুছে ফেলা হয়েছে।"
+msgstr "অ্যাসেট গ্রুপ সফলভাবে মুছে ফেলা হয়েছে।"
 
 #: dojo/asset/labels.py
 msgid "Number of Assets"
-msgstr "Assets-এর সংখ্যা"
+msgstr "অ্যাসেটের সংখ্যা"
 
 #: dojo/asset/labels.py dojo/templates/dojo/dashboard-metrics.html
 #: dojo/templates/dojo/dashboard.html dojo/templates/dojo/simple_search.html

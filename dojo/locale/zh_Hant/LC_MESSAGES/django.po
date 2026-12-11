@@ -115,11 +115,11 @@ msgstr "輸入與目標產品相關聯的位置 ID。新發現項將新增至該
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "亦稱為「Organization」名稱。"
+msgstr "亦稱為「組織」名稱。"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "亦稱為「Asset」名稱。"
+msgstr "亦稱為「資產」名稱。"
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -164,11 +164,11 @@ msgstr "若設為 false，僅在分組發現項超過一個時才會建立發現
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "亦稱為「Asset」ID。"
+msgstr "亦稱為「資產」ID。"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "亦稱為「Organization」ID。"
+msgstr "亦稱為「組織」ID。"
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -240,111 +240,111 @@ msgstr "修改有助於描述此次掃描的現有標籤。（現有測試標籤
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "資產"
 
 #: dojo/asset/labels.py
 msgid "Assets"
-msgstr "Assets"
+msgstr "資產"
 
 #: dojo/asset/labels.py
 msgid "All Assets"
-msgstr "所有 Asset"
+msgstr "所有資產"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset '%(name)s'"
-msgstr "Asset「%(name)s」"
+msgstr "資產「%(name)s」"
 
 #: dojo/asset/labels.py
 msgid "No Assets found."
-msgstr "找不到 Asset。"
+msgstr "找不到資產。"
 
 #: dojo/asset/labels.py
 msgid "Asset Manager"
-msgstr "Asset 管理員"
+msgstr "資產管理員"
 
 #: dojo/asset/labels.py
 msgid "The global role will be applied to all Organizations and Assets."
-msgstr "全域角色將套用於所有 Organization 與 Asset。"
+msgstr "全域角色將套用於所有組織與資產。"
 
 #: dojo/asset/labels.py
 msgid "These are your personal settings for this Asset."
-msgstr "這些是您對此 Asset 的個人設定。"
+msgstr "這些是您對此資產的個人設定。"
 
 #: dojo/asset/labels.py
 msgid "Asset Options"
-msgstr "Asset 選項"
+msgstr "資產選項"
 
 #: dojo/asset/labels.py
 msgid "Asset Options Menu"
-msgstr "Asset 選項選單"
+msgstr "資產選項選單"
 
 #: dojo/asset/labels.py
 msgid "Asset Count"
-msgstr "Asset 數量"
+msgstr "資產數量"
 
 #: dojo/asset/labels.py
 msgid "Engagements by Asset"
-msgstr "依 Asset 的測試活動"
+msgstr "依資產的測試活動"
 
 #: dojo/asset/labels.py
 msgid "Asset Lifecycle"
-msgstr "Asset 生命週期"
+msgstr "資產生命週期"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag"
-msgstr "Asset 標籤"
+msgstr "資產標籤"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Counts"
-msgstr "Asset 標籤計數"
+msgstr "資產標籤計數"
 
 #: dojo/asset/labels.py
 msgid "Please choose month and year and the Asset Tag."
-msgstr "請選擇月份與年份以及 Asset 標籤。"
+msgstr "請選擇月份與年份以及資產標籤。"
 
 #: dojo/asset/labels.py
 msgid "Critical Asset Metrics"
-msgstr "重要 Asset 指標"
+msgstr "重要資產指標"
 
 #: dojo/asset/labels.py
 msgid "No Critical Assets registered"
-msgstr "未登錄重要 Asset"
+msgstr "未登錄重要資產"
 
 #: dojo/asset/labels.py
 msgid "Top 10 Assets by bug severity"
-msgstr "依錯誤嚴重程度排名前 10 的 Asset"
+msgstr "依錯誤嚴重程度排名前 10 的資產"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(name)s has been created successfully."
-msgstr "Asset %(name)s 已成功建立。"
+msgstr "資產 %(name)s 已成功建立。"
 
 #: dojo/asset/labels.py
 msgid "Asset Report"
-msgstr "Asset 報告"
+msgstr "資產報告"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset Report: %(name)s"
-msgstr "Asset 報告：%(name)s"
+msgstr "資產報告：%(name)s"
 
 #: dojo/asset/labels.py
 msgid "Add Tracked Files to an Asset"
-msgstr "將追蹤檔案新增至 Asset"
+msgstr "將追蹤檔案新增至資產"
 
 #: dojo/asset/labels.py
 msgid "Added Tracked File to an Asset"
-msgstr "已將追蹤檔案新增至 Asset"
+msgstr "已將追蹤檔案新增至資產"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(asset_id)s does not match Asset of Object %(object_asset_id)s"
-msgstr "Asset %(asset_id)s 與物件 %(object_asset_id)s 的 Asset 不符"
+msgstr "資產 %(asset_id)s 與物件 %(object_asset_id)s 的資產不符"
 
 #: dojo/asset/labels.py
 msgid "Close old findings within this Asset"
-msgstr "關閉此 Asset 內的舊有發現項"
+msgstr "關閉此資產內的舊有發現項"
 
 #: dojo/asset/labels.py
 msgid ""
@@ -353,198 +353,197 @@ msgid ""
 "will be closed; if no service is set, only findings without a service will "
 "be closed. This affects findings within the same Asset."
 msgstr ""
-"匯入時，新報告中不再存在的舊有發現項會被關閉為已緩解。若已設定服務，則僅關閉此服務的發現項；若未設定服務，則僅關閉沒有服務的發現項。這會影響同一 "
-"Asset 內的發現項。"
+"匯入時，新報告中不再存在的舊有發現項會被關閉為已緩解。若已設定服務，則僅關閉此服務的發現項；若未設定服務，則僅關閉沒有服務的發現項。這會影響同一資產內的發現項。"
 
 #: dojo/asset/labels.py dojo/system_settings/labels.py
 msgid "Enable Asset Tag Inheritance"
-msgstr "啟用 Asset 標籤繼承"
+msgstr "啟用資產標籤繼承"
 
 #: dojo/asset/labels.py
 msgid ""
 "Enables Asset tag inheritance. Any tags added on an Asset will automatically"
 " be added to all Engagements, Tests, and Findings."
-msgstr "啟用 Asset 標籤繼承。任何新增至 Asset 的標籤都會自動新增至所有測試活動、測試與發現項。"
+msgstr "啟用資產標籤繼承。任何新增至資產的標籤都會自動新增至所有測試活動、測試與發現項。"
 
 #: dojo/asset/labels.py
 msgid "The Asset this Endpoint should be associated with."
-msgstr "此端點應與之相關聯的 Asset。"
+msgstr "此端點應與之相關聯的資產。"
 
 #: dojo/asset/labels.py
 msgid "Add Asset"
-msgstr "新增 Asset"
+msgstr "新增資產"
 
 #: dojo/asset/labels.py
 msgid "Asset added successfully."
-msgstr "Asset 新增成功。"
+msgstr "資產新增成功。"
 
 #: dojo/asset/labels.py
 msgid "Asset List"
-msgstr "Asset 清單"
+msgstr "資產清單"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset"
-msgstr "編輯 Asset"
+msgstr "編輯資產"
 
 #: dojo/asset/labels.py
 msgid "Asset updated successfully."
-msgstr "Asset 更新成功。"
+msgstr "資產更新成功。"
 
 #: dojo/asset/labels.py
 msgid ""
 "All SLA expiration dates for Findings within this Asset will be recalculated"
 " asynchronously for the newly assigned SLA configuration."
-msgstr "此 Asset 內所有發現項的 SLA 到期日將針對新指派的 SLA 設定以非同步方式重新計算。"
+msgstr "此資產內所有發現項的 SLA 到期日將針對新指派的 SLA 設定以非同步方式重新計算。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset"
-msgstr "刪除 Asset"
+msgstr "刪除資產"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Delete Asset %(name)s"
-msgstr "刪除 Asset %(name)s"
+msgstr "刪除資產 %(name)s"
 
 #: dojo/asset/labels.py
 msgid ""
 "Deleting this Asset will remove any related objects associated with it. "
 "These relationships are listed below: "
-msgstr "刪除此 Asset 將移除與之相關聯的任何相關物件。這些關聯如下所列： "
+msgstr "刪除此資產將移除與之相關聯的任何相關物件。這些關聯如下所列： "
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships removed."
-msgstr "Asset 及其關聯已移除。"
+msgstr "資產及其關聯已移除。"
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships will be removed in the background."
-msgstr "Asset 及其關聯將在背景中移除。"
+msgstr "資產及其關聯將在背景中移除。"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted"
-msgstr "Asset「%(name)s」已刪除"
+msgstr "資產「%(name)s」已刪除"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted by %(user)s"
-msgstr "Asset「%(name)s」已由 %(user)s 刪除"
+msgstr "資產「%(name)s」已由 %(user)s 刪除"
 
 #: dojo/asset/labels.py
 msgid "Asset Name"
-msgstr "Asset 名稱"
+msgstr "資產名稱"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that are an exact match"
-msgstr "搜尋完全相符的 Asset 名稱"
+msgstr "搜尋完全相符的資產名稱"
 
 #: dojo/asset/labels.py
 msgid "Exact Asset Name"
-msgstr "完全相符的 Asset 名稱"
+msgstr "完全相符的資產名稱"
 
 #: dojo/asset/labels.py
 msgid "Asset Name Contains"
-msgstr "Asset 名稱包含"
+msgstr "資產名稱包含"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that contain a given pattern"
-msgstr "搜尋包含特定模式的 Asset 名稱"
+msgstr "搜尋包含特定模式的資產名稱"
 
 #: dojo/asset/labels.py
 msgid "Tags (Asset)"
-msgstr "標籤（Asset）"
+msgstr "標籤（資產）"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets with the given tags"
-msgstr "篩選具有指定標籤的 Asset"
+msgstr "篩選具有指定標籤的資產"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets that do not have the given tags"
-msgstr "篩選不具有指定標籤的 Asset"
+msgstr "篩選不具有指定標籤的資產"
 
 #: dojo/asset/labels.py
 msgid "Assets without tags"
-msgstr "無標籤的 Asset"
+msgstr "無標籤的資產"
 
 #: dojo/asset/labels.py
 msgid ""
 "Search for tags on an Asset that contain a given pattern, and exclude them"
-msgstr "搜尋 Asset 上包含特定模式的標籤，並將其排除"
+msgstr "搜尋資產上包含特定模式的標籤，並將其排除"
 
 #: dojo/asset/labels.py
 msgid "Asset with tags"
-msgstr "具有標籤的 Asset"
+msgstr "具有標籤的資產"
 
 #: dojo/asset/labels.py
 msgid "Filter Assets by the selected tags"
-msgstr "依所選標籤篩選 Asset"
+msgstr "依所選標籤篩選資產"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags present on Asset (uses OR for multiple "
 "values)"
-msgstr "Asset 上完全相符標籤的逗號分隔清單（多個值時使用 OR）"
+msgstr "資產上完全相符標籤的逗號分隔清單（多個值時使用 OR）"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags to match with an AND expression present "
 "on Asset"
-msgstr "在 Asset 上以 AND 運算式相符的完全相符標籤逗號分隔清單"
+msgstr "在資產上以 AND 運算式相符的完全相符標籤逗號分隔清單"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact tags not present on Asset"
-msgstr "Asset 上不存在的完全相符標籤逗號分隔清單"
+msgstr "資產上不存在的完全相符標籤逗號分隔清單"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact Asset lifecycles"
-msgstr "完全相符的 Asset 生命週期逗號分隔清單"
+msgstr "完全相符的資產生命週期逗號分隔清單"
 
 #: dojo/asset/labels.py
 msgid "Asset Tags"
-msgstr "Asset 標籤"
+msgstr "資產標籤"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match"
-msgstr "搜尋 Asset 上完全相符的標籤"
+msgstr "搜尋資產上完全相符的標籤"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tags"
-msgstr "非 Asset 標籤"
+msgstr "非資產標籤"
 
 #: dojo/asset/labels.py
 msgid "Asset without tags"
-msgstr "無標籤的 Asset"
+msgstr "無標籤的資產"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Contains"
-msgstr "Asset 標籤包含"
+msgstr "資產標籤包含"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that contain a given pattern"
-msgstr "搜尋 Asset 上包含特定模式的標籤"
+msgstr "搜尋資產上包含特定模式的標籤"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Does Not Contain"
-msgstr "Asset 標籤不包含"
+msgstr "資產標籤不包含"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tag"
-msgstr "非 Asset 標籤"
+msgstr "非資產標籤"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match, and exclude them"
-msgstr "搜尋 Asset 上完全相符的標籤，並將其排除"
+msgstr "搜尋資產上完全相符的標籤，並將其排除"
 
 #: dojo/asset/labels.py
 msgid "Assets this User can access"
-msgstr "此使用者可存取的 Asset"
+msgstr "此使用者可存取的資產"
 
 #: dojo/asset/labels.py
 msgid "This User is not assigned to any Assets."
-msgstr "此使用者未指派至任何 Asset。"
+msgstr "此使用者未指派至任何資產。"
 
 #: dojo/asset/labels.py
 msgid "Add Assets"
-msgstr "新增 Asset"
+msgstr "新增資產"
 
 #: dojo/asset/labels.py dojo/templates/dojo/view_product_details.html
 #: dojo/templates/dojo/view_product_type.html
@@ -555,71 +554,71 @@ msgstr "新增使用者"
 
 #: dojo/asset/labels.py
 msgid "Asset Member"
-msgstr "Asset 成員"
+msgstr "資產成員"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Member"
-msgstr "新增 Asset 成員"
+msgstr "新增資產成員"
 
 #: dojo/asset/labels.py
 msgid "Asset members added successfully."
-msgstr "Asset 成員新增成功。"
+msgstr "資產成員新增成功。"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Member"
-msgstr "編輯 Asset 成員"
+msgstr "編輯資產成員"
 
 #: dojo/asset/labels.py
 msgid "Asset member updated successfully."
-msgstr "Asset 成員更新成功。"
+msgstr "資產成員更新成功。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Member"
-msgstr "刪除 Asset 成員"
+msgstr "刪除資產成員"
 
 #: dojo/asset/labels.py
 msgid "Asset member deleted successfully."
-msgstr "Asset 成員刪除成功。"
+msgstr "資產成員刪除成功。"
 
 #: dojo/asset/labels.py
 msgid "Assets this Group can access"
-msgstr "此群組可存取的 Asset"
+msgstr "此群組可存取的資產"
 
 #: dojo/asset/labels.py
 msgid "This Group cannot access any Assets."
-msgstr "此群組無法存取任何 Asset。"
+msgstr "此群組無法存取任何資產。"
 
 #: dojo/asset/labels.py
 msgid "Asset Group"
-msgstr "Asset 群組"
+msgstr "資產群組"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Group"
-msgstr "新增 Asset 群組"
+msgstr "新增資產群組"
 
 #: dojo/asset/labels.py
 msgid "Asset groups added successfully."
-msgstr "Asset 群組新增成功。"
+msgstr "資產群組新增成功。"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Group"
-msgstr "編輯 Asset 群組"
+msgstr "編輯資產群組"
 
 #: dojo/asset/labels.py
 msgid "Asset group updated successfully."
-msgstr "Asset 群組更新成功。"
+msgstr "資產群組更新成功。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Group"
-msgstr "刪除 Asset 群組"
+msgstr "刪除資產群組"
 
 #: dojo/asset/labels.py
 msgid "Asset group deleted successfully."
-msgstr "Asset 群組刪除成功。"
+msgstr "資產群組刪除成功。"
 
 #: dojo/asset/labels.py
 msgid "Number of Assets"
-msgstr "Asset 數量"
+msgstr "資產數量"
 
 #: dojo/asset/labels.py dojo/templates/dojo/dashboard-metrics.html
 #: dojo/templates/dojo/dashboard.html dojo/templates/dojo/simple_search.html

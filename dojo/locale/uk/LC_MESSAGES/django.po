@@ -126,11 +126,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "Також згадується як назва 'Organization'."
+msgstr "Також згадується як назва 'Організація'."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "Також згадується як назва 'Asset'."
+msgstr "Також згадується як назва 'Актив'."
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -185,11 +185,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "Також згадується як ID 'Asset'."
+msgstr "Також згадується як ID 'Актив'."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "Також згадується як ID 'Organization'."
+msgstr "Також згадується як ID 'Організація'."
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -278,7 +278,7 @@ msgstr ""
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "Актив"
 
 #: dojo/asset/labels.py
 msgid "Assets"

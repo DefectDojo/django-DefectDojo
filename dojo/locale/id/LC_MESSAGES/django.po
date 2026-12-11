@@ -126,11 +126,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "Disebut juga sebagai nama 'Organization'."
+msgstr "Disebut juga sebagai nama 'Organisasi'."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "Disebut juga sebagai nama 'Asset'."
+msgstr "Disebut juga sebagai nama 'Aset'."
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -185,11 +185,11 @@ msgstr ""
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "Disebut juga sebagai ID 'Asset'."
+msgstr "Disebut juga sebagai ID 'Aset'."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "Disebut juga sebagai ID 'Organization'."
+msgstr "Disebut juga sebagai ID 'Organisasi'."
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -279,7 +279,7 @@ msgstr ""
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "Aset"
 
 #: dojo/asset/labels.py
 msgid "Assets"
