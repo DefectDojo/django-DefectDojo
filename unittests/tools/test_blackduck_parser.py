@@ -1,3 +1,5 @@
+from io import BytesIO
+from zipfile import ZipFile
 
 from dojo.models import Test
 from dojo.tools.blackduck.parser import BlackduckParser
@@ -52,3 +54,22 @@ class TestBlackduckHubParser(DojoTestCase):
             parser = BlackduckParser()
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(11, len(findings))
+
+    def test_blackduck_zip_keeps_findings_without_source_locations(self):
+        report = BytesIO()
+        with ZipFile(report, "w") as archive:
+            archive.writestr(
+                "security.csv",
+                "Component id,Component name,Component version name,Vulnerability id,Security Risk\n"
+                "one,First package,1.0,CVE-2024-1000,HIGH\n"
+                "two,Second package,2.0,CVE-2024-1001,MEDIUM\n",
+            )
+            archive.writestr("source.csv", "Component id,Path\none,/src/first.jar\n")
+        report.seek(0)
+
+        findings = BlackduckParser().get_findings(report, Test())
+
+        self.assertEqual(
+            {finding.unsaved_vulnerability_ids[0]: finding.file_path for finding in findings},
+            {"CVE-2024-1000": "/src/first.jar", "CVE-2024-1001": ""},
+        )
