@@ -95,13 +95,13 @@ class ReimportTestMetaUITest(DojoAPITestCase):
 
     def test_form_starts_with_the_stored_values(self):
         form = self.client_ui.get(self.url).context["form"]
-        shown = {field: form[field].value() for field in ("version", "branch_tag", "commit_hash")}
-        self.assertEqual({"version": "1.0.0", "branch_tag": "main", "commit_hash": "abc123"}, shown)
+        shown = {field: form[field].value() for field in FIELDS}
+        self.assertEqual(STORED, shown)
 
     def test_untouched_boxes_keep_the_stored_values(self):
-        test = self._post(version="1.0.0", branch_tag="main", commit_hash="abc123")
+        test = self._post(**STORED)
         self.assertEqual(STORED, {field: getattr(test, field) for field in FIELDS})
 
     def test_an_emptied_box_clears_its_value(self):
-        test = self._post(version="", branch_tag="main", commit_hash="abc123")
+        test = self._post(**{**STORED, "version": ""})
         self.assertEqual({**STORED, "version": ""}, {field: getattr(test, field) for field in FIELDS})

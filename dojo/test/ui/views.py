@@ -935,8 +935,7 @@ class ReImportScanResultsView(View):
             "do_not_reactivate": form.cleaned_data.get("do_not_reactivate"),
             "tags": form.cleaned_data.get("tags"),
             # The boxes start with the test's stored values (ReImportScanForm), so what they hold
-            # is written back as is: an emptied box clears the field. build_id has no box, so it
-            # is None and the stored value stays.
+            # is written back as is: an emptied box clears the field.
             "version": form.cleaned_data.get("version"),
             "branch_tag": form.cleaned_data.get("branch_tag"),
             "build_id": form.cleaned_data.get("build_id"),

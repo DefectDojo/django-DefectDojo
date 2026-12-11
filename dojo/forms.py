@@ -460,7 +460,7 @@ class ReImportScanForm(forms.Form):
             self.fields["tags"].initial = test.tags.all()
             # Start from the stored values: the reimport writes back what the boxes hold, so an
             # untouched box keeps the value and a cleared one clears it.
-            for field_name in ("version", "branch_tag", "commit_hash"):
+            for field_name in ("version", "branch_tag", "build_id", "commit_hash"):
                 self.fields[field_name].initial = getattr(test, field_name)
         if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
