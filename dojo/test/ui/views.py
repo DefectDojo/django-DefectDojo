@@ -934,10 +934,13 @@ class ReImportScanResultsView(View):
             "minimum_severity": form.cleaned_data.get("minimum_severity"),
             "do_not_reactivate": form.cleaned_data.get("do_not_reactivate"),
             "tags": form.cleaned_data.get("tags"),
-            "version": form.cleaned_data.get("version") or None,
-            "branch_tag": form.cleaned_data.get("branch_tag") or None,
-            "build_id": form.cleaned_data.get("build_id") or None,
-            "commit_hash": form.cleaned_data.get("commit_hash") or None,
+            # The boxes start with the test's stored values (ReImportScanForm), so what they hold
+            # is written back as is: an emptied box clears the field. build_id has no box, so it
+            # is None and the stored value stays.
+            "version": form.cleaned_data.get("version"),
+            "branch_tag": form.cleaned_data.get("branch_tag"),
+            "build_id": form.cleaned_data.get("build_id"),
+            "commit_hash": form.cleaned_data.get("commit_hash"),
             "service": form.cleaned_data.get("service") or None,
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
             "apply_tags_to_endpoints": form.cleaned_data.get("apply_tags_to_endpoints", False),
@@ -962,7 +965,8 @@ class ReImportScanResultsView(View):
                 context["verified"] = False
         # Override the tags and version
         context.get("test").tags = context.get("tags")
-        context.get("test").version = context.get("version")
+        if context.get("version") is not None:
+            context.get("test").version = context.get("version")
         return None
 
     def process_jira_form(

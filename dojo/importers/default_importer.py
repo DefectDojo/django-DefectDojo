@@ -81,10 +81,11 @@ class DefaultImporter(BaseImporter, DefaultImporterOptions):
             target_start=self.scan_date,
             target_end=self.scan_date,
             percent_complete=50,
-            version=self.version,
-            branch_tag=self.branch_tag,
-            build_id=self.build_id,
-            commit_hash=self.commit_hash,
+            # An omitted field (None) is stored as "", as before
+            version=self.version or "",
+            branch_tag=self.branch_tag or "",
+            build_id=self.build_id or "",
+            commit_hash=self.commit_hash or "",
             tags=self.tags,
         )
         return self.test

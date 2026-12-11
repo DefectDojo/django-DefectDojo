@@ -123,6 +123,45 @@ class ImporterDispatchKwargsTest(DojoTestCase):
         self.assertEqual(DEDUPLICATION_EXECUTION_MODE_SYNC, importer.deduplication_execution_mode)
 
 
+class _JoinedResult:
+
+    """A post-processing task handle as async_wait joins it: get() returns, and failed() says how the task ended."""
+
+    def __init__(self, *, failed):
+        self._failed = failed
+        self.result = RuntimeError("batch failed") if failed else None
+
+    def get(self, timeout=None, *, propagate=True):
+        return self.result
+
+    def failed(self):
+        return self._failed
+
+
+# Regression: async_wait reported deduplication complete after one of its batches failed.
+@versioned_fixtures
+class AsyncWaitJoinTest(DojoTestCase):
+
+    fixtures = ["dojo_testdata.json"]
+
+    def _join(self, *results):
+        importer = DefaultImporter(
+            scan_type="ZAP Scan",
+            engagement=Engagement.objects.first(),
+            environment=Development_Environment.objects.first(),
+            deduplication_execution_mode=DEDUPLICATION_EXECUTION_MODE_ASYNC_WAIT,
+        )
+        importer.post_processing_results = list(results)
+        importer.wait_for_post_processing()
+        return importer.deduplication_complete
+
+    def test_every_batch_succeeded_reports_complete(self):
+        self.assertTrue(self._join(_JoinedResult(failed=False), _JoinedResult(failed=False)))
+
+    def test_a_failed_batch_reports_incomplete(self):
+        self.assertFalse(self._join(_JoinedResult(failed=False), _JoinedResult(failed=True)))
+
+
 @versioned_fixtures
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class ImportExecutionModeAPITest(DojoAPITestCase):
