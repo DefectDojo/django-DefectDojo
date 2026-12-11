@@ -271,13 +271,12 @@ env = environ.FileAwareEnv(
     DD_JIRA_TEMPLATE_ROOT=(str, "dojo/templates/issue-trackers"),
     DD_TEMPLATE_DIR_PREFIX=(str, "dojo/templates/"),
     DD_DUPLICATE_CLUSTER_CASCADE_DELETE=(bool, False),
-    # Enable Rate Limiting for the login page
-    DD_RATE_LIMITER_ENABLED=(bool, False),
     # Account-recovery emails (password reset, forgot username) sent to one address per hour. 0 disables the limit.
     DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR=(int, 5),
     # A user changing their own email confirms the new address through a link sent to it. Needs a working
     # DD_EMAIL_URL. Off (the default), only an administrator changes a user's email.
     DD_EMAIL_CHANGE_CONFIRMATION_ENABLED=(bool, False),
+    # Login rate limiting: the rate is always counted, and DD_RATE_LIMITER_BLOCK decides whether requests over it are refused.
     # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates
     DD_RATE_LIMITER_RATE=(str, "5/m"),
     # Block the requests after rate limit is exceeded
@@ -703,7 +702,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # https://django-ratelimit.readthedocs.io/en/stable/index.html
-RATE_LIMITER_ENABLED = env("DD_RATE_LIMITER_ENABLED")
 ACCOUNT_RECOVERY_EMAILS_PER_HOUR = env("DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR")
 EMAIL_CHANGE_CONFIRMATION_ENABLED = env("DD_EMAIL_CHANGE_CONFIRMATION_ENABLED")
 RATE_LIMITER_RATE = env("DD_RATE_LIMITER_RATE")  # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates

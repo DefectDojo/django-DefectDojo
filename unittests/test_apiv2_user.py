@@ -1,6 +1,7 @@
 import time
 from unittest.mock import patch
 
+from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.cache import cache
 from django.test import override_settings
@@ -63,7 +64,11 @@ class UserTest(APITestCase):
         self.assertEqual(r.status_code, 400, r.content[:1000])
         self.assertIn("Password must contain at least 1 digit, 0-9.", r.content.decode("utf-8"))
 
-    @override_settings(RATE_LIMITER_ENABLED=True, RATE_LIMITER_BLOCK=True, RATE_LIMITER_RATE="3/m")
+    def test_rate_limiter_has_no_enabled_setting(self):
+        # Limiting follows DD_RATE_LIMITER_RATE, _BLOCK and _ACCOUNT_LOCKOUT; there is no on/off switch.
+        self.assertFalse(hasattr(settings, "RATE_LIMITER_ENABLED"))
+
+    @override_settings(RATE_LIMITER_BLOCK=True, RATE_LIMITER_RATE="3/m")
     def test_api_token_auth_is_rate_limited(self):
         # Posted as JSON, like API clients do: that leaves request.POST empty.
         cache.clear()

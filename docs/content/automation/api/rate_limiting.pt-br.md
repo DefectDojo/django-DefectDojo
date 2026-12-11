@@ -15,10 +15,9 @@ O DefectDojo inclui limitação de taxa (rate limiting) na página de login para
 A limitação de taxa é configurada por meio das seguintes definições (veja [Configuration](/get_started/open_source/configuration/) para saber como aplicá-las):
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Rate Limit (`DD_RATE_LIMITER_RATE`)

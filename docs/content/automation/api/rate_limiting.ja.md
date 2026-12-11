@@ -14,10 +14,9 @@ DefectDojoには、ブルートフォース攻撃から保護するためのロ�
 レート制限は以下の設定によって構成されます(これらの適用方法については[Configuration](/get_started/open_source/configuration/)を参照してください):
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Rate Limit (`DD_RATE_LIMITER_RATE`)
