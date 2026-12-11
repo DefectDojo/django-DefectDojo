@@ -1959,6 +1959,22 @@ class FindingRequestResponseTest(DojoAPITestCase):
         # print(response.data)
         self.assertEqual(200, response.status_code, response.content[:1000])
 
+    # Regression: an empty req_resp string answered a 500 (TypeError) instead of an empty list
+    def test_request_response_post_empty_string_is_empty_list(self):
+        length = BurpRawRequestResponse.objects.count()
+        response = self.client.post("/api/v2/findings/7/request_response/", dumps({"req_resp": ""}), content_type="application/json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertEqual(BurpRawRequestResponse.objects.count(), length)
+
+    # Regression: a deeply nested JSON request body answered a 500 (RecursionError) instead of a parse error
+    def test_deeply_nested_json_body_is_parse_error(self):
+        title = Finding.objects.get(id=7).title
+        body = '{"title": "changed", "tags": ' + "[" * 100000 + "]" * 100000 + "}"
+        response = self.client.patch("/api/v2/findings/7/", body, content_type="application/json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertEqual({"message": "JSON request content is malformed"}, response.data)
+        self.assertEqual(title, Finding.objects.get(id=7).title)
+
 
 @versioned_fixtures
 class RequestResponsePairsAuthzTest(DojoAPITestCase):
