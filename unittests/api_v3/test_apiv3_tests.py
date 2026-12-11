@@ -312,3 +312,60 @@ class TestApiV3TestsRbac(ApiV3TestCase):
         self.get_json(f"tests/{self.test.id}", client=client)
         response = client.delete(self.v3_url(f"tests/{self.test.id}"))
         self.assertEqual(403, response.status_code, response.content[:300])
+
+
+class TestApiV3TestsScanTypeReadOnlyAfterCreate(ApiV3TestCase):
+
+    """
+    ``scan_type`` is set at create and never changed by an update.
+
+    Reimport finds its target Test by an exact ``scan_type`` match, so a PATCH that rewrites it, or a
+    PUT that leaves it out and so clears it, makes every later reimport miss the Test and create a
+    new one. PATCH and PUT refuse the field (400, like ``engagement``) and PUT keeps it when omitted.
+    """
+
+    def _make_test(self):
+        test_type = Test_Type.objects.first()
+        test = Test.objects.create(
+            engagement=Engagement.objects.first(), test_type=test_type, scan_type="ZAP Scan",
+            target_start=datetime.datetime(2024, 1, 1, tzinfo=datetime.UTC),
+            target_end=datetime.datetime(2024, 1, 2, tzinfo=datetime.UTC),
+        )
+        return test, test_type
+
+    def _replace_payload(self, test_type):
+        return {"test_type": test_type.id, "target_start": "2024-01-01T00:00:00Z", "target_end": "2024-01-02T00:00:00Z"}
+
+    def test_create_sets_scan_type(self):
+        engagement = Engagement.objects.first()
+        test_type = Test_Type.objects.first()
+        response = self.client.post(
+            self.v3_url("tests"),
+            {"engagement": engagement.id, "test_type": test_type.id, "scan_type": "ZAP Scan",
+             "target_start": "2024-01-01T00:00:00Z", "target_end": "2024-01-02T00:00:00Z"},
+            format="json",
+        )
+        self.assertEqual(201, response.status_code, response.content[:500])
+        self.assertEqual("ZAP Scan", Test.objects.get(pk=response.json()["id"]).scan_type)
+
+    def test_patch_scan_type_is_refused_and_unchanged(self):
+        test, _ = self._make_test()
+        response = self.client.patch(self.v3_url(f"tests/{test.id}"), {"scan_type": "Other Scan"}, format="json")
+        self.assertEqual(400, response.status_code, response.content[:500])
+        test.refresh_from_db()
+        self.assertEqual("ZAP Scan", test.scan_type)
+
+    def test_put_scan_type_is_refused_and_unchanged(self):
+        test, test_type = self._make_test()
+        payload = {**self._replace_payload(test_type), "scan_type": "Other Scan"}
+        response = self.client.put(self.v3_url(f"tests/{test.id}"), payload, format="json")
+        self.assertEqual(400, response.status_code, response.content[:500])
+        test.refresh_from_db()
+        self.assertEqual("ZAP Scan", test.scan_type)
+
+    def test_put_without_scan_type_keeps_it(self):
+        test, test_type = self._make_test()
+        response = self.client.put(self.v3_url(f"tests/{test.id}"), self._replace_payload(test_type), format="json")
+        self.assertEqual(200, response.status_code, response.content[:500])
+        test.refresh_from_db()
+        self.assertEqual("ZAP Scan", test.scan_type)
