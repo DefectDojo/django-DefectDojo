@@ -779,6 +779,7 @@ class JIRAUpdateIssueNotFoundTest(TestCase):
     def test_a_deleted_issue_is_reported_as_such_and_unlinked(self):
         connection = Mock()
         connection.issue.side_effect = JIRAError(status_code=404, text="Issue Does Not Exist")
+        connection.project.return_value = Mock()
         ok, message = self._update(connection)
 
         self.assertFalse(ok)
@@ -786,6 +787,18 @@ class JIRAUpdateIssueNotFoundTest(TestCase):
         self.assertNotIn("could not be connected", message)
         self.obj.jira_issue.delete.assert_called_once_with()
         self.alert.assert_called_once()
+
+    def test_an_issue_the_account_may_not_see_keeps_the_link(self):
+        # Jira answers 404 for an issue the account may not see, too: with the project unreadable as well (a credential
+        # or permission change), the link stays, so the next push does not open a duplicate.
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=404, text="Issue Does Not Exist")
+        connection.project.side_effect = JIRAError(status_code=404, text="No project could be found")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 was not found in Main Jira, or the configured account may not see it", message)
+        self.obj.jira_issue.delete.assert_not_called()
 
     def test_another_read_failure_keeps_the_link(self):
         connection = Mock()
