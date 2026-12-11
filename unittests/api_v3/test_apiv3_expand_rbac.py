@@ -24,6 +24,8 @@ from __future__ import annotations
 
 import datetime
 
+from django.contrib.auth.models import Permission
+
 from dojo.location.models import Location, LocationFindingReference
 from dojo.models import (
     Dojo_User,
@@ -159,25 +161,61 @@ class TestApiV3ExpandRbacCrossProduct(_TwoProductWorld):
         body = self.get_json(
             "findings", client=self.member_client(), data={"expand": "reporter", "limit": 250},
         )
-        # expand=reporter swaps the ref for the UserStub (keyed by `username`, §4.5).
-        reporter_names = {row["reporter"]["username"] for row in body["results"] if row["reporter"]}
-        self.assertNotIn(self.reporter_b.username, reporter_names)
-        self.assertEqual({self.admin.username}, reporter_names)
+        reporter_ids = {row["reporter"]["id"] for row in body["results"] if row["reporter"]}
+        self.assertNotIn(self.reporter_b.id, reporter_ids)
+        self.assertEqual({self.admin.id}, reporter_ids)
 
-    def test_expand_user_relations_return_only_the_stub(self):
+    def _user_values(self, client, expand: str | None):
         engagement = self.test_a.engagement
         engagement.lead = self.admin
         engagement.save()
+        finding = self.findings_a[0]
+        finding.mitigated_by = self.admin
+        finding.save()
+        finding_data = {"expand": "reporter,test.lead,engagement.lead"} if expand else {}
+        lead_data = {"expand": "lead"} if expand else {}
+        body = self.get_json(f"findings/{finding.id}", client=client, data=finding_data)
+        test = self.get_json(f"tests/{self.test_a.id}", client=client, data=lead_data)
+        eng = self.get_json(f"engagements/{engagement.id}", client=client, data=lead_data)
+        if expand:
+            return [body["reporter"], body["test"]["lead"], body["engagement"]["lead"], test["lead"], eng["lead"]]
+        return [body["reporter"], body["mitigated_by"], test["lead"], eng["lead"]]
+
+    def test_expand_user_the_caller_may_not_see_returns_only_the_id(self):
+        # A row the caller can read does not make its reporter or lead visible: the caller may not see
+        # the admin (v2's prefetch policy for Dojo_User), so the expansion carries the id only.
+        for user in self._user_values(self.member_client(), expand="reporter"):
+            self.assertEqual({"id": self.admin.id}, user)
+
+    def test_plain_user_ref_the_caller_may_not_see_omits_the_username(self):
+        # Without expand the ref is {id, name} and name is the username, so it is withheld the same way.
+        for user in self._user_values(self.member_client(), expand=None):
+            self.assertEqual({"id": self.admin.id}, user)
+
+    def test_user_the_caller_may_see_is_expanded_and_named(self):
+        self.member.user_permissions.add(Permission.objects.get(codename="view_dojo_user"))
         client = self.member_client()
-        finding = self.get_json(
-            f"findings/{self.findings_a[0].id}", client=client, data={"expand": "reporter,test.lead,engagement.lead"},
+        for user in self._user_values(client, expand="reporter"):
+            self.assertEqual({"id", "username", "first_name", "last_name"}, set(user))
+            self.assertEqual(self.admin.username, user["username"])
+        for user in self._user_values(client, expand=None):
+            self.assertEqual({"id": self.admin.id, "name": self.admin.username}, user)
+
+    def test_caller_always_sees_themselves(self):
+        self.test_a.lead = self.member
+        self.test_a.save()
+        client = self.member_client()
+        self.assertEqual(
+            {"id": self.member.id, "name": self.member.username}, self.get_json(f"tests/{self.test_a.id}", client=client)["lead"],
         )
-        test = self.get_json(f"tests/{self.test_a.id}", client=client, data={"expand": "lead"})
-        eng = self.get_json(f"engagements/{engagement.id}", client=client, data={"expand": "lead"})
-        stub = {"id", "username", "first_name", "last_name"}
-        for user in (finding["reporter"], finding["test"]["lead"], finding["engagement"]["lead"], test["lead"], eng["lead"]):
-            self.assertEqual(stub, set(user))
-            self.assertEqual(self.admin.id, user["id"])
+        expanded = self.get_json(f"tests/{self.test_a.id}", client=client, data={"expand": "lead"})["lead"]
+        self.assertEqual(self.member.username, expanded["username"])
+
+    def test_superuser_sees_every_user(self):
+        for user in self._user_values(self.client, expand="reporter"):
+            self.assertEqual(self.admin.username, user["username"])
+        for user in self._user_values(self.client, expand=None):
+            self.assertEqual({"id": self.admin.id, "name": self.admin.username}, user)
 
     def _expanded_organizations(self):
         client = self.member_client()
