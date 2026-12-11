@@ -11,9 +11,10 @@ from rest_framework.test import APIClient
 
 from dojo.models import Engagement, Test, Test_Type, User
 
-from .dojo_test_case import DojoTestCase
+from .dojo_test_case import DojoTestCase, versioned_fixtures
 
 
+@versioned_fixtures
 class TestApiV2TestScanTypeReadOnlyAfterCreate(DojoTestCase):
 
     fixtures = ["dojo_testdata.json"]
