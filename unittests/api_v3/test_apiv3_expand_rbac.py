@@ -171,7 +171,8 @@ class TestApiV3ExpandRbacCrossProduct(_TwoProductWorld):
         engagement.save()
         finding = self.findings_a[0]
         finding.mitigated_by = self.admin
-        finding.save()
+        # update_fields skips save()'s status logic, which clears mitigated_by on a finding that is not mitigated.
+        finding.save(update_fields=["mitigated_by"])
         finding_data = {"expand": "reporter,test.lead,engagement.lead"} if expand else {}
         lead_data = {"expand": "lead"} if expand else {}
         body = self.get_json(f"findings/{finding.id}", client=client, data=finding_data)
