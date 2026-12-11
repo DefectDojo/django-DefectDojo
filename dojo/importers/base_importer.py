@@ -299,7 +299,7 @@ class BaseImporter(ImporterOptions):
             if result is None or not hasattr(result, "get"):
                 continue
             try:
-                result.get(timeout=timeout, propagate=False)
+                value = result.get(timeout=timeout, propagate=False)
             except Exception as e:
                 logger.warning(
                     "async_wait: error/timeout after %.2fs waiting for post-processing task: %s",
@@ -307,11 +307,11 @@ class BaseImporter(ImporterOptions):
                 )
                 success = False
                 continue
-            # propagate=False returns a failed task's exception instead of raising it, so a
-            # batch that failed has to be read off the result.
-            failed = getattr(result, "failed", None)
-            if callable(failed) and failed():
-                logger.warning("async_wait: a post-processing task failed: %s", getattr(result, "result", None))
+            # propagate=False returns a failed task's exception instead of raising it. Reading
+            # that return value, rather than asking the result for its state again, costs no
+            # second result-backend query.
+            if isinstance(value, BaseException):
+                logger.warning("async_wait: a post-processing task failed: %s", value)
                 success = False
         elapsed = time.monotonic() - start
         logger.debug("async_wait: waited %.2fs for %d post-processing task(s) (success=%s)", elapsed, len(results), success)

@@ -125,17 +125,13 @@ class ImporterDispatchKwargsTest(DojoTestCase):
 
 class _JoinedResult:
 
-    """A post-processing task handle as async_wait joins it: get() returns, and failed() says how the task ended."""
+    """A post-processing task handle as async_wait joins it: get(propagate=False) returns a failed task's exception."""
 
     def __init__(self, *, failed):
-        self._failed = failed
         self.result = RuntimeError("batch failed") if failed else None
 
     def get(self, timeout=None, *, propagate=True):
         return self.result
-
-    def failed(self):
-        return self._failed
 
 
 # Regression: async_wait reported deduplication complete after one of its batches failed.
