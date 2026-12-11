@@ -814,10 +814,10 @@ def finding_display_status(finding):
     if finding.duplicate:
         url = "#"
         name = "unknown"
-        if finding.duplicate_finding:
-            url = reverse("view_finding", args=(finding.duplicate_finding.id,))
-            name = finding.duplicate_finding.title + ", " + \
-                   finding.duplicate_finding.created.strftime("%b %d, %Y, %H:%M:%S")
+        original = finding.duplicate_finding_in_product
+        if original:
+            url = reverse("view_finding", args=(original.id,))
+            name = original.title + ", " + original.created.strftime("%b %d, %Y, %H:%M:%S")
 
         link = '<a href="' + url + '" data-toggle="tooltip" data-placement="top" title="' + escape(
             name) + '">Duplicate</a>'
@@ -987,7 +987,10 @@ def finding_extended_title(finding):
 
 @register.filter
 def finding_duplicate_cluster_size(finding):
-    return len(finding.duplicate_finding_set()) + (1 if finding.duplicate_finding else 0)
+    # The cluster panel shows only the finding's own product (an original or duplicates elsewhere are not listed), so
+    # it counts only those.
+    members = finding.duplicate_finding_set().filter(test__engagement__product=finding.test.engagement.product)
+    return len(members) + (1 if finding.duplicate_finding_in_product else 0)
 
 
 @register.filter

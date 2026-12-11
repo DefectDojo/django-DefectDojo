@@ -2,14 +2,18 @@ import datetime
 import io
 from unittest.mock import patch
 
+from django.contrib.messages import get_messages
 from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
+from django.test import RequestFactory
 from django.urls import reverse
 from PIL import Image
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.file_uploads.models import FileAccessToken, FileUpload
+from dojo.finding.ui.views import calculate_possible_related_actions_for_similar_finding
+from dojo.labels import get_labels
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
@@ -160,9 +164,13 @@ class FindingViewFollowupsTest(DojoTestCase):
         self.assertEqual(200, response.status_code)
         self.assertNotIn(self.other_finding.id, [member.id for member in response.context["duplicate_cluster"]])
 
+        # The panel lists only the finding's own product, the members Set as Original moves, so a user who can read
+        # the other product does not see the duplicate there either.
         self.client.force_login(self.admin)
         response = self.client.get(reverse("view_finding", args=(finding.id,)))
-        self.assertIn(self.other_finding.id, [member.id for member in response.context["duplicate_cluster"]])
+        cluster = [member.id for member in response.context["duplicate_cluster"]]
+        self.assertNotIn(self.other_finding.id, cluster)
+        self.assertIn(3, cluster)
 
     def test_duplicate_cluster_api_shows_only_findings_the_user_may_view(self):
         finding = self._link_as_duplicate()
@@ -174,3 +182,111 @@ class FindingViewFollowupsTest(DojoTestCase):
         self.assertNotIn(self.other_finding.id, ids)
         # The fixture's own-product duplicates of finding 2 are still listed.
         self.assertIn(3, ids)
+
+    # --- original in another product ----------------------------------------------------------
+
+    def _point_at_other_product(self):
+        # The state an engagement move leaves behind: finding 2 is a duplicate of a finding in another product.
+        finding = Finding.objects.get(id=2)
+        Engagement.objects.filter(id=finding.test.engagement_id).update(deduplication_on_engagement=False)
+        finding.duplicate = True
+        finding.duplicate_finding = self.other_finding
+        finding.active = False
+        finding.save(dedupe_option=False)
+        own = Finding.objects.create(
+            title="followups own finding", test=finding.test, severity="High", reporter=self.admin, active=True,
+        )
+        return finding, own
+
+    @staticmethod
+    def _original_elsewhere_refusal(finding):
+        return get_labels().ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE % {"finding": finding.id}
+
+    def _assert_other_finding_untouched(self):
+        self.other_finding.refresh_from_db()
+        self.assertFalse(self.other_finding.duplicate)
+        self.assertIsNone(self.other_finding.duplicate_finding)
+        self.assertTrue(self.other_finding.active)
+
+    def test_set_as_original_refuses_an_original_in_another_product(self):
+        finding, own = self._point_at_other_product()
+        self.client.force_login(self.member)
+        response = self.client.post(reverse("set_finding_as_original", args=(finding.id, own.id)))
+        # The page redirects back and flashes why, like the route's other refusals.
+        self.assertEqual(302, response.status_code)
+        self.assertEqual(
+            [self._original_elsewhere_refusal(finding)], [str(m) for m in get_messages(response.wsgi_request)],
+        )
+        self._assert_other_finding_untouched()
+
+    def test_set_as_original_api_refuses_an_original_in_another_product(self):
+        finding, own = self._point_at_other_product()
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.get_or_create(user=self.member)[0].key)
+        response = client.post(reverse("finding-set-finding-as-original", args=(finding.id, own.id)))
+        self.assertEqual(400, response.status_code, response.content[:500])
+        self.assertEqual({"detail": self._original_elsewhere_refusal(finding)}, response.json())
+        self._assert_other_finding_untouched()
+
+    def test_finding_pages_hide_an_original_in_another_product(self):
+        finding, _ = self._point_at_other_product()
+        # The hidden original has another duplicate, in its own product: the panel neither lists nor counts it.
+        other_duplicate = Finding.objects.create(
+            title="followups other duplicate", test=self.other_finding.test, severity="High", reporter=self.admin,
+            active=False, duplicate=True, duplicate_finding=self.other_finding,
+        )
+        self.client.force_login(self.member)
+        for name in ("view_finding", "edit_finding"):
+            response = self.client.get(reverse(name, args=(finding.id,)))
+            self.assertEqual(200, response.status_code, name)
+            self.assertNotContains(response, "Followups Other Finding", msg_prefix=name)
+            self.assertNotContains(response, f'href="{reverse("view_finding", args=(self.other_finding.id,))}"', msg_prefix=name)
+            self.assertNotContains(response, "Followups Other Duplicate", msg_prefix=name)
+            self.assertNotContains(response, f'href="{reverse("view_finding", args=(other_duplicate.id,))}"', msg_prefix=name)
+            if name == "view_finding":
+                # The heading counts only the rows the panel shows: finding 2, not its hidden original or the
+                # original's duplicate in the other product.
+                self.assertContains(response, "Duplicate Cluster (1)", msg_prefix=name)
+                # No row points at an original the page does not show: not finding 2's own row, and not the fixture's
+                # orphan duplicate (finding 125) in Similar Findings, which has no original at all.
+                self.assertNotContains(response, "This finding is a duplicate of the same original above", msg_prefix=name)
+
+    def test_duplicate_cluster_api_lists_only_the_findings_own_product(self):
+        finding, _ = self._point_at_other_product()
+        Finding.objects.create(
+            title="followups other duplicate", test=self.other_finding.test, severity="High", reporter=self.admin,
+            active=False, duplicate=True, duplicate_finding=self.other_finding,
+        )
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.get_or_create(user=self.admin)[0].key)
+        response = client.get(reverse("finding-get-duplicate-cluster", args=(finding.id,)))
+        self.assertEqual(200, response.status_code, response.content[:500])
+        # Even a user who can read both products gets only the cluster members in the finding's own product.
+        self.assertEqual([finding.id], [row["id"] for row in response.json()])
+
+    def _similar_menu(self, finding, similar):
+        request = RequestFactory().get(reverse("view_finding", args=(finding.id,)))
+        request.user = self.admin
+        return calculate_possible_related_actions_for_similar_finding(request, finding, similar)
+
+    def _similar_actions(self, finding, similar):
+        return [action["action"] for action in self._similar_menu(finding, similar)]
+
+    def test_similar_findings_menu_withholds_set_as_original_while_the_original_is_in_another_product(self):
+        finding, own = self._point_at_other_product()
+        actions = self._similar_actions(Finding.objects.get(id=finding.id), own)
+        self.assertNotIn("set_finding_as_original", actions)
+        # Mark as Duplicate lands the row under the cluster root, which is in another product: the route 404s on it.
+        self.assertNotIn("mark_finding_duplicate", actions)
+        # Back in the page finding's product, the routes accept both again, so the menu offers them.
+        Engagement.objects.filter(id=self.other_finding.test.engagement_id).update(product=finding.test.engagement.product)
+        actions = self._similar_actions(Finding.objects.get(id=finding.id), own)
+        self.assertIn("set_finding_as_original", actions)
+        self.assertIn("mark_finding_duplicate", actions)
+
+    def test_similar_findings_menu_gives_the_other_product_as_the_reason(self):
+        finding, own = self._point_at_other_product()
+        menu = self._similar_menu(Finding.objects.get(id=finding.id), own)
+        self.assertEqual(["None"], [action["action"] for action in menu])
+        self.assertEqual(str(get_labels().ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE), menu[0]["reason"])
+        self.assertNotIn("deduplication on engagement", menu[0]["reason"])
