@@ -19,6 +19,10 @@ def _view_only(user, obj, permission):
         raise PermissionDenied
 
 
+def _may_view_only(user, obj, permission):
+    return permission == "view"
+
+
 @versioned_fixtures
 class FindingViewFollowupsTest(DojoTestCase):
     fixtures = ["dojo_testdata.json"]
@@ -80,6 +84,39 @@ class FindingViewFollowupsTest(DojoTestCase):
         self.assertFalse(finding.active)
         self.assertTrue(finding.is_mitigated)
         self.assertFalse(finding.under_review)
+
+    def _verified_active_finding(self):
+        finding = Finding.objects.get(id=2)
+        finding.active = True
+        finding.is_mitigated = False
+        finding.verified = True
+        finding.under_review = False
+        finding.save()
+        return finding
+
+    def test_review_request_by_a_viewer_leaves_verified_unchanged(self):
+        self.client.force_login(self.admin)
+        finding = self._verified_active_finding()
+        with (
+            patch("dojo.finding.ui.views.user_has_permission_or_403", side_effect=_view_only),
+            patch("dojo.finding.ui.views.user_has_permission", side_effect=_may_view_only),
+        ):
+            response = self._request_review(finding)
+        self.assertEqual(302, response.status_code)
+        finding.refresh_from_db()
+        self.assertTrue(finding.under_review)
+        self.assertTrue(finding.verified)
+        self.assertEqual([self.admin.id], list(finding.reviewers.values_list("id", flat=True)))
+        self.assertTrue(finding.notes.filter(entry="Review Request: please check").exists())
+
+    def test_review_request_by_an_editor_clears_verified(self):
+        self.client.force_login(self.admin)
+        finding = self._verified_active_finding()
+        response = self._request_review(finding)
+        self.assertEqual(302, response.status_code)
+        finding.refresh_from_db()
+        self.assertTrue(finding.under_review)
+        self.assertFalse(finding.verified)
 
     def test_review_request_does_not_replace_an_open_review(self):
         self.client.force_login(self.admin)
