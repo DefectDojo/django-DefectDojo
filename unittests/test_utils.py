@@ -206,7 +206,7 @@ class TestParseJsonString(DojoTestCase):
             parse_json_string("[" * 10001 + "]" * 10001)
 
     def test_nested_objects_count(self):
-        with self.assertRaises(json.JSONDecodeError):
+        with self.assertRaisesRegex(json.JSONDecodeError, "Nesting deeper than 10000 levels"):
             parse_json_string('{"a":' * 10001 + "1" + "}" * 10001)
 
     def test_brackets_inside_strings_do_not_count(self):
