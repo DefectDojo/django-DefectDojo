@@ -113,7 +113,7 @@ In DefectDojo Pro, accepting risk and removing a Risk Acceptance are permissions
 A permission counts when a role grants it on the Organization or Asset involved, or through a global role. The UI offers each action only to a user who holds the permission it needs:
 
 * **Risk Acceptances page:** **New Risk Acceptance**, in the toolbar and in an empty list, needs **Risk Acceptance > Add** on at least one Organization or Asset. A user who can only view Risk Acceptances still sees the list, each Risk Acceptance and its history, and is offered nothing that changes them.
-* **Finding ⋮ menu:** **Add Risk Acceptance** needs **Risk Acceptance > Add** on the Finding's Asset, and **Remove Risk Acceptance** needs **Risk Acceptance > Edit** on it.
+* **Finding ⋮ menu:** **Add Risk Acceptance** needs **Risk Acceptance > Add** on the Finding's Asset, and **Remove Risk Acceptance** needs **Risk Acceptance > Edit** on it. On a Risk Accepted Finding, **Close Finding** also needs **Risk Acceptance > Edit**, because closing the Finding removes it from its Risk Acceptance.
 * **Risk Acceptance button** on a Findings list: it needs **Risk Acceptance > Add** on every selected Finding's Asset. When that permission is what is missing, the message beside the button says so.
 * **Bulk Edit:** in **Simple Risk Acceptance Status**, **Accept Risk** needs **Risk Acceptance > Add** and **Unaccept Risk** needs **Risk Acceptance > Edit**, each on at least one Organization or Asset. With neither, the field is not shown.
 
