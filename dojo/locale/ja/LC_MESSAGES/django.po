@@ -118,11 +118,11 @@ msgstr "対象の製品に関連付けられているLocationのIDを入力し�
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "'Organization' 名とも呼ばれます。"
+msgstr "'組織' 名とも呼ばれます。"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "'Asset' 名とも呼ばれます。"
+msgstr "'アセット' 名とも呼ばれます。"
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -168,11 +168,11 @@ msgstr "falseに設定すると、グループ化された検出事項が複数�
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "'Asset' IDとも呼ばれます。"
+msgstr "'アセット' IDとも呼ばれます。"
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "'Organization' IDとも呼ばれます。"
+msgstr "'組織' IDとも呼ばれます。"
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -243,111 +243,111 @@ msgstr "このスキャンを説明するのに役立つ既存のタグを変更
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "アセット"
 
 #: dojo/asset/labels.py
 msgid "Assets"
-msgstr "Assets"
+msgstr "アセット"
 
 #: dojo/asset/labels.py
 msgid "All Assets"
-msgstr "すべてのAsset"
+msgstr "すべてのアセット"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset '%(name)s'"
-msgstr "Asset '%(name)s'"
+msgstr "アセット '%(name)s'"
 
 #: dojo/asset/labels.py
 msgid "No Assets found."
-msgstr "Assetが見つかりません。"
+msgstr "アセットが見つかりません。"
 
 #: dojo/asset/labels.py
 msgid "Asset Manager"
-msgstr "Asset Manager"
+msgstr "アセットマネージャー"
 
 #: dojo/asset/labels.py
 msgid "The global role will be applied to all Organizations and Assets."
-msgstr "グローバルロールはすべてのOrganizationとAssetに適用されます。"
+msgstr "グローバルロールはすべての組織とアセットに適用されます。"
 
 #: dojo/asset/labels.py
 msgid "These are your personal settings for this Asset."
-msgstr "これはこのAssetに対するあなたの個人設定です。"
+msgstr "これはこのアセットに対するあなたの個人設定です。"
 
 #: dojo/asset/labels.py
 msgid "Asset Options"
-msgstr "Assetオプション"
+msgstr "アセットオプション"
 
 #: dojo/asset/labels.py
 msgid "Asset Options Menu"
-msgstr "Assetオプションメニュー"
+msgstr "アセットオプションメニュー"
 
 #: dojo/asset/labels.py
 msgid "Asset Count"
-msgstr "Asset数"
+msgstr "アセット数"
 
 #: dojo/asset/labels.py
 msgid "Engagements by Asset"
-msgstr "Asset別エンゲージメント"
+msgstr "アセット別エンゲージメント"
 
 #: dojo/asset/labels.py
 msgid "Asset Lifecycle"
-msgstr "Assetライフサイクル"
+msgstr "アセットライフサイクル"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag"
-msgstr "Assetタグ"
+msgstr "アセットタグ"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Counts"
-msgstr "Assetタグ数"
+msgstr "アセットタグ数"
 
 #: dojo/asset/labels.py
 msgid "Please choose month and year and the Asset Tag."
-msgstr "月と年、およびAssetタグを選択してください。"
+msgstr "月と年、およびアセットタグを選択してください。"
 
 #: dojo/asset/labels.py
 msgid "Critical Asset Metrics"
-msgstr "重要なAssetのメトリクス"
+msgstr "重要なアセットのメトリクス"
 
 #: dojo/asset/labels.py
 msgid "No Critical Assets registered"
-msgstr "重要なAssetが登録されていません"
+msgstr "重要なアセットが登録されていません"
 
 #: dojo/asset/labels.py
 msgid "Top 10 Assets by bug severity"
-msgstr "バグの深刻度別トップ10 Asset"
+msgstr "バグの深刻度別トップ10アセット"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(name)s has been created successfully."
-msgstr "Asset %(name)s を正常に作成しました。"
+msgstr "アセット %(name)s を正常に作成しました。"
 
 #: dojo/asset/labels.py
 msgid "Asset Report"
-msgstr "Assetレポート"
+msgstr "アセットレポート"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset Report: %(name)s"
-msgstr "Assetレポート: %(name)s"
+msgstr "アセットレポート: %(name)s"
 
 #: dojo/asset/labels.py
 msgid "Add Tracked Files to an Asset"
-msgstr "追跡ファイルをAssetに追加"
+msgstr "追跡ファイルをアセットに追加"
 
 #: dojo/asset/labels.py
 msgid "Added Tracked File to an Asset"
-msgstr "追跡ファイルをAssetに追加しました"
+msgstr "追跡ファイルをアセットに追加しました"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(asset_id)s does not match Asset of Object %(object_asset_id)s"
-msgstr "Asset %(asset_id)s はオブジェクト %(object_asset_id)s のAssetと一致しません"
+msgstr "アセット %(asset_id)s はオブジェクト %(object_asset_id)s のアセットと一致しません"
 
 #: dojo/asset/labels.py
 msgid "Close old findings within this Asset"
-msgstr "このAsset内の古い検出事項をクローズする"
+msgstr "このアセット内の古い検出事項をクローズする"
 
 #: dojo/asset/labels.py
 msgid ""
@@ -356,116 +356,116 @@ msgid ""
 "will be closed; if no service is set, only findings without a service will "
 "be closed. This affects findings within the same Asset."
 msgstr ""
-"新しいレポートに存在しなくなった古い検出事項は、インポート時に緩和済みとしてクローズされます。サービスが設定されている場合は、このサービスの検出事項のみがクローズされます。サービスが設定されていない場合は、サービスのない検出事項のみがクローズされます。これは同一Asset内の検出事項に影響します。"
+"新しいレポートに存在しなくなった古い検出事項は、インポート時に緩和済みとしてクローズされます。サービスが設定されている場合は、このサービスの検出事項のみがクローズされます。サービスが設定されていない場合は、サービスのない検出事項のみがクローズされます。これは同一アセット内の検出事項に影響します。"
 
 #: dojo/asset/labels.py dojo/system_settings/labels.py
 msgid "Enable Asset Tag Inheritance"
-msgstr "Assetタグの継承を有効化"
+msgstr "アセットタグの継承を有効化"
 
 #: dojo/asset/labels.py
 msgid ""
 "Enables Asset tag inheritance. Any tags added on an Asset will automatically"
 " be added to all Engagements, Tests, and Findings."
-msgstr "Assetタグの継承を有効にします。Assetに追加されたタグは、すべてのエンゲージメント、テスト、検出事項に自動的に追加されます。"
+msgstr "アセットタグの継承を有効にします。アセットに追加されたタグは、すべてのエンゲージメント、テスト、検出事項に自動的に追加されます。"
 
 #: dojo/asset/labels.py
 msgid "The Asset this Endpoint should be associated with."
-msgstr "このエンドポイントを関連付けるAsset。"
+msgstr "このエンドポイントを関連付けるアセット。"
 
 #: dojo/asset/labels.py
 msgid "Add Asset"
-msgstr "Assetを追加"
+msgstr "アセットを追加"
 
 #: dojo/asset/labels.py
 msgid "Asset added successfully."
-msgstr "Assetを正常に追加しました。"
+msgstr "アセットを正常に追加しました。"
 
 #: dojo/asset/labels.py
 msgid "Asset List"
-msgstr "Assetリスト"
+msgstr "アセットリスト"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset"
-msgstr "Assetを編集"
+msgstr "アセットを編集"
 
 #: dojo/asset/labels.py
 msgid "Asset updated successfully."
-msgstr "Assetを正常に更新しました。"
+msgstr "アセットを正常に更新しました。"
 
 #: dojo/asset/labels.py
 msgid ""
 "All SLA expiration dates for Findings within this Asset will be recalculated"
 " asynchronously for the newly assigned SLA configuration."
-msgstr "このAsset内の検出事項のすべてのSLA有効期限は、新しく割り当てられたSLA設定に基づいて非同期に再計算されます。"
+msgstr "このアセット内の検出事項のすべてのSLA有効期限は、新しく割り当てられたSLA設定に基づいて非同期に再計算されます。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset"
-msgstr "Assetを削除"
+msgstr "アセットを削除"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Delete Asset %(name)s"
-msgstr "Asset %(name)s を削除"
+msgstr "アセット %(name)s を削除"
 
 #: dojo/asset/labels.py
 msgid ""
 "Deleting this Asset will remove any related objects associated with it. "
 "These relationships are listed below: "
-msgstr "このAssetを削除すると、関連付けられているすべてのオブジェクトが削除されます。これらの関連は以下のとおりです: "
+msgstr "このアセットを削除すると、関連付けられているすべてのオブジェクトが削除されます。これらの関連は以下のとおりです: "
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships removed."
-msgstr "Assetと関連を削除しました。"
+msgstr "アセットと関連を削除しました。"
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships will be removed in the background."
-msgstr "Assetと関連はバックグラウンドで削除されます。"
+msgstr "アセットと関連はバックグラウンドで削除されます。"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted"
-msgstr "Asset \"%(name)s\" を削除しました"
+msgstr "アセット \"%(name)s\" を削除しました"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted by %(user)s"
-msgstr "Asset \"%(name)s\" が %(user)s によって削除されました"
+msgstr "アセット \"%(name)s\" が %(user)s によって削除されました"
 
 #: dojo/asset/labels.py
 msgid "Asset Name"
-msgstr "Asset名"
+msgstr "アセット名"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that are an exact match"
-msgstr "完全に一致するAsset名を検索"
+msgstr "完全に一致するアセット名を検索"
 
 #: dojo/asset/labels.py
 msgid "Exact Asset Name"
-msgstr "完全なAsset名"
+msgstr "完全なアセット名"
 
 #: dojo/asset/labels.py
 msgid "Asset Name Contains"
-msgstr "Asset名に含む"
+msgstr "アセット名に含む"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that contain a given pattern"
-msgstr "指定したパターンを含むAsset名を検索"
+msgstr "指定したパターンを含むアセット名を検索"
 
 #: dojo/asset/labels.py
 msgid "Tags (Asset)"
-msgstr "タグ（Asset）"
+msgstr "タグ（アセット）"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets with the given tags"
-msgstr "指定したタグを持つAssetでフィルター"
+msgstr "指定したタグを持つアセットでフィルター"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets that do not have the given tags"
-msgstr "指定したタグを持たないAssetでフィルター"
+msgstr "指定したタグを持たないアセットでフィルター"
 
 #: dojo/asset/labels.py
 msgid "Assets without tags"
-msgstr "タグのないAsset"
+msgstr "タグのないアセット"
 
 #: dojo/asset/labels.py
 msgid ""
@@ -474,79 +474,79 @@ msgstr "指定したパターンを含むAsetのタグを検索し、それら�
 
 #: dojo/asset/labels.py
 msgid "Asset with tags"
-msgstr "タグを持つAsset"
+msgstr "タグを持つアセット"
 
 #: dojo/asset/labels.py
 msgid "Filter Assets by the selected tags"
-msgstr "選択したタグでAssetをフィルター"
+msgstr "選択したタグでアセットをフィルター"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags present on Asset (uses OR for multiple "
 "values)"
-msgstr "Asset上に存在する完全一致タグのカンマ区切りリスト（複数の値にはORを使用）"
+msgstr "アセット上に存在する完全一致タグのカンマ区切りリスト（複数の値にはORを使用）"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags to match with an AND expression present "
 "on Asset"
-msgstr "Asset上に存在する、AND条件で一致させる完全一致タグのカンマ区切りリスト"
+msgstr "アセット上に存在する、AND条件で一致させる完全一致タグのカンマ区切りリスト"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact tags not present on Asset"
-msgstr "Asset上に存在しない完全一致タグのカンマ区切りリスト"
+msgstr "アセット上に存在しない完全一致タグのカンマ区切りリスト"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact Asset lifecycles"
-msgstr "完全一致するAssetライフサイクルのカンマ区切りリスト"
+msgstr "完全一致するアセットライフサイクルのカンマ区切りリスト"
 
 #: dojo/asset/labels.py
 msgid "Asset Tags"
-msgstr "Assetタグ"
+msgstr "アセットタグ"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match"
-msgstr "完全に一致するAsset上のタグを検索"
+msgstr "完全に一致するアセット上のタグを検索"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tags"
-msgstr "Assetタグ以外"
+msgstr "アセットタグ以外"
 
 #: dojo/asset/labels.py
 msgid "Asset without tags"
-msgstr "タグのないAsset"
+msgstr "タグのないアセット"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Contains"
-msgstr "Assetタグに含む"
+msgstr "アセットタグに含む"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that contain a given pattern"
-msgstr "指定したパターンを含むAsset上のタグを検索"
+msgstr "指定したパターンを含むアセット上のタグを検索"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Does Not Contain"
-msgstr "Assetタグに含まない"
+msgstr "アセットタグに含まない"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tag"
-msgstr "Assetタグ以外"
+msgstr "アセットタグ以外"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match, and exclude them"
-msgstr "完全に一致するAsset上のタグを検索し、それらを除外する"
+msgstr "完全に一致するアセット上のタグを検索し、それらを除外する"
 
 #: dojo/asset/labels.py
 msgid "Assets this User can access"
-msgstr "このユーザーがアクセスできるAsset"
+msgstr "このユーザーがアクセスできるアセット"
 
 #: dojo/asset/labels.py
 msgid "This User is not assigned to any Assets."
-msgstr "このユーザーはどのAssetにも割り当てられていません。"
+msgstr "このユーザーはどのアセットにも割り当てられていません。"
 
 #: dojo/asset/labels.py
 msgid "Add Assets"
-msgstr "Assetを追加"
+msgstr "アセットを追加"
 
 #: dojo/asset/labels.py dojo/templates/dojo/view_product_details.html
 #: dojo/templates/dojo/view_product_type.html
@@ -557,71 +557,71 @@ msgstr "ユーザーを追加"
 
 #: dojo/asset/labels.py
 msgid "Asset Member"
-msgstr "Assetメンバー"
+msgstr "アセットメンバー"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Member"
-msgstr "Assetメンバーを追加"
+msgstr "アセットメンバーを追加"
 
 #: dojo/asset/labels.py
 msgid "Asset members added successfully."
-msgstr "Assetメンバーを正常に追加しました。"
+msgstr "アセットメンバーを正常に追加しました。"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Member"
-msgstr "Assetメンバーを編集"
+msgstr "アセットメンバーを編集"
 
 #: dojo/asset/labels.py
 msgid "Asset member updated successfully."
-msgstr "Assetメンバーを正常に更新しました。"
+msgstr "アセットメンバーを正常に更新しました。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Member"
-msgstr "Assetメンバーを削除"
+msgstr "アセットメンバーを削除"
 
 #: dojo/asset/labels.py
 msgid "Asset member deleted successfully."
-msgstr "Assetメンバーを正常に削除しました。"
+msgstr "アセットメンバーを正常に削除しました。"
 
 #: dojo/asset/labels.py
 msgid "Assets this Group can access"
-msgstr "このグループがアクセスできるAsset"
+msgstr "このグループがアクセスできるアセット"
 
 #: dojo/asset/labels.py
 msgid "This Group cannot access any Assets."
-msgstr "このグループはどのAssetにもアクセスできません。"
+msgstr "このグループはどのアセットにもアクセスできません。"
 
 #: dojo/asset/labels.py
 msgid "Asset Group"
-msgstr "Assetグループ"
+msgstr "アセットグループ"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Group"
-msgstr "Assetグループを追加"
+msgstr "アセットグループを追加"
 
 #: dojo/asset/labels.py
 msgid "Asset groups added successfully."
-msgstr "Assetグループを正常に追加しました。"
+msgstr "アセットグループを正常に追加しました。"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Group"
-msgstr "Assetグループを編集"
+msgstr "アセットグループを編集"
 
 #: dojo/asset/labels.py
 msgid "Asset group updated successfully."
-msgstr "Assetグループを正常に更新しました。"
+msgstr "アセットグループを正常に更新しました。"
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Group"
-msgstr "Assetグループを削除"
+msgstr "アセットグループを削除"
 
 #: dojo/asset/labels.py
 msgid "Asset group deleted successfully."
-msgstr "Assetグループを正常に削除しました。"
+msgstr "アセットグループを正常に削除しました。"
 
 #: dojo/asset/labels.py
 msgid "Number of Assets"
-msgstr "Asset数"
+msgstr "アセット数"
 
 #: dojo/asset/labels.py dojo/templates/dojo/dashboard-metrics.html
 #: dojo/templates/dojo/dashboard.html dojo/templates/dojo/simple_search.html

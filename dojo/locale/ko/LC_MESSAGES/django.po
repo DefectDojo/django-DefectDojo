@@ -117,11 +117,11 @@ msgstr "대상 제품과 연결된 Location의 ID를 입력하십시오. 새 발
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' name."
-msgstr "'Organization' 이름이라고도 합니다."
+msgstr "'조직' 이름이라고도 합니다."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' name."
-msgstr "'Asset' 이름이라고도 합니다."
+msgstr "'자산' 이름이라고도 합니다."
 
 #: dojo/api_v2/serializers.py
 msgid ""
@@ -168,11 +168,11 @@ msgstr "false로 설정하면 그룹화된 발견 항목이 둘 이상일 때만
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Asset' ID."
-msgstr "'Asset' ID라고도 합니다."
+msgstr "'자산' ID라고도 합니다."
 
 #: dojo/api_v2/serializers.py
 msgid "Also referred to as 'Organization' ID."
-msgstr "'Organization' ID라고도 합니다."
+msgstr "'조직' ID라고도 합니다."
 
 #: dojo/api_v2/serializers.py dojo/forms.py
 msgid "If set to True, the tags will be applied to the findings"
@@ -247,111 +247,111 @@ msgstr "이 스캔을 설명하는 데 도움이 되는 기존 태그를 수정�
 
 #: dojo/asset/labels.py
 msgid "Asset"
-msgstr "Asset"
+msgstr "자산"
 
 #: dojo/asset/labels.py
 msgid "Assets"
-msgstr "Asset"
+msgstr "자산"
 
 #: dojo/asset/labels.py
 msgid "All Assets"
-msgstr "모든 Asset"
+msgstr "모든 자산"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset '%(name)s'"
-msgstr "Asset '%(name)s'"
+msgstr "자산 '%(name)s'"
 
 #: dojo/asset/labels.py
 msgid "No Assets found."
-msgstr "Asset을 찾을 수 없습니다."
+msgstr "자산을 찾을 수 없습니다."
 
 #: dojo/asset/labels.py
 msgid "Asset Manager"
-msgstr "Asset 관리자"
+msgstr "자산 관리자"
 
 #: dojo/asset/labels.py
 msgid "The global role will be applied to all Organizations and Assets."
-msgstr "전역 역할이 모든 Organization 및 Asset에 적용됩니다."
+msgstr "전역 역할이 모든 조직 및 자산에 적용됩니다."
 
 #: dojo/asset/labels.py
 msgid "These are your personal settings for this Asset."
-msgstr "이것은 이 Asset에 대한 개인 설정입니다."
+msgstr "이것은 이 자산에 대한 개인 설정입니다."
 
 #: dojo/asset/labels.py
 msgid "Asset Options"
-msgstr "Asset 옵션"
+msgstr "자산 옵션"
 
 #: dojo/asset/labels.py
 msgid "Asset Options Menu"
-msgstr "Asset 옵션 메뉴"
+msgstr "자산 옵션 메뉴"
 
 #: dojo/asset/labels.py
 msgid "Asset Count"
-msgstr "Asset 수"
+msgstr "자산 수"
 
 #: dojo/asset/labels.py
 msgid "Engagements by Asset"
-msgstr "Asset별 평가"
+msgstr "자산별 평가"
 
 #: dojo/asset/labels.py
 msgid "Asset Lifecycle"
-msgstr "Asset 수명 주기"
+msgstr "자산 수명 주기"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag"
-msgstr "Asset 태그"
+msgstr "자산 태그"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Counts"
-msgstr "Asset 태그 수"
+msgstr "자산 태그 수"
 
 #: dojo/asset/labels.py
 msgid "Please choose month and year and the Asset Tag."
-msgstr "월과 연도, 그리고 Asset 태그를 선택하십시오."
+msgstr "월과 연도, 그리고 자산 태그를 선택하십시오."
 
 #: dojo/asset/labels.py
 msgid "Critical Asset Metrics"
-msgstr "중요 Asset 지표"
+msgstr "중요 자산 지표"
 
 #: dojo/asset/labels.py
 msgid "No Critical Assets registered"
-msgstr "등록된 중요 Asset 없음"
+msgstr "등록된 중요 자산 없음"
 
 #: dojo/asset/labels.py
 msgid "Top 10 Assets by bug severity"
-msgstr "버그 심각도별 상위 10개 Asset"
+msgstr "버그 심각도별 상위 10개 자산"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(name)s has been created successfully."
-msgstr "Asset %(name)s이(가) 성공적으로 생성되었습니다."
+msgstr "자산 %(name)s이(가) 성공적으로 생성되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Asset Report"
-msgstr "Asset 보고서"
+msgstr "자산 보고서"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset Report: %(name)s"
-msgstr "Asset 보고서: %(name)s"
+msgstr "자산 보고서: %(name)s"
 
 #: dojo/asset/labels.py
 msgid "Add Tracked Files to an Asset"
-msgstr "Asset에 추적 파일 추가"
+msgstr "자산에 추적 파일 추가"
 
 #: dojo/asset/labels.py
 msgid "Added Tracked File to an Asset"
-msgstr "Asset에 추적 파일 추가됨"
+msgstr "자산에 추적 파일 추가됨"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Asset %(asset_id)s does not match Asset of Object %(object_asset_id)s"
-msgstr "Asset %(asset_id)s이(가) 객체 %(object_asset_id)s의 Asset과 일치하지 않습니다"
+msgstr "자산 %(asset_id)s이(가) 객체 %(object_asset_id)s의 자산과 일치하지 않습니다"
 
 #: dojo/asset/labels.py
 msgid "Close old findings within this Asset"
-msgstr "이 Asset 내의 오래된 발견 항목 종료"
+msgstr "이 자산 내의 오래된 발견 항목 종료"
 
 #: dojo/asset/labels.py
 msgid ""
@@ -361,198 +361,197 @@ msgid ""
 "be closed. This affects findings within the same Asset."
 msgstr ""
 "가져오기 시 새 보고서에 더 이상 존재하지 않는 오래된 발견 항목은 완화됨으로 종료됩니다. 서비스가 설정된 경우 이 서비스의 발견 항목만"
-" 종료되며, 서비스가 설정되지 않은 경우 서비스가 없는 발견 항목만 종료됩니다. 이는 동일한 Asset 내의 발견 항목에 영향을 "
-"미칩니다."
+" 종료되며, 서비스가 설정되지 않은 경우 서비스가 없는 발견 항목만 종료됩니다. 이는 동일한 자산 내의 발견 항목에 영향을 미칩니다."
 
 #: dojo/asset/labels.py dojo/system_settings/labels.py
 msgid "Enable Asset Tag Inheritance"
-msgstr "Asset 태그 상속 활성화"
+msgstr "자산 태그 상속 활성화"
 
 #: dojo/asset/labels.py
 msgid ""
 "Enables Asset tag inheritance. Any tags added on an Asset will automatically"
 " be added to all Engagements, Tests, and Findings."
-msgstr "Asset 태그 상속을 활성화합니다. Asset에 추가된 모든 태그는 모든 평가, 테스트, 발견 항목에 자동으로 추가됩니다."
+msgstr "자산 태그 상속을 활성화합니다. 자산에 추가된 모든 태그는 모든 평가, 테스트, 발견 항목에 자동으로 추가됩니다."
 
 #: dojo/asset/labels.py
 msgid "The Asset this Endpoint should be associated with."
-msgstr "이 엔드포인트와 연결되어야 하는 Asset입니다."
+msgstr "이 엔드포인트와 연결되어야 하는 자산입니다."
 
 #: dojo/asset/labels.py
 msgid "Add Asset"
-msgstr "Asset 추가"
+msgstr "자산 추가"
 
 #: dojo/asset/labels.py
 msgid "Asset added successfully."
-msgstr "Asset이 성공적으로 추가되었습니다."
+msgstr "자산이 성공적으로 추가되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Asset List"
-msgstr "Asset 목록"
+msgstr "자산 목록"
 
 #: dojo/asset/labels.py
 msgid "Edit Asset"
-msgstr "Asset 편집"
+msgstr "자산 편집"
 
 #: dojo/asset/labels.py
 msgid "Asset updated successfully."
-msgstr "Asset이 성공적으로 업데이트되었습니다."
+msgstr "자산이 성공적으로 업데이트되었습니다."
 
 #: dojo/asset/labels.py
 msgid ""
 "All SLA expiration dates for Findings within this Asset will be recalculated"
 " asynchronously for the newly assigned SLA configuration."
-msgstr "이 Asset 내 발견 항목의 모든 SLA 만료 날짜는 새로 할당된 SLA 구성에 맞춰 비동기적으로 다시 계산됩니다."
+msgstr "이 자산 내 발견 항목의 모든 SLA 만료 날짜는 새로 할당된 SLA 구성에 맞춰 비동기적으로 다시 계산됩니다."
 
 #: dojo/asset/labels.py
 msgid "Delete Asset"
-msgstr "Asset 삭제"
+msgstr "자산 삭제"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "Delete Asset %(name)s"
-msgstr "Asset %(name)s 삭제"
+msgstr "자산 %(name)s 삭제"
 
 #: dojo/asset/labels.py
 msgid ""
 "Deleting this Asset will remove any related objects associated with it. "
 "These relationships are listed below: "
-msgstr "이 Asset을 삭제하면 연결된 모든 관련 객체가 제거됩니다. 이러한 관계는 아래에 나열되어 있습니다: "
+msgstr "이 자산을 삭제하면 연결된 모든 관련 객체가 제거됩니다. 이러한 관계는 아래에 나열되어 있습니다: "
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships removed."
-msgstr "Asset 및 관계가 제거되었습니다."
+msgstr "자산 및 관계가 제거되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Asset and relationships will be removed in the background."
-msgstr "Asset 및 관계가 백그라운드에서 제거됩니다."
+msgstr "자산 및 관계가 백그라운드에서 제거됩니다."
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted"
-msgstr "Asset \"%(name)s\"이(가) 삭제되었습니다"
+msgstr "자산 \"%(name)s\"이(가) 삭제되었습니다"
 
 #: dojo/asset/labels.py
 #, python-format
 msgid "The Asset \"%(name)s\" was deleted by %(user)s"
-msgstr "Asset \"%(name)s\"이(가) %(user)s에 의해 삭제되었습니다"
+msgstr "자산 \"%(name)s\"이(가) %(user)s에 의해 삭제되었습니다"
 
 #: dojo/asset/labels.py
 msgid "Asset Name"
-msgstr "Asset 이름"
+msgstr "자산 이름"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that are an exact match"
-msgstr "정확히 일치하는 Asset 이름 검색"
+msgstr "정확히 일치하는 자산 이름 검색"
 
 #: dojo/asset/labels.py
 msgid "Exact Asset Name"
-msgstr "정확한 Asset 이름"
+msgstr "정확한 자산 이름"
 
 #: dojo/asset/labels.py
 msgid "Asset Name Contains"
-msgstr "Asset 이름 포함"
+msgstr "자산 이름 포함"
 
 #: dojo/asset/labels.py
 msgid "Search for Asset names that contain a given pattern"
-msgstr "지정된 패턴을 포함하는 Asset 이름 검색"
+msgstr "지정된 패턴을 포함하는 자산 이름 검색"
 
 #: dojo/asset/labels.py
 msgid "Tags (Asset)"
-msgstr "태그 (Asset)"
+msgstr "태그 (자산)"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets with the given tags"
-msgstr "지정된 태그가 있는 Asset 필터링"
+msgstr "지정된 태그가 있는 자산 필터링"
 
 #: dojo/asset/labels.py
 msgid "Filter for Assets that do not have the given tags"
-msgstr "지정된 태그가 없는 Asset 필터링"
+msgstr "지정된 태그가 없는 자산 필터링"
 
 #: dojo/asset/labels.py
 msgid "Assets without tags"
-msgstr "태그 없는 Asset"
+msgstr "태그 없는 자산"
 
 #: dojo/asset/labels.py
 msgid ""
 "Search for tags on an Asset that contain a given pattern, and exclude them"
-msgstr "지정된 패턴을 포함하는 Asset의 태그를 검색하여 제외"
+msgstr "지정된 패턴을 포함하는 자산의 태그를 검색하여 제외"
 
 #: dojo/asset/labels.py
 msgid "Asset with tags"
-msgstr "태그 있는 Asset"
+msgstr "태그 있는 자산"
 
 #: dojo/asset/labels.py
 msgid "Filter Assets by the selected tags"
-msgstr "선택한 태그로 Asset 필터링"
+msgstr "선택한 태그로 자산 필터링"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags present on Asset (uses OR for multiple "
 "values)"
-msgstr "Asset에 있는 정확한 태그의 쉼표로 구분된 목록 (여러 값에 대해 OR 사용)"
+msgstr "자산에 있는 정확한 태그의 쉼표로 구분된 목록 (여러 값에 대해 OR 사용)"
 
 #: dojo/asset/labels.py
 msgid ""
 "Comma separated list of exact tags to match with an AND expression present "
 "on Asset"
-msgstr "Asset에 있는, AND 표현식으로 일치시킬 정확한 태그의 쉼표로 구분된 목록"
+msgstr "자산에 있는, AND 표현식으로 일치시킬 정확한 태그의 쉼표로 구분된 목록"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact tags not present on Asset"
-msgstr "Asset에 없는 정확한 태그의 쉼표로 구분된 목록"
+msgstr "자산에 없는 정확한 태그의 쉼표로 구분된 목록"
 
 #: dojo/asset/labels.py
 msgid "Comma separated list of exact Asset lifecycles"
-msgstr "정확한 Asset 수명 주기의 쉼표로 구분된 목록"
+msgstr "정확한 자산 수명 주기의 쉼표로 구분된 목록"
 
 #: dojo/asset/labels.py
 msgid "Asset Tags"
-msgstr "Asset 태그"
+msgstr "자산 태그"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match"
-msgstr "정확히 일치하는 Asset의 태그 검색"
+msgstr "정확히 일치하는 자산의 태그 검색"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tags"
-msgstr "Asset 태그 제외"
+msgstr "자산 태그 제외"
 
 #: dojo/asset/labels.py
 msgid "Asset without tags"
-msgstr "태그 없는 Asset"
+msgstr "태그 없는 자산"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Contains"
-msgstr "Asset 태그 포함"
+msgstr "자산 태그 포함"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that contain a given pattern"
-msgstr "지정된 패턴을 포함하는 Asset의 태그 검색"
+msgstr "지정된 패턴을 포함하는 자산의 태그 검색"
 
 #: dojo/asset/labels.py
 msgid "Asset Tag Does Not Contain"
-msgstr "Asset 태그 포함하지 않음"
+msgstr "자산 태그 포함하지 않음"
 
 #: dojo/asset/labels.py
 msgid "Not Asset Tag"
-msgstr "Asset 태그 제외"
+msgstr "자산 태그 제외"
 
 #: dojo/asset/labels.py
 msgid "Search for tags on an Asset that are an exact match, and exclude them"
-msgstr "정확히 일치하는 Asset의 태그를 검색하여 제외"
+msgstr "정확히 일치하는 자산의 태그를 검색하여 제외"
 
 #: dojo/asset/labels.py
 msgid "Assets this User can access"
-msgstr "이 사용자가 접근할 수 있는 Asset"
+msgstr "이 사용자가 접근할 수 있는 자산"
 
 #: dojo/asset/labels.py
 msgid "This User is not assigned to any Assets."
-msgstr "이 사용자는 어떤 Asset에도 할당되지 않았습니다."
+msgstr "이 사용자는 어떤 자산에도 할당되지 않았습니다."
 
 #: dojo/asset/labels.py
 msgid "Add Assets"
-msgstr "Asset 추가"
+msgstr "자산 추가"
 
 #: dojo/asset/labels.py dojo/templates/dojo/view_product_details.html
 #: dojo/templates/dojo/view_product_type.html
@@ -563,71 +562,71 @@ msgstr "사용자 추가"
 
 #: dojo/asset/labels.py
 msgid "Asset Member"
-msgstr "Asset 멤버"
+msgstr "자산 멤버"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Member"
-msgstr "Asset 멤버 추가"
+msgstr "자산 멤버 추가"
 
 #: dojo/asset/labels.py
 msgid "Asset members added successfully."
-msgstr "Asset 멤버가 성공적으로 추가되었습니다."
+msgstr "자산 멤버가 성공적으로 추가되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Member"
-msgstr "Asset 멤버 편집"
+msgstr "자산 멤버 편집"
 
 #: dojo/asset/labels.py
 msgid "Asset member updated successfully."
-msgstr "Asset 멤버가 성공적으로 업데이트되었습니다."
+msgstr "자산 멤버가 성공적으로 업데이트되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Member"
-msgstr "Asset 멤버 삭제"
+msgstr "자산 멤버 삭제"
 
 #: dojo/asset/labels.py
 msgid "Asset member deleted successfully."
-msgstr "Asset 멤버가 성공적으로 삭제되었습니다."
+msgstr "자산 멤버가 성공적으로 삭제되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Assets this Group can access"
-msgstr "이 그룹이 접근할 수 있는 Asset"
+msgstr "이 그룹이 접근할 수 있는 자산"
 
 #: dojo/asset/labels.py
 msgid "This Group cannot access any Assets."
-msgstr "이 그룹은 어떤 Asset에도 접근할 수 없습니다."
+msgstr "이 그룹은 어떤 자산에도 접근할 수 없습니다."
 
 #: dojo/asset/labels.py
 msgid "Asset Group"
-msgstr "Asset 그룹"
+msgstr "자산 그룹"
 
 #: dojo/asset/labels.py
 msgid "Add Asset Group"
-msgstr "Asset 그룹 추가"
+msgstr "자산 그룹 추가"
 
 #: dojo/asset/labels.py
 msgid "Asset groups added successfully."
-msgstr "Asset 그룹이 성공적으로 추가되었습니다."
+msgstr "자산 그룹이 성공적으로 추가되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Edit Asset Group"
-msgstr "Asset 그룹 편집"
+msgstr "자산 그룹 편집"
 
 #: dojo/asset/labels.py
 msgid "Asset group updated successfully."
-msgstr "Asset 그룹이 성공적으로 업데이트되었습니다."
+msgstr "자산 그룹이 성공적으로 업데이트되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Delete Asset Group"
-msgstr "Asset 그룹 삭제"
+msgstr "자산 그룹 삭제"
 
 #: dojo/asset/labels.py
 msgid "Asset group deleted successfully."
-msgstr "Asset 그룹이 성공적으로 삭제되었습니다."
+msgstr "자산 그룹이 성공적으로 삭제되었습니다."
 
 #: dojo/asset/labels.py
 msgid "Number of Assets"
-msgstr "Asset 수"
+msgstr "자산 수"
 
 #: dojo/asset/labels.py dojo/templates/dojo/dashboard-metrics.html
 #: dojo/templates/dojo/dashboard.html dojo/templates/dojo/simple_search.html
