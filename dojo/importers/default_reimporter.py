@@ -16,6 +16,7 @@ from dojo.finding.deduplication import (
     find_candidates_for_deduplication_uid_or_hash,
     find_candidates_for_deduplication_unique_id,
     find_candidates_for_reimport_legacy,
+    location_match_keys,
     locations_covered,
 )
 from dojo.importers.base_importer import BaseImporter, Parser, reports_a_deleted_target
@@ -480,6 +481,8 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             candidates_by_hash, candidates_by_uid, candidates_by_key = self.get_reimport_match_candidates_for_batch(
                 unsaved_findings_batch,
             )
+            # A new batch brings fresh candidate instances: start their location memo over.
+            self._candidate_location_keys = {}
 
             # Process each finding in the batch using pre-fetched candidates
             for unsaved_finding in unsaved_findings_batch:
@@ -759,6 +762,8 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         what makes the unconditional drain call cheap.
         """
         self.location_handler.persist()
+        # Saved candidates may hold new locations now: read them again (_candidate_location_match_keys).
+        self._candidate_location_keys = {}
         self.flush_vulnerability_ids()
         self.flush_burp_request_response()
         # Apply parser-supplied tags for this batch before post-processing starts,
@@ -1034,7 +1039,15 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             return matched_findings
         if not (getattr(unsaved_finding, "unsaved_locations", None) or getattr(unsaved_finding, "unsaved_endpoints", None)):
             return matched_findings
-        covered = {id(candidate): locations_covered(unsaved_finding, candidate) for candidate in matched_findings}
+        incoming_keys = location_match_keys(unsaved_finding)
+
+        def match_keys(finding):
+            return incoming_keys if finding is unsaved_finding else self._candidate_location_match_keys(finding)
+
+        covered = {
+            id(candidate): locations_covered(unsaved_finding, candidate, match_keys=match_keys)
+            for candidate in matched_findings
+        }
         kept = [
             candidate
             for candidate in matched_findings
@@ -1050,6 +1063,26 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             )
         # Stable sort: covering candidates first, original order otherwise.
         return sorted(kept, key=lambda candidate: not covered[id(candidate)])
+
+    def _candidate_location_match_keys(self, candidate: Finding) -> frozenset:
+        """
+        ``location_match_keys`` of a reimport candidate, read once per candidate instead of once per incoming finding.
+
+        Candidates that share a matching key are offered to every incoming finding with that key, so
+        without the memo a report whose findings share one key (one issue on many hosts) parsed each
+        candidate's locations once per incoming finding: quadratic in the report, all of it outside
+        the database. A saved candidate's locations only change when the location handler persists,
+        so the memo is dropped there (``_flush_post_processing_batch``) and at every matching batch.
+        A candidate this report queued (no primary key yet) is read each time, as before.
+        """
+        if candidate.pk is None:
+            return location_match_keys(candidate)
+        memo = self.__dict__.setdefault("_candidate_location_keys", {})
+        entry = memo.get(id(candidate))
+        if entry is None or entry[0] is not candidate:
+            # The candidate is kept in the entry so its id() cannot be reused by another object.
+            entry = memo[id(candidate)] = (candidate, location_match_keys(candidate))
+        return entry[1]
 
     def match_finding_to_candidate_reimport(
         self,
