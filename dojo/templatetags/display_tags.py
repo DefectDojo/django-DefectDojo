@@ -987,8 +987,10 @@ def finding_extended_title(finding):
 
 @register.filter
 def finding_duplicate_cluster_size(finding):
-    # An original in another product is not shown in the cluster, so it is not counted either.
-    return len(finding.duplicate_finding_set()) + (1 if finding.duplicate_finding_in_product else 0)
+    # The cluster panel shows only the finding's own product (an original or duplicates elsewhere are not listed), so
+    # it counts only those.
+    members = finding.duplicate_finding_set().filter(test__engagement__product=finding.test.engagement.product)
+    return len(members) + (1 if finding.duplicate_finding_in_product else 0)
 
 
 @register.filter

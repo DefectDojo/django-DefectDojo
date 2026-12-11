@@ -102,6 +102,8 @@ class AssetLabelsKeys:
     ASSET_GROUPS_DELETE_SUCCESS_MESSAGE = "asset.groups.delete_success_message"
     ASSET_GROUPS_ADD_ASSETS_LABEL = "asset.groups.add_assets_label"
     ASSET_GROUPS_NUM_ASSETS_LABEL = "asset.groups.num_assets_label"
+    ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE = "asset.finding.original_elsewhere_message"
+    ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE = "asset.finding.original_elsewhere_refusal_message"
 
 
 # TODO: remove the else: branch once v3 migration is complete
@@ -212,6 +214,12 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_GROUPS_DELETE_SUCCESS_MESSAGE: _("Asset group deleted successfully."),
         AssetLabelsKeys.ASSET_GROUPS_ADD_ASSETS_LABEL: _("Add Assets"),
         AssetLabelsKeys.ASSET_GROUPS_NUM_ASSETS_LABEL: _("Number of Assets"),
+        AssetLabelsKeys.ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE: _(
+            "The original of this finding is in another asset, so the cluster cannot be changed from this page. Use Reset "
+            "Duplicate Status on this finding first."),
+        AssetLabelsKeys.ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE: _(
+            "The original of finding %(finding)s is in another asset, so the cluster cannot be changed from this finding. "
+            "Use Reset Duplicate Status on finding %(finding)s first."),
     }
 else:
     labels = {
@@ -320,4 +328,10 @@ else:
         AssetLabelsKeys.ASSET_GROUPS_DELETE_SUCCESS_MESSAGE: _("Product group deleted successfully."),
         AssetLabelsKeys.ASSET_GROUPS_ADD_ASSETS_LABEL: _("Add Products"),
         AssetLabelsKeys.ASSET_GROUPS_NUM_ASSETS_LABEL: _("Number of Products"),
+        AssetLabelsKeys.ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE: _(
+            "The original of this finding is in another product, so the cluster cannot be changed from this page. Use Reset "
+            "Duplicate Status on this finding first."),
+        AssetLabelsKeys.ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE: _(
+            "The original of finding %(finding)s is in another product, so the cluster cannot be changed from this finding. "
+            "Use Reset Duplicate Status on finding %(finding)s first."),
     }

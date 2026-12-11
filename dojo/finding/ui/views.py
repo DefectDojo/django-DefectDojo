@@ -74,6 +74,7 @@ from dojo.forms import (
     TypedNoteForm,
 )
 from dojo.jira import services as jira_services
+from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_authorized_locations
 from dojo.location.status import FindingLocationStatus
@@ -132,6 +133,7 @@ from dojo.vulnerability.queries import vulnerability_id_prefetch
 JFORM_PUSH_TO_JIRA_MESSAGE = "jform.push_to_jira: %s"
 
 logger = logging.getLogger(__name__)
+labels = get_labels()
 
 
 def prefetch_for_similar_findings(findings):
@@ -3366,7 +3368,7 @@ def set_finding_as_original_with_reason(user, finding_id, new_original_id):
     # The finding itself, and the cluster root it currently points at, both end up under new_original.
     old_root = finding.duplicate_finding if finding.duplicate else None
     if old_root is not None and old_root.test.engagement.product_id != finding.test.engagement.product_id:
-        raise Http404
+        return labels.ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE % {"finding": finding.id}
     # The finding that heads the cluster until now: the old root, or the page finding when it is the root or in no
     # cluster yet.
     head = old_root or finding
@@ -3560,7 +3562,8 @@ def push_to_jira(request, fid):
 
 # precalculate because we need related_actions to be set
 def duplicate_cluster(request, finding):
-    duplicate_cluster = finding.duplicate_finding_set()
+    # Only the finding's own product: Set as Original moves only those members, and the rest are not its to show.
+    duplicate_cluster = finding.duplicate_finding_set().filter(test__engagement__product=finding.test.engagement.product)
     if duplicate_cluster:
         duplicate_cluster = get_authorized_findings_for_queryset("view", duplicate_cluster)
 
@@ -3604,10 +3607,7 @@ def calculate_possible_related_actions_for_similar_finding(
         # Both routes refuse it, so a row left with no action gives this reason, not the engagement one.
         engagement_mismatch = {
             "action": "None",
-            "reason": _(
-                "The original of this finding is in another product, so the cluster cannot be changed from this "
-                "page. Use Reset Duplicate Status on this finding first.",
-            ),
+            "reason": str(labels.ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE),
         }
     if page_separated or root_in_other_product:
         blocked.add("set_finding_as_original")
