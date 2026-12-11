@@ -1212,7 +1212,13 @@ def schedule_product_grade(product_id, *, force_sync=False):
     return dojo_dispatch_task(calculate_grade, product_id, countdown=window)
 
 
-@app.task
+# acks_late with reject_on_worker_lost: a worker child that dies mid-run (SIGTERM on a pod shutdown or
+# rollout, raised as WorkerLostError) puts the message back on the queue instead of losing it. Without
+# them the message was acknowledged as the task started, and since the task clears the debounce guard
+# first, nothing recalculated the grade until the product's findings changed again. A rerun is safe:
+# the grade is recomputed from the current findings and saved only when it changed, and the task holds
+# one aggregate row in memory, so it cannot be what killed the worker.
+@app.task(acks_late=True, reject_on_worker_lost=True)
 def calculate_grade(product_id, *args, **kwargs):
     cache.delete(grade_debounce_cache_key(product_id))
     product = get_object_or_none(Product, id=product_id)

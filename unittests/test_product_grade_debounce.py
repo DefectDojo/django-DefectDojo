@@ -81,3 +81,13 @@ class TestProductGradeDebounce(DojoTestCase):
         self.assertEqual(dispatch.call_count, 2)
         for call in dispatch.call_args_list:
             self.assertNotIn("countdown", call.kwargs)
+
+
+class TestProductGradeRedelivery(DojoTestCase):
+    def test_a_run_whose_worker_dies_is_redelivered(self):
+        # Regression: calculate_grade failed with "WorkerLostError: Worker exited prematurely: signal 15
+        # (SIGTERM)" and the recalculation was lost, because the message was acknowledged as the task
+        # started. Measured with Celery 5.6.3: a prefork child killed with SIGTERM mid-task runs the task
+        # once and drops it with the default options, and runs it again with these two.
+        self.assertTrue(calculate_grade.acks_late)
+        self.assertTrue(calculate_grade.reject_on_worker_lost)
