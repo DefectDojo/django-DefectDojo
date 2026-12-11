@@ -436,7 +436,7 @@ class TestBulkRiskAcceptanceSideEffects(APITestCase):
         test, findings = self._test_with_findings(3)
         JIRA_Issue.objects.create(finding=findings[0], jira_id="10001", jira_key="SIDE-1")
         with (
-            patch("dojo.jira.services.is_jira_enabled", return_value=True),
+            patch("dojo.jira.services.is_enabled", return_value=True),
             patch("dojo.jira.services.is_push_all_issues", return_value=True),
             patch("dojo.jira.services.is_keep_in_sync", return_value=False),
             patch("dojo.jira.services.push") as push,

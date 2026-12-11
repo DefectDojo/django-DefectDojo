@@ -525,7 +525,7 @@ def accept_findings_in_bulk(user: Dojo_User | None, risk_acceptance: Risk_Accept
 
         # Queued for after the commit, as add_findings_to_risk_acceptance() does. Only a finding
         # with a JIRA issue (its own or its group's) can have one to update.
-        if jira_services.is_jira_enabled():
+        if jira_services.is_enabled():
             with_jira_issue = set(
                 Finding.objects.filter(id__in=finding_ids)
                 .filter(Q(jira_issue__isnull=False) | Q(finding_group__jira_issue__isnull=False))
