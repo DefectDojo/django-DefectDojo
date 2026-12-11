@@ -1189,15 +1189,31 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         return False, remembered_failure
 
     j_issue = obj.jira_issue
+    instance_name = jira_instance.configuration_name or jira_instance.url
     try:
         JIRAError.log_to_tempfile = False
         jira = get_jira_connection(jira_instance)
         if not jira:
             message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA connection could not be established."
             return failure_to_update_message(message, None, obj)
-        issue = jira.issue(j_issue.jira_id)
     except Exception as e:
-        message = f"The following jira instance could not be connected: {jira_instance} - {e}"
+        message = f"The following jira instance could not be connected: {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    try:
+        issue = jira.issue(j_issue.jira_id)
+    except JIRAError as e:
+        if e.status_code == 404:
+            # The issue was deleted in Jira. Drop the stale link so the next push creates a new issue.
+            message = (
+                f"Jira issue {j_issue.jira_key} was not found in {instance_name}: it may have been deleted in Jira. "
+                "The link to it was removed, so the next push creates a new issue."
+            )
+            j_issue.delete()
+            return failure_to_update_message(message, e, obj)
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    except Exception as e:
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
         return failure_to_update_message(message, e, obj)
     # Set the list of labels to set on the jira issue
     labels = get_labels(obj) + get_tags(obj)

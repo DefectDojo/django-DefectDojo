@@ -748,3 +748,65 @@ class JIRAConfigFailureBreakerTest(TestCase):
         self.assertEqual("remembered: no project DS", message)
         get_jira_connection.assert_not_called()
         log_jira_alert.assert_not_called()
+
+
+class JIRAUpdateIssueNotFoundTest(TestCase):
+
+    """Updating a Finding whose Jira issue was deleted in Jira says so and drops the stale link."""
+
+    def setUp(self):
+        instance = Mock(configuration_name="Main Jira", url="https://jira.example.com")
+        for target, value in (
+            ("dojo.jira.helper.is_jira_enabled", True),
+            ("dojo.jira.helper.get_jira_project", Mock()),
+            ("dojo.jira.helper.get_jira_instance", instance),
+            ("dojo.jira.helper.get_jira_config_failure", None),
+        ):
+            patcher = patch(target, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        alert = patch("dojo.jira.helper.log_jira_alert")
+        self.alert = alert.start()
+        self.addCleanup(alert.stop)
+        self.obj = Mock(id=7)
+        self.obj.jira_issue.jira_key = "PROJ-12"
+        self.obj.jira_issue.jira_id = "10012"
+
+    def _update(self, connection=None, connection_error=None):
+        with patch("dojo.jira.helper.get_jira_connection", return_value=connection, side_effect=connection_error):
+            return jira_helper.update_jira_issue(self.obj)
+
+    def test_a_deleted_issue_is_reported_as_such_and_unlinked(self):
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=404, text="Issue Does Not Exist")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 was not found in Main Jira", message)
+        self.assertNotIn("could not be connected", message)
+        self.obj.jira_issue.delete.assert_called_once_with()
+        self.alert.assert_called_once()
+
+    def test_another_read_failure_keeps_the_link(self):
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=500, text="boom")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 could not be read from Main Jira", message)
+        self.obj.jira_issue.delete.assert_not_called()
+
+    def test_an_unexpected_read_failure_keeps_the_link(self):
+        connection = Mock()
+        connection.issue.side_effect = ConnectionError("reset")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 could not be read from Main Jira", message)
+        self.obj.jira_issue.delete.assert_not_called()
+
+    def test_a_connection_failure_names_the_instance_not_its_account(self):
+        ok, message = self._update(connection_error=JIRAError(status_code=401, text="denied"))
+
+        self.assertFalse(ok)
+        self.assertIn("could not be connected: Main Jira", message)
