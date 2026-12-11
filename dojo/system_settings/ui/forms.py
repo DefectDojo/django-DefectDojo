@@ -26,16 +26,6 @@ class SystemSettingsForm(forms.ModelForm):
         self.fields["enable_product_tag_inheritance"].label = labels.SETTINGS_ASSET_TAG_INHERITANCE_ENABLE_LABEL
         self.fields["enable_product_tag_inheritance"].help_text = labels.SETTINGS_ASSET_TAG_INHERITANCE_ENABLE_HELP
 
-    def clean(self):
-        cleaned_data = super().clean()
-        enable_jira_value = cleaned_data.get("enable_jira")
-        jira_webhook_secret_value = cleaned_data.get("jira_webhook_secret").strip()
-
-        if enable_jira_value and not jira_webhook_secret_value:
-            self.add_error("jira_webhook_secret", "This field is required when enable Jira Integration is True")
-
-        return cleaned_data
-
     class Meta:
         model = System_Settings
         exclude = ()

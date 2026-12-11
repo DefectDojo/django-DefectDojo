@@ -196,3 +196,97 @@ class TestSystemSettingsFormCrossFieldRules(DojoTestCase):
         messages = self.post(minimum_password_length=12, maximum_password_length=40)
         self.assertEqual(["Settings saved."], messages)
         self.assertEqual(12, System_Settings.objects.get(no_cache=True).minimum_password_length)
+
+
+SECRETS = ("slack_token", "jira_webhook_secret", "msteams_url")
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class TestSystemSettingsApiSecrets(DojoTestCase):
+
+    """
+    Regression: System Settings reads returned the Slack token, the Jira web hook secret and the Teams web hook URL in
+    clear. They are accepted on write and never returned.
+    """
+
+    def setUp(self):
+        token, _ = Token.objects.get_or_create(user=admin_user())
+        self.url = f"/api/v2/system_settings/{settings_row().pk}/"
+        self.api = APIClient()
+        self.api.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        settings = System_Settings.objects.get(no_cache=True)
+        settings.slack_token = "xoxb-stored"
+        settings.jira_webhook_secret = "stored-secret"
+        settings.msteams_url = "https://example.com/webhook/stored"
+        settings.save()
+
+    def test_reads_do_not_return_the_secrets(self):
+        for body in (self.api.get(self.url).json(), self.api.get("/api/v2/system_settings/").json()["results"][0]):
+            for name in SECRETS:
+                self.assertNotIn(name, body)
+
+    def test_a_write_stores_the_secret_and_does_not_echo_it(self):
+        response = self.api.patch(self.url, {"slack_token": "xoxb-new"}, format="json")
+        self.assertEqual(200, response.status_code, response.content)
+        self.assertNotIn("slack_token", response.json())
+        self.assertEqual("xoxb-new", System_Settings.objects.get(no_cache=True).slack_token)
+
+
+@override_settings(SECURE_SSL_REDIRECT=False)
+class TestSystemSettingsJiraWebhookSecretRule(DojoTestCase):
+
+    """
+    Regression: the API let Jira and its web hook be turned on with the secret check on and no secret, so every
+    incoming Jira web hook was refused. A secret is required only in that combination.
+    """
+
+    def setUp(self):
+        self.user = admin_user()
+        token, _ = Token.objects.get_or_create(user=self.user)
+        self.url = f"/api/v2/system_settings/{settings_row().pk}/"
+        self.api = APIClient()
+        self.api.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+        settings = System_Settings.objects.get(no_cache=True)
+        settings.enable_jira = False
+        settings.enable_jira_web_hook = False
+        settings.disable_jira_webhook_secret = False
+        settings.jira_webhook_secret = None
+        settings.save()
+
+    def patch(self, **values):
+        return self.api.patch(self.url, values, format="json")
+
+    def test_web_hook_on_with_the_check_and_no_secret_is_refused(self):
+        response = self.patch(enable_jira=True, enable_jira_web_hook=True)
+        self.assertEqual(400, response.status_code, response.content)
+        self.assertIn("jira_webhook_secret", response.json())
+        self.assertFalse(System_Settings.objects.get(no_cache=True).enable_jira)
+
+    def test_jira_on_with_the_web_hook_off_needs_no_secret(self):
+        response = self.patch(enable_jira=True)
+        self.assertEqual(200, response.status_code, response.content)
+
+    def test_the_secret_check_disabled_needs_no_secret(self):
+        response = self.patch(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=True)
+        self.assertEqual(200, response.status_code, response.content)
+
+    def test_a_stored_secret_satisfies_the_rule(self):
+        System_Settings.objects.filter(pk=settings_row().pk).update(jira_webhook_secret="stored-secret")  # noqa: S106 - a test value
+        response = self.patch(enable_jira=True, enable_jira_web_hook=True)
+        self.assertEqual(200, response.status_code, response.content)
+
+    def test_the_settings_page_warns_too(self):
+        form = SystemSettingsForm(instance=System_Settings.objects.get(no_cache=True))
+        data = {field.name: field.value() for field in form if field.value() not in {None, False}}
+        data.update({"enable_jira": "on", "enable_jira_web_hook": "on", "jira_webhook_secret": ""})
+        request = RequestFactory().post("/system_settings", data)
+        request.user = self.user
+        request.session = {}
+        request._messages = FallbackStorage(request)
+        view = SystemSettingsView()
+        view.validate_form(request, view.get_context(request))
+        self.assertEqual(
+            ["Settings cannot be saved: A Jira web hook secret is required while Jira and its web hook are enabled, unless the secret check is disabled."],
+            [str(message) for message in get_messages(request)],
+        )
+        self.assertFalse(System_Settings.objects.get(no_cache=True).enable_jira)
