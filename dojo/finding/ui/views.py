@@ -29,7 +29,11 @@ from imagekit.processors import ResizeToFill
 
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
-from dojo.authorization.authorization import user_has_global_permission_or_403, user_has_permission_or_403
+from dojo.authorization.authorization import (
+    user_has_global_permission_or_403,
+    user_has_permission,
+    user_has_permission_or_403,
+)
 from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.deduplication import (
     _fetch_fp_candidates_for_batch,
@@ -1582,7 +1586,10 @@ def request_finding_review(request, fid):
             new_note.save()
             finding.notes.add(new_note)
             finding.active = True
-            finding.verified = False
+            # Clearing verified is an edit of the finding: a user who may only view it still
+            # requests the review, but leaves verified as it was.
+            if user_has_permission(request.user, finding, "edit"):
+                finding.verified = False
             finding.is_mitigated = False
             finding.under_review = True
             finding.review_requested_by = user
