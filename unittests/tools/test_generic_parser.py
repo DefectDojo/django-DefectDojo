@@ -1149,7 +1149,8 @@ class TestGenericParserCloudResource(DojoTestCase):
     """The cloud_resource field (JSON) and Cloud* columns (CSV) that build a cloud resource location."""
 
     def _cloud_locations(self, finding):
-        return [location for location in finding.unsaved_locations if location.type == "cloud"]
+        # With Locations off a Finding has no unsaved_locations attribute at all: no locations.
+        return [location for location in getattr(finding, "unsaved_locations", []) if location.type == "cloud"]
 
     def _parse_json(self, **fields):
         content = json.dumps({"findings": [{"title": "t", "severity": "High", "description": "d", **fields}]})
