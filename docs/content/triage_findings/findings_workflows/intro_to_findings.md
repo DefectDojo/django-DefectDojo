@@ -146,4 +146,6 @@ A few details worth knowing:
 
 You can @mention users from the UI in notes on **Findings**, **Tests**, **Engagements** and **Risk Acceptances**. Typing `@` opens a list of matching users; picking one from that list is the reliable way to mention someone, because it inserts the username exactly as the notification lookup expects it.
 
+In DefectDojo Pro, a mention shows the person's first and last name with their username, as `@Jane Doe (jdoe)`, both in the note editor and in the saved note. The note itself still stores `@jdoe`. The user-mentioned notification (alert, email, Slack and Teams) names the author and the mentioned users the same way. A user with no first or last name on file shows as the plain username.
+
 The mention is delivered through the `user_mentioned` notification event. See [Notifications](/admin/notifications/about_notifications/) for how notifications are delivered and configured — in particular, `user_mentioned` is one of the events a system-level setting can still deliver even when a user has otherwise quieted their notifications (see [Specific overrides](/admin/notifications/about_notifications/#specific-overrides)).
