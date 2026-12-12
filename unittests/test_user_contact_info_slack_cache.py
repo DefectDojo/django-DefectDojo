@@ -4,9 +4,10 @@ from django.urls import reverse
 
 from dojo.models import User, UserContactInfo
 
-from .dojo_test_case import DojoAPITestCase
+from .dojo_test_case import DojoAPITestCase, versioned_fixtures
 
 
+@versioned_fixtures
 class SlackUserIdCacheTest(DojoAPITestCase):
 
     fixtures = ["dojo_testdata.json"]
