@@ -423,7 +423,7 @@ class ReImportScanForm(forms.Form):
     )
     close_old_findings = forms.BooleanField(help_text=_("Select if old findings in the same test that are no longer present in the report get closed as mitigated when importing."),
                                             required=False, initial=True)
-    version = forms.CharField(max_length=100, required=False, help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."))
+    version = forms.CharField(max_length=100, required=False, help_text=_("Version that will be set on existing Test object. Starts with the stored value; clear it to clear the stored value."))
     branch_tag = forms.CharField(max_length=100, required=False, help_text=_("Branch or Tag that was scanned."))
     commit_hash = forms.CharField(max_length=100, required=False, help_text=_("Commit that was scanned."))
     build_id = forms.CharField(max_length=100, required=False, help_text=_("ID of the build that was scanned."))
@@ -458,6 +458,10 @@ class ReImportScanForm(forms.Form):
         if test:
             self.scan_type = test.test_type.name
             self.fields["tags"].initial = test.tags.all()
+            # Start from the stored values: the reimport writes back what the boxes hold, so an
+            # untouched box keeps the value and a cleared one clears it.
+            for field_name in ("version", "branch_tag", "build_id", "commit_hash"):
+                self.fields[field_name].initial = getattr(test, field_name)
         if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
         elif not locations_enabled():
