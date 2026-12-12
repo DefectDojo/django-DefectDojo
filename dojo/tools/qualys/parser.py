@@ -8,7 +8,7 @@ from defusedxml import ElementTree
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
-from dojo.tools.locations import LocationData
+from dojo.tools.locations import LocationAssociationData, LocationData
 from dojo.tools.qualys import csv_parser
 from dojo.utils import parse_cvss_data
 
@@ -360,7 +360,13 @@ def parse_finding(host, glossary):
         finding.verified = True
         # manage endpoint/location
         if locations_enabled():
-            location = LocationData.url(host=issue_row["fqdn"]) if issue_row["fqdn"] else LocationData.url(host=issue_row["ip_address"])
+            # The host is the DNS name when there is one; the IP rides the finding's reference rather than being lost.
+            reported_host = LocationAssociationData.reported_host(hostname=issue_row["fqdn"], ips=[issue_row["ip_address"]])
+            location = (
+                LocationData.url(host=issue_row["fqdn"], association=reported_host)
+                if issue_row["fqdn"]
+                else LocationData.url(host=issue_row["ip_address"])
+            )
             finding.unsaved_locations = [location]
         else:
             # TODO: Delete this after the move to Locations
