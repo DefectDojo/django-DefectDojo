@@ -190,6 +190,11 @@ class Finding(BaseModel):
                                          max_length=100,
                                          verbose_name=_("Fix version"),
                                          help_text=_("Version of the affected component in which the flaw is fixed."))
+    fix_available_since = models.DateTimeField(null=True,
+                                               blank=True,
+                                               editable=False,
+                                               verbose_name=_("Fix Available Since"),
+                                               help_text=_("When Fix Available was last set to true. Cleared when Fix Available is set to false or unknown."))
     impact = models.TextField(verbose_name=_("Impact"),
                                 null=True,
                                 blank=True,
@@ -638,6 +643,14 @@ class Finding(BaseModel):
             self.date = timezone.now()
         # Assign the numerical severity for correct sorting order
         self.numerical_severity = Finding.get_numerical_severity(self.severity)
+        # Record when a fix first became available, so its minimum age is known.
+        # The timestamp is kept while fix_available stays true and cleared when it
+        # is set to false or unknown, so a later fix starts a new timestamp.
+        if self.fix_available:
+            if self.fix_available_since is None:
+                self.fix_available_since = timezone.now()
+        else:
+            self.fix_available_since = None
 
         # Synchronize cvssv3 score using cvssv3 vector
 

@@ -1407,7 +1407,8 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # First check that the existing finding is definitely not mitigated
         if not (existing_finding.mitigated and existing_finding.is_mitigated):
             logger.debug("Reimported item matches a finding that is currently open.")
-            if existing_finding.fix_available != unsaved_finding.fix_available:
+            fix_changed = existing_finding.fix_available != unsaved_finding.fix_available
+            if fix_changed:
                 existing_finding.fix_available = unsaved_finding.fix_available
                 existing_finding.fix_version = unsaved_finding.fix_version
             if unsaved_finding.is_mitigated:
@@ -1456,6 +1457,10 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             else:
                 # if finding is the same but list of affected was changed, finding is marked as unchanged. This is a known issue
                 self.unchanged_items.append(existing_finding.id)
+                # The finding stays open, so nothing else saves it: persist a changed fix
+                # so fix_available, fix_version and fix_available_since are not lost.
+                if fix_changed and not self.save_matched_finding(existing_finding, no_options=True):
+                    return existing_finding, True
         # Set the component name and version on the existing finding if it is present
         # on the old finding, but not present on the existing finding (do not override)
         component_name = getattr(unsaved_finding, "component_name", None)

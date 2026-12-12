@@ -2250,6 +2250,27 @@ class ImportReimportMixin:
         self.assertEqual(True, findings[0].fix_available)
         self.assertEqual("1.2.3", findings[0].fix_version)
 
+    def test_reimport_sets_fix_available_since_on_matched_finding(self):
+        import0 = self.import_scan_with_params(self.anchore_grype_file_name_fix_not_available, scan_type=self.anchore_grype_scan_type)
+        test_id = import0["test"]
+        finding = Finding.objects.get(test_id=test_id)
+        self.assertFalse(finding.fix_available)
+        self.assertIsNone(finding.fix_available_since)
+
+        self.reimport_scan_with_params(test_id, self.anchore_grype_file_name_fix_available, scan_type=self.anchore_grype_scan_type)
+        finding = Finding.objects.get(test_id=test_id)
+        self.assertTrue(finding.fix_available)
+        self.assertIsNotNone(finding.fix_available_since)
+        since = finding.fix_available_since
+
+        # Reimporting the same report again leaves the timestamp alone.
+        self.reimport_scan_with_params(test_id, self.anchore_grype_file_name_fix_available, scan_type=self.anchore_grype_scan_type)
+        self.assertEqual(since, Finding.objects.get(test_id=test_id).fix_available_since)
+
+        # A report without the fix clears it again.
+        self.reimport_scan_with_params(test_id, self.anchore_grype_file_name_fix_not_available, scan_type=self.anchore_grype_scan_type)
+        self.assertIsNone(Finding.objects.get(test_id=test_id).fix_available_since)
+
     def test_import_history_reactivated_and_untouched_findings_do_not_mix(self):
         import0 = self.import_scan_with_params(self.generic_import_1, scan_type=self.scan_type_generic)
         test_id = import0["test"]

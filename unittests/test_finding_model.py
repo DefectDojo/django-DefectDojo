@@ -38,6 +38,58 @@ class _AnchorParser(HTMLParser):
 
 
 class TestFindingModelMixin:
+    def test_fix_available_since_set_when_fix_is_available(self):
+        before = now()
+        finding = Finding.objects.create(title="Fix Available Since", test=self.test, fix_available=True)
+        finding.refresh_from_db()
+        self.assertIsNotNone(finding.fix_available_since)
+        self.assertGreaterEqual(finding.fix_available_since, before)
+        self.assertLessEqual(finding.fix_available_since, now())
+
+    @parameterized.expand([("no_fix", False), ("unknown", None)])
+    def test_fix_available_since_empty_without_fix(self, case, fix_available):
+        finding = Finding.objects.create(title="Fix Available Since", test=self.test, fix_available=fix_available)
+        finding.refresh_from_db()
+        self.assertIsNone(finding.fix_available_since, msg=case)
+
+    def test_fix_available_since_kept_while_fix_stays_available(self):
+        finding = Finding.objects.create(title="Fix Available Since", test=self.test, fix_available=True)
+        since = Finding.objects.get(id=finding.id).fix_available_since
+        finding = Finding.objects.get(id=finding.id)
+        finding.fix_version = "1.2.3"
+        finding.save()
+        self.assertEqual(since, Finding.objects.get(id=finding.id).fix_available_since)
+
+    def test_fix_available_since_set_when_fix_becomes_available(self):
+        finding = Finding.objects.create(title="Fix Available Since", test=self.test, fix_available=False)
+        finding = Finding.objects.get(id=finding.id)
+        before = now()
+        finding.fix_available = True
+        finding.save()
+        since = Finding.objects.get(id=finding.id).fix_available_since
+        self.assertIsNotNone(since)
+        self.assertGreaterEqual(since, before)
+
+    def test_fix_available_since_cleared_and_restarted(self):
+        finding = Finding.objects.create(title="Fix Available Since", test=self.test, fix_available=True)
+        first = Finding.objects.get(id=finding.id).fix_available_since
+        finding = Finding.objects.get(id=finding.id)
+        finding.fix_available = False
+        finding.save()
+        self.assertIsNone(Finding.objects.get(id=finding.id).fix_available_since)
+        finding = Finding.objects.get(id=finding.id)
+        finding.fix_available = True
+        finding.save()
+        second = Finding.objects.get(id=finding.id).fix_available_since
+        self.assertIsNotNone(second)
+        self.assertGreater(second, first)
+
+    def test_fix_available_since_ignores_value_without_fix(self):
+        finding = Finding.objects.create(
+            title="Fix Available Since", test=self.test, fix_available=False, fix_available_since=now() - timedelta(days=30),
+        )
+        self.assertIsNone(Finding.objects.get(id=finding.id).fix_available_since)
+
     def test_close_finding_with_naive_date(self):
         note_type_obj = Note_Type.objects.create(name="General")
         naive_date = date.today()  # No timezone

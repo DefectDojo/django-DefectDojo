@@ -41,6 +41,8 @@ A matched Finding marked **False Positive**, **Out of Scope** or **Risk Accepted
 
 If any incoming Findings match Findings that already exist, the incoming Finding is checked if the fields `fix_available` and `fix_version` differ and are updated if yes. These Findings have been recorded already \- no need to add a new Finding object. The Test page will show these Findings as **Left Untouched**.
 
+When `fix_available` changes to true, DefectDojo records the time in the read-only `fix_available_since` field, so you can see how long a fix has been available. The time is kept on later reimports while the fix stays available, and cleared if a report no longer has a fix. The API can filter on it with `fix_available_since_before` and `fix_available_since_after`. Findings that already had a fix before this field existed show the time the database was upgraded.
+
 ### Close Findings
 
 If there are any Findings that already exist in the Test but which are not present in the incoming report, you can choose to automatically set those Findings to Inactive and Mitigated (on the assumption that those vulnerabilities have been resolved since the previous import). The Test page will show these Findings as **Closed**.

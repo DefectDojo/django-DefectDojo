@@ -82,6 +82,8 @@ class ApiFindingFilter(DojoFilter):
     mitigated_on = DateTimeFilter(field_name="mitigated", lookup_expr="exact", method="filter_mitigated_on")
     mitigated_before = DateTimeFilter(field_name="mitigated", lookup_expr="lt")
     mitigated_after = DateTimeFilter(field_name="mitigated", lookup_expr="gt", label="Mitigated After", method="filter_mitigated_after")
+    fix_available_since_before = DateTimeFilter(field_name="fix_available_since", lookup_expr="lt")
+    fix_available_since_after = DateTimeFilter(field_name="fix_available_since", lookup_expr="gt")
     # NumberInFilter
     cwe = NumberInFilter(field_name="cwe", lookup_expr="in")
     defect_review_requested_by = NumberInFilter(field_name="defect_review_requested_by", lookup_expr="in")
