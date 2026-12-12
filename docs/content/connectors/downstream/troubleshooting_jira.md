@@ -15,7 +15,7 @@ If there is no Jira menu in the sidebar, no Jira section on the Asset / Engageme
 
 Check **Enable Jira Integration** on the System Settings page:
 
-* Open Source: ⚙️ **Configuration \> System Settings**, then check **Enable JIRA integration**.  A **Jira webhook secret** is also required before the form will save, so click the 🔄 icon to generate one.  See the [Jira Integration Guide](/connectors/os_jira/os__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
+* Open Source: ⚙️ **Configuration \> System Settings**, then check **Enable JIRA integration**.  If you also check **Enable Jira Web Hook**, a **Jira webhook secret** is required (unless **Disable Jira Web Hook Secret** is checked), so click the 🔄 icon to generate one.  See the [Jira Integration Guide](/connectors/os_jira/os__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
 * Pro: **Settings > System > System Settings**, then check **Enable Jira Integration** under **Jira Integration Settings**.  See the [Jira Integration Guide](/connectors/downstream/pro__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
 
 If the setting is already enabled and you still can't see the Jira menu, your user may be missing the **View Jira Instance** Configuration Permission, which is also required for the menu to appear.  It can be assigned directly on the User page or through a User Group.  See [About Permissions and Roles](/admin/user_management/about_perms_and_roles/#configuration-permissions).
