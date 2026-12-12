@@ -1142,3 +1142,107 @@ class TestGenericJSONParserPackage(DojoTestCase):
                 finding = self._parse_one(file_path="package.json", **fields)
                 (dependency,) = self._dependency_locations(finding)
                 self.assertEqual("package.json", dependency.data["file_path"])
+
+
+class TestGenericParserCloudResource(DojoTestCase):
+
+    """The cloud_resource field (JSON) and Cloud* columns (CSV) that build a cloud resource location."""
+
+    def _cloud_locations(self, finding):
+        return [location for location in finding.unsaved_locations if location.type == "cloud"]
+
+    def _parse_json(self, **fields):
+        content = json.dumps({"findings": [{"title": "t", "severity": "High", "description": "d", **fields}]})
+        return GenericParser().get_findings(TestFile("findings.json", content), Test())
+
+    def _parse_file(self, name):
+        with (get_unit_tests_scans_path("generic") / name).open(encoding="utf-8") as file:
+            return GenericParser().get_findings(file, Test())
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_json_builds_one_cloud_location_per_finding(self):
+        findings = self._parse_file("generic_cloud_resource.json")
+        self.assertEqual(4, len(findings))
+        (aws,) = self._cloud_locations(findings[0])
+        self.assertEqual({
+            "provider": "aws",
+            "account_id": "123456789012",
+            "region": "us-east-1",
+            "service": "s3",
+            "resource_type": "bucket",
+            "resource_id": "arn:aws:s3:::example-public-bucket",
+            "resource_name": "example-public-bucket",
+            "labels": ["team:payments", "env:prod"],
+        }, aws.data)
+        # The same check on a second resource stays a second finding with its own location.
+        (second,) = self._cloud_locations(findings[1])
+        self.assertEqual("arn:aws:s3:::example-assets-bucket", second.data["resource_id"])
+        self.assertEqual("", second.data["provider"])
+        self.assertEqual([], second.data["labels"])
+        (azure,) = self._cloud_locations(findings[2])
+        self.assertTrue(azure.data["resource_id"].startswith("/subscriptions/"))
+        (gcp,) = self._cloud_locations(findings[3])
+        self.assertEqual("gcp", gcp.data["provider"])
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_json_strips_the_identifier_and_stores_values_as_text(self):
+        (finding,) = self._parse_json(cloud_resource={"resource_id": "  arn:aws:s3:::b  ", "account_id": 123456789012})
+        (location,) = self._cloud_locations(finding)
+        self.assertEqual("arn:aws:s3:::b", location.data["resource_id"])
+        self.assertEqual("123456789012", location.data["account_id"])
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_json_rejects_a_malformed_cloud_resource(self):
+        for value, message in [
+            ("arn:aws:s3:::b", "cloud_resource must be an object"),
+            ({}, "cloud_resource.resource_id is required"),
+            ({"resource_id": "   "}, "cloud_resource.resource_id is required"),
+            ({"resource_id": "arn:aws:s3:::b", "zone": "a"}, "Not allowed cloud_resource fields are present: ['zone']"),
+            ({"resource_id": "arn:aws:s3:::b", "labels": "env:prod"}, "cloud_resource.labels must be a list of strings"),
+        ]:
+            with self.subTest(value=value), self.assertRaisesMessage(ValueError, message):
+                self._parse_json(cloud_resource=value)
+
+    @override_settings(V3_FEATURE_LOCATIONS=False)
+    def test_json_without_locations_accepts_the_field_and_builds_no_location(self):
+        (finding,) = self._parse_json(cloud_resource={"resource_id": "arn:aws:s3:::b"})
+        self.assertEqual([], self._cloud_locations(finding))
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_csv_builds_cloud_locations_and_keeps_resources_apart(self):
+        findings = self._parse_file("generic_cloud_resource.csv")
+        # Rows only merge when they name the same resource: the repeated assets-bucket row folds
+        # into one finding, while the same check on the public bucket stays its own finding.
+        self.assertEqual(4, len(findings))
+        by_resource = {
+            (location.data["resource_id"] if (location := next(iter(self._cloud_locations(f)), None)) else None): f
+            for f in findings
+        }
+        self.assertEqual(
+            {"arn:aws:s3:::example-public-bucket", "arn:aws:s3:::example-assets-bucket",
+             "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/examplestorage",
+             None},
+            set(by_resource),
+        )
+        (public,) = self._cloud_locations(by_resource["arn:aws:s3:::example-public-bucket"])
+        self.assertEqual({
+            "provider": "aws",
+            "account_id": "123456789012",
+            "region": "us-east-1",
+            "service": "s3",
+            "resource_type": "bucket",
+            "resource_id": "arn:aws:s3:::example-public-bucket",
+            "resource_name": "example-public-bucket",
+            "labels": [],
+        }, public.data)
+        assets = by_resource["arn:aws:s3:::example-assets-bucket"]
+        self.assertEqual(2, assets.nb_occurences)
+        self.assertEqual(2, len(self._cloud_locations(assets)))
+        self.assertEqual([], by_resource[None].unsaved_locations)
+
+    @override_settings(V3_FEATURE_LOCATIONS=False)
+    def test_csv_without_locations_still_keeps_resources_apart(self):
+        findings = self._parse_file("generic_cloud_resource.csv")
+        self.assertEqual(4, len(findings))
+        for finding in findings:
+            self.assertEqual([], self._cloud_locations(finding))

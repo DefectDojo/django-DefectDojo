@@ -276,6 +276,43 @@ class LocationData:
         """
         return cls(type="cpe", data={"cpe": cpe})
 
+    @classmethod
+    def cloud_resource(
+        cls,
+        *,
+        resource_id: str,
+        provider: str = "",
+        account_id: str = "",
+        region: str = "",
+        service: str = "",
+        resource_type: str = "",
+        resource_name: str = "",
+        labels: list[str] | None = None,
+    ) -> LocationData:
+        """
+        A cloud resource a posture check reported on. ``resource_id`` is the identity: the
+        provider's own identifier, an AWS ARN, an Azure resource ID (``/subscriptions/...``) or a
+        GCP full resource name (``//service.googleapis.com/...``). The other keys describe the
+        resource; the consumer fills a blank one from the identifier when it can.
+
+        The type string is ``cloud``, not ``cloud_resource``: ``Location.location_type`` holds
+        12 characters. DefectDojo Pro stores cloud locations; Community Edition does not register
+        this type and drops it, as it does container images.
+        """
+        return cls(
+            type="cloud",
+            data={
+                "provider": provider,
+                "account_id": account_id,
+                "region": region,
+                "service": service,
+                "resource_type": resource_type,
+                "resource_id": resource_id,
+                "resource_name": resource_name,
+                "labels": labels or [],
+            },
+        )
+
 
 def cpe_strings(values: Any) -> list[str]:
     """
