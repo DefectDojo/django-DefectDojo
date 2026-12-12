@@ -29,7 +29,7 @@ from dojo.engagement.api_v3.schemas import EngagementSlim
 from dojo.models import Development_Environment, Test, Test_Type
 from dojo.product.api_v3.schemas import AssetSlim
 from dojo.product_type.api_v3.schemas import OrganizationSlim
-from dojo.user.api_v3.schemas import UserStub
+from dojo.user.api_v3.schemas import UserRef, UserStub, to_user_ref
 
 
 class TestTypeSlim(Schema):
@@ -66,7 +66,7 @@ class TestSlim(Schema):
     asset: Ref
     organization: Ref
     environment: Ref | None
-    lead: Ref | None
+    lead: UserRef | None
     target_start: datetime | None
     target_end: datetime | None
     percent_complete: int | None
@@ -100,7 +100,7 @@ class TestSlim(Schema):
 
     @staticmethod
     def resolve_lead(obj) -> dict | None:
-        return to_ref(obj.lead)
+        return to_user_ref(obj.lead)
 
     @staticmethod
     def resolve_tags(obj) -> list[str]:
