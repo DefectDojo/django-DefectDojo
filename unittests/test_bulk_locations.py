@@ -264,6 +264,170 @@ class TestPersistRefCreation(DojoTestCase):
 
 
 # ---------------------------------------------------------------------------
+# LocationManager.persist — per-finding reported host (association data)
+# ---------------------------------------------------------------------------
+def _reported_host_location(host, ips, hostname=None):
+    return LocationData.url(
+        host=host,
+        protocol="tcp",
+        port=22,
+        association=LocationAssociationData.reported_host(hostname=hostname or host, ips=ips),
+    )
+
+
+@skip_unless_v3
+class TestPersistReportedHost(DojoTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.finding = _make_finding()
+        self.product = self.finding.test.engagement.product
+
+    def _second_finding(self):
+        return Finding.objects.create(
+            test=self.finding.test, title="Reported host finding 2", severity="High", reporter=self.finding.reporter,
+        )
+
+    def _persist(self, finding, locations):
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(finding, locations)
+        mgr.persist()
+
+    def test_new_ref_carries_the_reported_host(self):
+        self._persist(self.finding, [_reported_host_location("rh-new.example.com", ["192.0.2.10", "2001:db8::1"])])
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual("", ref.relationship)
+        self.assertEqual(
+            {"reported_host": {"hostname": "rh-new.example.com", "ip": ["192.0.2.10", "2001:db8::1"]}},
+            ref.relationship_data,
+        )
+        # The location is the one the host alone gives: the IPs are not part of it.
+        self.assertEqual("rh-new.example.com", ref.location.url.host)
+
+    def test_findings_sharing_a_location_each_keep_their_own_reported_host(self):
+        second = self._second_finding()
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-shared.example.com", ["192.0.2.10"])])
+        mgr.record_locations_for_finding(second, [_reported_host_location("rh-shared.example.com", ["192.0.2.20"])])
+        mgr.persist()
+
+        first_ref = LocationFindingReference.objects.get(finding=self.finding)
+        second_ref = LocationFindingReference.objects.get(finding=second)
+        self.assertEqual(first_ref.location_id, second_ref.location_id)
+        self.assertEqual(["192.0.2.10"], first_ref.relationship_data["reported_host"]["ip"])
+        self.assertEqual(["192.0.2.20"], second_ref.relationship_data["reported_host"]["ip"])
+
+    def test_the_product_reference_does_not_carry_a_reported_host(self):
+        self._persist(self.finding, [_reported_host_location("rh-product.example.com", ["192.0.2.40"])])
+
+        product_ref = LocationProductReference.objects.get(product=self.product)
+        self.assertNotIn("reported_host", product_ref.relationship_data or {})
+        finding_ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual(["192.0.2.40"], finding_ref.relationship_data["reported_host"]["ip"])
+
+    def test_a_shared_location_never_lends_one_findings_reported_host_to_another(self):
+        """A finding whose own location carries no association gets none of another finding's reported host."""
+        second = self._second_finding()
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-lend.example.com", ["192.0.2.50"])])
+        mgr.record_locations_for_finding(second, [LocationData.url(host="rh-lend.example.com", protocol="tcp", port=22)])
+        mgr.persist()
+
+        second_ref = LocationFindingReference.objects.get(finding=second)
+        self.assertEqual(LocationFindingReference.objects.get(finding=self.finding).location_id, second_ref.location_id)
+        self.assertNotIn("reported_host", second_ref.relationship_data or {})
+
+    def test_location_reported_without_a_hostname_has_no_reported_host(self):
+        self._persist(self.finding, [LocationData.url(host="192.0.2.30", protocol="tcp", port=22)])
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual({}, ref.relationship_data)
+
+    def test_reimport_refreshes_the_reported_host_and_keeps_other_keys(self):
+        self._persist(self.finding, [_reported_host_location("rh-reimport.example.com", ["192.0.2.10"])])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        other_keys = {
+            "superseded_by": 12345,
+            "superseded_at": "2026-01-01T00:00:00+00:00",
+            "drift_reason": "placeholder",
+        }
+        LocationFindingReference.objects.filter(id=ref.id).update(
+            relationship_data={**ref.relationship_data, **other_keys},
+        )
+
+        self._persist(self.finding, [_reported_host_location("rh-reimport.example.com", ["192.0.2.11", "2001:db8::1"])])
+
+        ref.refresh_from_db()
+        self.assertEqual(
+            {
+                **other_keys,
+                "reported_host": {"hostname": "rh-reimport.example.com", "ip": ["192.0.2.11", "2001:db8::1"]},
+            },
+            ref.relationship_data,
+        )
+        self.assertEqual(1, LocationFindingReference.objects.filter(finding=self.finding).count())
+
+    def test_reimport_adds_the_reported_host_to_a_ref_that_had_none(self):
+        self._persist(self.finding, [LocationData.url(host="rh-added.example.com", protocol="tcp", port=22)])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        LocationFindingReference.objects.filter(id=ref.id).update(relationship_data={"drift_reason": "placeholder"})
+
+        self._persist(self.finding, [_reported_host_location("rh-added.example.com", ["192.0.2.12"])])
+
+        ref.refresh_from_db()
+        self.assertEqual(
+            {"drift_reason": "placeholder", "reported_host": {"hostname": "rh-added.example.com", "ip": ["192.0.2.12"]}},
+            ref.relationship_data,
+        )
+
+    def test_reimport_without_a_reported_host_leaves_the_ref_alone(self):
+        self._persist(self.finding, [_reported_host_location("rh-kept.example.com", ["192.0.2.13"])])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        before = ref.relationship_data
+
+        self._persist(self.finding, [LocationData.url(host="rh-kept.example.com", protocol="tcp", port=22)])
+
+        ref.refresh_from_db()
+        self.assertEqual(before, ref.relationship_data)
+
+    def test_reimport_with_the_same_reported_host_writes_nothing(self):
+        location = _reported_host_location("rh-same.example.com", ["192.0.2.14"])
+        self._persist(self.finding, [location])
+
+        with CaptureQueriesContext(connection) as ctx:
+            self._persist(self.finding, [location])
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual([], updates)
+
+    def test_reimport_refresh_is_one_batched_update(self):
+        findings = [self.finding, self._second_finding(), self._second_finding()]
+        for index, finding in enumerate(findings):
+            self._persist(finding, [_reported_host_location(f"rh-batch-{index}.example.com", ["192.0.2.15"])])
+
+        mgr = LocationManager(self.product)
+        for index, finding in enumerate(findings):
+            mgr.record_locations_for_finding(
+                finding, [_reported_host_location(f"rh-batch-{index}.example.com", [f"192.0.2.{50 + index}"])],
+            )
+        with CaptureQueriesContext(connection) as ctx:
+            mgr.persist()
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual(1, len(updates))
+        for index, finding in enumerate(findings):
+            ref = LocationFindingReference.objects.get(finding=finding)
+            self.assertEqual([f"192.0.2.{50 + index}"], ref.relationship_data["reported_host"]["ip"])
+
+
+# ---------------------------------------------------------------------------
 # End-to-end: record + persist
 # ---------------------------------------------------------------------------
 @skip_unless_v3

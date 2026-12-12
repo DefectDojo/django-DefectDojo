@@ -1,0 +1,28 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Report name="reported host sample">
+<ReportHost name="192.0.2.10">
+<HostProperties>
+<tag name="host-ip">192.0.2.10</tag>
+</HostProperties>
+<ReportItem port="22" svc_name="ssh" protocol="tcp" severity="2" pluginID="900001" pluginName="Address only check" pluginFamily="General">
+<description>A check on a host reported by its address only.</description>
+<solution>n/a</solution>
+<synopsis>Address only.</synopsis>
+<risk_factor>Medium</risk_factor>
+</ReportItem>
+</ReportHost>
+<ReportHost name="host-b.example.com">
+<HostProperties>
+<tag name="host-fqdn">host-b.example.com</tag>
+<tag name="host-ip">2001:db8::1</tag>
+</HostProperties>
+<ReportItem port="443" svc_name="www" protocol="tcp" severity="2" pluginID="900002" pluginName="Named host check" pluginFamily="General">
+<description>A check on a host reported by its name and its IPv6 address.</description>
+<solution>n/a</solution>
+<synopsis>Name and address.</synopsis>
+<risk_factor>Medium</risk_factor>
+</ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

@@ -1,7 +1,7 @@
 
 from dojo.models import Engagement, Finding, Product, Test
 from dojo.tools.tenable.parser import TenableParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
 class TestTenableParser(DojoTestCase):
@@ -322,3 +322,43 @@ Plugin Information: N/A
 Plugin Publication Date: Nov 23, 2009 12:00:00 UTC
 Plugin Modification Date: Feb 3, 2021 12:00:00 UTC"""
             self.assertEqual(reference, findings[0].references)
+
+    @skip_unless_v3
+    def test_nessus_host_with_fqdn_and_ip_keeps_the_ip_on_the_reference(self):
+        with (get_unit_tests_scans_path("tenable/nessus") / "nessus_many_vuln.xml").open(encoding="utf-8") as testfile:
+            findings = TenableParser().get_findings(testfile, self.create_test())
+        for finding in findings:
+            for location in self.get_unsaved_locations(finding):
+                # The location's host is the FQDN, as before.
+                self.assertEqual("preprod.boardvantage.net", location.host)
+                self.assertEqual(
+                    {"reported_host": {"hostname": "preprod.boardvantage.net", "ip": ["12.233.108.201"]}},
+                    location.get_association_data().relationship_data,
+                )
+
+    @skip_unless_v3
+    def test_nessus_reported_host_takes_ipv6_and_skips_a_name_as_ip(self):
+        with (get_unit_tests_scans_path("tenable/nessus") / "nessus_reported_host.nessus").open(encoding="utf-8") as testfile:
+            findings = TenableParser().get_findings(testfile, self.create_test())
+        self.assertEqual(2, len(findings))
+        by_title = {finding.title: finding for finding in findings}
+
+        named = self.get_unsaved_locations(by_title["Named host check"])
+        self.assertEqual(1, len(named))
+        self.assertEqual("host-b.example.com", named[0].host)
+        self.assertEqual(443, named[0].port)
+        self.assertEqual(
+            {"reported_host": {"hostname": "host-b.example.com", "ip": ["2001:db8::1"]}},
+            named[0].get_association_data().relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_nessus_host_with_only_an_ip_has_no_association(self):
+        with (get_unit_tests_scans_path("tenable/nessus") / "nessus_reported_host.nessus").open(encoding="utf-8") as testfile:
+            findings = TenableParser().get_findings(testfile, self.create_test())
+        by_title = {finding.title: finding for finding in findings}
+
+        ip_only = self.get_unsaved_locations(by_title["Address only check"])
+        self.assertEqual(1, len(ip_only))
+        self.assertEqual("192.0.2.10", ip_only[0].host)
+        self.assertFalse(ip_only[0].get_association_data())
