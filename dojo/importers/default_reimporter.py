@@ -140,8 +140,7 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         )
         # actively_closed_matches: findings process_matched_active_finding closed inline
         # (see its docstring) rather than via close_old_findings() -- disjoint from
-        # closed_findings by construction, since close_old_findings() no-ops on a finding
-        # that is already mitigated by the time it hydrates it.
+        # closed_findings, since _hydrate_findings_for_close_old() never loads them.
         closed_finding_ids = [f.id for f in closed_findings] + self.actively_closed_matches
         # Only their ids are read from here on: the closed findings (loaded, closed and post-processed
         # by close_old_findings()) need not stay in memory through the import history and notifications.
@@ -367,9 +366,11 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # Findings process_matched_active_finding closed inline (report re-marked a
         # matched, previously-active finding as mitigated/risk-accepted/false-p/out-of-
         # scope) rather than via close_old_findings(). Neither reactivated nor unchanged,
-        # so to_mitigate's arithmetic below still includes their ids -- close_old_findings()
-        # correctly no-ops on them (already mitigated by the time it hydrates them), which
-        # means it never reports them as closed either. Tracked here so process_scan() can
+        # so to_mitigate's arithmetic below still includes their ids -- but
+        # _hydrate_findings_for_close_old() leaves them out, so close_old_findings() does not
+        # close them a second time (a risk-accepted, false-positive or out-of-scope one is not
+        # mitigated, and closing it again would remove its risk acceptance and add a second
+        # note) and never reports them as closed either. Tracked here so process_scan() can
         # still count them for update_import_history()/notify_scan_added().
         self.actively_closed_matches: list[int] = []
         self.group_names_to_findings_dict = {}
@@ -840,8 +841,13 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         self.already_closed_to_mitigate = []
         if not finding_ids:
             return []
+        # A finding this run closed inline (process_matched_active_finding) is closed already, the
+        # same as one that was mitigated before the run, even when it is not mitigated (risk
+        # accepted, false positive, out of scope): it is not loaded either.
+        closed_inline = set(getattr(self, "actively_closed_matches", None) or [])
         findings: list[Finding] = []
-        for chunk in batched(finding_ids, _CLOSE_OLD_FINDINGS_STATUS_FIELDS_CHUNK, strict=False):
+        candidates = [finding_id for finding_id in finding_ids if finding_id not in closed_inline]
+        for chunk in batched(candidates, _CLOSE_OLD_FINDINGS_STATUS_FIELDS_CHUNK, strict=False):
             # jira_issue and the group's are read for every finding to decide the JIRA push
             for finding in (
                 Finding.objects.filter(id__in=chunk)

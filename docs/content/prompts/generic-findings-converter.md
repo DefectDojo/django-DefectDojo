@@ -28,8 +28,12 @@ The output format. Follow it exactly:
     file_path, line (integer), component_name, component_version,
     fix_available (bool), fix_version, unique_id_from_tool, vuln_id_from_tool,
     endpoints (list of URL strings), tags (list), static_finding (bool),
-    dynamic_finding (bool), active (bool), verified (bool)
+    dynamic_finding (bool), active (bool), verified (bool),
+    cloud_resource (object: "resource_id" required, plus optional "provider",
+    "account_id", "region", "service", "resource_type", "resource_name", "labels")
   The false-positive flag is "false_p", not "false_positive".
+- For a cloud posture tool, put the resource's ARN, Azure resource ID or GCP full
+  resource name in cloud_resource.resource_id, one finding per resource.
 - Booleans must be JSON true/false, not strings.
 - If the tool gives each issue a stable ID, put it in "unique_id_from_tool".
   This is the most important field: DefectDojo uses it to recognize the same

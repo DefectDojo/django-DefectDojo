@@ -551,4 +551,14 @@ class System_Settings(models.Model):
             errors["retroactive_false_positive_history"] = _(
                 "Settings cannot be saved: Retroactive false positive history can not be set without False positive history.",
             )
+        # The Jira web hook refuses every request while it checks a secret and none is set, so it needs one then.
+        if (
+            values.get("enable_jira") is True
+            and values.get("enable_jira_web_hook") is True
+            and values.get("disable_jira_webhook_secret") is False
+            and not (values.get("jira_webhook_secret") or "").strip()
+        ):
+            errors["jira_webhook_secret"] = _(
+                "Settings cannot be saved: A Jira web hook secret is required while Jira and its web hook are enabled, unless the secret check is disabled.",
+            )
         return errors

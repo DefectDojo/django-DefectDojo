@@ -61,7 +61,7 @@ from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -154,7 +154,7 @@ class TagListSerializerField(serializers.ListField):
             if not data.strip():
                 return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -478,14 +478,16 @@ class CommonImportScanSerializer(serializers.Serializer):
         "If omitted, falls back to the user's profile setting (deduplication_execution_mode).",
     )
     environment = serializers.CharField(required=False)
+    # allow_blank: on reimport an explicitly sent empty value clears the test's field, while
+    # a field left out keeps it (update_test_meta).
     build_id = serializers.CharField(
-        required=False, help_text=_("ID of the build that was scanned."),
+        required=False, allow_blank=True, help_text=_("ID of the build that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     branch_tag = serializers.CharField(
-        required=False, help_text=_("Branch or Tag that was scanned."),
+        required=False, allow_blank=True, help_text=_("Branch or Tag that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     commit_hash = serializers.CharField(
-        required=False, help_text=_("Commit that was scanned."),
+        required=False, allow_blank=True, help_text=_("Commit that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     service = serializers.CharField(
         required=False,
@@ -816,7 +818,8 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     )
     version = serializers.CharField(
         required=False,
-        help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."),
+        allow_blank=True,
+        help_text=_("Version that will be set on existing Test object. Leave it out to keep the existing value; send it empty to clear it."),
     )
     tags = TagListSerializerField(
         required=False,
