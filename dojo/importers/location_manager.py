@@ -14,7 +14,7 @@ from dojo.importers.base_location_manager import BaseLocationManager
 from dojo.location.models import AbstractLocation, Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.tags import inheritance as tag_inheritance
-from dojo.tools.locations import LocationData
+from dojo.tools.locations import REPORTED_HOST_KEY, LocationAssociationData, LocationData
 from dojo.url.models import URL
 
 if TYPE_CHECKING:
@@ -200,6 +200,8 @@ class LocationManager(BaseLocationManager):
 
         # Lists for bulk creation
         all_finding_refs = []
+        # Existing finding refs whose reported host this report changes, by id (the last report of a ref wins)
+        refs_to_refresh: dict[int, LocationFindingReference] = {}
         all_product_refs = []
         # List of all location IDs, for querying existing refs
         all_location_ids = [loc.location_id for loc in saved]
@@ -211,12 +213,16 @@ class LocationManager(BaseLocationManager):
             # Strictly speaking this returns more rows than we need (it's the cross of the location/finding lists rather
             # than scoped per-finding), but more straightforward than constructing a per-finding lookup. We won't create
             # any unwanted associations below anyway.
-            existing_finding_ref_keys: set[tuple[int, int, int]] = set(
-                LocationFindingReference.objects.filter(
+            # The refs already in the database, with their id and relationship data so a reimport can refresh the
+            # reported host on them (see _refresh_reported_host).
+            existing_finding_refs: dict[tuple[int, int, int], tuple[int, dict]] = {
+                (finding_id, location_id, test_id): (ref_id, relationship_data)
+                for ref_id, finding_id, location_id, test_id, relationship_data in LocationFindingReference.objects.filter(
                     location_id__in=all_location_ids,
                     finding_id__in=all_finding_ids,
-                ).values_list("finding_id", "location_id", "test_id"),
-            )
+                ).values_list("id", "finding_id", "location_id", "test_id", "relationship_data")
+            }
+            existing_finding_ref_keys: set[tuple[int, int, int]] = set(existing_finding_refs)
 
             for finding, cleaned_locations in self._locations_by_finding:
                 test_id = self.attribution_test_id(finding)
@@ -226,15 +232,24 @@ class LocationManager(BaseLocationManager):
                 for location in cleaned_locations:
                     saved_loc = saved_by_key[type(location), location.identity_hash]
                     finding_ref_key = (finding.id, saved_loc.location_id, test_id)
-                    if finding_ref_key not in existing_finding_ref_keys:
-                        assoc = saved_loc.get_association_data()
+                    # The saved location is shared by every finding that reports it, so its association data is one
+                    # finding's copy for all of them. This finding's own cleaned instance carries the data its report
+                    # gave; use that, and the shared copy only when this instance has none, without the reported
+                    # host, which belongs to the finding that reported it.
+                    if hasattr(location, "_association_data"):
+                        assoc = location.get_association_data()
+                    else:
+                        assoc = self._without_reported_host(saved_loc.get_association_data())
+                    if finding_ref_key in existing_finding_refs:
+                        self._refresh_reported_host(existing_finding_refs, finding_ref_key, assoc, refs_to_refresh)
+                    elif finding_ref_key not in existing_finding_ref_keys:
                         all_finding_refs.append(LocationFindingReference(
                             location_id=saved_loc.location_id,
                             finding=finding,
                             test_id=test_id,
                             status=status,
                             relationship=assoc.relationship_type,
-                            relationship_data=assoc.relationship_data,
+                            relationship_data=dict(assoc.relationship_data),
                         ))
                         existing_finding_ref_keys.add(finding_ref_key)
         all_finding_refs = self._drop_finding_refs_for_missing_findings(all_finding_refs)
@@ -256,7 +271,8 @@ class LocationManager(BaseLocationManager):
         )
         for location in saved:
             if location.location_id not in existing_product_refs:
-                assoc = location.get_association_data()
+                # The reported host is one finding's; a product reference does not carry it.
+                assoc = self._without_reported_host(location.get_association_data())
                 status = (
                     ProductLocationStatus.Mitigated
                     if location.location_id in new_ref_statuses and location.location_id not in newly_active
@@ -285,6 +301,10 @@ class LocationManager(BaseLocationManager):
             LocationProductReference.objects.bulk_create(
                 all_product_refs, batch_size=1000, ignore_conflicts=True,
             )
+        if refs_to_refresh:
+            LocationFindingReference.objects.bulk_update(
+                list(refs_to_refresh.values()), ["relationship_data"], batch_size=1000,
+            )
         if product_refs_to_reactivate:
             LocationProductReference.objects.filter(
                 location_id__in=product_refs_to_reactivate,
@@ -307,6 +327,39 @@ class LocationManager(BaseLocationManager):
 
         # Clear accumulators
         self._clear_location_accumulators()
+
+    @staticmethod
+    def _without_reported_host(assoc: LocationAssociationData) -> LocationAssociationData:
+        """``assoc`` without the reported host: per-finding data, never shared through a location or onto a product."""
+        if REPORTED_HOST_KEY not in assoc.relationship_data:
+            return assoc
+        data = {key: value for key, value in assoc.relationship_data.items() if key != REPORTED_HOST_KEY}
+        return LocationAssociationData(relationship_type=assoc.relationship_type, relationship_data=data)
+
+    @staticmethod
+    def _refresh_reported_host(
+        existing_finding_refs: dict[tuple[int, int, int], tuple[int, dict]],
+        finding_ref_key: tuple[int, int, int],
+        assoc: LocationAssociationData,
+        refs_to_refresh: dict[int, LocationFindingReference],
+    ) -> None:
+        """
+        Queue an existing finding ref for a new reported host when this report names a different one.
+
+        Only the reported_host key changes: it is merged into the ref's relationship data, so every other key (written
+        by other code) survives. A report that names no reported host leaves the ref as it is. ``existing_finding_refs``
+        is updated with the merged data so a later report of the same ref in this batch compares against it.
+        """
+        reported_host = assoc.relationship_data.get(REPORTED_HOST_KEY)
+        if not reported_host:
+            return
+        ref_id, relationship_data = existing_finding_refs[finding_ref_key]
+        current = relationship_data if isinstance(relationship_data, dict) else {}
+        if current.get(REPORTED_HOST_KEY) == reported_host:
+            return
+        merged = {**current, REPORTED_HOST_KEY: reported_host}
+        existing_finding_refs[finding_ref_key] = (ref_id, merged)
+        refs_to_refresh[ref_id] = LocationFindingReference(id=ref_id, relationship_data=merged)
 
     @staticmethod
     def _drop_finding_refs_for_missing_findings(
@@ -569,9 +622,15 @@ class LocationManager(BaseLocationManager):
                 abstract_locations.append(location)
             elif isinstance(location, LocationData) and (loc_cls := supported_types.get(location.type)):
                 try:
-                    abstract_locations.append(loc_cls.from_location_data(location))
+                    abstract_location = loc_cls.from_location_data(location)
                 except (ValidationError, ValueError):
                     logger.debug("Skipping invalid location data: %s", location)
+                    continue
+                # The parser's per-finding reference data rides the instance; persist reads it through
+                # get_association_data() for this finding's reference.
+                if location.association:
+                    abstract_location._association_data = location.association
+                abstract_locations.append(abstract_location)
             else:
                 logger.debug(f"Could not create AbstractLocation from type: {type(location)}")
 
