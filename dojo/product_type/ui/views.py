@@ -24,6 +24,7 @@ from dojo.labels import get_labels
 from dojo.models import Dojo_User, Endpoint, Finding, Product, Product_Type
 from dojo.product.queries import get_authorized_products
 from dojo.product.ui.filters import ProductFilter, ProductFilterWithoutObjectLookups
+from dojo.product.ui.views import annotate_product_findings_count
 from dojo.product_type.queries import (
     get_authorized_product_types,
 )
@@ -114,6 +115,7 @@ def view_product_type(request, ptid):
     pt = get_object_or_404(Product_Type, pk=ptid)
     authorized_users = pt.authorized_users.order_by("first_name", "last_name", "username")
     products = get_authorized_products("view").filter(prod_type=pt)
+    products = annotate_product_findings_count(products)
     filter_string_matching = get_system_setting("filter_string_matching", False)
     filter_class = ProductFilterWithoutObjectLookups if filter_string_matching else ProductFilter
     prod_filter = filter_class(request.GET, queryset=products, user=request.user)
