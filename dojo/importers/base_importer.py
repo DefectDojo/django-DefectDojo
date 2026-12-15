@@ -299,12 +299,19 @@ class BaseImporter(ImporterOptions):
             if result is None or not hasattr(result, "get"):
                 continue
             try:
-                result.get(timeout=timeout, propagate=False)
+                value = result.get(timeout=timeout, propagate=False)
             except Exception as e:
                 logger.warning(
                     "async_wait: error/timeout after %.2fs waiting for post-processing task: %s",
                     time.monotonic() - start, e,
                 )
+                success = False
+                continue
+            # propagate=False returns a failed task's exception instead of raising it. Reading
+            # that return value, rather than asking the result for its state again, costs no
+            # second result-backend query.
+            if isinstance(value, BaseException):
+                logger.warning("async_wait: a post-processing task failed: %s", value)
                 success = False
         elapsed = time.monotonic() - start
         logger.debug("async_wait: waited %.2fs for %d post-processing task(s) (success=%s)", elapsed, len(results), success)
@@ -545,15 +552,13 @@ class BaseImporter(ImporterOptions):
         Update the test with some values stored in the kwargs dict. The common
         fields used today are `version`, `branch_tag`, `build_id`, and `commit_hash`
         """
-        # Add the extra fields to the test if they are specified here
-        if not self.version.isspace():
-            self.test.version = self.version
-        if not self.branch_tag.isspace():
-            self.test.branch_tag = self.branch_tag
-        if not self.build_id.isspace():
-            self.test.build_id = self.build_id
-        if not self.commit_hash.isspace():
-            self.test.commit_hash = self.commit_hash
+        # A field the caller left out (None) keeps the test's stored value, and so does a
+        # whitespace-only one. An explicitly sent empty string clears it.
+        for field_name in ("version", "branch_tag", "build_id", "commit_hash"):
+            value = getattr(self, field_name)
+            if value is None or (value and value.isspace()):
+                continue
+            setattr(self.test, field_name, value)
 
     def update_timestamps(self):
         """
@@ -775,10 +780,11 @@ class BaseImporter(ImporterOptions):
         test_import = Test_Import.objects.create(
             test=self.test,
             import_settings=import_settings,
-            version=self.version,
-            branch_tag=self.branch_tag,
-            build_id=self.build_id,
-            commit_hash=self.commit_hash,
+            # An omitted field (None) is stored as "", as before
+            version=self.version or "",
+            branch_tag=self.branch_tag or "",
+            build_id=self.build_id or "",
+            commit_hash=self.commit_hash or "",
             type=self.import_type,
         )
 

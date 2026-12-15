@@ -29,7 +29,11 @@ from imagekit.processors import ResizeToFill
 
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
-from dojo.authorization.authorization import user_has_global_permission_or_403, user_has_permission_or_403
+from dojo.authorization.authorization import (
+    user_has_global_permission_or_403,
+    user_has_permission,
+    user_has_permission_or_403,
+)
 from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.deduplication import (
     _fetch_fp_candidates_for_batch,
@@ -1586,7 +1590,10 @@ def request_finding_review(request, fid):
             new_note.save()
             finding.notes.add(new_note)
             finding.active = True
-            finding.verified = False
+            # Clearing verified is an edit of the finding: a user who may only view it still
+            # requests the review, but leaves verified as it was.
+            if user_has_permission(request.user, finding, "edit"):
+                finding.verified = False
             finding.is_mitigated = False
             finding.under_review = True
             finding.review_requested_by = user
@@ -3613,7 +3620,10 @@ def calculate_possible_related_actions_for_similar_finding(
         blocked.add("set_finding_as_original")
     # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone),
     # and one in another product.
-    if root_separated or root.duplicate or root_in_other_product:
+    # It refuses an open row under a mitigated root too, as that would hide a finding that is still open. The row's
+    # own duplicates, which the route also checks, never get the mark: a row with duplicates offers no linking action.
+    if (root_separated or root.duplicate or root_in_other_product
+            or manual_duplicate_hides_open_finding(similar_finding, finding)):
         blocked.add("mark_finding_duplicate")
     if len(blocked) == 2 and not similar_finding.duplicate_finding:
         # Without a duplicate_finding the row can only offer those two actions, so skip the per-row checks.
@@ -3696,7 +3706,17 @@ def calculate_possible_related_actions_for_similar_finding(
             },
         ))
 
-    if "set_finding_as_original" not in blocked and any(action["action"] == "set_finding_as_original" for action in actions):
+    offers_set_as_original = any(action["action"] == "set_finding_as_original" for action in actions)
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
+        # The route refuses it when the page finding or its old root, both of which move under the row, is open and
+        # the row's cluster root is mitigated.
+        old_root = finding.duplicate_finding if finding.duplicate else None
+        if any(
+            moved is not None and moved != similar_finding and manual_duplicate_hides_open_finding(moved, similar_finding)
+            for moved in (finding, old_root)
+        ):
+            blocked.add("set_finding_as_original")
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
         crossing = set_as_original_crossing(finding, similar_finding)
         if crossing is not None:
             blocked.add("set_finding_as_original")

@@ -74,6 +74,11 @@ msgid "All list items must be of string type."
 msgstr "リストのすべての項目は文字列型である必要があります。"
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "各タグは{max_length}文字以内にしてください。"
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr "リストのすべての項目は 'request' と 'response' のキーを持つdict型である必要があります"
 

@@ -7,6 +7,12 @@ class SystemSettingsSerializer(serializers.ModelSerializer):
     class Meta:
         model = System_Settings
         fields = "__all__"
+        # Credentials: accepted on write, never returned.
+        extra_kwargs = {
+            "slack_token": {"write_only": True},
+            "jira_webhook_secret": {"write_only": True},
+            "msteams_url": {"write_only": True},
+        }
 
     def validate(self, attrs):
         attrs = super().validate(attrs)
@@ -21,6 +27,10 @@ class SystemSettingsSerializer(serializers.ModelSerializer):
                 "enable_deduplication",
                 "false_positive_history",
                 "retroactive_false_positive_history",
+                "enable_jira",
+                "enable_jira_web_hook",
+                "disable_jira_webhook_secret",
+                "jira_webhook_secret",
             )
         }
         errors = System_Settings.cross_field_errors(values)

@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "Semua item daftar harus bertipe string."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Pastikan setiap tag tidak lebih dari {max_length} karakter."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Semua item daftar harus bertipe dict dengan kunci 'request' dan 'response'"

@@ -37,11 +37,9 @@ While the integration is disabled, the ⚙️ **Configuration \> JIRA** entry is
 ​
 2. Check **Enable JIRA integration**.
 ​
-3. A **Jira webhook secret** is required as soon as the integration is enabled.  Click the 🔄 icon next to the field to generate one.  If you submit the form without a secret, the form is rejected with *"This field is required when enable Jira Integration is True"*:
+3. A **Jira webhook secret** is required while **Enable Jira Web Hook** is also checked and **Disable Jira Web Hook Secret** is not.  Click the 🔄 icon next to the field to generate one.  If you save that combination without a secret, the settings are not saved and the page warns *"A Jira web hook secret is required while Jira and its web hook are enabled, unless the secret check is disabled."*  The API refuses the same combination.
 
-![image](images/jira-webhook-secret-required-os.png)
-
-The secret is part of the webhook URL that Jira posts to (`https://<YOUR DOJO DOMAIN>/jira/webhook/<SECRET>`), so treat the generated value as a credential.  You only need to hand it to Jira if you set up bidirectional sync in [Step 4](#step-4-configure-bidirectional-sync-jira-webhook); generating it now simply satisfies the form.
+The secret is part of the webhook URL that Jira posts to (`https://<YOUR DOJO DOMAIN>/jira/webhook/<SECRET>`), so treat it as a credential: the System Settings API accepts it on write but never returns it.  You only need it if you set up bidirectional sync in [Step 4](#step-4-configure-bidirectional-sync-jira-webhook).
 
 4. Click **Submit**.  ⚙️ **Configuration \> JIRA** now appears in the sidebar:
 
