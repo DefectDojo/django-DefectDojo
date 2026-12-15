@@ -1,0 +1,26 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "vulnerabilities": [
+    {
+      "id": "CVE-2025-11187",
+      "ratings": [
+        {
+          "method": "OWASP",
+          "severity": "critical",
+          "score": 47.25,
+          "vector": "SL:9/M:1/O:9/S:9/ED:9/EE:9/A:9/ID:8/LC:6/LI:3/LAV:7/LAC:7/FD:7/RD:5/NC:5/PV:7"
+        }
+      ],
+      "affects": [
+        {
+          "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#pkg:deb/debian/libssl3t64@3.5.4-1~deb13u1?arch=amd64&distro=debian-13.3"
+        },
+        {
+          "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#pkg:deb/debian/openssl@3.5.4-1~deb13u1?arch=amd64&distro=debian-13.3"
+        }
+      ]
+    }
+  ]
+}

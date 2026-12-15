@@ -536,3 +536,24 @@ class TestCyclonedxParser(DojoTestCase):
             # The score will be evaluated when the finding save method is ran
             # self.assertEqual(10.0, finding.cvssv3_score)
             self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", finding.cvssv3)
+
+    def test_cyclonedx_vex_bom_link_purl(self):
+        """A VEX kept apart from its SBOM points at components through BOM-links whose bom-ref is a purl"""
+        with (get_unit_tests_scans_path("cyclonedx") / "vex_bom_link_purl.json").open(encoding="utf-8") as file:
+            parser = CycloneDXParser()
+            findings = parser.get_findings(file, Test())
+            for finding in findings:
+                self.assertIn(finding.severity, Finding.SEVERITIES)
+                finding.clean()
+            self.assertEqual(2, len(findings))
+            with self.subTest(i=0):
+                finding = findings[0]
+                self.assertEqual("libssl3t64:3.5.4-1~deb13u1 | CVE-2025-11187", finding.title)
+                self.assertEqual("libssl3t64", finding.component_name)
+                self.assertEqual("3.5.4-1~deb13u1", finding.component_version)
+                self.assertEqual("Critical", finding.severity)
+            with self.subTest(i=1):
+                finding = findings[1]
+                self.assertEqual("openssl:3.5.4-1~deb13u1 | CVE-2025-11187", finding.title)
+                self.assertEqual("openssl", finding.component_name)
+                self.assertEqual("3.5.4-1~deb13u1", finding.component_version)

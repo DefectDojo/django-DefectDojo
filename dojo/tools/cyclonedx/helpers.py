@@ -1,6 +1,8 @@
 import logging
+from urllib.parse import unquote
 
 from cvss import CVSS3
+from packageurl import PackageURL
 
 LOGGER = logging.getLogger(__name__)
 
@@ -21,6 +23,9 @@ class Cyclonedxhelper:
 
     def _get_component(self, components, reference):
         if reference not in components:
+            purl = self._purl_from_reference(reference)
+            if purl:
+                return (purl.name, purl.version)
             LOGGER.warning("reference:%s not found in the BOM", reference)
             return (None, None)
         if "version" not in components[reference]:
@@ -29,6 +34,21 @@ class Cyclonedxhelper:
             components[reference]["name"],
             components[reference]["version"],
         )
+
+    @staticmethod
+    def _purl_from_reference(reference):
+        # A VEX kept apart from its SBOM points at components through BOM-links
+        # (urn:cdx:<serial>/<version>#<bom-ref>). Scanners such as Trivy use the
+        # purl as bom-ref, so the component name and version are in the ref.
+        bom_ref = reference
+        if reference.startswith("urn:cdx:") and "#" in reference:
+            bom_ref = unquote(reference.split("#", 1)[1])
+        if not bom_ref.startswith("pkg:"):
+            return None
+        try:
+            return PackageURL.from_string(bom_ref)
+        except ValueError:
+            return None
 
     def _collect_hashes(self, raw_hashes):
         """Convert CycloneDX hash list to dict mapping algorithm to lists of hash values."""
