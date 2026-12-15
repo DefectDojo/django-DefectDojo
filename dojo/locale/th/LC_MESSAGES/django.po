@@ -9855,3 +9855,8 @@ msgstr "มีรายการที่ใช้ชื่อนี้อยู
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "แผนภูมิแท่งนี้แสดงจำนวนข้อบกพร่องที่จัดหมวดหมู่ตามความรุนแรงสำหรับแต่ละรายการในการจัดอันดับ แกน x แสดงรายการต่างๆ และแกน y แสดงจำนวนข้อบกพร่องสำหรับแต่ละความรุนแรง ตารางต่อไปนี้แสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "ผลการตรวจพบ %(root)s เป็นรายการซ้ำอยู่แล้ว จึงไม่สามารถทำเครื่องหมายผลการตรวจพบนี้เป็นรายการซ้ำของมันได้ ให้ยกเลิกการเลือก ซ้ำ ในหน้าแก้ไขของผลการตรวจพบ %(root)s ก่อน"

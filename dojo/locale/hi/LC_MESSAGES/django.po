@@ -9972,3 +9972,8 @@ msgstr "इस नाम की एक प्रविष्टि पहले 
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "यह बार चार्ट रैंकिंग की प्रत्येक प्रविष्टि के लिए गंभीरता के अनुसार वर्गीकृत बगों की संख्या को दर्शाता है। x-अक्ष प्रविष्टियों को सूचीबद्ध करता है, और y-अक्ष प्रत्येक गंभीरता के लिए बगों की गणना को दर्शाता है। निम्नलिखित तालिका उसी डेटा को पाठ रूप में दर्शाती है।"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "फ़ाइंडिंग %(root)s स्वयं एक डुप्लिकेट है, इसलिए इस फ़ाइंडिंग को उसके डुप्लिकेट के रूप में चिह्नित नहीं किया जा सकता। पहले फ़ाइंडिंग %(root)s के संपादन पृष्ठ पर डुप्लिकेट को अनचेक करें।"

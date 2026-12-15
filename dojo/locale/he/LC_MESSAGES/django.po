@@ -9705,3 +9705,8 @@ msgstr "כבר קיימת רשומה בשם זה."
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "תרשים עמודות זה מייצג את מספר הבאגים מסווגים לפי חומרה עבור כל פריט בדירוג. ציר ה-x מפרט את הפריטים, וציר ה-y מייצג את ספירת הבאגים לכל חומרה. הטבלה הבאה מייצגת את אותם נתונים בפורמט טקסט."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא ניתן לסמן ממצא זה ככפילות שלו. בטלו תחילה את הסימון של כפילות בדף העריכה של הממצא %(root)s."

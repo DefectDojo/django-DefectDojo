@@ -9964,3 +9964,8 @@ msgstr "Đã tồn tại một mục có tên này."
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "Biểu đồ cột này thể hiện số lượng lỗi được phân loại theo mức độ nghiêm trọng cho từng mục trong bảng xếp hạng. Trục x liệt kê các mục, và trục y thể hiện số lượng lỗi cho mỗi mức độ nghiêm trọng. Bảng sau đây thể hiện cùng dữ liệu đó ở định dạng văn bản."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "Phát hiện %(root)s bản thân đã là bản trùng lặp, vì vậy không thể đánh dấu phát hiện này là bản trùng lặp của nó. Trước tiên hãy bỏ chọn Trùng lặp trên trang chỉnh sửa của phát hiện %(root)s."

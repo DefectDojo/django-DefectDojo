@@ -9900,3 +9900,8 @@ msgstr "اس نام کا اندراج پہلے سے موجود ہے۔"
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "یہ بار چارٹ درجہ بندی کے ہر اندراج کے لیے شدت کے لحاظ سے زمرہ بند بگز کی تعداد کی نمائندگی کرتا ہے۔ x-axis اندراجات کی فہرست دکھاتا ہے، اور y-axis ہر شدت کے لیے بگز کی تعداد کی نمائندگی کرتا ہے۔ درج ذیل جدول وہی ڈیٹا متن کی شکل میں پیش کرتا ہے۔"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "فائنڈنگ %(root)s خود ایک نقل ہے، اس لیے اس فائنڈنگ کو اس کی نقل کے طور پر نشان زد نہیں کیا جا سکتا۔ پہلے فائنڈنگ %(root)s کے ترمیمی صفحے پر نقل کا نشان ہٹائیں۔"

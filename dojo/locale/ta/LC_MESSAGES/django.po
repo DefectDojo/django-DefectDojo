@@ -10099,3 +10099,8 @@ msgstr "இந்தப் பெயரில் ஒரு பதிவு ஏ�
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "இந்த பட்டை விளக்கப்படம் தரவரிசையில் உள்ள ஒவ்வொரு உள்ளீட்டிற்கும் தீவிரத்தின் அடிப்படையில் வகைப்படுத்தப்பட்ட பிழைகளின் எண்ணிக்கையைக் குறிக்கிறது. x-அச்சு உள்ளீடுகளைப் பட்டியலிடுகிறது, மேலும் y-அச்சு ஒவ்வொரு தீவிரத்திற்கும் பிழைகளின் எண்ணிக்கையைக் குறிக்கிறது. பின்வரும் அட்டவணை அதே தரவை உரை வடிவத்தில் குறிக்கிறது."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "கண்டுபிடிப்பு %(root)s தானே ஒரு நகல், எனவே இந்தக் கண்டுபிடிப்பை அதன் நகலாகக் குறிக்க முடியாது. முதலில் கண்டுபிடிப்பு %(root)s இன் திருத்தப் பக்கத்தில் நகல் தேர்வை நீக்கவும்."
