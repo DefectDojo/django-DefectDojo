@@ -69,6 +69,10 @@ TLS13_RECOMMENDED_CIPHERS = [
 BSI_LINK = "https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-2.pdf?__blob=publicationFile&v=10"
 REFERENCES = "TLS recommendations of German BSI: " + BSI_LINK
 
+# sslyze marks a scan command as ERROR with a null result when it fails for a single server,
+# and as NOT_SCHEDULED when it was not requested. Both must be skipped, not parsed.
+SKIPPED_STATUSES = ("NOT_SCHEDULED", "ERROR")
+
 
 class SSLyzeJSONParser:
     def get_findings(self, json_output, test):
@@ -99,6 +103,9 @@ class SSLyzeJSONParser:
 
         for node in tree["server_scan_results"]:
             location = get_location(node)
+            if "scan_commands_results" not in node and node.get("scan_result") is None:
+                # A server that could not be reached at all has a null scan_result.
+                continue
             if "scan_commands_results" in node:
                 scr_node = node["scan_commands_results"]
                 item = get_heartbleed(scr_node, test, location)
@@ -247,7 +254,7 @@ class SSLyzeJSONParser:
 def get_heartbleed(node, test, location):
     if "heartbleed" in node and node["heartbleed"] is not None:
         heartbleed = node["heartbleed"]
-        if heartbleed.get("status") == "NOT_SCHEDULED":
+        if heartbleed.get("status") in SKIPPED_STATUSES:
             return None
         vulnerable = False
         if "is_vulnerable_to_heartbleed" in heartbleed:
@@ -287,7 +294,7 @@ def get_ccs(node, test, location):
     if "openssl_ccs_injection" in node:
         ccs_injection = node["openssl_ccs_injection"]
         vulnerable = False
-        if ccs_injection.get("status") == "NOT_SCHEDULED":
+        if ccs_injection.get("status") in SKIPPED_STATUSES:
             return None
         if "is_vulnerable_to_ccs_injection" in ccs_injection:
             vulnerable = ccs_injection["is_vulnerable_to_ccs_injection"]
@@ -328,7 +335,7 @@ def get_ccs(node, test, location):
 def get_renegotiation(node, test, location):
     if "session_renegotiation" in node:
         renegotiation = node["session_renegotiation"]
-        if renegotiation.get("status") == "NOT_SCHEDULED":
+        if renegotiation.get("status") in SKIPPED_STATUSES:
             return None
         if (
             "accepts_client_renegotiation" in renegotiation
@@ -393,7 +400,7 @@ def get_renegotiation(node, test, location):
 def get_weak_protocol(cipher, text, node, test, location):
     if cipher in node:
         weak_node = node[cipher]
-        if weak_node.get("status") == "NOT_SCHEDULED":
+        if weak_node.get("status") in SKIPPED_STATUSES:
             return None
         if (
             "accepted_cipher_suites" in weak_node
@@ -426,7 +433,7 @@ def get_weak_protocol(cipher, text, node, test, location):
 def get_strong_protocol(cipher, text, suites, node, test, location):
     if cipher in node:
         strong_node = node[cipher]
-        if strong_node.get("status") == "NOT_SCHEDULED":
+        if strong_node.get("status") in SKIPPED_STATUSES:
             return None
 
         if (
@@ -485,7 +492,7 @@ def get_strong_protocol(cipher, text, suites, node, test, location):
 def get_certificate_information(node, test, location):
     if "certificate_info" in node:
         ci_node = node["certificate_info"]
-        if ci_node.get("status") == "NOT_SCHEDULED":
+        if ci_node.get("status") in SKIPPED_STATUSES:
             return None
         if "certificate_deployments" in ci_node:
             for cd_node in ci_node["certificate_deployments"]:
