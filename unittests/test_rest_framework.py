@@ -52,7 +52,6 @@ from dojo.api_v2.views import (
     SonarqubeIssueViewSet,
 )
 from dojo.asset.api.views import (
-    AssetAPIScanConfigurationViewSet,
     AssetViewSet,
 )
 from dojo.authorization.roles_permissions import Permissions, permission_to_action
@@ -90,16 +89,12 @@ from dojo.models import (
     Notification_Webhooks,
     Notifications,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
     User,
     UserContactInfo,
 )
@@ -107,13 +102,10 @@ from dojo.notifications.api.views import NotificationsViewSet, NotificationWebho
 from dojo.organization.api.views import (
     OrganizationViewSet,
 )
-from dojo.product.api.views import ProductAPIScanConfigurationViewSet, ProductViewSet
+from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
-from dojo.tool_config.api.views import ToolConfigurationsViewSet
-from dojo.tool_product.api.views import ToolProductSettingsViewSet
-from dojo.tool_type.api.views import ToolTypesViewSet
 from dojo.url.api.views import URLViewSet
 from dojo.url.models import URL
 from dojo.user.api.views import UserContactInfoViewSet, UsersViewSet
@@ -1961,6 +1953,25 @@ class FindingRequestResponseTest(DojoAPITestCase):
         self.assertEqual(200, response.status_code, response.content[:1000])
         self.assertEqual(BurpRawRequestResponse.objects.count(), length + 1)
 
+    # Regression: an empty req_resp string answered a 500
+    def test_request_response_post_empty_string_matches_empty_list(self):
+        url = "/api/v2/findings/7/request_response/"
+        empty_list = self.client.post(url, dumps({"req_resp": []}), content_type="application/json")
+        empty_string = self.client.post(url, dumps({"req_resp": ""}), content_type="application/json")
+        self.assertLess(empty_string.status_code, 500, empty_string.content[:1000])
+        self.assertEqual(empty_list.status_code, empty_string.status_code, empty_string.content[:1000])
+
+    # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
+    def test_request_response_post_deeply_nested_string_is_invalid_json(self):
+        length = BurpRawRequestResponse.objects.count()
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                payload = {"req_resp": "[" * depth + "]" * depth}
+                response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["req_resp"]))
+                self.assertEqual(BurpRawRequestResponse.objects.count(), length)
+
     def test_request_response_get(self):
         response = self.client.get("/api/v2/findings/7/request_response/", format="json")
         # print('response.data:')
@@ -2760,6 +2771,30 @@ class JiraProjectTest(BaseClass.BaseClassTest):
         self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
+    # Regression: a deeply nested JSON string in a JSON field answered a 500 instead of a 400
+    def test_json_field_deeply_nested_string_is_invalid_json(self):
+        count = JIRA_Project.objects.count()
+        for field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
+            for depth in (10001, 100000):
+                with self.subTest(field=field, depth=depth):
+                    response = self.client.post(self.url, {**self.payload, field: "[" * depth + "]" * depth}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("Invalid JSON", str(response.data[field]))
+        self.assertEqual(count, JIRA_Project.objects.count())
+
+    # The accepted limit survives a real write: a JSON string nested exactly 10000 levels deep is
+    # stored in the jsonb column and reads back at the same depth.
+    def test_json_field_nested_at_limit_is_stored(self):
+        depth = 10000
+        response = self.client.post(self.url, {**self.payload, "custom_fields": "[" * depth + "]" * depth}, format="json")
+        self.assertEqual(201, response.status_code, response.content[:1000])
+        value = JIRA_Project.objects.get(id=response.data["id"]).custom_fields
+        levels = 0
+        while isinstance(value, list):
+            levels += 1
+            value = value[0] if value else None
+        self.assertEqual(depth, levels)
+
     # A payload written before suppress_sla_notification_comments existed keeps working, and both SLA
     # comment fields stay plain booleans in every response.
     def test_sla_comment_fields_are_booleans_and_old_payloads_still_work(self):
@@ -2841,70 +2876,6 @@ class SonarqubeIssuesTransitionTest(BaseClass.BaseClassTest):
         self.update_fields = {"sonarqube_status": "CLOSED"}
         self.test_type = TestType.STANDARD
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class Product_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "product_api_scan_configurations"
-        self.viewname = "product_api_scan_configuration"
-        self.viewset = ProductAPIScanConfigurationViewSet
-        self.payload = {
-            "product": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
-
-
-@versioned_fixtures
-class Asset_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "asset_api_scan_configurations"
-        self.viewname = "asset_api_scan_configuration"
-        self.viewset = AssetAPIScanConfigurationViewSet
-        self.payload = {
-            "asset": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
 
 
 @versioned_fixtures
@@ -2995,98 +2966,6 @@ class TestsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
         self.deleted_objects = 5
         self.delete_id = 55
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class ToolConfigurationsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Configuration
-        self.viewname = "tool_configuration"
-        self.endpoint_path = "tool_configurations"
-        self.viewset = ToolConfigurationsViewSet
-        self.payload = {
-            "url": "http://www.example.com",
-            "name": "Tool Configuration",
-            "description": "",
-            "authentication_type": "API",
-            "username": "",
-            "password": "",
-            "auth_title": "",
-            "ssh": "",
-            "api_key": "test key",
-            "tool_type": 1,
-        }
-        self.update_fields = {"ssh": "test string"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 2
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        # The DeprecationNoticeMixin must run in finalize_response, which only
-        # happens if it precedes the base viewset in the MRO (see
-        # dojo/api_v2/views.py:DeprecationNoticeMixin).
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
-
-
-@versioned_fixtures
-class ToolProductSettingsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Product_Settings
-        self.endpoint_path = "tool_product_settings"
-        self.viewname = "tool_product_settings"
-        self.viewset = ToolProductSettingsViewSet
-        self.payload = {
-            "setting_url": "http://www.example.com",
-            "name": "Tool Product Setting",
-            "description": "test tool product setting",
-            "tool_project_id": "1",
-            "tool_configuration": 3,
-            "product": 2,
-        }
-        self.update_fields = {"tool_project_id": "2"}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product
-        self.permission_create = Permissions.Product_Edit
-        self.permission_update = Permissions.Product_Edit
-        self.permission_delete = Permissions.Product_Edit
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class ToolTypesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Type
-        self.endpoint_path = "tool_types"
-        self.viewname = "tool_type"
-        self.viewset = ToolTypesViewSet
-        self.payload = {
-            "name": "Tool Type",
-            "description": "test tool type",
-        }
-        self.update_fields = {"description": "changed description"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 3
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
 
 
 @versioned_fixtures

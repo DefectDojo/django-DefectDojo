@@ -45,7 +45,6 @@ from dojo.models import (
     Network_Locations,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     SLA_Configuration,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
@@ -61,9 +60,8 @@ from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
-    requires_tool_type,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -134,6 +132,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -156,7 +155,7 @@ class TagListSerializerField(serializers.ListField):
             if not data.strip():
                 return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -175,8 +174,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)
@@ -347,11 +352,8 @@ from dojo.notes.api.serializer import (  # noqa: E402, F401 -- re-export; prefet
 
 # Product serializers live in dojo/product/api/serializer.py. ProductSerializer is
 # re-exported because ReportGenerateSerializer (below) still references it;
-# ProductMetaSerializer because dojo/asset/api/serializers.py imports it;
-# ProductAPIScanConfigurationSerializer so the prefetcher can discover it via this
-# module (enables prefetching Product_API_Scan_Configuration on the /tests/ endpoint).
+# ProductMetaSerializer because dojo/asset/api/serializers.py imports it.
 from dojo.product.api.serializer import (  # noqa: E402 -- backward compat
-    ProductAPIScanConfigurationSerializer,  # noqa: F401 -- prefetcher discovery
     ProductMetaSerializer,  # noqa: F401 -- backward compat
     ProductSerializer,
 )
@@ -384,9 +386,6 @@ from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat r
     JIRAProjectSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_product.api.serializer import ToolProductSettingsSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_type.api.serializer import ToolTypeSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
 
 
 class SonarqubeIssueSerializer(serializers.ModelSerializer):
@@ -486,19 +485,16 @@ class CommonImportScanSerializer(serializers.Serializer):
         "If omitted, falls back to the user's profile setting (deduplication_execution_mode).",
     )
     environment = serializers.CharField(required=False)
+    # allow_blank: on reimport an explicitly sent empty value clears the test's field, while
+    # a field left out keeps it (update_test_meta).
     build_id = serializers.CharField(
-        required=False, help_text=_("ID of the build that was scanned."),
+        required=False, allow_blank=True, help_text=_("ID of the build that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     branch_tag = serializers.CharField(
-        required=False, help_text=_("Branch or Tag that was scanned."),
+        required=False, allow_blank=True, help_text=_("Branch or Tag that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     commit_hash = serializers.CharField(
-        required=False, help_text=_("Commit that was scanned."),
-    )
-    api_scan_configuration = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        default=None,
-        queryset=Product_API_Scan_Configuration.objects.all(),
+        required=False, allow_blank=True, help_text=_("Commit that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     service = serializers.CharField(
         required=False,
@@ -639,16 +635,6 @@ class CommonImportScanSerializer(serializers.Serializer):
         if file and is_scan_file_too_large(file):
             msg = f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
-        tool_type = requires_tool_type(scan_type)
-        if tool_type:
-            api_scan_configuration = data.get("api_scan_configuration")
-            if (
-                api_scan_configuration
-                and tool_type
-                != api_scan_configuration.tool_configuration.tool_type.name
-            ):
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise serializers.ValidationError(msg)
         return data
 
     def validate_scan_date(self, value: str) -> None:
@@ -839,7 +825,8 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     )
     version = serializers.CharField(
         required=False,
-        help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."),
+        allow_blank=True,
+        help_text=_("Version that will be set on existing Test object. Leave it out to keep the existing value; send it empty to clear it."),
     )
     tags = TagListSerializerField(
         required=False,

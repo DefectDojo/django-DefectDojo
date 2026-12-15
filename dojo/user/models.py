@@ -140,6 +140,18 @@ class UserContactInfo(models.Model):
     user_state_details = models.JSONField(default=dict, blank=True, editable=False, help_text=_("Extensible per-user UI state (dismissed banners, 'don't show again' flags, ...)."))
     language = models.CharField(max_length=12, blank=True, default="", verbose_name=_("Language"), help_text=_("Preferred language for the DefectDojo UI. Leave blank to use the instance default."))
 
+    def save(self, *args, **kwargs):
+        # slack_user_id caches the Slack lookup of slack_username (dojo.notifications.helper), so a
+        # changed address drops it and the next notification looks the new one up.
+        if self.pk is not None and self.slack_user_id:
+            stored = UserContactInfo.objects.filter(pk=self.pk).values_list("slack_username", flat=True).first()
+            if stored != self.slack_username:
+                self.slack_user_id = None
+                update_fields = kwargs.get("update_fields")
+                if update_fields is not None and "slack_username" in update_fields:
+                    kwargs["update_fields"] = {*update_fields, "slack_user_id"}
+        super().save(*args, **kwargs)
+
 
 class Contact(models.Model):
     name = models.CharField(max_length=100)

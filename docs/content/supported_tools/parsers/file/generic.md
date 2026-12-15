@@ -24,7 +24,7 @@ JSON supports far more fields than CSV (components, SAST data, tags, endpoint ob
 - Column names are case-sensitive and must match the names below exactly. `Title` works, `title` does not.
 - Values are separated by commas. Wrap a value in double quotes if it contains a comma or a line break, and write a literal double quote as two double quotes (`""`).
 - Save the file as UTF-8 without a byte order mark (BOM). Some spreadsheet tools add a BOM by default ("CSV UTF-8" in Excel). The BOM becomes part of the first column name, so DefectDojo no longer recognizes that column and the import fails.
-- Each row is one finding. Rows with the same `Severity`, `Title` and `Description` are merged into a single finding: their `Url` values are combined, their vulnerability IDs and CWEs are combined, and the finding's occurrence count goes up by one for each extra row. Use this to report one issue found at several URLs.
+- Each row is one finding. Rows with the same `Severity`, `Title` and `Description` are merged into a single finding: their `Url` values are combined, their vulnerability IDs and CWEs are combined, and the finding's occurrence count goes up by one for each extra row. Use this to report one issue found at several URLs. Rows that name different `CloudResourceId` values are never merged: the same check on two cloud resources is two findings (see [Cloud resources](#cloud-resources)).
 - Columns not listed below are ignored.
 
 ### Required columns
@@ -64,6 +64,13 @@ JSON supports far more fields than CSV (components, SAST data, tags, endpoint ob
 | `fix_available` | Boolean (see below)<br>`TRUE`, `FALSE` | A fix exists. An empty cell leaves it unset (unknown). |
 | `fix_version` | String (max 100 characters)<br>`2.4.1` | Version that contains the fix. |
 | `kev_date` | Date<br>`2024-03-29` | Date the vulnerability was added to the Known Exploited Vulnerabilities catalog. Parsed with dateutil. An empty cell leaves the field unset. |
+| `CloudResourceId` | String (max 2048 characters)<br>`arn:aws:s3:::example-bucket` | The cloud resource the finding is about: an AWS ARN, an Azure resource ID or a GCP full resource name. See [Cloud resources](#cloud-resources). An empty cell means the row names no cloud resource, and the other `Cloud` columns are ignored. |
+| `CloudProvider` | String<br>`aws`, `azure`, `gcp` | Describes the `CloudResourceId`. An empty cell is filled from the identifier when it can be. |
+| `CloudAccountId` | String<br>`123456789012` | The AWS account, Azure subscription or GCP project. An empty cell is filled from the identifier when it can be. |
+| `CloudRegion` | String<br>`us-east-1` | An empty cell is filled from the identifier when it can be. |
+| `CloudService` | String<br>`s3` | An empty cell is filled from the identifier when it can be. |
+| `CloudResourceType` | String<br>`bucket` | An empty cell is filled from the identifier when it can be. |
+| `CloudResourceName` | String<br>`example-bucket` | An empty cell is filled from the identifier when it can be. |
 
 #### Boolean values in CSV
 
@@ -183,6 +190,7 @@ Every finding must have `title`, `severity` and `description`. A finding with a 
 | `fix_version` | String (max 100 characters)<br>`"5.6.2"` | Version that contains the fix. |
 | `tags` | List of strings<br>`["security", "pci"]` | Each string becomes a tag on the finding. Must be a list; a single string is ignored. |
 | `endpoints` | List of strings or objects | See [Endpoints](#endpoints). |
+| `cloud_resource` | Object<br>`{"resource_id": "arn:aws:s3:::example-bucket"}` | The cloud resource the finding is about. See [Cloud resources](#cloud-resources). |
 | `files` | List of objects | See [Attached files](#attached-files). |
 
 #### Value rules
@@ -259,6 +267,42 @@ A package field never stops the import. A value that cannot be used is left out,
 A blank `component_name` or `component_version` counts as not set, so the `purl` fills it in. When `component_name` is set, the finding keeps it, and the `purl`'s version is only copied into an unset `component_version` when `component_name` is the same name the `purl` carries. The dependency location follows the `purl` either way.
 
 Other package details, such as hashes, license and component type, are not read from this format. To import them, use a [CycloneDX](/supported_tools/parsers/file/cyclonedx/) SBOM.
+
+#### Cloud resources
+
+A finding from a cloud security posture tool is about one cloud resource. Name it in `cloud_resource` (JSON) or in the `Cloud` columns (CSV), and in DefectDojo Pro with Locations enabled the finding gets a cloud resource location, the same kind the Cloud Posture Scan creates. The open-source edition stores no cloud resource locations: it accepts the field and imports the finding without one.
+
+`cloud_resource` is an object with these keys. Only `resource_id` is required.
+
+| Key | Type and examples | Notes |
+|---|---|---|
+| `resource_id` | String (max 2048 characters) | **Required.** The provider's identifier for the resource, and what identifies the location: an AWS ARN (`arn:aws:s3:::example-bucket`), an Azure resource ID (`/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/examplestorage`) or a GCP full resource name (`//compute.googleapis.com/projects/example-project/zones/us-central1-a/instances/example-vm`). Leading and trailing spaces are removed. |
+| `provider` | String<br>`"aws"`, `"azure"`, `"gcp"` | |
+| `account_id` | String<br>`"123456789012"` | The AWS account, Azure subscription or GCP project. |
+| `region` | String<br>`"us-east-1"` | |
+| `service` | String<br>`"s3"` | |
+| `resource_type` | String<br>`"bucket"` | |
+| `resource_name` | String<br>`"example-bucket"` | |
+| `labels` | List of strings<br>`["team:payments", "env:prod"]` | The resource's labels or tags. |
+
+```json
+{
+    "title": "S3 bucket allows public read",
+    "severity": "High",
+    "description": "The bucket policy grants s3:GetObject to every principal.",
+    "cloud_resource": {
+        "resource_id": "arn:aws:s3:::example-bucket",
+        "account_id": "123456789012",
+        "region": "us-east-1"
+    }
+}
+```
+
+- The keys other than `resource_id` describe the resource. A key you leave out, or a value too long to store, is filled from the identifier when its shape allows it (an ARN carries its service, region and account, for example).
+- A number is stored as text, so `"account_id": 123456789012` works.
+- A `cloud_resource` that is not an object, has no `resource_id` (or a blank one), carries a key not listed above, or has `labels` that is not a list of strings stops the import with an error naming the problem.
+
+The resource is the finding's identity. The same check reported on two resources gives two findings, one per resource, and a reimport matches each incoming finding to the existing finding on the same resource, so a resource that is no longer reported closes only its own finding.
 
 #### Attached files
 
@@ -379,3 +423,8 @@ By default, DefectDojo identifies duplicate Findings using these [hashcode field
 - line
 - file path
 - description
+
+## Write a converter with an AI assistant
+
+<!-- The prompt lives in content/prompts/generic-findings-converter.md. Edit it there: the Prompt Recipes page shows it too. -->
+{{< prompt "generic-findings-converter" >}}

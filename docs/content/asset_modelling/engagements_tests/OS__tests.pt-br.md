@@ -63,7 +63,6 @@ Os Testes armazenam uma variedade de metadados que ajudam a documentar diversos 
 - Data de início e término
 - O Ambiente em que o Teste foi executado (por exemplo, Desenvolvimento, Homologação, Pré-Produção, Produção, etc.)
 - Versão / Branch / ID de Build / Hash de Commit
-- Configuração de varredura de API
 - Arquivos adicionais que podem ser usados para auditorias posteriores ou reimportações
 - O Engajamento, o Ativo e a Organização pais
 - Histórico de importação e reimportação

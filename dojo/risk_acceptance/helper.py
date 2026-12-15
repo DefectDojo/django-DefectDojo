@@ -4,18 +4,19 @@ from contextlib import contextmanager
 import pghistory
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import PermissionDenied
-from django.db import transaction
+from django.db import router, transaction
 from django.db.models import Exists, OuterRef, Q, prefetch_related_objects
+from django.db.models.signals import m2m_changed, post_save, pre_save
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import ngettext
 
 from dojo.celery import app
 from dojo.jira import services as jira_services
-from dojo.models import Dojo_User, Engagement, Finding, Notes, Risk_Acceptance, System_Settings
+from dojo.models import Dojo_User, Endpoint_Status, Engagement, Finding, Notes, Risk_Acceptance, System_Settings
 from dojo.notifications import ticket_comments
 from dojo.notifications.helper import create_notification
-from dojo.utils import get_full_url, get_system_setting
+from dojo.utils import get_full_url, get_system_setting, schedule_product_grade
 
 logger = logging.getLogger(__name__)
 
@@ -441,6 +442,140 @@ def push_to_jira_after_commit(finding: Finding, action: str) -> None:
         transaction.on_commit(lambda: jira_services.push(finding))
 
 
+# Rows per statement when accept_findings_in_bulk() writes notes and finding rows.
+BULK_ACCEPT_BATCH_SIZE = 500
+
+# The Finding columns accept_findings_in_bulk() sets to the same value on every finding.
+_BULK_ACCEPT_STATUS_FIELDS = ("active", "risk_accepted", "last_status_update", "updated")
+
+
+def accept_findings_in_bulk(user: Dojo_User | None, risk_acceptance: Risk_Acceptance, finding_ids: list[int]) -> None:
+    """
+    Set-based add_findings_to_risk_acceptance() for findings already in risk_acceptance.accepted_findings.
+
+    Each finding ends up as add_findings_to_risk_acceptance() leaves it: inactive and risk accepted,
+    its endpoint statuses mitigated and risk accepted, a note naming the risk acceptance, the
+    finding's pre_save and post_save signals (the status bookkeeping such as last_status_update,
+    search indexing and any plugin's receivers), the post-save work of a save with deduplication
+    off (false positive history, product grading), the JIRA push for findings that have a JIRA
+    issue, and the JIRA comment. What changes is the cost: the writes take a fixed number of
+    statements instead of a full save() per finding, and in the usual case the findings are
+    updated with one UPDATE by primary key.
+
+    The risk acceptance should already be linked to its engagement: the note and the JIRA
+    comment link to the engagement's risk acceptance page.
+    """
+    if not finding_ids:
+        return
+    db = router.db_for_write(Finding)
+    findings = list(Finding.objects.filter(id__in=finding_ids).select_related("test__engagement").order_by("id"))
+    if not findings:
+        return
+    finding_ids = [finding.id for finding in findings]
+    now = timezone.now()
+    written = [field for field in Finding._meta.concrete_fields if not field.primary_key]
+    loaded = [
+        {field.attname: finding.__dict__[field.attname] for field in written if field.attname in finding.__dict__}
+        for finding in findings
+    ]
+    status_values = {"active": False, "risk_accepted": True, "last_status_update": now, "updated": now}
+
+    with transaction.atomic():
+        for finding in findings:
+            finding.active = False
+            finding.risk_accepted = True
+        # What save() sends: the status bookkeeping (pre_save_finding_status_change) and any
+        # other receiver of the finding's save signals.
+        for finding in findings:
+            pre_save.send(sender=Finding, instance=finding, raw=False, using=db, update_fields=None)
+        changed = set()
+        for finding, before in zip(findings, loaded, strict=True):
+            for name, value in status_values.items():
+                setattr(finding, name, value)
+            changed.update(
+                field.name for field in written
+                if field.attname in before and finding.__dict__.get(field.attname) != before[field.attname]
+            )
+        if changed <= set(_BULK_ACCEPT_STATUS_FIELDS):
+            # Every finding gets the same values: one UPDATE by primary key.
+            Finding.objects.filter(id__in=finding_ids).update(**status_values)
+        else:
+            # A pre_save receiver changed other columns, possibly per finding.
+            Finding.objects.bulk_update(
+                findings, sorted(changed | set(_BULK_ACCEPT_STATUS_FIELDS)), batch_size=BULK_ACCEPT_BATCH_SIZE,
+            )
+        for finding in findings:
+            post_save.send(sender=Finding, instance=finding, created=False, update_fields=None, raw=False, using=db)
+
+        # update_endpoint_statuses(finding, accept_risk=True) for every finding at once
+        Endpoint_Status.objects.filter(finding_id__in=finding_ids).update(
+            mitigated=True, risk_accepted=True, last_modified=now,
+        )
+
+        if user is not None:
+            _add_note_to_findings(
+                user,
+                findings,
+                (
+                    f"{Dojo_User.generate_full_name(user)} ({user.id}) added this finding to the risk acceptance: "
+                    f'"{risk_acceptance.name}" ({get_view_risk_acceptance(risk_acceptance)})'
+                ),
+                db,
+            )
+
+        # Queued for after the commit, as add_findings_to_risk_acceptance() does. Only a finding
+        # with a JIRA issue (its own or its group's) can have one to update.
+        if jira_services.is_enabled():
+            with_jira_issue = set(
+                Finding.objects.filter(id__in=finding_ids)
+                .filter(Q(jira_issue__isnull=False) | Q(finding_group__jira_issue__isnull=False))
+                .values_list("id", flat=True),
+            )
+            for finding in findings:
+                if finding.id in with_jira_issue:
+                    push_to_jira_after_commit(finding, "adding to risk acceptance")
+        transaction.on_commit(lambda: post_jira_comments(risk_acceptance, findings, accepted_message_creator))
+
+    # The post-save work of finding.save(dedupe_option=False)
+    system_settings = System_Settings.objects.get()
+    if system_settings.false_positive_history:
+        if system_settings.enable_deduplication:
+            logger.warning("skipping false positive history because deduplication is also enabled")
+        else:
+            from dojo.finding.deduplication import do_false_positive_history  # noqa: PLC0415 circular import
+
+            for finding in findings:
+                do_false_positive_history(finding)
+    if system_settings.enable_product_grade:
+        for product_id in {finding.test.engagement.product_id for finding in findings}:
+            schedule_product_grade(product_id)
+
+
+def _add_note_to_findings(user: Dojo_User, findings: list[Finding], entry: str, db: str) -> None:
+    """
+    Give each finding its own note, as finding.notes.add(Notes.objects.create(...)) does, in bulk.
+
+    The bulk inserts bypass the signals create() and add() send, so they are sent here: save
+    signals for each note and m2m_changed for each link.
+    """
+    notes = [Notes(author=user, entry=entry) for _ in findings]
+    for note in notes:
+        pre_save.send(sender=Notes, instance=note, raw=False, using=db, update_fields=None)
+    Notes.objects.bulk_create(notes, batch_size=BULK_ACCEPT_BATCH_SIZE)
+    for note in notes:
+        post_save.send(sender=Notes, instance=note, created=True, update_fields=None, raw=False, using=db)
+    through = Finding.notes.through
+    pairs = list(zip(findings, notes, strict=True))
+    for finding, note in pairs:
+        m2m_changed.send(sender=through, action="pre_add", instance=finding, reverse=False, model=Notes, pk_set={note.id}, using=db)
+    through.objects.bulk_create(
+        [through(finding_id=finding.id, notes_id=note.id) for finding, note in pairs],
+        batch_size=BULK_ACCEPT_BATCH_SIZE,
+    )
+    for finding, note in pairs:
+        m2m_changed.send(sender=through, action="post_add", instance=finding, reverse=False, model=Notes, pk_set={note.id}, using=db)
+
+
 @app.task
 def expiration_handler(*args, **kwargs):
     """
@@ -541,10 +676,15 @@ def reinstation_message_creator(risk_acceptance, heads_up_days=0):
 
 def accepted_message_creator(risk_acceptance, heads_up_days=0):
     if risk_acceptance:
-        return "Finding has been added to risk acceptance [({})|{}] with {} findings (expires on {})".format(
+        # A risk acceptance without an expiration date never expires.
+        expires = (
+            f" (expires on {timezone.localtime(risk_acceptance.expiration_date).strftime('%b %d, %Y')})"
+            if risk_acceptance.expiration_date else ""
+        )
+        return "Finding has been added to risk acceptance [({})|{}] with {} findings{}".format(
             jira_services.escape_text(risk_acceptance.name),
             get_full_url(reverse("view_risk_acceptance", args=(risk_acceptance.engagement.id, risk_acceptance.id))),
-            risk_acceptance.accepted_findings.count(), timezone.localtime(risk_acceptance.expiration_date).strftime("%b %d, %Y"))
+            risk_acceptance.accepted_findings.count(), expires)
     return "Finding has been risk accepted"
 
 

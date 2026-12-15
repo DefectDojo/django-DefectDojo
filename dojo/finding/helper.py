@@ -54,7 +54,6 @@ from dojo.models import (
 from dojo.notes.helper import delete_related_notes
 from dojo.notifications.helper import create_notification
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
-from dojo.tools import tool_issue_updater
 from dojo.url.models import URL
 from dojo.utils import (
     close_external_issue,
@@ -567,9 +566,6 @@ def post_process_finding_save_internal(finding, dedupe_option=True, rules_option
             do_false_positive_history(finding, *args, **kwargs)
 
     # STEP 2 run all non-status changing tasks as celery tasks in the background
-    if issue_updater_option:
-        tool_issue_updater.async_tool_issue_update(finding)
-
     if product_grading_option:
         if system_settings.enable_product_grade:
             schedule_product_grade(finding.test.engagement.product.id)
@@ -711,10 +707,6 @@ def _post_process_findings_batch(
             break
 
     # Non-status changing tasks
-    if issue_updater_option:
-        for finding in findings:
-            tool_issue_updater.async_tool_issue_update(finding)
-
     if product_grading_option and system_settings.enable_product_grade:
         schedule_product_grade(findings[0].test.engagement.product.id, force_sync=force_sync)
 

@@ -57,7 +57,6 @@ The settings below are kept for the instance in System Settings, in the UI or th
 | `DD_QUALYS_LEGACY_SEVERITY_PARSING` | Qualys legacy severity parsing (`qualys_legacy_severity_parsing`) |
 | `DD_QUALYS_WAS_UNIQUE_ID` | Qualys WAS unique id (`qualys_was_unique_id`) |
 | `DD_QUALYS_WAS_WEAKNESS_IS_VULN` | Qualys WAS weakness is a vulnerability (`qualys_was_weakness_is_vuln`) |
-| `DD_SONARQUBE_API_PARSER_HOTSPOTS` | SonarQube API hotspots (`sonarqube_api_parser_hotspots`) |
 | `DD_JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN` | Jira webhook reopens finding groups (`jira_webhook_allow_finding_group_reopen`) |
 | `DD_ALERT_REFRESH` | Refresh alerts (`alert_refresh`) |
 | `DD_DISABLE_ALERT_COUNTER` | Disable alert counter (`disable_alert_counter`) |
