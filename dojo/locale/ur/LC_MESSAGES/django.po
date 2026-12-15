@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "تمام فہرستی اشیاء کا سٹرنگ قسم کا ہونا ضروری ہے۔"
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "یقینی بنائیں کہ کسی بھی ٹیگ میں {max_length} سے زیادہ حروف نہ ہوں۔"
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "تمام فہرستی اشیاء کا dict قسم کا ہونا ضروری ہے جن میں 'request' اور "
