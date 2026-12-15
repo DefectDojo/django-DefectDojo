@@ -1,0 +1,64 @@
+{
+    "server_connectivity_errors": [],
+    "server_scan_results": [
+        {
+            "server_info": {
+                "server_location": {
+                    "hostname": "ok.example.com",
+                    "port": 443
+                }
+            },
+            "scan_commands_results": {
+                "heartbleed": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "openssl_ccs_injection": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "session_renegotiation": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "tls_1_2_cipher_suites": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "tls_1_3_cipher_suites": {
+                    "status": "NOT_SCHEDULED",
+                    "result": null
+                },
+                "certificate_info": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "ssl_2_0_cipher_suites": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "ssl_3_0_cipher_suites": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "tls_1_0_cipher_suites": {
+                    "status": "ERROR",
+                    "result": null
+                },
+                "tls_1_1_cipher_suites": {
+                    "status": "ERROR",
+                    "result": null
+                }
+            }
+        },
+        {
+            "server_info": {
+                "server_location": {
+                    "hostname": "down.example.com",
+                    "port": 443
+                }
+            },
+            "scan_result": null
+        }
+    ]
+}
