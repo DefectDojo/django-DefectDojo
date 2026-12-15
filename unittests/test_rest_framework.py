@@ -85,6 +85,7 @@ from dojo.models import (
     Language_Type,
     Languages,
     Note_Type,
+    NoteHistory,
     Notes,
     Notification_Webhooks,
     Notifications,
@@ -98,6 +99,7 @@ from dojo.models import (
     User,
     UserContactInfo,
 )
+from dojo.notes.api.serializer import NoteSerializer
 from dojo.notifications.api.views import NotificationsViewSet, NotificationWebhooksViewSet
 from dojo.organization.api.views import (
     OrganizationViewSet,
@@ -3053,6 +3055,22 @@ class NotesTest(BaseClass.BaseClassTest):
                 note.history.count(), history_before,
                 msg="a partial update that leaves the body unchanged must add no history",
             )
+
+
+# Regression: a note with no type returned "note_type": null, but the schema declared it non-nullable.
+class NoteSchemaNullabilityTest(DojoAPITestCase):
+    def test_a_note_without_type_or_editor_returns_nulls_the_schema_allows(self):
+        note = Notes.objects.create(entry="no type", author=User.objects.create(username="note-schema-author"))
+        note.history.add(NoteHistory.objects.create(data="first", current_editor=None, note_type=None))
+        body = NoteSerializer(note).data
+        self.assertIsNone(body["note_type"])
+        self.assertIsNone(body["history"][0]["note_type"])
+        self.assertIsNone(body["history"][0]["current_editor"])
+        components = get_open_api3_json_schema()["components"]["schemas"]
+        for component, field in (("Note", "note_type"), ("NoteHistory", "note_type"), ("NoteHistory", "current_editor")):
+            with self.subTest(f"{component}.{field}"):
+                declared = components[component]["properties"][field]
+                self.assertTrue(declared.get("nullable"), f"{component}.{field} returns null but the schema declares {declared}")
 
 
 @versioned_fixtures
