@@ -3622,10 +3622,11 @@ def calculate_possible_related_actions_for_similar_finding(
     # and one in another product.
     if root_separated or root.duplicate or root_in_other_product:
         blocked.add("mark_finding_duplicate")
-    # A row left with no action says why the mark is refused when the root is itself a duplicate, which the
-    # engagement reason (about Set as Original) does not cover. The product reason covers both routes already.
+    # A row left with no action names a duplicate root when it alone refuses the mark, as unchecking it then frees
+    # the mark. Where the root's engagement refuses the mark too, the mark route gives the engagement reason first,
+    # and so does the row: the engagement reason then covers both actions, as the product reason always does.
     duplicate_root = None
-    if root.duplicate and not root_in_other_product:
+    if root.duplicate and not root_separated and not root_in_other_product:
         duplicate_root = _(
             "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. "
             "Uncheck Duplicate on finding %(root)s's Edit Finding page first.",

@@ -9,6 +9,7 @@ the page finding and with every finding it moves along (the old root and the clu
 Duplicate Status compares no engagements.
 """
 from django.contrib.auth.models import User
+from django.db import transaction
 from django.test import RequestFactory, override_settings
 from django.utils import timezone
 
@@ -180,9 +181,9 @@ class SimilarFindingRelatedActionsTest(DojoTestCase):
         return actions[0]["reason"]
 
     def _assert_names_the_duplicate_root(self, row_id):
-        # Regression: the row gave only the engagement reason, although the mark is also refused because the root
-        # is itself a duplicate. The reason names that root and how to free it, and keeps the engagement reason
-        # that blocks Set as Original.
+        # Regression: the row gave only the engagement reason, although the mark is refused because the root is
+        # itself a duplicate, and only because of that. The reason names that root and how to free it, and keeps
+        # the engagement reason that blocks Set as Original.
         reason = self._reason(PAGE, row_id)
         self.assertIn(
             f"Finding {ROOT} is itself a duplicate, so this finding cannot be marked as its duplicate. "
@@ -195,10 +196,10 @@ class SimilarFindingRelatedActionsTest(DojoTestCase):
         self.assertFalse(Finding.objects.get(pk=row_id).duplicate)
 
     def test_a_row_under_a_chained_root_names_the_root(self):
-        self._assert_names_the_duplicate_root(self._block_both_actions(root="duplicate"))
+        self._assert_names_the_duplicate_root(self._block_both_actions(root="duplicate", row_beside_root=True))
 
     def test_a_row_under_an_orphan_root_names_the_root(self):
-        self._assert_names_the_duplicate_root(self._block_both_actions(root="orphan"))
+        self._assert_names_the_duplicate_root(self._block_both_actions(root="orphan", row_beside_root=True))
 
     def test_the_remedy_the_row_names_frees_the_mark(self):
         # The row shares the root's engagement, so only the duplicate root stops the mark.
@@ -210,6 +211,23 @@ class SimilarFindingRelatedActionsTest(DojoTestCase):
         Finding.objects.filter(pk=ROOT).update(duplicate=False, duplicate_finding=None, active=True)
         self.assertEqual(self._actions(PAGE, row_id), ["mark_finding_duplicate"])
         self.assertEqual(self._mark(row_id, PAGE), (True, ROOT))
+
+    def test_a_duplicate_root_in_another_engagement_than_the_row_keeps_the_engagement_reason(self):
+        # The root's engagement refuses the mark as well, and the route says so first. Unchecking Duplicate on the
+        # root would not free the mark, so the row does not name it.
+        for root in ("duplicate", "orphan"):
+            with self.subTest(root=root), transaction.atomic():
+                row_id = self._block_both_actions(root=root)
+                reason = self._reason(PAGE, row_id)
+                self.assertNotIn("is itself a duplicate", reason)
+                self.assertTrue(reason.startswith("This finding is in a different engagement"), reason)
+                response = self.client.post(f"/finding/{row_id}/duplicate/{PAGE}", follow=True)
+                self.assertNotContains(response, f"Finding {ROOT} is itself a duplicate")
+                self.assertFalse(Finding.objects.get(pk=row_id).duplicate)
+                # Unchecked, the root still sits in another engagement than the row: nothing is offered.
+                Finding.objects.filter(pk=ROOT).update(duplicate=False, duplicate_finding=None, active=True)
+                self.assertEqual(self._actions(PAGE, row_id), ["None"])
+                transaction.set_rollback(True)
 
     def test_a_row_blocked_only_by_the_engagement_keeps_the_engagement_reason(self):
         reason = self._reason(PAGE, self._block_both_actions(root=None))
