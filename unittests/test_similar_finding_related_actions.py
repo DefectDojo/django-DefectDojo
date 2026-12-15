@@ -137,3 +137,81 @@ class SimilarFindingRelatedActionsTest(DojoTestCase):
     def test_the_root_row_offers_nothing(self):
         self._split_root_from_page(dedupe_on_engagement=True)
         self.assertEqual(self._actions(PAGE, ROOT), ["None"])
+
+    def _block_both_actions(self, *, root="duplicate", row_beside_root=False):
+        """
+        Return a standalone row that can be neither marked as a duplicate nor set as the original from the page.
+
+        Engagement 1 (the root's) has engagement deduplication and engagement 3 has none. By default the page stays
+        beside the root and the row sits in engagement 3, as in the report. With ``row_beside_root`` the page moves to
+        engagement 3 and the row sits beside the root, so the engagement blocks Set as Original only. ``root`` makes
+        the root a duplicate itself (a chain), an ``orphan`` whose original is gone, or leaves it as it is (``None``).
+        """
+        Engagement.objects.filter(pk=1).update(deduplication_on_engagement=True)
+        Engagement.objects.filter(pk=3).update(deduplication_on_engagement=False)
+        if root is not None:
+            original = None
+            if root == "duplicate":
+                original = Finding.objects.get(pk=ROOT)
+                original.pk = None
+                original.save(dedupe_option=False)
+            Finding.objects.filter(pk=ROOT).update(duplicate=True, duplicate_finding=original, active=False)
+        now = timezone.now()
+        page_test = Finding.objects.get(pk=PAGE).test
+        other_test = Test.objects.create(
+            engagement=Engagement.objects.get(pk=3), test_type=page_test.test_type, target_start=now, target_end=now,
+        )
+        row = Finding.objects.get(pk=SAME_ENGAGEMENT_AS_PAGE)
+        row.pk = None
+        if row_beside_root:
+            Finding.objects.filter(pk=PAGE).update(test=other_test)
+        else:
+            row.test = other_test
+        row.save(dedupe_option=False)
+        return row.id
+
+    def _reason(self, page_id, row_id):
+        request = RequestFactory().get(f"/finding/{page_id}")
+        request.user = self.user
+        actions = calculate_possible_related_actions_for_similar_finding(
+            request, Finding.objects.get(pk=page_id), Finding.objects.get(pk=row_id),
+        )
+        self.assertEqual([action["action"] for action in actions], ["None"])
+        return actions[0]["reason"]
+
+    def _assert_names_the_duplicate_root(self, row_id):
+        # Regression: the row gave only the engagement reason, although the mark is also refused because the root
+        # is itself a duplicate. The reason names that root and how to free it, and keeps the engagement reason
+        # that blocks Set as Original.
+        reason = self._reason(PAGE, row_id)
+        self.assertIn(
+            f"Finding {ROOT} is itself a duplicate, so this finding cannot be marked as its duplicate. "
+            f"Uncheck Duplicate on finding {ROOT}'s Edit Finding page first.",
+            reason,
+        )
+        self.assertIn("This finding is in a different engagement", reason)
+        # The mark route refuses it.
+        self._mark(row_id, PAGE)
+        self.assertFalse(Finding.objects.get(pk=row_id).duplicate)
+
+    def test_a_row_under_a_chained_root_names_the_root(self):
+        self._assert_names_the_duplicate_root(self._block_both_actions(root="duplicate"))
+
+    def test_a_row_under_an_orphan_root_names_the_root(self):
+        self._assert_names_the_duplicate_root(self._block_both_actions(root="orphan"))
+
+    def test_the_remedy_the_row_names_frees_the_mark(self):
+        # The row shares the root's engagement, so only the duplicate root stops the mark.
+        row_id = self._block_both_actions(root="duplicate", row_beside_root=True)
+        self._assert_names_the_duplicate_root(row_id)
+        response = self.client.post(f"/finding/{row_id}/duplicate/{PAGE}", follow=True)
+        self.assertContains(response, f"Finding {ROOT} is itself a duplicate")
+        # Unchecking Duplicate on the root, as the row says, lets the route accept the mark.
+        Finding.objects.filter(pk=ROOT).update(duplicate=False, duplicate_finding=None, active=True)
+        self.assertEqual(self._actions(PAGE, row_id), ["mark_finding_duplicate"])
+        self.assertEqual(self._mark(row_id, PAGE), (True, ROOT))
+
+    def test_a_row_blocked_only_by_the_engagement_keeps_the_engagement_reason(self):
+        reason = self._reason(PAGE, self._block_both_actions(root=None))
+        self.assertNotIn("is itself a duplicate", reason)
+        self.assertTrue(reason.startswith("This finding is in a different engagement"), reason)

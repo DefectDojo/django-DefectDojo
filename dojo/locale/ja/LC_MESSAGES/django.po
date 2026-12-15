@@ -9498,3 +9498,8 @@ msgstr "この名前のエントリはすでに存在します。"
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "この棒グラフは、ランキングの各項目について深刻度別に分類されたバグ数を表しています。 x軸は各項目を示し、y軸は各深刻度のバグ数を表します。 次の表は同じデータをテキスト形式で表しています。"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "検出結果 %(root)s 自体が重複であるため、この検出結果をその重複としてマークすることはできません。先に検出結果 %(root)s の編集ページで「重複」のチェックを外してください。"

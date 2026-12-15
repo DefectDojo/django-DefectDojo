@@ -3622,9 +3622,23 @@ def calculate_possible_related_actions_for_similar_finding(
     # and one in another product.
     if root_separated or root.duplicate or root_in_other_product:
         blocked.add("mark_finding_duplicate")
+    # A row left with no action says why the mark is refused when the root is itself a duplicate, which the
+    # engagement reason (about Set as Original) does not cover. The product reason covers both routes already.
+    duplicate_root = None
+    if root.duplicate and not root_in_other_product:
+        duplicate_root = _(
+            "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. "
+            "Uncheck Duplicate on finding %(root)s's Edit Finding page first.",
+        ) % {"root": root.id}
+
+    def no_action():
+        if duplicate_root is None:
+            return [engagement_mismatch]
+        return [{"action": "None", "reason": f"{duplicate_root} {engagement_mismatch['reason']}"}]
+
     if len(blocked) == 2 and not similar_finding.duplicate_finding:
         # Without a duplicate_finding the row can only offer those two actions, so skip the per-row checks.
-        return [engagement_mismatch]
+        return no_action()
 
     actions = []
     if finding.duplicate_finding == similar_finding:
@@ -3716,4 +3730,4 @@ def calculate_possible_related_actions_for_similar_finding(
                 ) % {"moved": crossing[0]},
             }
     allowed = [action for action in actions if action["action"] not in blocked]
-    return allowed or [engagement_mismatch]
+    return allowed or no_action()
