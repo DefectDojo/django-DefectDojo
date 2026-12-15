@@ -81,6 +81,11 @@ msgid "All list items must be of string type."
 msgstr "Lahat ng item sa listahan ay dapat na uring string."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Tiyaking walang tag na lalampas sa {max_length} na character."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Lahat ng item sa listahan ay dapat na uring dict na may mga key na 'request'"
