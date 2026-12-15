@@ -183,3 +183,12 @@ class TestSSLyzeXMLParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
             self.validate_locations(findings)
             self.assertEqual(7, len(findings))
+
+    def test_parse_json_file_with_error_status_and_null_result(self):
+        # sslyze writes status ERROR with a null result for a scan command that failed for a single
+        # server, and scan_result null for a server it could not reach at all. Both must be skipped
+        # instead of crashing the import of the whole report.
+        with (get_unit_tests_scans_path("sslyze") / "sslyze_error_status.json").open(encoding="utf-8") as testfile:
+            parser = SslyzeParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(0, len(findings))
