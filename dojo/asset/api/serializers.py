@@ -4,12 +4,10 @@ from dojo.api_v2.serializers import ProductMetaSerializer, TagListSerializerFiel
 from dojo.authorization.serializer_guards import (
     ActiveUserContactGuardMixin,
     AuthorizedUsersMemberGuardMixin,
-    ToolConfigurationUseGuardMixin,
 )
 from dojo.models import (
     Dojo_User,
     Product,
-    Product_API_Scan_Configuration,
     Product_Lifecycle,
     Product_Origin,
     Product_Platform,
@@ -21,14 +19,6 @@ from dojo.product.queries import get_authorized_products
 class RelatedAssetField(serializers.PrimaryKeyRelatedField):
     def get_queryset(self):
         return get_authorized_products("view")
-
-
-class AssetAPIScanConfigurationSerializer(ToolConfigurationUseGuardMixin, serializers.ModelSerializer):
-    asset = RelatedAssetField(source="product")
-
-    class Meta:
-        model = Product_API_Scan_Configuration
-        exclude = ("product",)
 
 
 class AssetSerializer(ActiveUserContactGuardMixin, AuthorizedUsersMemberGuardMixin, serializers.ModelSerializer):

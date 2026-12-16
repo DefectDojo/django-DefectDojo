@@ -110,8 +110,6 @@ def get_configuration_permissions_fields(*, include_disabled=False):
         *rules_permissions,
         Permission_Helper(name="sla configuration", app="dojo", view=True, add=True, change=True, delete=True),
         Permission_Helper(name="test type", app="dojo", add=True, change=True),
-        Permission_Helper(name="tool configuration", app="dojo", view=True, add=True, change=True, delete=True),
-        Permission_Helper(name="tool type", app="dojo", view=True, add=True, change=True, delete=True),
         Permission_Helper(name="user", app="auth", view=True, add=True, change=True, delete=True),
     ]
 

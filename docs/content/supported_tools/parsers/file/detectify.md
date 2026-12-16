@@ -74,7 +74,7 @@ branch of the endpoint preference order, with generic hosts and placeholder CVE 
 ### Default Deduplication Hashcode Fields
 
 Detectify findings carry a stable uuid, which is imported as `unique_id_from_tool` and used as the
-primary deduplication identity. By default, DefectDojo falls back to these [hashcode fields](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/):
+primary deduplication identity. By default, DefectDojo falls back to these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
 
 - title
 - severity

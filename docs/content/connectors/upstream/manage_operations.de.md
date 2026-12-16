@@ -69,7 +69,7 @@ Jedes Mal, wenn Sync ausgeführt wird, vergleicht es die neuesten Scan-Daten mit
 * Werden neue Befunde erkannt, werden sie dem Test als neue Befunde hinzugefügt.
 * Befunde, die im neuesten Scan nicht erkannt werden, werden im Test als Inaktiv markiert.
 
-Weitere Informationen zu Produkten, Engagements, Tests und Befunden finden Sie in unserer [Übersicht zur Produkthierarchie](/asset_modelling/os_hierarchy/product_hierarchy/).
+Weitere Informationen zu Produkten, Engagements, Tests und Befunden finden Sie in unserer [Übersicht zur Produkthierarchie](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Sync manuell ausführen
 

@@ -76,6 +76,11 @@ msgid "All list items must be of string type."
 msgstr "همه موارد فهرست باید از نوع رشته باشند."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "مطمئن شوید که هیچ برچسبی بیش از {max_length} نویسه نداشته باشد."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "همه موارد فهرست باید از نوع dict با کلیدهای 'request' و 'response' باشند"
@@ -2504,6 +2509,10 @@ msgstr "بازنمایی رشته‌ای یک مکان مشخص. این فیلد
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "برچسب‌ها"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "برچسب‌دار"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9842,3 +9851,12 @@ msgstr "لطفاً داده‌های فرم را بررسی کرده و دوبا
 #: dojo/product/models.py dojo/product_type/models.py
 msgid "An entry with this name already exists."
 msgstr "ورودی‌ای با این نام از قبل وجود دارد."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "این نمودار میله‌ای تعداد اشکالات دسته‌بندی‌شده بر اساس شدت را برای هر مورد در رتبه‌بندی نشان می‌دهد. محور x موارد را فهرست می‌کند و محور y نمایانگر تعداد اشکالات برای هر شدت است. جدول زیر همان داده‌ها را در قالب متنی نشان می‌دهد."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "یافته %(root)s خودش تکراری است، بنابراین این یافته را نمی‌توان به‌عنوان تکراری آن علامت زد. ابتدا تیک تکراری را در صفحه ویرایش یافته %(root)s بردارید."

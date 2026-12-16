@@ -184,7 +184,7 @@ Postmanなどのツールを使用してAPIをテストできます。
 ## Import
 APIを介したインポートは、[import-scan](https://demo.defectdojo.org/api/v2/doc/)エンドポイントを介して実行されます。
 
-[製品階層](/asset_modelling/os_hierarchy/product_hierarchy/)で説明されているとおり、テストはエンゲージメント内に、エンゲージメントは製品内に、製品は製品タイプ内に作成されます。
+[製品階層](/asset_modelling/os_hierarchy/os__asset_hierarchy/)で説明されているとおり、テストはエンゲージメント内に、エンゲージメントは製品内に、製品は製品タイプ内に作成されます。
 
 これらのエンティティの名前をAPIリクエストで指定することで、インポートを実行できます:
 

@@ -191,7 +191,7 @@ Alguns dos wrappers de API contêm bastante lógica para facilitar o escaneament
 ## Importação
 A importação via API é realizada através do endpoint [import-scan](https://demo.defectdojo.org/api/v2/doc/).
 
-Conforme descrito em [Product Hierarchy](/asset_modelling/os_hierarchy/product_hierarchy/), o Teste é criado dentro de um Engajamento, dentro de um Produto, dentro de um Tipo de Produto.
+Conforme descrito em [Product Hierarchy](/asset_modelling/os_hierarchy/os__asset_hierarchy/), o Teste é criado dentro de um Engajamento, dentro de um Produto, dentro de um Tipo de Produto.
 
 Uma importação pode ser realizada especificando os nomes dessas entidades na requisição da API:
 
