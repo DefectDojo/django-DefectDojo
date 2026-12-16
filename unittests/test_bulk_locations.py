@@ -381,15 +381,44 @@ class TestPersistReportedHost(DojoTestCase):
             ref.relationship_data,
         )
 
-    def test_reimport_without_a_reported_host_leaves_the_ref_alone(self):
-        self._persist(self.finding, [_reported_host_location("rh-kept.example.com", ["192.0.2.13"])])
+    def test_reimport_without_a_reported_host_removes_the_stale_one_and_keeps_other_keys(self):
+        """A reported host a later report no longer carries is removed, so a stale pair does not read as current."""
+        self._persist(self.finding, [_reported_host_location("rh-stale.example.com", ["192.0.2.13"])])
         ref = LocationFindingReference.objects.get(finding=self.finding)
-        before = ref.relationship_data
+        LocationFindingReference.objects.filter(id=ref.id).update(
+            relationship_data={**ref.relationship_data, "drift_reason": "placeholder"},
+        )
 
-        self._persist(self.finding, [LocationData.url(host="rh-kept.example.com", protocol="tcp", port=22)])
+        self._persist(self.finding, [LocationData.url(host="rh-stale.example.com", protocol="tcp", port=22)])
 
         ref.refresh_from_db()
-        self.assertEqual(before, ref.relationship_data)
+        self.assertEqual({"drift_reason": "placeholder"}, ref.relationship_data)
+        self.assertEqual(1, LocationFindingReference.objects.filter(finding=self.finding).count())
+
+    def test_reimport_without_a_reported_host_on_either_side_writes_nothing(self):
+        location = LocationData.url(host="rh-none.example.com", protocol="tcp", port=22)
+        self._persist(self.finding, [location])
+
+        with CaptureQueriesContext(connection) as ctx:
+            self._persist(self.finding, [location])
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual([], updates)
+
+    def test_last_report_of_a_ref_in_one_batch_decides_its_reported_host(self):
+        """The same ref reported with a host and then without one in one batch ends with none."""
+        self._persist(self.finding, [_reported_host_location("rh-last.example.com", ["192.0.2.16"])])
+
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-last.example.com", ["192.0.2.17"])])
+        mgr.record_locations_for_finding(self.finding, [LocationData.url(host="rh-last.example.com", protocol="tcp", port=22)])
+        mgr.persist()
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertNotIn("reported_host", ref.relationship_data)
 
     def test_reimport_with_the_same_reported_host_writes_nothing(self):
         location = _reported_host_location("rh-same.example.com", ["192.0.2.14"])
