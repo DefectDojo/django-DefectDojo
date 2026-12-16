@@ -677,6 +677,10 @@ READ_ONLY_MODE_RETRY_URLS = (
 )
 READ_ONLY_MODE_RETRY_AFTER_SECONDS = 300
 
+# Scheduled (beat) tasks that keep running while read-only mode is on. Every other scheduled
+# task is skipped. Tasks that were already queued, and tasks that are not scheduled, still run.
+READ_ONLY_MODE_ALLOWED_TASKS = ()
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "dojo.user.validators.DojoCommonPasswordValidator",
