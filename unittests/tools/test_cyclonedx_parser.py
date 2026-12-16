@@ -545,7 +545,7 @@ class TestCyclonedxParser(DojoTestCase):
             for finding in findings:
                 self.assertIn(finding.severity, Finding.SEVERITIES)
                 finding.clean()
-            self.assertEqual(2, len(findings))
+            self.assertEqual(3, len(findings))
             with self.subTest(i=0):
                 finding = findings[0]
                 self.assertEqual("libssl3t64:3.5.4-1~deb13u1 | CVE-2025-11187", finding.title)
@@ -557,3 +557,9 @@ class TestCyclonedxParser(DojoTestCase):
                 self.assertEqual("openssl:3.5.4-1~deb13u1 | CVE-2025-11187", finding.title)
                 self.assertEqual("openssl", finding.component_name)
                 self.assertEqual("3.5.4-1~deb13u1", finding.component_version)
+            with self.subTest(i=2):
+                finding = findings[2]
+                self.assertEqual("passwd:1:4.17.4-2 | CVE-2024-56433", finding.title)
+                self.assertEqual("passwd", finding.component_name)
+                self.assertEqual("1:4.17.4-2", finding.component_version)
+                self.assertEqual("High", finding.severity)

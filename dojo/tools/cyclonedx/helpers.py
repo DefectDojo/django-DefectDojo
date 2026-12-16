@@ -25,6 +25,11 @@ class Cyclonedxhelper:
         if reference not in components:
             purl = self._purl_from_reference(reference)
             if purl:
+                # deb and rpm purls carry the epoch as a qualifier, while the
+                # component version keeps it in front, as in 1:2.41-5.
+                epoch = (purl.qualifiers or {}).get("epoch")
+                if epoch and purl.version:
+                    return (purl.name, f"{epoch}:{purl.version}")
                 return (purl.name, purl.version)
             LOGGER.warning("reference:%s not found in the BOM", reference)
             return (None, None)
