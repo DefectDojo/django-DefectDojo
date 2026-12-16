@@ -132,6 +132,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -173,8 +174,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)

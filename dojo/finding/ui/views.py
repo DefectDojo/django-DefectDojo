@@ -3620,11 +3620,29 @@ def calculate_possible_related_actions_for_similar_finding(
         blocked.add("set_finding_as_original")
     # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone),
     # and one in another product.
-    if root_separated or root.duplicate or root_in_other_product:
+    # It refuses an open row under a mitigated root too, as that would hide a finding that is still open. The row's
+    # own duplicates, which the route also checks, never get the mark: a row with duplicates offers no linking action.
+    if (root_separated or root.duplicate or root_in_other_product
+            or manual_duplicate_hides_open_finding(similar_finding, finding)):
         blocked.add("mark_finding_duplicate")
+    # A row left with no action names a duplicate root when it alone refuses the mark, as unchecking it then frees
+    # the mark. Where the root's engagement refuses the mark too, the mark route gives the engagement reason first,
+    # and so does the row: the engagement reason then covers both actions, as the product reason always does.
+    duplicate_root = None
+    if root.duplicate and not root_separated and not root_in_other_product:
+        duplicate_root = _(
+            "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. "
+            "Uncheck Duplicate on finding %(root)s's Edit Finding page first.",
+        ) % {"root": root.id}
+
+    def no_action():
+        if duplicate_root is None:
+            return [engagement_mismatch]
+        return [{"action": "None", "reason": f"{duplicate_root} {engagement_mismatch['reason']}"}]
+
     if len(blocked) == 2 and not similar_finding.duplicate_finding:
         # Without a duplicate_finding the row can only offer those two actions, so skip the per-row checks.
-        return [engagement_mismatch]
+        return no_action()
 
     actions = []
     if finding.duplicate_finding == similar_finding:
@@ -3703,7 +3721,17 @@ def calculate_possible_related_actions_for_similar_finding(
             },
         ))
 
-    if "set_finding_as_original" not in blocked and any(action["action"] == "set_finding_as_original" for action in actions):
+    offers_set_as_original = any(action["action"] == "set_finding_as_original" for action in actions)
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
+        # The route refuses it when the page finding or its old root, both of which move under the row, is open and
+        # the row's cluster root is mitigated.
+        old_root = finding.duplicate_finding if finding.duplicate else None
+        if any(
+            moved is not None and moved != similar_finding and manual_duplicate_hides_open_finding(moved, similar_finding)
+            for moved in (finding, old_root)
+        ):
+            blocked.add("set_finding_as_original")
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
         crossing = set_as_original_crossing(finding, similar_finding)
         if crossing is not None:
             blocked.add("set_finding_as_original")
@@ -3716,4 +3744,4 @@ def calculate_possible_related_actions_for_similar_finding(
                 ) % {"moved": crossing[0]},
             }
     allowed = [action for action in actions if action["action"] not in blocked]
-    return allowed or [engagement_mismatch]
+    return allowed or no_action()

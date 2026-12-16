@@ -71,6 +71,11 @@ msgid "All list items must be of string type."
 msgstr "所有清單項目都必須是字串類型。"
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "請確保每個標籤不超過 {max_length} 個字元。"
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr "所有清單項目都必須是具有「request」與「response」鍵的 dict 類型"
 
@@ -9463,3 +9468,8 @@ msgstr "已存在同名項目。"
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "此長條圖呈現排名中每一項依嚴重程度分類的錯誤數量。 x 軸列出各項，y 軸代表各嚴重程度的錯誤計數。 下表以文字格式呈現相同資料。"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "發現 %(root)s 本身就是重複項，因此無法將此發現標記為它的重複項。請先在發現 %(root)s 的編輯頁面上取消勾選「重複」。"
