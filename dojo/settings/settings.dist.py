@@ -678,7 +678,8 @@ READ_ONLY_MODE_RETRY_URLS = (
 READ_ONLY_MODE_RETRY_AFTER_SECONDS = 300
 
 # Scheduled (beat) tasks that keep running while read-only mode is on. Every other scheduled
-# task is skipped. Tasks that were already queued, and tasks that are not scheduled, still run.
+# task is skipped when it runs, whenever its message was queued (a beat tick, a retry or an
+# on-demand dispatch). Tasks that are not scheduled still run, including ones already queued.
 READ_ONLY_MODE_ALLOWED_TASKS = ()
 
 AUTH_PASSWORD_VALIDATORS = [
