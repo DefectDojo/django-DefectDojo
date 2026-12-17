@@ -34,4 +34,6 @@ dependencies:
 #     description: Critical bug
 annotations:
   artifacthub.io/prerelease: "true"
-  artifacthub.io/changes: ""
+  artifacthub.io/changes: |
+    - kind: fixed
+      description: Default PYTHONUTF8, LANG and LC_ALL to UTF-8 in the configmap; values set in extraConfigs take precedence
