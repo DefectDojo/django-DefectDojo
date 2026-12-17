@@ -15,10 +15,9 @@ DefectDojo intègre une limitation de débit sur la page de connexion pour se pr
 La limitation de débit se configure via les paramètres suivants (voir [Configuration](/get_started/open_source/configuration/) pour savoir comment les appliquer) :
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Rate Limit (`DD_RATE_LIMITER_RATE`)

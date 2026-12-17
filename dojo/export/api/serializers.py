@@ -42,7 +42,6 @@ from dojo.models import (
     JIRA_Issue,
     JIRA_Project,
     Objects_Product,
-    Product_API_Scan_Configuration,
     Question,
     Report_Type,
     Risk_Acceptance,
@@ -55,8 +54,6 @@ from dojo.product.api.serializer import ProductSerializer
 from dojo.product_type.api.serializer import ProductTypeSerializer
 from dojo.risk_acceptance.api.serializer import RiskAcceptanceSerializer
 from dojo.test.api.serializer import TestSerializer
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer
-from dojo.tool_config.models import Tool_Configuration
 from dojo.user.api.serializer import UserContactInfoSerializer, UserSerializer
 from dojo.user.utils import get_configuration_permissions_fields
 
@@ -383,8 +380,8 @@ class ExportJiraProjectSerializer(serializers.ModelSerializer):
             "id", "project_key", "issue_template_dir", "component", "custom_fields", "close_transition_fields",
             "reopen_transition_fields", "default_assignee", "jira_labels", "add_vulnerability_id_to_jira_label",
             "push_all_issues", "enable_engagement_epic_mapping", "epic_issue_type_name", "push_notes",
-            "product_jira_sla_notification", "risk_acceptance_expiration_notification", "enabled", "jira_instance",
-            "product", "engagement",
+            "product_jira_sla_notification", "suppress_sla_notification_comments",
+            "risk_acceptance_expiration_notification", "enabled", "jira_instance", "product", "engagement",
         )
         read_only_fields = ("id",)
 
@@ -532,25 +529,12 @@ class ExportLegacyAuditEntrySerializer(serializers.BaseSerializer):
         return data
 
 
-class ExportToolConfigurationSerializer(ToolConfigurationSerializer):
-    class Meta:
-        model = Tool_Configuration
-        exclude = ("extras",)
-        extra_kwargs = ToolConfigurationSerializer.Meta.extra_kwargs
-
-
 class ExportEngagementPresetSerializer(serializers.ModelSerializer):
     test_type = serializers.SlugRelatedField(slug_field="name", many=True, read_only=True)
     network_locations = serializers.SlugRelatedField(slug_field="location", many=True, read_only=True)
 
     class Meta:
         model = Engagement_Presets
-        exclude = ("product", "archived_at", "archive_batch")
-
-
-class ExportAPIScanConfigurationSerializer(serializers.ModelSerializer):
-    class Meta:
-        model = Product_API_Scan_Configuration
         exclude = ("product", "archived_at", "archive_batch")
 
 

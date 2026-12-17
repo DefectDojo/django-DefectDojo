@@ -13,51 +13,22 @@ from dojo.api_v2 import prefetch
 from dojo.api_v2.serializers import ReportGenerateOptionSerializer, ReportGenerateSerializer
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
-    DeprecationNoticeMixin,
-    PrefetchDojoModelViewSet,
     report_generate_response,
     schema_with_prefetch,
 )
 from dojo.asset.api import serializers
-from dojo.asset.api.filters import (
-    ApiAssetFilter,
-    AssetAPIScanConfigurationFilterSet,
-)
+from dojo.asset.api.filters import ApiAssetFilter
 from dojo.authorization import api_permissions as permissions
 from dojo.models import (
     Finding,
     Product,
-    Product_API_Scan_Configuration,
 )
 from dojo.product.api.dupe_delete_hold import ClearDupeDeleteHoldMixin
 from dojo.product.queries import (
-    get_authorized_product_api_scan_configurations,
     get_authorized_products,
 )
 from dojo.query_utils import build_count_subquery
 from dojo.utils import async_delete, get_setting
-
-
-# Authorization: object-based
-@extend_schema_view(**schema_with_prefetch())
-class AssetAPIScanConfigurationViewSet(
-    DeprecationNoticeMixin,
-    PrefetchDojoModelViewSet,
-):
-    deprecation = "api_scan_configuration"
-    serializer_class = serializers.AssetAPIScanConfigurationSerializer
-    queryset = Product_API_Scan_Configuration.objects.none()
-    filter_backends = (StrictDjangoFilterBackend,)
-    filterset_class = AssetAPIScanConfigurationFilterSet
-    permission_classes = (
-        IsAuthenticated,
-        permissions.UserHasAssetAPIScanConfigurationPermission,
-    )
-
-    def get_queryset(self):
-        return get_authorized_product_api_scan_configurations(
-            "view",
-        )
 
 
 @extend_schema_view(**schema_with_prefetch())

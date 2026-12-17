@@ -16,6 +16,7 @@ from dojo.finding.deduplication import (
     find_candidates_for_deduplication_uid_or_hash,
     find_candidates_for_deduplication_unique_id,
     find_candidates_for_reimport_legacy,
+    location_match_keys,
     locations_covered,
 )
 from dojo.importers.base_importer import BaseImporter, Parser, reports_a_deleted_target
@@ -113,8 +114,6 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         - Update the test progress
         """
         logger.debug(f"REIMPORT_SCAN: parameters: {locals()}")
-        # Validate the Tool_Configuration
-        self.verify_tool_configuration_from_test()
         # Fetch the parser based upon the string version of the scan type
         parser = self.get_parser()
         # Get the findings from the parser based on what methods the parser supplies
@@ -141,8 +140,7 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         )
         # actively_closed_matches: findings process_matched_active_finding closed inline
         # (see its docstring) rather than via close_old_findings() -- disjoint from
-        # closed_findings by construction, since close_old_findings() no-ops on a finding
-        # that is already mitigated by the time it hydrates it.
+        # closed_findings, since _hydrate_findings_for_close_old() never loads them.
         closed_finding_ids = [f.id for f in closed_findings] + self.actively_closed_matches
         # Only their ids are read from here on: the closed findings (loaded, closed and post-processed
         # by close_old_findings()) need not stay in memory through the import history and notifications.
@@ -368,9 +366,11 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # Findings process_matched_active_finding closed inline (report re-marked a
         # matched, previously-active finding as mitigated/risk-accepted/false-p/out-of-
         # scope) rather than via close_old_findings(). Neither reactivated nor unchanged,
-        # so to_mitigate's arithmetic below still includes their ids -- close_old_findings()
-        # correctly no-ops on them (already mitigated by the time it hydrates them), which
-        # means it never reports them as closed either. Tracked here so process_scan() can
+        # so to_mitigate's arithmetic below still includes their ids -- but
+        # _hydrate_findings_for_close_old() leaves them out, so close_old_findings() does not
+        # close them a second time (a risk-accepted, false-positive or out-of-scope one is not
+        # mitigated, and closing it again would remove its risk acceptance and add a second
+        # note) and never reports them as closed either. Tracked here so process_scan() can
         # still count them for update_import_history()/notify_scan_added().
         self.actively_closed_matches: list[int] = []
         self.group_names_to_findings_dict = {}
@@ -383,6 +383,9 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # Notes for the findings process_matched_mitigated_finding reactivated, by note text,
         # written once per matching batch -- see _flush_reactivation_notes.
         self._pending_reactivation_notes: dict[str, list[Finding]] = {}
+        # The findings process_matched_mitigated_finding reactivated, with their columns as loaded,
+        # written once per matching batch -- see _flush_reactivation_writes.
+        self._pending_reactivation_writes: dict[int, tuple[Finding, dict]] = {}
 
         logger.debug(f"starting reimport of {len(parsed_findings) if parsed_findings else 0} items.")
         logger.debug("STEP 1: looping over findings from the reimported report and trying to match them to existing findings")
@@ -482,6 +485,8 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             candidates_by_hash, candidates_by_uid, candidates_by_key = self.get_reimport_match_candidates_for_batch(
                 unsaved_findings_batch,
             )
+            # A new batch brings fresh candidate instances: start their location memo over.
+            self._candidate_location_keys = {}
 
             # Process each finding in the batch using pre-fetched candidates
             for unsaved_finding in unsaved_findings_batch:
@@ -573,6 +578,7 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
                         # finishes -- see _drain_pending_new_findings.
                         self._pending_new_findings.append((finding, unsaved_finding, finding_will_be_grouped))
 
+            self._write_batch_reactivations(batch_findings_to_dispatch, batch_findings)
             self._flush_reactivation_notes()
             # Persist this matching batch's new findings (bulk, via persist_new_findings) and
             # run their post-processing before the NEXT matching batch's
@@ -760,7 +766,11 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         deduplicated, tagged and dispatched. Every step is safe on empty state, which is
         what makes the unconditional drain call cheap.
         """
+        # Post-processing reads the batch's findings back: write its reactivations first.
+        self._write_batch_reactivations(batch_findings_to_dispatch, batch_findings)
         self.location_handler.persist()
+        # Saved candidates may hold new locations now: read them again (_candidate_location_match_keys).
+        self._candidate_location_keys = {}
         self.flush_vulnerability_ids()
         self.flush_burp_request_response()
         # Apply parser-supplied tags for this batch before post-processing starts,
@@ -837,8 +847,13 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         self.already_closed_to_mitigate = []
         if not finding_ids:
             return []
+        # A finding this run closed inline (process_matched_active_finding) is closed already, the
+        # same as one that was mitigated before the run, even when it is not mitigated (risk
+        # accepted, false positive, out of scope): it is not loaded either.
+        closed_inline = set(getattr(self, "actively_closed_matches", None) or [])
         findings: list[Finding] = []
-        for chunk in batched(finding_ids, _CLOSE_OLD_FINDINGS_STATUS_FIELDS_CHUNK, strict=False):
+        candidates = [finding_id for finding_id in finding_ids if finding_id not in closed_inline]
+        for chunk in batched(candidates, _CLOSE_OLD_FINDINGS_STATUS_FIELDS_CHUNK, strict=False):
             # jira_issue and the group's are read for every finding to decide the JIRA push
             for finding in (
                 Finding.objects.filter(id__in=chunk)
@@ -1036,7 +1051,15 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             return matched_findings
         if not (getattr(unsaved_finding, "unsaved_locations", None) or getattr(unsaved_finding, "unsaved_endpoints", None)):
             return matched_findings
-        covered = {id(candidate): locations_covered(unsaved_finding, candidate) for candidate in matched_findings}
+        incoming_keys = location_match_keys(unsaved_finding)
+
+        def match_keys(finding):
+            return incoming_keys if finding is unsaved_finding else self._candidate_location_match_keys(finding)
+
+        covered = {
+            id(candidate): locations_covered(unsaved_finding, candidate, match_keys=match_keys)
+            for candidate in matched_findings
+        }
         kept = [
             candidate
             for candidate in matched_findings
@@ -1052,6 +1075,26 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             )
         # Stable sort: covering candidates first, original order otherwise.
         return sorted(kept, key=lambda candidate: not covered[id(candidate)])
+
+    def _candidate_location_match_keys(self, candidate: Finding) -> frozenset:
+        """
+        ``location_match_keys`` of a reimport candidate, read once per candidate instead of once per incoming finding.
+
+        Candidates that share a matching key are offered to every incoming finding with that key, so
+        without the memo a report whose findings share one key (one issue on many hosts) parsed each
+        candidate's locations once per incoming finding: quadratic in the report, all of it outside
+        the database. A saved candidate's locations only change when the location handler persists,
+        so the memo is dropped there (``_flush_post_processing_batch``) and at every matching batch.
+        A candidate this report queued (no primary key yet) is read each time, as before.
+        """
+        if candidate.pk is None:
+            return location_match_keys(candidate)
+        memo = self.__dict__.setdefault("_candidate_location_keys", {})
+        entry = memo.get(id(candidate))
+        if entry is None or entry[0] is not candidate:
+            # The candidate is kept in the entry so its id() cannot be reused by another object.
+            entry = memo[id(candidate)] = (candidate, location_match_keys(candidate))
+        return entry[1]
 
     def match_finding_to_candidate_reimport(
         self,
@@ -1214,6 +1257,9 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         to cover circumstances where mitigation timestamps are different, and
         decide which one to honor
         """
+        # The columns as loaded, before anything below changes them: a reactivation is written with
+        # its matching batch, and the write carries the columns that changed (_flush_reactivation_writes).
+        loaded = self.loaded_finding_columns(existing_finding)
         if existing_finding.fix_available != unsaved_finding.fix_available:
             existing_finding.fix_available = unsaved_finding.fix_available
             existing_finding.fix_version = unsaved_finding.fix_version
@@ -1298,9 +1344,9 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         if existing_finding.get_sla_configuration().restart_sla_on_reactivation:
             # restart the sla start date to the current date, finding.save() will set new sla_expiration_date
             existing_finding.sla_start_date = self.now
-        # don't dedupe before endpoints/locations are added, postprocessing will be done on next save (in calling method)
-        if not self.save_matched_finding(existing_finding, no_options=True):
-            return existing_finding, True
+        # Written with the rest of its matching batch's reactivations, as save_no_options() would write it
+        # (no dedupe before endpoints/locations are added: post-processing runs in the calling method).
+        self.queue_reactivation_write(existing_finding, loaded)
 
         if existing_finding.duplicate:
             note_entry = f"Un-mitigated by {self.scan_type} re-upload but kept inactive because the finding is a duplicate."
@@ -1313,6 +1359,85 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # be updated in some way
         # Return False here to make sure further processing happens
         return existing_finding, False
+
+    def queue_reactivation_write(self, finding: Finding, loaded: dict) -> None:
+        """
+        Hold a finding process_matched_mitigated_finding reactivated, to be written with the rest of its
+        matching batch's reactivations by _flush_reactivation_writes.
+
+        Saving it here took one UPDATE per finding (and save()'s per-row overhead), so a reimport that
+        reopened hundreds of findings spent most of its time on these writes. ``loaded`` is the
+        finding's columns before the reactivation changed them (loaded_finding_columns()).
+        """
+        pending = getattr(self, "_pending_reactivation_writes", None)
+        if pending is None:
+            # An importer built without process_findings (a subclass's own matching driver)
+            pending = self._pending_reactivation_writes = {}
+        pending.setdefault(id(finding), (finding, loaded))
+
+    def reactivation_write_pending(self, finding: Finding) -> bool:
+        """Whether ``finding`` is a reactivation this matching batch has not written yet."""
+        return id(finding) in (getattr(self, "_pending_reactivation_writes", None) or {})
+
+    def _flush_reactivation_writes(self) -> set[int]:
+        """
+        Write the reactivations queue_reactivation_write held, as save_no_options() writes each one.
+
+        One bulk write for all of them, with every finding's pre_save and post_save
+        (write_findings_as_saved). A finding deleted since it was matched is left deleted, as the
+        per-finding save left it (save_matched_finding): it is not written, counted or noted as
+        reactivated. Runs before anything reads the reactivated rows back: the batch's notes, its
+        post-processing (_flush_post_processing_batch) and the next matching batch. Returns the ids of
+        the deleted ones.
+        """
+        pending, self._pending_reactivation_writes = getattr(self, "_pending_reactivation_writes", None) or {}, {}
+        if not pending:
+            return set()
+        entries = list(pending.values())
+        db = router.db_for_write(Finding)
+        with transaction.atomic(using=db):
+            # Locked until the write commits, so a delete cannot slip in between this check and the write.
+            live = set(
+                Finding.objects.using(db)
+                .filter(pk__in=[finding.pk for finding, _ in entries])
+                .order_by("pk")
+                .select_for_update()
+                .values_list("pk", flat=True),
+            )
+            written = [(finding, loaded) for finding, loaded in entries if finding.pk in live]
+            if written:
+                self.write_findings_as_saved(
+                    [finding for finding, _ in written],
+                    [loaded for _, loaded in written],
+                    {"active", "is_mitigated", "mitigated", "mitigated_by", "verified", "sla_start_date"},
+                    db,
+                )
+        vanished = {finding.pk for finding, _ in entries if finding.pk not in live}
+        if vanished:
+            logger.info("Findings %s were deleted while this import was reactivating them; leaving them deleted", sorted(vanished))
+            self.reactivated_items = [finding_id for finding_id in self.reactivated_items if finding_id not in vanished]
+            for findings in (getattr(self, "_pending_reactivation_notes", None) or {}).values():
+                findings[:] = [finding for finding in findings if finding.pk not in vanished]
+        if written:
+            self.reactivations_written([finding for finding, _ in written])
+        return vanished
+
+    def _write_batch_reactivations(
+        self,
+        batch_findings_to_dispatch: list[tuple[Finding, bool]],
+        batch_findings: list[Finding],
+    ) -> None:
+        """
+        Write the batch's reactivations (_flush_reactivation_writes) and drop the findings deleted since
+        they were matched from its post-processing, as when a finding's own save found it gone.
+        """
+        vanished = self._flush_reactivation_writes()
+        if vanished:
+            batch_findings_to_dispatch[:] = [entry for entry in batch_findings_to_dispatch if entry[0].pk not in vanished]
+            batch_findings[:] = [finding for finding in batch_findings if finding.pk not in vanished]
+
+    def reactivations_written(self, findings: list[Finding]) -> None:
+        """Called with the reactivated findings once _flush_reactivation_writes has written them. A hook for subclasses."""
 
     def queue_reactivation_note(self, finding: Finding, note_entry: str) -> None:
         """
@@ -1338,7 +1463,10 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         runs as it did for notes.add(). Runs once per matching batch, before the batch's new
         findings are post-processed.
         """
+        # The notes go on reactivated rows: write those first.
+        self._flush_reactivation_writes()
         pending, self._pending_reactivation_notes = getattr(self, "_pending_reactivation_notes", None) or {}, {}
+        pending = {note_entry: findings for note_entry, findings in pending.items() if findings}
         if not pending:
             return
         db = router.db_for_write(Finding)
@@ -1625,7 +1753,9 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # an existing record; for a finding an importer is still buffering there is nothing to
         # update, and saving here would insert it early -- defeating the buffering and splitting
         # one batched INSERT into per-finding ones. The value rides along when the buffer flushes.
-        if finding.cve != old_cve and finding.pk:
+        #
+        # Nor for a reactivation this batch has not written yet: that write carries the changed cve.
+        if finding.cve != old_cve and finding.pk and not self.reactivation_write_pending(finding):
             self.save_matched_finding(finding)
         return finding
 

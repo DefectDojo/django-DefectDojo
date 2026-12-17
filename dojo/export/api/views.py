@@ -31,7 +31,6 @@ from dojo.export.api.serializers import (
     CHECK_LIST_ISSUE_FIELDS,
     ExportAnnouncementSerializer,
     ExportAnsweredSurveySerializer,
-    ExportAPIScanConfigurationSerializer,
     ExportAuditEventSerializer,
     ExportBenchmarkResultSerializer,
     ExportBenchmarkTypeSerializer,
@@ -54,7 +53,6 @@ from dojo.export.api.serializers import (
     ExportTestImportSerializer,
     ExportTestSerializer,
     ExportTestTypeSerializer,
-    ExportToolConfigurationSerializer,
     ExportTrackingFileSerializer,
     ExportUserSerializer,
     ManifestParamsSerializer,
@@ -96,7 +94,6 @@ from dojo.models import (
     JIRA_Project,
     Objects_Product,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Sonarqube_Issue_Transition,
@@ -112,7 +109,6 @@ from dojo.product_attributes.api.serializer import (
     ProductPlatformSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer
-from dojo.tool_type.api.serializer import ToolTypeSerializer
 from dojo.user.authentication import token_expires_at
 from dojo.utils import get_system_setting
 from dojo.vulnerability.queries import vulnerability_id_prefetch
@@ -151,8 +147,6 @@ REFERENCE_SERIALIZERS = {
     "product_lifecycles": ProductLifecycleSerializer,
     "product_origins": ProductOriginSerializer,
     "finding_templates": FindingTemplateSerializer,
-    "tool_types": ToolTypeSerializer,
-    "tool_configurations": ExportToolConfigurationSerializer,
     "contacts": ExportContactSerializer,
     "report_types": ExportReportTypeSerializer,
     "general_surveys": ExportGeneralSurveySerializer,
@@ -473,9 +467,6 @@ def product_lines(
         "engagement_presets": ExportEngagementPresetSerializer(
             Engagement_Presets.objects.filter(product=product).order_by("id").prefetch_related("test_type", "network_locations"),
             many=True,
-        ).data,
-        "api_scan_configurations": ExportAPIScanConfigurationSerializer(
-            Product_API_Scan_Configuration.objects.filter(product=product).order_by("id"), many=True,
         ).data,
     })
     counts = dict.fromkeys(COUNT_KEYS, 0)

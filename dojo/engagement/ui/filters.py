@@ -15,7 +15,6 @@ from dojo.models import (
     Dojo_User,
     Engagement,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Test,
     Test_Type,
@@ -306,7 +305,6 @@ class EngagementTestFilterHelper(FilterSet):
             ("target_start", "target_start"),
             ("target_end", "target_end"),
             ("lead", "lead"),
-            ("api_scan_configuration", "api_scan_configuration"),
         ),
         field_labels={
             "name": "Test Name",
@@ -320,9 +318,6 @@ class EngagementTestFilterHelper(FilterSet):
 
 class EngagementTestFilter(EngagementTestFilterHelper, DojoFilter):
     lead = ModelChoiceFilter(queryset=Dojo_User.objects.none(), label="Lead")
-    api_scan_configuration = ModelChoiceFilter(
-        queryset=Product_API_Scan_Configuration.objects.none(),
-        label="API Scan Configuration")
     tags = ModelMultipleChoiceFilter(
         field_name="tags__name",
         to_field_name="name",
@@ -338,7 +333,7 @@ class EngagementTestFilter(EngagementTestFilterHelper, DojoFilter):
         fields = [
             "title", "test_type", "target_start",
             "target_end", "percent_complete",
-            "version", "api_scan_configuration",
+            "version",
         ]
 
     def __init__(self, *args, **kwargs):
@@ -346,7 +341,6 @@ class EngagementTestFilter(EngagementTestFilterHelper, DojoFilter):
         super(DojoFilter, self).__init__(*args, **kwargs)
         self._drop_untracked_filters()
         self.form.fields["test_type"].queryset = Test_Type.objects.filter(test__engagement=self.engagement).distinct().order_by("name")
-        self.form.fields["api_scan_configuration"].queryset = Product_API_Scan_Configuration.objects.filter(product=self.engagement.product).distinct()
         self.form.fields["lead"].queryset = get_authorized_users("view") \
             .filter(test__lead__isnull=False).distinct()
 
@@ -361,16 +355,6 @@ class EngagementTestFilterWithoutObjectLookups(EngagementTestFilterHelper):
         field_name="lead__username",
         lookup_expr="icontains",
         label="Lead Username Contains",
-        help_text="Search for Lead username that contain a given pattern")
-    api_scan_configuration__tool_configuration__name = CharFilter(
-        field_name="api_scan_configuration__tool_configuration__name",
-        lookup_expr="iexact",
-        label="API Scan Configuration Name",
-        help_text="Search for Lead username that are an exact match")
-    api_scan_configuration__tool_configuration__name_contains = CharFilter(
-        field_name="api_scan_configuration__tool_configuration__name",
-        lookup_expr="icontains",
-        label="API Scan Configuration Name Contains",
         help_text="Search for Lead username that contain a given pattern")
     tags_contains = CharFilter(
         label="Test Tag Contains",

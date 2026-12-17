@@ -6,6 +6,10 @@ reopened it: a note INSERT, then the m2m link's existence check and INSERT. A re
 hundreds of findings (a container image whose findings come and go between builds) spent three
 round trips per finding on the notes alone. The notes are now written once per matching batch,
 through the same batched writer the close uses.
+
+The reactivated findings themselves were saved one at a time too: one UPDATE, and save()'s per-row
+work, per finding. They are now written once per matching batch, as save() writes each one
+(write_findings_as_saved: its derived fields, its pre_save and post_save), with one bulk write.
 """
 
 import json
@@ -15,7 +19,7 @@ from unittest.mock import patch
 from crum import impersonate
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
-from django.db.models.signals import m2m_changed
+from django.db.models.signals import m2m_changed, post_save, pre_save
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
@@ -191,3 +195,77 @@ class TestReimportReactivationNotes(DojoTestCase):
         still_closed = Finding.objects.filter(test=test, is_mitigated=True)
         self.assertEqual(2, still_closed.count())
         self.assertEqual(0, sum(f.notes.filter(entry=REACTIVATED_NOTE).count() for f in still_closed))
+
+    def _finding_updates(self, name: str, count: int) -> int:
+        """The statements that write finding rows while a reimport reactivates `count` findings."""
+        test = self._closed_test(name, count)
+        with watson_search_context_for_task(), CaptureQueriesContext(connection) as ctx:
+            _, reactivated = self._reimport(test, count + 1)
+        self.assertEqual(count, reactivated, msg=f"reimport reactivated {reactivated} findings, expected {count}")
+        return sum(1 for query in ctx.captured_queries if query["sql"].startswith('UPDATE "dojo_finding" SET'))
+
+    def test_finding_writes_do_not_grow_with_reactivated_count(self):
+        small = self._finding_updates("reactivation-writes-small", 2)
+        large = self._finding_updates("reactivation-writes-large", 6)
+        self.assertEqual(
+            small,
+            large,
+            msg=f"reactivating 2 findings wrote finding rows with {small} statements, reactivating 6 with {large}",
+        )
+
+    def test_each_reactivated_finding_is_saved_once_with_its_signals(self):
+        test = self._closed_test("reactivation-signals", 3)
+        started = timezone.now()
+        seen: dict[int, list[tuple]] = {}
+
+        def on_pre_save(sender, instance, **kwargs):
+            seen.setdefault(instance.pk, []).append(("pre", instance.active, instance.is_mitigated))
+
+        def on_post_save(sender, instance, created, **kwargs):
+            seen.setdefault(instance.pk, []).append(("post", created, instance.active, instance.is_mitigated))
+
+        pre_save.connect(on_pre_save, sender=Finding, dispatch_uid="reactivation-pre-save")
+        post_save.connect(on_post_save, sender=Finding, dispatch_uid="reactivation-post-save")
+        try:
+            _, reactivated = self._reimport(test, 4)
+        finally:
+            pre_save.disconnect(sender=Finding, dispatch_uid="reactivation-pre-save")
+            post_save.disconnect(sender=Finding, dispatch_uid="reactivation-post-save")
+
+        self.assertEqual(3, reactivated)
+        reopened = Finding.objects.filter(test=test).exclude(unique_id_from_tool="reactivation-0").order_by("id")
+        for finding in reopened:
+            with self.subTest(finding=finding.unique_id_from_tool):
+                self.assertEqual([("pre", True, False), ("post", False, True, False)], seen.get(finding.pk))
+                self.assertTrue(finding.active)
+                self.assertFalse(finding.is_mitigated)
+                self.assertIsNone(finding.mitigated)
+                self.assertIsNone(finding.mitigated_by)
+                self.assertGreaterEqual(finding.updated, started)
+                self.assertGreaterEqual(finding.last_status_update, started)
+                stored = finding.sla_expiration_date
+                finding.set_sla_expiration_date()
+                self.assertEqual(stored, finding.sla_expiration_date)
+
+    def test_a_finding_deleted_before_its_reactivation_is_written_stays_deleted(self):
+        # Matched and reactivated in memory, then deleted before the batch writes it: the write leaves it
+        # deleted, and it is neither counted nor noted as reactivated, as when its own save found it gone.
+        test = self._closed_test("reactivation-vanished", 3)
+        victim = Finding.objects.filter(test=test).exclude(unique_id_from_tool="reactivation-0").order_by("id").first()
+        original = DefaultReImporter.process_matched_mitigated_finding
+
+        def delete_after_reactivating(reimporter, unsaved_finding, existing_finding):
+            result = original(reimporter, unsaved_finding, existing_finding)
+            if existing_finding.pk == victim.pk:
+                Finding.objects.filter(pk=victim.pk).delete()
+            return result
+
+        with patch.object(DefaultReImporter, "process_matched_mitigated_finding", autospec=True, side_effect=delete_after_reactivating):
+            _, reactivated = self._reimport(test, 4)
+
+        self.assertEqual(2, reactivated)
+        self.assertFalse(Finding.objects.filter(pk=victim.pk).exists())
+        reopened = Finding.objects.filter(test=test, active=True, is_mitigated=False).exclude(unique_id_from_tool="reactivation-0")
+        self.assertEqual(2, reopened.count())
+        for finding in reopened:
+            self.assertEqual(1, finding.notes.filter(entry=REACTIVATED_NOTE).count())

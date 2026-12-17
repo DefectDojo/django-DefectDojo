@@ -402,10 +402,6 @@ class System_Settings(models.Model):
         null=True, blank=True, default=None,
         verbose_name=_("Qualys WAS weakness is a vulnerability"),
         help_text=_("Import Qualys WAS weaknesses as findings. Empty takes DD_QUALYS_WAS_WEAKNESS_IS_VULN once, on the next read."))
-    sonarqube_api_parser_hotspots = models.BooleanField(
-        null=True, blank=True, default=None,
-        verbose_name=_("SonarQube API hotspots"),
-        help_text=_("Import security hotspots from the SonarQube API. Empty takes DD_SONARQUBE_API_PARSER_HOTSPOTS once, on the next read."))
     jira_webhook_allow_finding_group_reopen = models.BooleanField(
         null=True, blank=True, default=None,
         verbose_name=_("Jira webhook reopens finding groups"),
@@ -554,5 +550,15 @@ class System_Settings(models.Model):
         if values.get("retroactive_false_positive_history") is True and values.get("false_positive_history") is False:
             errors["retroactive_false_positive_history"] = _(
                 "Settings cannot be saved: Retroactive false positive history can not be set without False positive history.",
+            )
+        # The Jira web hook refuses every request while it checks a secret and none is set, so it needs one then.
+        if (
+            values.get("enable_jira") is True
+            and values.get("enable_jira_web_hook") is True
+            and values.get("disable_jira_webhook_secret") is False
+            and not (values.get("jira_webhook_secret") or "").strip()
+        ):
+            errors["jira_webhook_secret"] = _(
+                "Settings cannot be saved: A Jira web hook secret is required while Jira and its web hook are enabled, unless the secret check is disabled.",
             )
         return errors

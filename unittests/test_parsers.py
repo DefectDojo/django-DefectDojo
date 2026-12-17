@@ -104,12 +104,8 @@ class TestParsers(DojoTestCase):
             if parser_dir.is_file() or parser_dir.name == "__pycache__":
                 continue  # this is not parser dir but some support file
 
-            if parser_dir.name.startswith("api_"):
-                doc_name = parser_dir.name[4:]
-                category = "api"
-            else:
-                doc_name = parser_dir.name
-                category = "file"
+            doc_name = parser_dir.name
+            category = "file"
 
             if doc_name not in {
                 "checkmarx_osa",  # it is documented in 'checkmarx'
@@ -161,17 +157,6 @@ class TestParsers(DojoTestCase):
                         f"Test files for unittest of parser '{scan_dir}' are missing or using different name",
                     )
 
-            if category == "api":
-                if parser_dir.name not in {
-                    "api_blackduck",  # TODO: tests should be implemented also for this parser
-                    "api_vulners",  # TODO: tests should be implemented also for this parser
-                }:
-                    with self.subTest(parser=parser_dir.name, category="importer"):
-                        importer_test_file = Path(basedir) / "unittests" / "tools" / f"test_{parser_dir.name}_importer.py"
-                        self.assertTrue(
-                            Path(importer_test_file).is_file(),
-                            f"Unittest of importer '{importer_test_file}' is missing or using different name",
-                        )
             for file in os.scandir(Path(basedir) / "dojo" / "tools" / parser_dir.name):
                 if file.is_file() and file.name not in {"__pycache__", "__init__.py"}:
                     f_path = Path(basedir) / "dojo" / "tools" / parser_dir.name / file.name

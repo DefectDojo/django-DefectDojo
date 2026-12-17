@@ -1,0 +1,715 @@
+{
+    "date_scans_completed": "2022-01-17T17:23:32.798533",
+    "date_scans_started": "2022-01-17T17:23:27.355556",
+    "server_scan_results": [
+        {
+            "connectivity_error_trace": null,
+            "connectivity_result": {
+                "cipher_suite_supported": "ECDHE-RSA-AES256-GCM-SHA384",
+                "client_auth_requirement": "DISABLED",
+                "highest_tls_version_supported": "TLS_1_2",
+                "supports_ecdh_key_exchange": true
+            },
+            "connectivity_status": "COMPLETED",
+            "network_configuration": {
+                "network_max_retries": 3,
+                "network_timeout": 5,
+                "tls_client_auth_credentials": null,
+                "tls_opportunistic_encryption": null,
+                "tls_server_name_indication": "example.com",
+                "xmpp_to_hostname": null
+            },
+            "scan_result": {
+                "certificate_info": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "heartbleed": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "openssl_ccs_injection": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "session_renegotiation": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "ssl_2_0_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "ssl_3_0_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "tls_1_0_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "tls_1_1_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "tls_1_2_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "tls_1_3_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                }
+            },
+            "scan_status": "COMPLETED",
+            "server_location": {
+                "connection_type": "DIRECT",
+                "hostname": "example.com",
+                "http_proxy_settings": null,
+                "ip_address": "82.135.216.30",
+                "port": 443
+            },
+            "uuid": "1e9b0814-7f94-403a-a187-a0b337727389"
+        },
+        {
+            "connectivity_error_trace": null,
+            "connectivity_result": {
+                "cipher_suite_supported": "TLS_AES_256_GCM_SHA384",
+                "client_auth_requirement": "DISABLED",
+                "highest_tls_version_supported": "TLS_1_3",
+                "supports_ecdh_key_exchange": true
+            },
+            "connectivity_status": "COMPLETED",
+            "network_configuration": {
+                "network_max_retries": 3,
+                "network_timeout": 5,
+                "tls_client_auth_credentials": null,
+                "tls_opportunistic_encryption": null,
+                "tls_server_name_indication": "example2.com",
+                "xmpp_to_hostname": null
+            },
+            "scan_result": {
+                "certificate_info": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "certificate_deployments": [
+                            {
+                                "leaf_certificate_has_must_staple_extension": false,
+                                "leaf_certificate_is_ev": false,
+                                "leaf_certificate_signed_certificate_timestamps_count": 3,
+                                "leaf_certificate_subject_matches_hostname": true,
+                                "ocsp_response": {
+                                    "certificate_status": "GOOD",
+                                    "next_update": "2022-01-21T07:48:01",
+                                    "produced_at": "2022-01-14T08:48:43",
+                                    "response_status": "SUCCESSFUL",
+                                    "revocation_time": null,
+                                    "serial_number": 2879838927595130340002626610084408956,
+                                    "this_update": "2022-01-14T08:33:01"
+                                },
+                                "ocsp_response_is_trusted": true,
+                                "path_validation_results": [
+                                    {
+                                        "openssl_error_string": null,
+                                        "trust_store": {
+                                            "name": "Android",
+                                            "version": "12.0.0_r9"
+                                        },
+                                        "was_validation_successful": true
+                                    },
+                                    {
+                                        "openssl_error_string": null,
+                                        "trust_store": {
+                                            "name": "Apple",
+                                            "version": "iOS 15, iPadOS 15, macOS 12, tvOS 15, and watchOS 8"
+                                        },
+                                        "was_validation_successful": true
+                                    },
+                                    {
+                                        "openssl_error_string": null,
+                                        "trust_store": {
+                                            "name": "Java",
+                                            "version": "jdk-13.0.2"
+                                        },
+                                        "was_validation_successful": true
+                                    },
+                                    {
+                                        "openssl_error_string": null,
+                                        "trust_store": {
+                                            "name": "Mozilla",
+                                            "version": "2021-12-19"
+                                        },
+                                        "was_validation_successful": true
+                                    },
+                                    {
+                                        "openssl_error_string": null,
+                                        "trust_store": {
+                                            "name": "Windows",
+                                            "version": "2021-11-28"
+                                        },
+                                        "was_validation_successful": true
+                                    }
+                                ],
+                                "received_chain_contains_anchor_certificate": false,
+                                "received_chain_has_valid_order": true,
+                                "verified_certificate_chain": [
+                                    {
+                                        "as_pem": "-----BEGIN CERTIFICATE-----\nMIIFNTCCBNqgAwIBAgIQAiqjBX42Mbj9zoUVehtufDAKBggqhkjOPQQDAjBKMQsw\nCQYDVQQGEwJVUzEZMBcGA1UEChMQQ2xvdWRmbGFyZSwgSW5jLjEgMB4GA1UEAxMX\nQ2xvdWRmbGFyZSBJbmMgRUNDIENBLTMwHhcNMjEwODAyMDAwMDAwWhcNMjIwODAx\nMjM1OTU5WjB1MQswCQYDVQQGEwJVUzETMBEGA1UECBMKQ2FsaWZvcm5pYTEWMBQG\nA1UEBxMNU2FuIEZyYW5jaXNjbzEZMBcGA1UEChMQQ2xvdWRmbGFyZSwgSW5jLjEe\nMBwGA1UEAxMVc25pLmNsb3VkZmxhcmVzc2wuY29tMFkwEwYHKoZIzj0CAQYIKoZI\nzj0DAQcDQgAErjZ1rODUpXvGKqmi4hs3Fy5Cb1HQhFun8YvFRgGnE1+VOZDhks6w\n+F6OCLYmv8vPsTH7Ik7D7N4dHZtEZvGUWqOCA3UwggNxMB8GA1UdIwQYMBaAFKXO\nN+rrsHUOlGeItEX62SQQh5YfMB0GA1UdDgQWBBRyJZwsCd5Y/01RtgYPT4xc7itA\n9TA8BgNVHREENTAzghVzbmkuY2xvdWRmbGFyZXNzbC5jb22CDSouY3liZWFyLmNh\ncmWCC2N5YmVhci5jYXJlMA4GA1UdDwEB/wQEAwIHgDAdBgNVHSUEFjAUBggrBgEF\nBQcDAQYIKwYBBQUHAwIwewYDVR0fBHQwcjA3oDWgM4YxaHR0cDovL2NybDMuZGln\naWNlcnQuY29tL0Nsb3VkZmxhcmVJbmNFQ0NDQS0zLmNybDA3oDWgM4YxaHR0cDov\nL2NybDQuZGlnaWNlcnQuY29tL0Nsb3VkZmxhcmVJbmNFQ0NDQS0zLmNybDA+BgNV\nHSAENzA1MDMGBmeBDAECAjApMCcGCCsGAQUFBwIBFhtodHRwOi8vd3d3LmRpZ2lj\nZXJ0LmNvbS9DUFMwdgYIKwYBBQUHAQEEajBoMCQGCCsGAQUFBzABhhhodHRwOi8v\nb2NzcC5kaWdpY2VydC5jb20wQAYIKwYBBQUHMAKGNGh0dHA6Ly9jYWNlcnRzLmRp\nZ2ljZXJ0LmNvbS9DbG91ZGZsYXJlSW5jRUNDQ0EtMy5jcnQwDAYDVR0TAQH/BAIw\nADCCAX0GCisGAQQB1nkCBAIEggFtBIIBaQFnAHYAKXm+8J45OSHwVnOfY6V35b5X\nfZxgCvj5TV0mXCVdx4QAAAF7BiuDQAAABAMARzBFAiEAinsjpqH6y0dgD9PZzmJf\niMqO3wAy/0u99yY52KCYS/ACIA3i2UM4RxP88VdXC52rDXYSAa9QoYVu2p7Pm8My\nrf65AHUAQcjKsd8iRkoQxqE6CUKHXk4xixsD6+tLx2jwkGKWBvYAAAF7BiuDIAAA\nBAMARjBEAiAPUsfiu1QQxKfjGi/KFy26VkVwE0dfBEqIL5ED6ixsHgIgOZV8aSoB\nnBrghMkQhq3F76C8EuN+3urso/eK1gCztngAdgDfpV6raIJPH2yt7rhfTj5a6s2i\nEqRqXo47EsAgRFwqcwAAAXsGK4NrAAAEAwBHMEUCIQDeNDTONNwvupcqDQOkizYA\nevsOjFD4Eb18n8BrPKIOWgIgW3hkic23EC967fx2PWoQkgnRPgJi4Yp92CgYhIR4\n9kIwCgYIKoZIzj0EAwIDSQAwRgIhAPQJ+LRa7Fzbf9xwCDt+WEBVSY1a03fJJcL0\n4F64rLHwAiEAw1bMWse2P9Ct/KZ5jf4kqccv6quDTUHbQnHosWDJ1QI=\n-----END CERTIFICATE-----\n",
+                                        "fingerprint_sha1": "VILG+lx+J2IaSGQvqQ+mjqounmY=",
+                                        "fingerprint_sha256": "p7Sd6za5gdXaMUBTLAb1zNgcv8taM2+utHPnMDBiYe4=",
+                                        "hpkp_pin": "CMq0oGwgbJM/wpy1JPGU7Fe1opZ0+Ij9U7VPZdEGbfo=",
+                                        "issuer": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=US",
+                                                    "value": "US"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Cloudflare\\, Inc.",
+                                                    "value": "Cloudflare, Inc."
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=Cloudflare Inc ECC CA-3",
+                                                    "value": "Cloudflare Inc ECC CA-3"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=Cloudflare Inc ECC CA-3,O=Cloudflare\\, Inc.,C=US"
+                                        },
+                                        "not_valid_after": "2022-08-01T23:59:59",
+                                        "not_valid_before": "2021-08-02T00:00:00",
+                                        "public_key": {
+                                            "algorithm": "_EllipticCurvePublicKey",
+                                            "ec_curve_name": "secp256r1",
+                                            "ec_x": 78798657560097216573643758556539061718306409379467316909415735510733326586719,
+                                            "ec_y": 67496324654521620172937781008812482166124026617504985355751152030877893104730,
+                                            "key_size": 256,
+                                            "rsa_e": null,
+                                            "rsa_n": null
+                                        },
+                                        "serial_number": 2879838927595130340002626610084408956,
+                                        "signature_algorithm_oid": {
+                                            "dotted_string": "1.2.840.10045.4.3.2",
+                                            "name": "ecdsa-with-SHA256"
+                                        },
+                                        "signature_hash_algorithm": {
+                                            "digest_size": 32,
+                                            "name": "sha256"
+                                        },
+                                        "subject": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=US",
+                                                    "value": "US"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.8",
+                                                        "name": "stateOrProvinceName"
+                                                    },
+                                                    "rfc4514_string": "ST=California",
+                                                    "value": "California"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.7",
+                                                        "name": "localityName"
+                                                    },
+                                                    "rfc4514_string": "L=San Francisco",
+                                                    "value": "San Francisco"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Cloudflare\\, Inc.",
+                                                    "value": "Cloudflare, Inc."
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=sni.cloudflaressl.com",
+                                                    "value": "sni.cloudflaressl.com"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=sni.cloudflaressl.com,O=Cloudflare\\, Inc.,L=San Francisco,ST=California,C=US"
+                                        },
+                                        "subject_alternative_name": {
+                                            "dns": [
+                                                "sni.cloudflaressl.com",
+                                                "*.example2.com",
+                                                "example2.com"
+                                            ]
+                                        }
+                                    },
+                                    {
+                                        "as_pem": "-----BEGIN CERTIFICATE-----\nMIIDzTCCArWgAwIBAgIQCjeHZF5ftIwiTv0b7RQMPDANBgkqhkiG9w0BAQsFADBa\nMQswCQYDVQQGEwJJRTESMBAGA1UEChMJQmFsdGltb3JlMRMwEQYDVQQLEwpDeWJl\nclRydXN0MSIwIAYDVQQDExlCYWx0aW1vcmUgQ3liZXJUcnVzdCBSb290MB4XDTIw\nMDEyNzEyNDgwOFoXDTI0MTIzMTIzNTk1OVowSjELMAkGA1UEBhMCVVMxGTAXBgNV\nBAoTEENsb3VkZmxhcmUsIEluYy4xIDAeBgNVBAMTF0Nsb3VkZmxhcmUgSW5jIEVD\nQyBDQS0zMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEua1NZpkUC0bsH4HRKlAe\nnQMVLzQSfS2WuIg4m4Vfj7+7Te9hRsTJc9QkT+DuHM5ss1FxL2ruTAUJd9NyYqSb\n16OCAWgwggFkMB0GA1UdDgQWBBSlzjfq67B1DpRniLRF+tkkEIeWHzAfBgNVHSME\nGDAWgBTlnVkwgkdYzKz6CFQ2hns6tQRN8DAOBgNVHQ8BAf8EBAMCAYYwHQYDVR0l\nBBYwFAYIKwYBBQUHAwEGCCsGAQUFBwMCMBIGA1UdEwEB/wQIMAYBAf8CAQAwNAYI\nKwYBBQUHAQEEKDAmMCQGCCsGAQUFBzABhhhodHRwOi8vb2NzcC5kaWdpY2VydC5j\nb20wOgYDVR0fBDMwMTAvoC2gK4YpaHR0cDovL2NybDMuZGlnaWNlcnQuY29tL09t\nbmlyb290MjAyNS5jcmwwbQYDVR0gBGYwZDA3BglghkgBhv1sAQEwKjAoBggrBgEF\nBQcCARYcaHR0cHM6Ly93d3cuZGlnaWNlcnQuY29tL0NQUzALBglghkgBhv1sAQIw\nCAYGZ4EMAQIBMAgGBmeBDAECAjAIBgZngQwBAgMwDQYJKoZIhvcNAQELBQADggEB\nAAUkHd0bsCrrmNaF4zlNXmtXnYJX/OvoMaJXkGUFvhZEOFp3ArnPEELG4ZKk40Un\n+ABHLGioVplTVI+tnkDB0A+21w0LOEhsUCxJkAZbZB2LzEgwLt4I4ptJIsCSDBFe\nlpKU1fwg3FZs5ZKTv3ocwDfjhUkV+ivhdDkYD7fa86JXWGBPzI6UAPxGezQxPk1H\ngoE6y/SJXQ7vTQ1unBuCJN0yJV0ReFEQPaA1IwQvZW+cwdFD19Ae8zFnWSfda9J1\nCZMRJCQUzym+5iPDuI9yP+kHyCREU3qzuWFloUwOxkgAyXVjBYdwRVKD05WdRerw\n6DEdfgkfCv4+3ao8XnTSrLE=\n-----END CERTIFICATE-----\n",
+                                        "fingerprint_sha1": "s912BtK1qLShN3Hb7MnuHOyvo4o=",
+                                        "fingerprint_sha256": "OrvmPa91bFAWtrhfUgFf2Oisvid8UIexJ6YFY6hB7Yo=",
+                                        "hpkp_pin": "FEzVOUp4dF3gI0ZVPRJhFbSJVXR+uQmMH65xhs1glH4=",
+                                        "issuer": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=IE",
+                                                    "value": "IE"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Baltimore",
+                                                    "value": "Baltimore"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.11",
+                                                        "name": "organizationalUnitName"
+                                                    },
+                                                    "rfc4514_string": "OU=CyberTrust",
+                                                    "value": "CyberTrust"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=Baltimore CyberTrust Root",
+                                                    "value": "Baltimore CyberTrust Root"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=Baltimore CyberTrust Root,OU=CyberTrust,O=Baltimore,C=IE"
+                                        },
+                                        "not_valid_after": "2024-12-31T23:59:59",
+                                        "not_valid_before": "2020-01-27T12:48:08",
+                                        "public_key": {
+                                            "algorithm": "_EllipticCurvePublicKey",
+                                            "ec_curve_name": "secp256r1",
+                                            "ec_x": 83984075730615231530440956498748499276900957075036316089284983112230089232319,
+                                            "ec_y": 84720202049003273739269829519636180374924996951868121119946393481023066512343,
+                                            "key_size": 256,
+                                            "rsa_e": null,
+                                            "rsa_n": null
+                                        },
+                                        "serial_number": 13580602362388610137601344763287833660,
+                                        "signature_algorithm_oid": {
+                                            "dotted_string": "1.2.840.113549.1.1.11",
+                                            "name": "sha256WithRSAEncryption"
+                                        },
+                                        "signature_hash_algorithm": {
+                                            "digest_size": 32,
+                                            "name": "sha256"
+                                        },
+                                        "subject": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=US",
+                                                    "value": "US"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Cloudflare\\, Inc.",
+                                                    "value": "Cloudflare, Inc."
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=Cloudflare Inc ECC CA-3",
+                                                    "value": "Cloudflare Inc ECC CA-3"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=Cloudflare Inc ECC CA-3,O=Cloudflare\\, Inc.,C=US"
+                                        },
+                                        "subject_alternative_name": {
+                                            "dns": []
+                                        }
+                                    },
+                                    {
+                                        "as_pem": "-----BEGIN CERTIFICATE-----\nMIIDdzCCAl+gAwIBAgIEAgAAuTANBgkqhkiG9w0BAQUFADBaMQswCQYDVQQGEwJJ\nRTESMBAGA1UEChMJQmFsdGltb3JlMRMwEQYDVQQLEwpDeWJlclRydXN0MSIwIAYD\nVQQDExlCYWx0aW1vcmUgQ3liZXJUcnVzdCBSb290MB4XDTAwMDUxMjE4NDYwMFoX\nDTI1MDUxMjIzNTkwMFowWjELMAkGA1UEBhMCSUUxEjAQBgNVBAoTCUJhbHRpbW9y\nZTETMBEGA1UECxMKQ3liZXJUcnVzdDEiMCAGA1UEAxMZQmFsdGltb3JlIEN5YmVy\nVHJ1c3QgUm9vdDCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAKMEuyKr\nmD1X6CZymrV51Cni4eiVgLGw41uOKymaZN+hXe2wCQVt2yguzmKiYv60iNoS6zjr\nIZ3AQSsBUnuId9Mcj8e6uYi1agnnc+gRQKfRzMpijS3ljwumUNKoUMMo6vWrJYeK\nmpYcqWe4PwzV9/lSEy/CG9VwcPCPwBLKBsua4dnKM3p31vjsufFoREJIE9LAwqSu\nXmD+tqYF/LTdB1kC1FkYmGP1pWPgkAx9XbIGevOF6uvUA65ehD5f/xXtabz5OTZy\ndc93Uk3zyZAsuT3lySNTPx8kmCFcB5kpvcY67Oduhjprl3RjM71oGDHweI12v/ye\njl0qhqdNkNwnGjkCAwEAAaNFMEMwHQYDVR0OBBYEFOWdWTCCR1jMrPoIVDaGezq1\nBE3wMBIGA1UdEwEB/wQIMAYBAf8CAQMwDgYDVR0PAQH/BAQDAgEGMA0GCSqGSIb3\nDQEBBQUAA4IBAQCFDF2O5G9RaEIFoN27TyclhAO992T9Ldcw46QQF+vaKSm2eT92\n9hkTI7gQCvlYpNRhcL0EYWoSihfVCr3FvDB81ukMJY2GQE/szKN+OMY3EU/t3Wgx\njkzSswF07r51XgdIGn9w/xZchMB5hbgF/X++ZRGjD8ACtPhSNzkE1akxehi/oCr0\nEpn3o0WC4zxe9Z2etciefC7IpJ5OCBRLbf1wbWsaY71k5h+3zvDyny67G7fyUIhz\nksLi4xaNmjICq44Y3ekQEe5+NauQrz4wlHrQMz2nZQ/1/I6eYs9HRCwBXbsdtTLS\nR9I4LtD+gdwyah617jzV/OeBHRnDJELqYzmp\n-----END CERTIFICATE-----\n",
+                                        "fingerprint_sha1": "1N4g0F5m/FP+GlCILHjbKFLK5HQ=",
+                                        "fingerprint_sha256": "Fq9XqfZ2sKsSYJWqXrre8iqzERnWRKyVzUuT2/Pyaus=",
+                                        "hpkp_pin": "Y9mvm0exBk1JoQ57f9Vm28jKo5lFm/woKcVxrYxu80o=",
+                                        "issuer": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=IE",
+                                                    "value": "IE"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Baltimore",
+                                                    "value": "Baltimore"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.11",
+                                                        "name": "organizationalUnitName"
+                                                    },
+                                                    "rfc4514_string": "OU=CyberTrust",
+                                                    "value": "CyberTrust"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=Baltimore CyberTrust Root",
+                                                    "value": "Baltimore CyberTrust Root"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=Baltimore CyberTrust Root,OU=CyberTrust,O=Baltimore,C=IE"
+                                        },
+                                        "not_valid_after": "2025-05-12T23:59:00",
+                                        "not_valid_before": "2000-05-12T18:46:00",
+                                        "public_key": {
+                                            "algorithm": "_RSAPublicKey",
+                                            "ec_curve_name": null,
+                                            "ec_x": null,
+                                            "ec_y": null,
+                                            "key_size": 2048,
+                                            "rsa_e": 65537,
+                                            "rsa_n": 20579176651421167987106471718888186309534186253587759121109122482694167416584428920295678216035822449451639581023765122994089008826314029843654807108803739729565431642116323937940944378450034252354609020536286175863324156219063038927409933070688727356676027216359532593504366119272034244698731524943132462329205729047681997715455240148827523651706429854757422624117805863121520494307655271426986078917217383478420381375139154341613794371303682232583316393601620034638044186782252195438345309455714637508276892061355357785328168602107026282695945834955006612147350315937204256563720794300123948598669913435346712336953
+                                        },
+                                        "serial_number": 33554617,
+                                        "signature_algorithm_oid": {
+                                            "dotted_string": "1.2.840.113549.1.1.5",
+                                            "name": "sha1WithRSAEncryption"
+                                        },
+                                        "signature_hash_algorithm": {
+                                            "digest_size": 20,
+                                            "name": "sha1"
+                                        },
+                                        "subject": {
+                                            "attributes": [
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.6",
+                                                        "name": "countryName"
+                                                    },
+                                                    "rfc4514_string": "C=IE",
+                                                    "value": "IE"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.10",
+                                                        "name": "organizationName"
+                                                    },
+                                                    "rfc4514_string": "O=Baltimore",
+                                                    "value": "Baltimore"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.11",
+                                                        "name": "organizationalUnitName"
+                                                    },
+                                                    "rfc4514_string": "OU=CyberTrust",
+                                                    "value": "CyberTrust"
+                                                },
+                                                {
+                                                    "oid": {
+                                                        "dotted_string": "2.5.4.3",
+                                                        "name": "commonName"
+                                                    },
+                                                    "rfc4514_string": "CN=Baltimore CyberTrust Root",
+                                                    "value": "Baltimore CyberTrust Root"
+                                                }
+                                            ],
+                                            "rfc4514_string": "CN=Baltimore CyberTrust Root,OU=CyberTrust,O=Baltimore,C=IE"
+                                        },
+                                        "subject_alternative_name": {
+                                            "dns": []
+                                        }
+                                    }
+                                ],
+                                "verified_chain_has_legacy_symantec_anchor": false,
+                                "verified_chain_has_sha1_signature": false
+                            }
+                        ],
+                        "hostname_used_for_server_name_indication": "example2.com"
+                    },
+                    "status": "COMPLETED"
+                },
+                "heartbleed": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "is_vulnerable_to_heartbleed": false
+                    },
+                    "status": "COMPLETED"
+                },
+                "openssl_ccs_injection": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "is_vulnerable_to_ccs_injection": false
+                    },
+                    "status": "COMPLETED"
+                },
+                "session_renegotiation": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "is_vulnerable_to_client_renegotiation_dos": false,
+                        "supports_secure_renegotiation": true
+                    },
+                    "status": "COMPLETED"
+                },
+                "ssl_2_0_cipher_suites": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "accepted_cipher_suites": [],
+                        "is_tls_version_supported": false,
+                        "tls_version_used": "SSL_2_0"
+                    },
+                    "status": "COMPLETED"
+                },
+                "ssl_3_0_cipher_suites": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "accepted_cipher_suites": [],
+                        "is_tls_version_supported": false,
+                        "tls_version_used": "SSL_3_0"
+                    },
+                    "status": "COMPLETED"
+                },
+                "tls_1_0_cipher_suites": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "accepted_cipher_suites": [
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 256,
+                                    "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+                                    "openssl_name": "ECDHE-ECDSA-AES256-SHA"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "prime256v1",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "BJd8VQp1GUY2nFEckNO51f5ZGqXPsZq0l+WYAOxAcC/owdP2Wv/g+TOwdm/T+o1ttGQRUdFOqG990AriBZtqk6s=",
+                                    "size": 256,
+                                    "type_name": "ECDH",
+                                    "x": "l3xVCnUZRjacURyQ07nV/lkapc+xmrSX5ZgA7EBwL+g=",
+                                    "y": "wdP2Wv/g+TOwdm/T+o1ttGQRUdFOqG990AriBZtqk6s="
+                                }
+                            },
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 128,
+                                    "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+                                    "openssl_name": "ECDHE-ECDSA-AES128-SHA"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "prime256v1",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "BLhADMeJwDHALImhgUOakrEshKAUvp1eAZs1jhnVAuQR8YOkO+eezAMwa7rCWt5M/fe31jHOLzj/jSFQdWLM46Q=",
+                                    "size": 256,
+                                    "type_name": "ECDH",
+                                    "x": "uEAMx4nAMcAsiaGBQ5qSsSyEoBS+nV4BmzWOGdUC5BE=",
+                                    "y": "8YOkO+eezAMwa7rCWt5M/fe31jHOLzj/jSFQdWLM46Q="
+                                }
+                            }
+                        ],
+                        "is_tls_version_supported": true,
+                        "tls_version_used": "TLS_1_0"
+                    },
+                    "status": "COMPLETED"
+                },
+                "tls_1_1_cipher_suites": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "accepted_cipher_suites": [
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 256,
+                                    "name": "TLS_ECDHE_ECDSA_WITH_AES_256_CBC_SHA",
+                                    "openssl_name": "ECDHE-ECDSA-AES256-SHA"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "prime256v1",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "BDx0uerUCeqHH/erJtsqewEaStEJLGCm8TgXDmBCEXM+XIhhK1mTGlYOlviN6lQpQWcPM9GeNLZh62dOqQCIbmQ=",
+                                    "size": 256,
+                                    "type_name": "ECDH",
+                                    "x": "PHS56tQJ6ocf96sm2yp7ARpK0QksYKbxOBcOYEIRcz4=",
+                                    "y": "XIhhK1mTGlYOlviN6lQpQWcPM9GeNLZh62dOqQCIbmQ="
+                                }
+                            },
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 128,
+                                    "name": "TLS_ECDHE_ECDSA_WITH_AES_128_CBC_SHA",
+                                    "openssl_name": "ECDHE-ECDSA-AES128-SHA"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "prime256v1",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "BDEJOwDzbWwPalklGTiZlcoaHP2b5G+iAKzFA9awsYvc+CQ0oMySCc9vGac8g4ZcQztqPzTrUw04/L2SzyID+zs=",
+                                    "size": 256,
+                                    "type_name": "ECDH",
+                                    "x": "MQk7APNtbA9qWSUZOJmVyhoc/Zvkb6IArMUD1rCxi9w=",
+                                    "y": "+CQ0oMySCc9vGac8g4ZcQztqPzTrUw04/L2SzyID+zs="
+                                }
+                            }
+                        ],
+                        "is_tls_version_supported": true,
+                        "tls_version_used": "TLS_1_1"
+                    },
+                    "status": "COMPLETED"
+                },
+                "tls_1_2_cipher_suites": {
+                    "status": "ERROR",
+                    "error_reason": "CONNECTIVITY_ISSUE",
+                    "error_trace": "TimeoutError: Connection timed out or was rejected for --tlsv1_2",
+                    "result": null
+                },
+                "tls_1_3_cipher_suites": {
+                    "error_reason": null,
+                    "error_trace": null,
+                    "result": {
+                        "accepted_cipher_suites": [
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 256,
+                                    "name": "TLS_CHACHA20_POLY1305_SHA256",
+                                    "openssl_name": "TLS_CHACHA20_POLY1305_SHA256"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "X25519",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "Kqqnh7dDTchjhmyznH1SaDqCveWAQ+a83FO5J0ER/ic=",
+                                    "size": 253,
+                                    "type_name": "ECDH",
+                                    "x": null,
+                                    "y": null
+                                }
+                            },
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 256,
+                                    "name": "TLS_AES_256_GCM_SHA384",
+                                    "openssl_name": "TLS_AES_256_GCM_SHA384"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "X25519",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "0plTAMduYB2TDXRMkqSwen03lCjnZlPzra2oxkqhqxo=",
+                                    "size": 253,
+                                    "type_name": "ECDH",
+                                    "x": null,
+                                    "y": null
+                                }
+                            },
+                            {
+                                "cipher_suite": {
+                                    "is_anonymous": false,
+                                    "key_size": 128,
+                                    "name": "TLS_AES_128_GCM_SHA256",
+                                    "openssl_name": "TLS_AES_128_GCM_SHA256"
+                                },
+                                "ephemeral_key": {
+                                    "curve_name": "X25519",
+                                    "generator": null,
+                                    "prime": null,
+                                    "public_bytes": "bmYW0VxDaEpn85vtYM7IsiYjj8VUxYjUW1BCvQmdH3c=",
+                                    "size": 253,
+                                    "type_name": "ECDH",
+                                    "x": null,
+                                    "y": null
+                                }
+                            }
+                        ],
+                        "is_tls_version_supported": true,
+                        "tls_version_used": "TLS_1_3"
+                    },
+                    "status": "COMPLETED"
+                }
+            },
+            "scan_status": "COMPLETED",
+            "server_location": {
+                "connection_type": "DIRECT",
+                "hostname": "example2.com",
+                "http_proxy_settings": null,
+                "ip_address": "104.21.26.66",
+                "port": 443
+            },
+            "uuid": "ad332186-3d97-41bf-95dd-d800fa399811"
+        }
+    ],
+    "sslyze_url": "https://github.com/nabla-c0d3/sslyze",
+    "sslyze_version": "5.0.1"
+}
