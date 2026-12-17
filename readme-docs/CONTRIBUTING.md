@@ -47,7 +47,7 @@ feedback, please let us know in the `#02-help` channel in the [DefectDojo Commun
 
 ## Writing a New Parser
 
-Please see [the parser guide](https://docs.defectdojo.com/en/open_source/contributing/how-to-write-a-parser/) for guidance on how to write a parser.
+Please see [the parser guide](https://docs.defectdojo.com/get_started/contributing/how-to-write-a-parser/) for guidance on how to write a parser.
 
 ## Modifying DefectDojo and Testing
 

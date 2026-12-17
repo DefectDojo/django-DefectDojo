@@ -37,6 +37,8 @@ from dojo.models import (
     User,
 )
 from dojo.notifications.helper import create_notification
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.system_settings.behaviour import jira_timeout
 from dojo.utils import (
     add_error_message_to_response,
     get_file_images,
@@ -438,8 +440,8 @@ def has_jira_configured(obj):
 
 
 def connect_to_jira(jira_server, jira_username, jira_password):
-    max_retries = getattr(settings, "JIRA_MAX_RETRIES", 3)
-    timeout = getattr(settings, "JIRA_TIMEOUT", (10, 30))
+    max_retries = get_behaviour_setting("JIRA_MAX_RETRIES")
+    timeout = jira_timeout()
 
     return JIRA(
         server=jira_server,
@@ -447,7 +449,7 @@ def connect_to_jira(jira_server, jira_username, jira_password):
         max_retries=max_retries,
         timeout=timeout,
         options={
-            "verify": settings.JIRA_SSL_VERIFY,
+            "verify": get_behaviour_setting("JIRA_SSL_VERIFY"),
             "headers": settings.ADDITIONAL_HEADERS,
         },
     )
@@ -784,7 +786,7 @@ def jira_description(obj, **kwargs):
     kwargs = get_jira_description_context_method()(obj, kwargs)
     description = render_to_string(template, kwargs)
     defect_dojo_obj_url = get_full_url(obj.get_absolute_url())
-    max_length = getattr(settings, "JIRA_DESCRIPTION_MAX_LENGTH", 32767)
+    max_length = get_behaviour_setting("JIRA_DESCRIPTION_MAX_LENGTH")
     suffix = f"\n\nIssue Description Too Long: See [DefectDojo|{defect_dojo_obj_url}] for full description."
     if len(description) > max_length:
         # suffix can be longer after rendering do to urlenocoding, so we take twice the length of the suffix as a buffer
@@ -1157,6 +1159,15 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     return True, "JIRA issue created successfully."
 
 
+def _jira_project_readable(jira, project_key) -> bool:
+    """Whether the configured account can read the Jira project ``project_key`` (a 404 on an issue is then a deletion)."""
+    try:
+        jira.project(project_key)
+    except Exception:
+        return False
+    return True
+
+
 def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     def failure_to_update_message(message: str, exception: Exception, obj: Any) -> tuple[str, bool]:
         if exception:
@@ -1187,15 +1198,40 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         return False, remembered_failure
 
     j_issue = obj.jira_issue
+    instance_name = jira_instance.configuration_name or jira_instance.url
     try:
         JIRAError.log_to_tempfile = False
         jira = get_jira_connection(jira_instance)
         if not jira:
             message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA connection could not be established."
             return failure_to_update_message(message, None, obj)
-        issue = jira.issue(j_issue.jira_id)
     except Exception as e:
-        message = f"The following jira instance could not be connected: {jira_instance} - {e}"
+        message = f"The following jira instance could not be connected: {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    try:
+        issue = jira.issue(j_issue.jira_id)
+    except JIRAError as e:
+        if e.status_code == 404:
+            # Jira answers 404 both for an issue that was deleted and for one the configured account may not see.
+            # Only when the account can still read the issue's project is the issue taken as deleted, and the stale
+            # link dropped so the next push creates a new issue; otherwise the link stays, so a credential or
+            # permission change never turns every push into a duplicate issue.
+            if _jira_project_readable(jira, jira_project.project_key):
+                message = (
+                    f"Jira issue {j_issue.jira_key} was not found in {instance_name}: it may have been deleted in "
+                    "Jira. The link to it was removed, so the next push creates a new issue."
+                )
+                j_issue.delete()
+                return failure_to_update_message(message, e, obj)
+            message = (
+                f"Jira issue {j_issue.jira_key} was not found in {instance_name}, or the configured account may not "
+                "see it. The link to it was kept."
+            )
+            return failure_to_update_message(message, e, obj)
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    except Exception as e:
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
         return failure_to_update_message(message, e, obj)
     # Set the list of labels to set on the jira issue
     labels = get_labels(obj) + get_tags(obj)
@@ -2212,7 +2248,7 @@ def process_resolution_from_jira(
             finding.false_p = False
             ra_helper.risk_unaccept(User.objects.get_or_create(username="JIRA")[0], finding)
             status_changed = True
-    elif not finding.active and (finding_group is None or settings.JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN):
+    elif not finding.active and (finding_group is None or get_behaviour_setting("JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN")):
         # Reopen / Open Jira issue
         logger.debug(f"Re-opening related finding of {jira_issue.jira_key}")
         finding.active = True

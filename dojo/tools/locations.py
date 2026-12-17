@@ -1,13 +1,24 @@
 from __future__ import annotations
 
+import ipaddress
 from dataclasses import dataclass, field
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable
+
+# The relationship_data key a URL location's finding reference carries the host's other reported names in. See
+# LocationAssociationData.reported_host.
+REPORTED_HOST_KEY = "reported_host"
 
 
 @dataclass(frozen=True)
 class LocationData:
     type: str
     data: dict[str, Any] | None = None
+    # Per-finding data for the reference between the finding and this location (never part of the location's
+    # identity). Excluded from equality and hashing, so two LocationData that differ only here are the same location.
+    association: LocationAssociationData | None = field(default=None, compare=False)
 
     def __post_init__(self) -> None:
         if not self.data:
@@ -26,7 +37,13 @@ class LocationData:
         query: str = "",
         fragment: str = "",
         user_info: str = "",
+        association: LocationAssociationData | None = None,
     ) -> LocationData:
+        """
+        A URL or a bare host. ``association`` is optional data for the finding's reference to this location, such as
+        the host's other reported names (see ``LocationAssociationData.reported_host``). It never changes the
+        location's identity, its value or any finding hash.
+        """
         return cls(
             type="url",
             data={
@@ -39,6 +56,7 @@ class LocationData:
                 "fragment": fragment,
                 "user_info": user_info,
             },
+            association=association or None,
         )
 
     @classmethod
@@ -276,6 +294,43 @@ class LocationData:
         """
         return cls(type="cpe", data={"cpe": cpe})
 
+    @classmethod
+    def cloud_resource(
+        cls,
+        *,
+        resource_id: str,
+        provider: str = "",
+        account_id: str = "",
+        region: str = "",
+        service: str = "",
+        resource_type: str = "",
+        resource_name: str = "",
+        labels: list[str] | None = None,
+    ) -> LocationData:
+        """
+        A cloud resource a posture check reported on. ``resource_id`` is the identity: the
+        provider's own identifier, an AWS ARN, an Azure resource ID (``/subscriptions/...``) or a
+        GCP full resource name (``//service.googleapis.com/...``). The other keys describe the
+        resource; the consumer fills a blank one from the identifier when it can.
+
+        The type string is ``cloud``, not ``cloud_resource``: ``Location.location_type`` holds
+        12 characters. DefectDojo Pro stores cloud locations; Community Edition does not register
+        this type and drops it, as it does container images.
+        """
+        return cls(
+            type="cloud",
+            data={
+                "provider": provider,
+                "account_id": account_id,
+                "region": region,
+                "service": service,
+                "resource_type": resource_type,
+                "resource_id": resource_id,
+                "resource_name": resource_name,
+                "labels": labels or [],
+            },
+        )
+
 
 def cpe_strings(values: Any) -> list[str]:
     """
@@ -323,3 +378,35 @@ class LocationAssociationData:
 
     def __bool__(self) -> bool:
         return bool(self.relationship_type) or bool(self.relationship_data)
+
+    @classmethod
+    def reported_host(cls, *, hostname: str | None, ips: Iterable[str | None]) -> LocationAssociationData | None:
+        """
+        The names a scanner reported for one host, for a URL location whose host is only one of them.
+
+        Returns ``relationship_data == {"reported_host": {"hostname": hostname, "ip": [ip, ...]}}`` only when the
+        report gives both a hostname and at least one IP address for the host; otherwise None. The IPs are IPv4 or
+        IPv6, in canonical form, in report order without repeats; values that are not IP addresses are skipped. A
+        hostname that is itself an IP address, or a URL rather than a name, is not a hostname.
+        """
+        name = (hostname or "").strip()
+        if not name or "/" in name or _canonical_ip(name):
+            return None
+        addresses: list[str] = []
+        for value in ips:
+            address = _canonical_ip(value)
+            if address and address not in addresses:
+                addresses.append(address)
+        if not addresses:
+            return None
+        return cls(relationship_data={REPORTED_HOST_KEY: {"hostname": name, "ip": addresses}})
+
+
+def _canonical_ip(value: Any) -> str:
+    """The canonical text of an IPv4 or IPv6 address, or an empty string when ``value`` is not one."""
+    if not isinstance(value, str):
+        return ""
+    try:
+        return str(ipaddress.ip_address(value.strip()))
+    except ValueError:
+        return ""

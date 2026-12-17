@@ -14,10 +14,9 @@ DefectDojo 内置了登录页面速率限制功能，以防范暴力破解攻击
 速率限制通过以下设置进行配置（有关如何应用这些设置，请参阅[配置](/get_started/open_source/configuration/)）：
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Rate Limit (`DD_RATE_LIMITER_RATE`)
