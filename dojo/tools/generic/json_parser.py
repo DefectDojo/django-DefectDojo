@@ -24,6 +24,11 @@ PACKAGE_FIELDS = ("purl", "purl_type", "namespace")
 # A Package URL type: ASCII letters, digits, ".", "+" and "-", not starting with a digit.
 PURL_TYPE = re.compile(r"[a-z.+-][a-z0-9.+-]*")
 
+# The keys a finding's ``cloud_resource`` object may carry: the same ones the Cloud Posture Scan
+# reads. ``resource_id`` is required and is the identity; the rest describe the resource.
+CLOUD_RESOURCE_TEXT_FIELDS = ("provider", "account_id", "region", "service", "resource_type", "resource_name")
+CLOUD_RESOURCE_FIELDS = {"resource_id", "labels", *CLOUD_RESOURCE_TEXT_FIELDS}
+
 logger = logging.getLogger(__name__)
 
 # Accepted fields that map to a numeric column on Finding, and the type they hold.
@@ -124,6 +129,9 @@ class GenericJSONParser:
             # remove the package coordinates from the dictionary: they are not Finding
             # fields, they describe the dependency location built further down.
             package = {key: item.pop(key) for key in PACKAGE_FIELDS if key in item}
+            # remove the cloud resource from the dictionary: it is not a Finding field either,
+            # it describes the cloud resource location built further down.
+            cloud_resource = self._parse_cloud_resource(item.pop("cloud_resource")) if "cloud_resource" in item else None
             # check for required keys
             required = {"title", "severity", "description"}
 
@@ -259,11 +267,16 @@ class GenericJSONParser:
                 component_name = item.get("component_name")
                 component_version = item.get("component_version")
                 file_path = item.get("file_path")
-                if not (purl or component_name or component_version or file_path) and (purl_type or namespace):
+                # A blank component counts as not set, so it names no package.
+                names_a_package = bool(purl or _stripped(component_name) or _stripped(component_version))
+                if not names_a_package and (purl_type or namespace):
                     logger.warning(
                         "Generic Findings Import: ignoring purl_type and namespace, the finding names no component",
                     )
-                if purl or component_name or component_version or file_path:
+                # Only a finding that names a package gets a dependency location. A bare
+                # file_path is a code coordinate (the code location below), not a package:
+                # building a dependency from it stored an unnamed placeholder component.
+                if names_a_package:
                     finding.unsaved_locations.append(
                         LocationData.dependency(
                             purl=purl.to_string() if purl else "",
@@ -287,6 +300,8 @@ class GenericJSONParser:
                             source_line=int(source_line) if source_line is not None and str(source_line).isdigit() else None,
                         ),
                     )
+            if cloud_resource and locations_enabled():
+                finding.unsaved_locations.append(LocationData.cloud_resource(**cloud_resource))
             if unsaved_files:
                 for unsaved_file in unsaved_files:
                     data = base64.b64decode(unsaved_file.get("data"))
@@ -324,6 +339,35 @@ class GenericJSONParser:
         # report rather than storing it as if it named a single finding.
         mark_unique_ids_ambiguous_when_repeated(test_internal.findings)
         return test_internal
+
+    def _parse_cloud_resource(self, value):
+        """
+        Validate a finding's ``cloud_resource`` object and return the keyword arguments of
+        ``LocationData.cloud_resource``. Raises ValueError, which the importer reports as a 400,
+        rather than importing a finding whose resource was silently dropped.
+        """
+        if not isinstance(value, dict):
+            msg = "cloud_resource must be an object"
+            raise ValueError(msg)  # noqa: TRY004 - the importer reports a ValueError as a 400, a TypeError as a 500
+        not_allowed = sorted(set(value).difference(CLOUD_RESOURCE_FIELDS))
+        if not_allowed:
+            msg = f"Not allowed cloud_resource fields are present: {not_allowed}"
+            raise ValueError(msg)
+        resource_id = value.get("resource_id")
+        resource_id = str(resource_id).strip() if resource_id is not None else ""
+        if not resource_id:
+            msg = "cloud_resource.resource_id is required"
+            raise ValueError(msg)
+        labels = value.get("labels")
+        if labels is not None and (not isinstance(labels, list) or not all(isinstance(label, str) for label in labels)):
+            msg = "cloud_resource.labels must be a list of strings"
+            raise ValueError(msg)
+        fields = {
+            key: str(value[key]).strip()
+            for key in CLOUD_RESOURCE_TEXT_FIELDS
+            if value.get(key) is not None
+        }
+        return {"resource_id": resource_id, "labels": labels or [], **fields}
 
     def _parse_package(self, package):
         """

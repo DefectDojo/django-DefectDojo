@@ -74,6 +74,11 @@ msgid "All list items must be of string type."
 msgstr "ไอเทมในรายการทั้งหมดต้องเป็นชนิดสตริง"
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "ตรวจสอบให้แน่ใจว่าแต่ละแท็กมีความยาวไม่เกิน {max_length} อักขระ"
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "ไอเทมในรายการทั้งหมดต้องเป็นชนิด dict ที่มีคีย์ 'request' และ 'response'"
@@ -2511,6 +2516,10 @@ msgstr "การแสดงผลแบบสตริงของ location �
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "แท็ก"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ติดแท็กแล้ว"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9838,3 +9847,16 @@ msgstr "อัปเดตไฟล์สำเร็จแล้ว"
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "โปรดตรวจสอบข้อมูลแบบฟอร์มและลองอีกครั้ง"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "มีรายการที่ใช้ชื่อนี้อยู่แล้ว"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "แผนภูมิแท่งนี้แสดงจำนวนข้อบกพร่องที่จัดหมวดหมู่ตามความรุนแรงสำหรับแต่ละรายการในการจัดอันดับ แกน x แสดงรายการต่างๆ และแกน y แสดงจำนวนข้อบกพร่องสำหรับแต่ละความรุนแรง ตารางต่อไปนี้แสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "ผลการตรวจพบ %(root)s เป็นรายการซ้ำอยู่แล้ว จึงไม่สามารถทำเครื่องหมายผลการตรวจพบนี้เป็นรายการซ้ำของมันได้ ให้ยกเลิกการเลือก ซ้ำ ในหน้าแก้ไขของผลการตรวจพบ %(root)s ก่อน"

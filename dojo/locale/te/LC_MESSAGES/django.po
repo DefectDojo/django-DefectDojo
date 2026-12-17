@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "అన్ని జాబితా అంశాలు స్ట్రింగ్ రకం అయి ఉండాలి."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "ప్రతి ట్యాగ్‌లో {max_length} అక్షరాలకు మించి లేవని నిర్ధారించుకోండి."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "అన్ని జాబితా అంశాలు 'request' మరియు 'response' కీలతో కూడిన dict రకం అయి "
@@ -2555,6 +2560,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "ట్యాగ్‌లు"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ట్యాగ్ చేసినవి"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9966,3 +9975,16 @@ msgstr "ఫైల్‌లు విజయవంతంగా నవీకరి�
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "దయచేసి ఫారమ్ డేటాను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "ఈ పేరుతో ఒక ఎంట్రీ ఇప్పటికే ఉంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "ఈ బార్ చార్ట్ ర్యాంకింగ్‌లోని ప్రతి ఎంట్రీ కోసం తీవ్రత ఆధారంగా వర్గీకరించబడిన బగ్‌ల సంఖ్యను సూచిస్తుంది. x-అక్షం ఎంట్రీలను జాబితా చేస్తుంది, మరియు y-అక్షం ప్రతి తీవ్రత కోసం బగ్‌ల గణనను సూచిస్తుంది. కింది పట్టిక అదే డేటాను వచన రూపంలో సూచిస్తుంది."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "ఫైండింగ్ %(root)s స్వయంగా నకిలీ, కాబట్టి ఈ ఫైండింగ్‌ను దాని నకిలీగా గుర్తించలేము. ముందుగా ఫైండింగ్ %(root)s సవరణ పేజీలో నకిలీ ఎంపికను తీసివేయండి."

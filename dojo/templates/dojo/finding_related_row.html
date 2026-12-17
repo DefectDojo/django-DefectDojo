@@ -8,7 +8,7 @@
         <td title="{% trans 'The finding on the top of this page is the original for this related finding' %}">Duplicate{% if finding_context == similar_finding %}(this){% endif %}</td>
     {% elif finding_context.duplicate_finding == similar_finding %}
         <td title="{% trans 'The finding on the top of this page is a duplicate of this so called original finding' %}">Original{% if finding_context == similar_finding %} (this){% endif %}</td>
-    {% elif similar_finding.duplicate and similar_finding.duplicate_finding == finding_context.duplicate_finding %}
+    {% elif similar_finding.duplicate and similar_finding.duplicate_finding and similar_finding.duplicate_finding == finding_context.duplicate_finding_in_product %}
         <td title="{% trans 'This finding is a duplicate of the same original above' %}">Duplicate{% if finding_context == similar_finding %}(this){% endif %}</td>
     {% elif not similar_finding.duplicate and similar_finding == finding_context %}
         <td title="{% trans 'This finding is the original of the cluster' %}">Original{% if finding_context == similar_finding %}(this){% endif %}</td>

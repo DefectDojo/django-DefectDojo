@@ -78,7 +78,6 @@ from dojo.models import (
     Notes,
     Objects_Product,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Regulation,
     Risk_Acceptance,
@@ -88,10 +87,6 @@ from dojo.models import (
     Test_Import,
     Test_Import_Finding_Action,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_History,
-    Tool_Product_Settings,
-    Tool_Type,
     UserContactInfo,
 )
 from dojo.notifications.models import Notification_Webhooks, Notifications
@@ -100,13 +95,11 @@ from dojo.product.queries import (
     get_authorized_dojo_meta,
     get_authorized_engagement_presets,
     get_authorized_languages,
-    get_authorized_product_api_scan_configurations,
     get_authorized_products,
 )
 from dojo.product_type.queries import get_authorized_product_types
 from dojo.risk_acceptance.queries import get_authorized_risk_acceptances
 from dojo.test.queries import get_authorized_test_imports, get_authorized_tests
-from dojo.tool_product.queries import get_authorized_tool_product_settings
 from dojo.url.models import URL
 from dojo.vulnerability.models import (
     FindingVulnerabilityReference,
@@ -136,8 +129,6 @@ for model in (
 # Models where we need to check whether the user has "view" permissions.
 for model in (
     Dojo_User,  # UsersViewSet
-    Tool_Configuration,  # ToolConfigurationsViewSet
-    Tool_Type,  # ToolTypesViewSet
     JIRA_Instance,  # JiraInstanceViewSet
     Language_Type,  # LanguageTypeViewSet
 ):
@@ -184,11 +175,6 @@ for model, helper in (
     (App_Analysis, get_authorized_app_analysis),  # AppAnalysisViewSet
     (Languages, get_authorized_languages),  # LanguageViewSet
     (Engagement_Presets, get_authorized_engagement_presets),  # EngagementPresetsViewset
-    (
-        Product_API_Scan_Configuration,
-        get_authorized_product_api_scan_configurations,
-    ),  # ProductAPIScanConfigurationViewSet
-    (Tool_Product_Settings, get_authorized_tool_product_settings),  # ToolProductSettingsViewSet
     (JIRA_Project, get_authorized_jira_projects),  # JiraProjectViewSet
     (JIRA_Issue, get_authorized_jira_issues),  # JiraIssuesViewSet
     (Location, get_authorized_locations),  # LocationViewSet
@@ -236,7 +222,6 @@ for child, parent, field in (
     (Benchmark_Product_Summary, Product, "product"),
     (Objects_Product, Product, "product"),
     (GITHUB_PKey, Product, "product"),
-    (Tool_Product_History, Tool_Product_Settings, "product"),
 ):
     register(child, children_via_parent, child, parent, field)
 
