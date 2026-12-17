@@ -8,8 +8,8 @@ import datetime
 
 from django.db.models import OuterRef, Prefetch, Subquery, Value
 from django.db.models.functions import Coalesce
-from django_filters import BooleanFilter, CharFilter, NumberFilter
-from django_filters.rest_framework import DjangoFilterBackend, FilterSet
+from django_filters import BooleanFilter, CharFilter, ModelChoiceFilter, NumberFilter
+from django_filters.rest_framework import FilterSet
 from drf_spectacular.utils import extend_schema
 from rest_framework import permissions, status, viewsets
 from rest_framework.decorators import action
@@ -26,7 +26,8 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from dojo.api_v2 import serializers
 from dojo.api_v2.prefetch import PrefetchListMixin, PrefetchRetrieveMixin
-from dojo.api_v2.views import report_generate
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
+from dojo.api_v2.views import report_generate_response
 from dojo.authorization.api_permissions import check_object_permission
 from dojo.filters import OrderingFilter
 from dojo.location.api.tag_filters import (
@@ -43,6 +44,7 @@ from dojo.location.queries import (
     get_authorized_location_product_reference,
 )
 from dojo.location.status import FindingLocationStatus
+from dojo.models import Dojo_User
 from dojo.query_utils import build_count_subquery
 from dojo.url.models import URL
 
@@ -164,7 +166,7 @@ class V3EndpointCompatibleViewSet(PrefetchListMixin, PrefetchRetrieveMixin, view
 
     serializer_class = V3EndpointCompatibleSerializer
     queryset = LocationProductReference.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = V3EndpointCompatibleFilterSet
 
     permission_classes = (
@@ -225,14 +227,13 @@ class V3EndpointCompatibleViewSet(PrefetchListMixin, PrefetchRetrieveMixin, view
             options[
                 "include_table_of_contents"
             ] = report_options.validated_data["include_table_of_contents"]
+            options["report_type"] = report_options.validated_data["report_type"]
         else:
             return Response(
                 report_options.errors, status=status.HTTP_400_BAD_REQUEST,
             )
 
-        data = report_generate(request, endpoint, options)
-        report = serializers.ReportGenerateSerializer(data)
-        return Response(report.data)
+        return report_generate_response(request, endpoint, options)
 
 
 ##########
@@ -248,7 +249,9 @@ class V3EndpointStatusCompatibleFilterSet(FilterSet):
     out_of_scope = BooleanFilter(method="filter_out_of_scope")
     risk_accepted = BooleanFilter(method="filter_risk_accepted")
 
-    mitigated_by = CharFilter(method="filter_mitigated_by")
+    # A user id, as the legacy Endpoint_Status.mitigated_by foreign-key filter took: an unknown id is a 400.
+    # field_name names the model field it reads, so the OpenAPI schema types the parameter as an integer.
+    mitigated_by = ModelChoiceFilter(field_name="auditor", queryset=Dojo_User.objects.all(), method="filter_mitigated_by")
 
     finding = NumberFilter(field_name="finding", lookup_expr="exact")
     endpoint = NumberFilter(method="filter_endpoint")
@@ -274,7 +277,7 @@ class V3EndpointStatusCompatibleFilterSet(FilterSet):
         return queryset.exclude(status=FindingLocationStatus.RiskAccepted)
 
     def filter_mitigated_by(self, queryset, name, value):
-        return queryset.filter(status=FindingLocationStatus.Mitigated, auditor__iexact=value)
+        return queryset.filter(status=FindingLocationStatus.Mitigated, auditor=value)
 
     def filter_endpoint(self, queryset, name, value):
         # The value is an /api/v2/endpoints/ id: one product's reference to a Location. A Location
@@ -324,7 +327,8 @@ class V3EndpointStatusCompatibleSerializer(ModelSerializer):
         return obj.audit_time if self.get_mitigated(obj) else None
 
     def get_mitigated_by(self, obj) -> int | None:
-        return obj.auditor.id if self.get_mitigated(obj) and obj.auditor else None
+        # The column itself: reading auditor.id would load each mitigated row's user, one query per row.
+        return obj.auditor_id if self.get_mitigated(obj) else None
 
     def get_false_positive(self, obj) -> bool | None:
         return obj.status == FindingLocationStatus.FalsePositive
@@ -350,7 +354,7 @@ class V3EndpointStatusCompatibleViewSet(PrefetchListMixin, PrefetchRetrieveMixin
 
     serializer_class = V3EndpointStatusCompatibleSerializer
     queryset = LocationFindingReference.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = V3EndpointStatusCompatibleFilterSet
 
     permission_classes = (

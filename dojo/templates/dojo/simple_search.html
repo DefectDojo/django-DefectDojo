@@ -51,7 +51,7 @@
             {% endif %}
             {% if products %}
                 <li role="presentation" :class="activeTab === 'tabs-3' && 'active'">
-                    <a href="#tabs-3" role="tab" @click.prevent="activeTab = 'tabs-3'">{% trans "Products" %} ({{ products|length }})</a>
+                    <a href="#tabs-3" role="tab" @click.prevent="activeTab = 'tabs-3'">{{ labels.ASSET_PLURAL_LABEL }} ({{ products|length }})</a>
                 </li>
             {% endif %}
             {% if engagements %}
@@ -86,10 +86,7 @@
             {% endif %}
             {% if tagged_findings or tagged_finding_templates or tagged_products or tagged_tests or tagged_endpoints or tagged_engagements %}
                 <li role="presentation" :class="activeTab === 'tabs-10' && 'active'">
-                    <a href="#tabs-10" role="tab" @click.prevent="activeTab = 'tabs-10'">Tagged
-                        ({{ tagged_findings|length }}, {{ tagged_products|length }}, {{ tagged_engagements|length }}, {{ tagged_tests|length }}, {{ tagged_endpoints|length }},
-                        {{ tagged_finding_templates|length }})
-                    </a>
+                    <a href="#tabs-10" role="tab" @click.prevent="activeTab = 'tabs-10'">{% trans "Tagged" %} ({{ tagged_count }})</a>
                 </li>
             {% endif %}
             {% if generic %}
@@ -113,7 +110,7 @@
                         <tr>
                             <th>{% trans "Vulnerability Id" %}</th>
                             <th>{% trans "EPSS Score / Percentile" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Engagement" %}</th>
                             <th>{% trans "Test" %}</th>
                             <th>{% trans "Finding" %}</th>
@@ -191,7 +188,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Type" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Date" %}</th>
                             <th>{% trans "Status" %}</th>
                         </tr>
@@ -224,7 +221,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Title" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Engagement" %}</th>
                             <th>{% trans "Date" %}</th>
                             <th>{% trans "Status" %}</th>
@@ -262,7 +259,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Endpoint" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Open Findings" %}</th>
                         </tr>
                         </thead>
@@ -325,7 +322,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Language" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -350,7 +347,7 @@
                         <thead>
                         <tr>
                             <th>{% trans "Technology" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -379,6 +376,32 @@
                         </tr>
                         </thead>
                         <tbody>
+                        {% for finding in tagged_findings %}
+                            <tr>
+                                <td>{% trans "Finding" %}</td>
+                                <td><a class="search-finding"
+                                       href="{% url 'view_finding' finding.id %}">{{ finding.title }}</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        {% for product in tagged_products %}
+                            <tr>
+                                <td>{{ labels.ASSET_LABEL }}</td>
+                                <td>
+                                    <a class="search-finding" href="{% url 'view_product' product.id %}">{{ product.name }}</a>
+                                    {% include "dojo/snippets/tags.html" with tags=product.tags.all %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                        {% for eng in tagged_engagements %}
+                            <tr>
+                                <td>{% trans "Engagement" %}</td>
+                                <td>
+                                    <a class="search-finding" href="{% url 'view_engagement' eng.id %}">{{ eng }}</a>
+                                    {% include "dojo/snippets/tags.html" with tags=eng.tags.all %}
+                                </td>
+                            </tr>
+                        {% endfor %}
                         {% if tagged_tests %}
                             {% for test in tagged_tests %}
                                 <tr>
@@ -390,32 +413,6 @@
                                 </tr>
                             {% endfor %}
                         {% endif %}
-                        {% for finding in tagged_findings %}
-                            <tr>
-                                <td>{% trans "Finding" %}</td>
-                                <td><a class="search-finding"
-                                       href="{% url 'view_finding' finding.id %}">{{ finding.title }}</a>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        {% for finding_template in tagged_finding_templates %}
-                            <tr>
-                                <td>{% trans "Finding Template" %}</td>
-                                <td>
-                                    <a class="search-finding" href="{% url 'edit_template' finding_template.id %}">{{ finding_template.title }}</a>
-                                    {% include "dojo/snippets/tags.html" with tags=finding_template.tags.all %}
-                                </td>
-                            </tr>
-                        {% endfor %}
-                        {% for product in tagged_products %}
-                            <tr>
-                                <td>{% trans "Product" %}</td>
-                                <td>
-                                    <a class="search-finding" href="{% url 'view_product' product.id %}">{{ product.name }}</a>
-                                    {% include "dojo/snippets/tags.html" with tags=product.tags.all %}
-                                </td>
-                            </tr>
-                        {% endfor %}
                         {% for endpoint in tagged_endpoints %}
                             <tr>
                                 <td>{% trans "Endpoint" %}</td>
@@ -425,12 +422,12 @@
                                 </td>
                             </tr>
                         {% endfor %}
-                        {% for eng in tagged_engagements %}
+                        {% for finding_template in tagged_finding_templates %}
                             <tr>
-                                <td>{% trans "Engagement" %}</td>
+                                <td>{% trans "Finding Template" %}</td>
                                 <td>
-                                    <a class="search-finding" href="{% url 'view_engagement' eng.id %}">{{ eng }}</a>
-                                    {% include "dojo/snippets/tags.html" with tags=eng.tags.all %}
+                                    <a class="search-finding" href="{% url 'edit_template' finding_template.id %}">{{ finding_template.title }}</a>
+                                    {% include "dojo/snippets/tags.html" with tags=finding_template.tags.all %}
                                 </td>
                             </tr>
                         {% endfor %}
@@ -446,7 +443,7 @@
                         <tr>
                             <th>{% trans "ID" %}</th>
                             <th>{% trans "Type" %}</th>
-                            <th>{% trans "Product" %}</th>
+                            <th>{{ labels.ASSET_LABEL }}</th>
                             <th>{% trans "Severity" %}</th>
                             <th>{% trans "Title" %}</th>
                             <th>{% trans "Description" %}</th>
@@ -468,7 +465,7 @@
                                     </td>
                                     <td>
                                         <a href="{{result.url}}" title="{{result.title}}">
-                                            {{ result.object| class_name }}
+                                            {% if result.object|class_name == "Product" %}{{ labels.ASSET_LABEL }}{% else %}{{ result.object|class_name }}{% endif %}
                                         </a>
                                     </td>
                                     <td>
