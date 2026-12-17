@@ -8,17 +8,23 @@ two tests of one title. The test is now looked for again, and created, under a l
 row, and the request that finds the other one's test reimports into it once the import that created
 it has finished.
 
+API v3 answers the same request on POST /import in auto mode (auto_import_scan), and is held to
+the same scenarios.
+
 These run requests on real, separate database connections with committed rows, which a TestCase
 cannot do; see test_dedupe_delete_commit_race for the harness they share.
 """
 
 import threading
 from contextlib import contextmanager
+from unittest import skipUnless
 from unittest.mock import patch
 
+from django.conf import settings
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import SimpleTestCase, override_settings
 from parameterized import parameterized
+from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.api_v2.serializers import ReImportScanSerializer
@@ -27,6 +33,7 @@ from dojo.importers import import_lock
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.default_importer import DefaultImporter
 from dojo.models import Development_Environment, Finding, Test, Test_Import, User
+from dojo.utils import get_system_setting
 from unittests.dojo_test_case import get_unit_tests_scans_path
 from unittests.test_dedupe_delete_commit_race import (
     WAIT_TIMEOUT_SECONDS,
@@ -39,12 +46,14 @@ from unittests.test_import_serialized_per_test import _import_turn_holders
 TEST_TITLE = "Nightly scan"
 
 
-# Regression: two reimport-scan calls with auto_create_context for a test that did not exist yet
-# each created one, leaving duplicate tests for the same engagement, scan type and title.
-@override_settings(SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=WAIT_TIMEOUT_SECONDS)
-class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, SimpleTestCase):
+class _ReimportsArrivingTogetherMixin(_DupeDeleteDuringWriteMixin):
 
-    """Two reimports by name into a test that does not exist yet end up in the same test."""
+    """
+    Two reimports by name into a test that does not exist yet end up in the same test.
+
+    The scenarios are the same for both APIs. A subclass says how its API is authenticated and
+    asked (_authenticate, _post_reimport), and how it answers (STATUS_ON_SUCCESS, _test_id_in).
+    """
 
     # Deduplication is on (the mixin turns it on) but nothing is deleted: these tests are about
     # two requests, not about the delete.
@@ -57,7 +66,7 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
         superuser = User.objects.create(username=f"reimport_race_su_{self.suffix}", is_superuser=True, is_staff=True)
         clients = [APIClient(), APIClient()]
         for client in clients:
-            client.force_authenticate(user=superuser)
+            self._authenticate(client, superuser)
         return clients
 
     def _report_of(self, sample):
@@ -65,17 +74,6 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
             return self._report()
         parser, filename = sample
         return SimpleUploadedFile(filename, (get_unit_tests_scans_path(parser) / filename).read_bytes())
-
-    def _post_reimport(self, client, scan_type, sample, test_title):
-        return client.post("/api/v2/reimport-scan/", {
-            "product_name": self.product.name,
-            "engagement_name": self.engagement.name,
-            "auto_create_context": True,
-            "scan_type": scan_type,
-            "file": self._report_of(sample),
-            "deduplication_execution_mode": "sync",
-            **({"test_title": test_title} if test_title else {}),
-        }, format="multipart", secure=True)
 
     def _start_two_reimports(self, scan_type, sample=None, test_title=TEST_TITLE):
         requests = [
@@ -105,9 +103,9 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
 
     def assertBothReimportedIntoOneTest(self, requests, test, findings):
         for request in requests:
-            self.assertEqual(request.result.status_code, 201, msg=request.result.content[:800])
+            self.assertEqual(request.result.status_code, self.STATUS_ON_SUCCESS, msg=request.result.content[:800])
         self.assertEqual(
-            {request.result.json()["test"] for request in requests}, {test.id},
+            {self._test_id_in(request.result) for request in requests}, {test.id},
             msg="the two requests answered with different tests",
         )
         self.assertEqual(
@@ -150,32 +148,6 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
         test = tests.get()
         self.assertEqual(test.test_type.name, test_type_name)
         self.assertBothReimportedIntoOneTest(requests, test, findings)
-
-    def test_a_serializer_wrapping_process_scan_runs_its_own_work_once_per_request(self):
-        # A subclass may do its own work around super().process_scan(). The request that finds the
-        # other one's test starts over as a reimport, and that must not run the subclass's work again.
-        wrapped_calls = []
-
-        class WrappingReImportScanSerializer(ReImportScanSerializer):
-            def process_scan(self, auto_create_manager, data, context):
-                wrapped_calls.append(threading.get_ident())
-                return super().process_scan(auto_create_manager, data, context)
-
-        with (
-            self._both_requests_find_no_test(),
-            patch.object(ReImportScanView, "serializer_class", WrappingReImportScanSerializer),
-            patch.object(import_lock, "TEST_IMPORT_TURN_POLL_SECONDS", 0.05),
-        ):
-            requests = self._start_two_reimports("Bandit Scan", ("bandit", "one_vuln.json"))
-            for request in requests:
-                request.join_or_fail(self)
-
-        test = Test.objects.get(engagement=self.engagement, scan_type="Bandit Scan", title=TEST_TITLE)
-        self.assertBothReimportedIntoOneTest(requests, test, 1)
-        self.assertEqual(
-            len(wrapped_calls), len(requests),
-            msg="the request that found the other one's test ran the subclass's process_scan a second time",
-        )
 
     def test_the_reimport_waits_for_the_import_that_created_its_test(self):
         real_parse_findings = DefaultImporter.parse_findings
@@ -222,3 +194,89 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
                 request.join_or_fail(self)
 
         self.assertBothReimportedIntoOneTest(requests, test, self.FINDINGS_IN_REPORT)
+
+
+# Regression: two reimport-scan calls with auto_create_context for a test that did not exist yet
+# each created one, leaving duplicate tests for the same engagement, scan type and title.
+@override_settings(SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=WAIT_TIMEOUT_SECONDS)
+class TestReimportsArrivingTogetherCreateOneTest(_ReimportsArrivingTogetherMixin, SimpleTestCase):
+
+    """The two requests are POSTs to /api/v2/reimport-scan/."""
+
+    STATUS_ON_SUCCESS = 201
+
+    def _authenticate(self, client, user):
+        client.force_authenticate(user=user)
+
+    def _post_reimport(self, client, scan_type, sample, test_title):
+        return client.post("/api/v2/reimport-scan/", {
+            "product_name": self.product.name,
+            "engagement_name": self.engagement.name,
+            "auto_create_context": True,
+            "scan_type": scan_type,
+            "file": self._report_of(sample),
+            "deduplication_execution_mode": "sync",
+            **({"test_title": test_title} if test_title else {}),
+        }, format="multipart", secure=True)
+
+    def _test_id_in(self, response):
+        return response.json()["test"]
+
+    def test_a_serializer_wrapping_process_scan_runs_its_own_work_once_per_request(self):
+        # A subclass may do its own work around super().process_scan(). The request that finds the
+        # other one's test starts over as a reimport, and that must not run the subclass's work again.
+        wrapped_calls = []
+
+        class WrappingReImportScanSerializer(ReImportScanSerializer):
+            def process_scan(self, auto_create_manager, data, context):
+                wrapped_calls.append(threading.get_ident())
+                return super().process_scan(auto_create_manager, data, context)
+
+        with (
+            self._both_requests_find_no_test(),
+            patch.object(ReImportScanView, "serializer_class", WrappingReImportScanSerializer),
+            patch.object(import_lock, "TEST_IMPORT_TURN_POLL_SECONDS", 0.05),
+        ):
+            requests = self._start_two_reimports("Bandit Scan", ("bandit", "one_vuln.json"))
+            for request in requests:
+                request.join_or_fail(self)
+
+        test = Test.objects.get(engagement=self.engagement, scan_type="Bandit Scan", title=TEST_TITLE)
+        self.assertBothReimportedIntoOneTest(requests, test, 1)
+        self.assertEqual(
+            len(wrapped_calls), len(requests),
+            msg="the request that found the other one's test ran the subclass's process_scan a second time",
+        )
+
+
+# Regression: API v3 resolved and created the test the way v2 did, with the same result for two
+# requests arriving together.
+@skipUnless(settings.V3_FEATURE_LOCATIONS, "API v3 is mounted only when V3_FEATURE_LOCATIONS is enabled")
+@override_settings(SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=WAIT_TIMEOUT_SECONDS)
+class TestAutoImportsArrivingTogetherCreateOneTest(_ReimportsArrivingTogetherMixin, SimpleTestCase):
+
+    """The two requests are POSTs to /api/v3/import in auto mode."""
+
+    STATUS_ON_SUCCESS = 200
+
+    def _authenticate(self, client, user):
+        token, created = Token.objects.get_or_create(user=user)
+        if created:
+            # The mixin's cleanup removes rows by integer key, and a token is keyed by its text
+            self.addCleanup(token.delete)
+        client.credentials(HTTP_AUTHORIZATION=f"Token {token.key}")
+
+    def _post_reimport(self, client, scan_type, sample, test_title):
+        url = f"/{get_system_setting('url_prefix')}{settings.API_V3_URL_PREFIX}/import"
+        return client.post(url, {
+            "mode": "auto",
+            "asset_name": self.product.name,
+            "engagement_name": self.engagement.name,
+            "auto_create_context": "true",
+            "scan_type": scan_type,
+            "file": self._report_of(sample),
+            **({"test_title": test_title} if test_title else {}),
+        }, format="multipart", secure=True)
+
+    def _test_id_in(self, response):
+        return response.json()["test"]["id"]
