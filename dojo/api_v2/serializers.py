@@ -132,6 +132,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -173,8 +174,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)
@@ -411,6 +418,56 @@ from dojo.test.api.serializer import (  # noqa: E402, F401 -- backward compat re
     TestTypeCreateSerializer,
     TestTypeSerializer,
 )
+
+
+class DeferredChoiceField(serializers.ChoiceField):
+
+    """
+    A ChoiceField whose choices come from ``choices_source``, a callable, read the first time they are needed.
+
+    The scan type choices leave out the inactive ``Test_Type`` rows, which live in the database. Built in the
+    class body they were read once, when the module was imported, so every later request saw whatever the
+    database said then. Deferred, each serializer instance reads them when it first validates or describes the
+    field (DRF deep-copies the declared field for every instance). Setting ``choices`` directly, as a subclass
+    may in ``__init__``, replaces them without calling ``choices_source``.
+    """
+
+    def __init__(self, choices_source, **kwargs):
+        self._choices_source = choices_source
+        super().__init__(choices=(), **kwargs)
+        self._deferred = True
+
+    def _resolve(self):
+        if self._deferred:
+            self.choices = self._choices_source()
+
+    def _get_choices(self):
+        self._resolve()
+        return self._choices
+
+    def _set_choices(self, choices):
+        self._deferred = False
+        super()._set_choices(choices)
+
+    choices = property(_get_choices, _set_choices)
+
+    @property
+    def grouped_choices(self):
+        self._resolve()
+        return self._grouped_choices
+
+    @grouped_choices.setter
+    def grouped_choices(self, value):
+        self._grouped_choices = value
+
+    @property
+    def choice_strings_to_values(self):
+        self._resolve()
+        return self._choice_strings_to_values
+
+    @choice_strings_to_values.setter
+    def choice_strings_to_values(self, value):
+        self._choice_strings_to_values = value
 
 
 class CommonImportScanSerializer(serializers.Serializer):
@@ -709,7 +766,7 @@ class CommonImportScanSerializer(serializers.Serializer):
 
 
 class ImportScanSerializer(CommonImportScanSerializer):
-    scan_type = serializers.ChoiceField(choices=get_choices_sorted())
+    scan_type = DeferredChoiceField(get_choices_sorted)
     engagement = serializers.PrimaryKeyRelatedField(
         queryset=Engagement.objects.all(), required=False,
     )
@@ -794,9 +851,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     do_not_reactivate = serializers.BooleanField(
         default=False, required=False, help_text=help_do_not_reactivate,
     )
-    scan_type = serializers.ChoiceField(
-        choices=get_choices_sorted(), required=True,
-    )
+    scan_type = DeferredChoiceField(get_choices_sorted, required=True)
     test = serializers.PrimaryKeyRelatedField(
         required=False, queryset=Test.objects.all(),
     )

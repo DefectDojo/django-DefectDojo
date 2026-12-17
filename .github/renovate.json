@@ -4,7 +4,9 @@
     "schedule:weekly"
   ],
   "schedule": ["* * * * 3"],
-  "dependencyDashboard": true,
+  "dependencyDashboard": {
+    "enabled": true
+  },
   "dependencyDashboardApproval": false,
   "baseBranchPatterns": ["dev"],
   "rebaseWhen": "conflicted",
