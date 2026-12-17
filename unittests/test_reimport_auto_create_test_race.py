@@ -21,6 +21,8 @@ from django.test import SimpleTestCase, override_settings
 from parameterized import parameterized
 from rest_framework.test import APIClient
 
+from dojo.api_v2.serializers import ReImportScanSerializer
+from dojo.api_v2.views import ReImportScanView
 from dojo.importers import import_lock
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.default_importer import DefaultImporter
@@ -148,6 +150,32 @@ class TestReimportsArrivingTogetherCreateOneTest(_DupeDeleteDuringWriteMixin, Si
         test = tests.get()
         self.assertEqual(test.test_type.name, test_type_name)
         self.assertBothReimportedIntoOneTest(requests, test, findings)
+
+    def test_a_serializer_wrapping_process_scan_runs_its_own_work_once_per_request(self):
+        # A subclass may do its own work around super().process_scan(). The request that finds the
+        # other one's test starts over as a reimport, and that must not run the subclass's work again.
+        wrapped_calls = []
+
+        class WrappingReImportScanSerializer(ReImportScanSerializer):
+            def process_scan(self, auto_create_manager, data, context):
+                wrapped_calls.append(threading.get_ident())
+                return super().process_scan(auto_create_manager, data, context)
+
+        with (
+            self._both_requests_find_no_test(),
+            patch.object(ReImportScanView, "serializer_class", WrappingReImportScanSerializer),
+            patch.object(import_lock, "TEST_IMPORT_TURN_POLL_SECONDS", 0.05),
+        ):
+            requests = self._start_two_reimports("Bandit Scan", ("bandit", "one_vuln.json"))
+            for request in requests:
+                request.join_or_fail(self)
+
+        test = Test.objects.get(engagement=self.engagement, scan_type="Bandit Scan", title=TEST_TITLE)
+        self.assertBothReimportedIntoOneTest(requests, test, 1)
+        self.assertEqual(
+            len(wrapped_calls), len(requests),
+            msg="the request that found the other one's test ran the subclass's process_scan a second time",
+        )
 
     def test_the_reimport_waits_for_the_import_that_created_its_test(self):
         real_parse_findings = DefaultImporter.parse_findings
