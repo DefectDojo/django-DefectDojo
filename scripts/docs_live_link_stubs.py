@@ -23,7 +23,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
@@ -83,8 +83,9 @@ def live(path: str) -> bool:
                 last = response.status
         except HTTPError as error:
             last = error.code
-        except URLError as error:
-            last = error.reason
+        except OSError as error:
+            # URLError, and the dropped connections and read timeouts urlopen raises as plain OSErrors.
+            last = getattr(error, "reason", error)
     print(f"{SITE}{path}: no 200 after {ATTEMPTS} tries (last: {last})", file=sys.stderr)
     return False
 
