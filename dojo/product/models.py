@@ -97,8 +97,8 @@ class Product(BaseModel):
                                           default=1,
                                           on_delete=models.RESTRICT)
     tid = models.IntegerField(default=0, editable=False)
-    engagement_number_format = models.CharField(max_length=64, blank=True, default="", validators=[validate_engagement_number_format], help_text=_("Optional engagement number format, for example ENG-{number:04d}."))
-    engagement_number_counter = models.PositiveIntegerField(default=0, editable=False)
+    engagement_number_format = models.CharField(max_length=64, blank=True, default="", db_default="", validators=[validate_engagement_number_format], help_text=_("Optional engagement number format, for example ENG-{number:04d}."))
+    engagement_number_counter = models.PositiveIntegerField(default=0, db_default=0, editable=False)
     authorized_users = models.ManyToManyField("dojo.Dojo_User", related_name="authorized_products", blank=True)
     prod_numeric_grade = models.IntegerField(null=True, blank=True)
 
