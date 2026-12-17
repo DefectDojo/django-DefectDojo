@@ -290,9 +290,10 @@ class TestTenableParser(DojoTestCase):
             self.assertEqual(99, len(findings))
             finding = findings[0]
             self.assertEqual("Blah1".lower(), self.get_unsaved_locations(finding)[0].host.lower())
-            self.assertEqual("Blah1", finding.title)
+            self.assertEqual("Network daemons not managed by the package system", finding.title)
             self.assertEqual("Low", finding.severity)
             self.assertEqual("3.1", finding.cvssv3_score)
+            self.assertEqual("SSH Weak Key Exchange Algorithms Enabled", findings[4].title)
 
     def test_parse_issue_9612(self):
         with (get_unit_tests_scans_path("tenable") / "issue_9612.csv").open(encoding="utf-8") as testfile:
@@ -350,6 +351,21 @@ Plugin Modification Date: Feb 3, 2021 12:00:00 UTC"""
         self.assertEqual(
             {"reported_host": {"hostname": "host-b.example.com", "ip": ["2001:db8::1"]}},
             named[0].get_association_data().relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_nessus_host_scanned_by_name_keeps_its_ip_on_the_reference(self):
+        # A host scanned by its name: the ReportHost name is the hostname, host-ip is there, and there is no
+        # host-fqdn tag. The location keeps the name, as before, and the IP rides the reference.
+        with (get_unit_tests_scans_path("tenable/nessus") / "nessus_reported_host_by_name.nessus").open(encoding="utf-8") as testfile:
+            findings = TenableParser().get_findings(testfile, self.create_test())
+        self.assertEqual(1, len(findings))
+        locations = self.get_unsaved_locations(findings[0])
+        self.assertEqual(1, len(locations))
+        self.assertEqual("host-c.example.com", locations[0].host)
+        self.assertEqual(
+            {"reported_host": {"hostname": "host-c.example.com", "ip": ["192.0.2.20"]}},
+            locations[0].get_association_data().relationship_data,
         )
 
     @skip_unless_v3

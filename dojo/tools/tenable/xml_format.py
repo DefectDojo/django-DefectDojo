@@ -123,12 +123,15 @@ class TenableXMLParser:
                 )
                 if fqdn_element_text is not None:
                     fqdn = fqdn_element_text
-                # The location's host is the FQDN when there is one; keep the host's addresses on the finding's
-                # reference instead of dropping them. The ReportHost name is an IP or a name, so only IPs count.
+                # The location's host is the FQDN when there is one, else the ReportHost name; keep the host's
+                # addresses on the finding's reference instead of dropping them. The ReportHost name is an IP or a
+                # name (a host scanned by name has no host-fqdn tag), so it stands in for the hostname when there is
+                # no FQDN, and among the IPs only when it is one: reported_host refuses an IP as the hostname and
+                # skips a name among the IPs.
                 reported_host = None
                 if locations_enabled():
                     reported_host = LocationAssociationData.reported_host(
-                        hostname=fqdn,
+                        hostname=fqdn or ip,
                         ips=[
                             self.safely_get_element_text(host.find('.//HostProperties/tag[@name="host-ip"]')),
                             ip,

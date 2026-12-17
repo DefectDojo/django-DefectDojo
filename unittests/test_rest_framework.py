@@ -85,6 +85,7 @@ from dojo.models import (
     Language_Type,
     Languages,
     Note_Type,
+    NoteHistory,
     Notes,
     Notification_Webhooks,
     Notifications,
@@ -98,6 +99,7 @@ from dojo.models import (
     User,
     UserContactInfo,
 )
+from dojo.notes.api.serializer import NoteSerializer
 from dojo.notifications.api.views import NotificationsViewSet, NotificationWebhooksViewSet
 from dojo.organization.api.views import (
     OrganizationViewSet,
@@ -1978,6 +1980,18 @@ class FindingRequestResponseTest(DojoAPITestCase):
         # print(response.data)
         self.assertEqual(200, response.status_code, response.content[:1000])
 
+    # Regression: a deeply nested JSON request body answered a 500 (RecursionError) instead of a parse error.
+    # The depth at which json raises RecursionError follows the stack size (Python 3.14 checks stack use, and
+    # parses 1000000 levels with an unlimited stack), so the decoder is made to raise it.
+    def test_deeply_nested_json_body_is_parse_error(self):
+        title = Finding.objects.get(id=7).title
+        body = '{"title": "changed", "tags": [[[]]]}'
+        with patch("rest_framework.utils.json.load", side_effect=RecursionError("maximum recursion depth exceeded")):
+            response = self.client.patch("/api/v2/findings/7/", body, content_type="application/json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertEqual({"message": "JSON request content is malformed"}, response.data)
+        self.assertEqual(title, Finding.objects.get(id=7).title)
+
 
 @versioned_fixtures
 class RequestResponsePairsAuthzTest(DojoAPITestCase):
@@ -3053,6 +3067,22 @@ class NotesTest(BaseClass.BaseClassTest):
                 note.history.count(), history_before,
                 msg="a partial update that leaves the body unchanged must add no history",
             )
+
+
+# Regression: a note with no type returned "note_type": null, but the schema declared it non-nullable.
+class NoteSchemaNullabilityTest(DojoAPITestCase):
+    def test_a_note_without_type_or_editor_returns_nulls_the_schema_allows(self):
+        note = Notes.objects.create(entry="no type", author=User.objects.create(username="note-schema-author"))
+        note.history.add(NoteHistory.objects.create(data="first", current_editor=None, note_type=None))
+        body = NoteSerializer(note).data
+        self.assertIsNone(body["note_type"])
+        self.assertIsNone(body["history"][0]["note_type"])
+        self.assertIsNone(body["history"][0]["current_editor"])
+        components = get_open_api3_json_schema()["components"]["schemas"]
+        for component, field in (("Note", "note_type"), ("NoteHistory", "note_type"), ("NoteHistory", "current_editor")):
+            with self.subTest(f"{component}.{field}"):
+                declared = components[component]["properties"][field]
+                self.assertTrue(declared.get("nullable"), f"{component}.{field} returns null but the schema declares {declared}")
 
 
 @versioned_fixtures

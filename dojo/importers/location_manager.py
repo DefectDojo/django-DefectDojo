@@ -350,17 +350,21 @@ class LocationManager(BaseLocationManager):
         """
         Queue an existing finding ref when this report gives a different reported host or host OS for it.
 
-        Only the per-finding keys the report gives change: they are merged into the ref's relationship data, so every
-        other key (written by other code) survives, and a report that omits one (e.g. no OS detection this time) keeps
-        the stored value. ``existing_finding_refs`` is updated with the merged data so a later report of the same ref in
-        this batch compares against it.
+        Only the per-finding keys change, so every other key in the ref's relationship data (written by other code)
+        survives. A report that names a different reported host replaces it; a report that names none removes the one
+        the ref holds, which describes the host as an earlier report saw it and would otherwise read as current. A
+        report that omits the host OS (e.g. no OS detection this time) keeps the stored value. ``existing_finding_refs``
+        is updated with the new data so a later report of the same ref in this batch compares against it.
         """
-        reported = {key: assoc.relationship_data[key] for key in PER_FINDING_KEYS if assoc.relationship_data.get(key)}
-        if not reported:
-            return
         ref_id, relationship_data = existing_finding_refs[finding_ref_key]
         current = relationship_data if isinstance(relationship_data, dict) else {}
-        merged = {**current, **reported}
+        merged = {key: value for key, value in current.items() if key != REPORTED_HOST_KEY}
+        reported_host = assoc.relationship_data.get(REPORTED_HOST_KEY)
+        if reported_host:
+            merged[REPORTED_HOST_KEY] = reported_host
+        host_os = assoc.relationship_data.get(HOST_OS_KEY)
+        if host_os:
+            merged[HOST_OS_KEY] = host_os
         if merged == current:
             return
         existing_finding_refs[finding_ref_key] = (ref_id, merged)
