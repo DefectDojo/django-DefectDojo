@@ -880,6 +880,25 @@ def get_finding_fields(finding_or_class=None):
     return fields
 
 
+def get_export_finding_fields(findings):
+    """
+    The finding columns of a CSV or Excel export: the model's fields and allowed attributes, plus every
+    annotation the export's queryset carries (a subclass's add_findings_data may annotate computed values).
+
+    Read from the class and the query rather than from the first row, so an export with no rows still gets
+    its header. Sorted as dir() sorts, so the column order matches the per-row attribute walk it replaced.
+    """
+    fields = get_finding_fields(Finding)
+    query = getattr(findings, "query", None)
+    annotations = getattr(query, "annotations", None) or {}
+    excludes_list = get_excludes()
+    extra = [
+        name for name in annotations
+        if name not in fields and name not in excludes_list and not name.startswith("_") and not name.isupper()
+    ]
+    return sorted(fields + extra) if extra else fields
+
+
 class CSVExportView(View):
     def add_findings_data(self):
         return self.findings
@@ -903,7 +922,7 @@ class CSVExportView(View):
         writer = TextCellWriter(response)
         allowed_attributes = get_attributes()
         allowed_foreign_keys = get_foreign_keys()
-        finding_keys = get_finding_fields(Finding)
+        finding_keys = get_export_finding_fields(findings)
         headers = list(finding_keys)
         headers.extend((
             "test",
@@ -943,66 +962,66 @@ class CSVExportView(View):
                     logger.error("Error in attribute: " + str(exc))
                     fields.append("Value not supported")
                     continue
-                fields.extend((
-                    finding.test.title,
-                    finding.test.test_type.name,
-                    finding.test.engagement.id,
-                    finding.test.engagement.name,
-                    finding.test.engagement.product.id,
-                    finding.test.engagement.product.name,
-                ))
+            fields.extend((
+                finding.test.title,
+                finding.test.test_type.name,
+                finding.test.engagement.id,
+                finding.test.engagement.name,
+                finding.test.engagement.product.id,
+                finding.test.engagement.product.name,
+            ))
 
-                endpoint_value = ""
-                if locations_enabled():
-                    for location_ref in finding.locations.all():
-                        endpoint_value += f"{location_ref.location}; "
-                else:
-                    for endpoint in finding.endpoints.all():
-                        endpoint_value += f"{endpoint}; "
-                endpoint_value = endpoint_value.removesuffix("; ")
-                if len(endpoint_value) > EXCEL_CHAR_LIMIT:
-                    endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                fields.append(endpoint_value)
+            endpoint_value = ""
+            if locations_enabled():
+                for location_ref in finding.locations.all():
+                    endpoint_value += f"{location_ref.location}; "
+            else:
+                for endpoint in finding.endpoints.all():
+                    endpoint_value += f"{endpoint}; "
+            endpoint_value = endpoint_value.removesuffix("; ")
+            if len(endpoint_value) > EXCEL_CHAR_LIMIT:
+                endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            fields.append(endpoint_value)
 
-                vulnerability_ids_value = ""
-                for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
-                    if num_vulnerability_ids > 5:
-                        vulnerability_ids_value += "..."
-                        break
-                    vulnerability_ids_value += f"{vulnerability_id}; "
-                if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
-                    vulnerability_ids_value += finding.cve
-                vulnerability_ids_value = vulnerability_ids_value.removesuffix("; ")
-                fields.append(vulnerability_ids_value)
-                # Tags
-                tags_value = ""
-                for num_tags, tag in enumerate(finding.tags.all()):
-                    if num_tags > 5:
-                        tags_value += "..."
-                        break
-                    tags_value += f"{tag}; "
-                tags_value = tags_value.removesuffix("; ")
-                fields.append(tags_value)
+            vulnerability_ids_value = ""
+            for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
+                if num_vulnerability_ids > 5:
+                    vulnerability_ids_value += "..."
+                    break
+                vulnerability_ids_value += f"{vulnerability_id}; "
+            if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
+                vulnerability_ids_value += finding.cve
+            vulnerability_ids_value = vulnerability_ids_value.removesuffix("; ")
+            fields.append(vulnerability_ids_value)
+            # Tags
+            tags_value = ""
+            for num_tags, tag in enumerate(finding.tags.all()):
+                if num_tags > 5:
+                    tags_value += "..."
+                    break
+                tags_value += f"{tag}; "
+            tags_value = tags_value.removesuffix("; ")
+            fields.append(tags_value)
 
-                # Status
-                status_value = finding.status()
-                fields.append(status_value)
+            # Status
+            status_value = finding.status()
+            fields.append(status_value)
 
-                # Notes
-                notes_value = ""
-                for note in finding.notes.filter(private=False):
-                    note_entry = note.entry.replace("\n", " NEWLINE ").replace("\r", "")
-                    notes_value += f"{note_entry}; "
-                notes_value = notes_value.removesuffix("; ")
-                if len(notes_value) > EXCEL_CHAR_LIMIT:
-                    notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                fields.append(notes_value)
+            # Notes
+            notes_value = ""
+            for note in finding.notes.filter(private=False):
+                note_entry = note.entry.replace("\n", " NEWLINE ").replace("\r", "")
+                notes_value += f"{note_entry}; "
+            notes_value = notes_value.removesuffix("; ")
+            if len(notes_value) > EXCEL_CHAR_LIMIT:
+                notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            fields.append(notes_value)
 
-                self.fields = fields
-                self.finding = finding
-                self.add_extra_values()
+            self.fields = fields
+            self.finding = finding
+            self.add_extra_values()
 
-                writer.writerow(fields)
+            writer.writerow(fields)
 
         return response
 
@@ -1036,7 +1055,7 @@ class ExcelExportView(View):
         allowed_attributes = get_attributes()
         allowed_foreign_keys = get_foreign_keys()
 
-        finding_keys = get_finding_fields(Finding)
+        finding_keys = get_export_finding_fields(findings)
         row_num = 1
         col_num = 1
         for key in finding_keys:
@@ -1086,69 +1105,69 @@ class ExcelExportView(View):
                     worksheet.cell(row=row_num, column=col_num, value="Value not supported")
                     col_num += 1
                     continue
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.test_type.name)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.id)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.name)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.id)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.name)
-                col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.test_type.name)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.id)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.name)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.id)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.name)
+            col_num += 1
 
-                endpoint_value = ""
-                if locations_enabled():
-                    for location_ref in finding.locations.all():
-                        endpoint_value += f"{location_ref.location}; \n"
-                else:
-                    for endpoint in finding.endpoints.all():
-                        endpoint_value += f"{endpoint}; \n"
-                endpoint_value = endpoint_value.removesuffix("; \n")
-                if len(endpoint_value) > EXCEL_CHAR_LIMIT:
-                    endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                worksheet.cell(row=row_num, column=col_num, value=endpoint_value)
-                col_num += 1
+            endpoint_value = ""
+            if locations_enabled():
+                for location_ref in finding.locations.all():
+                    endpoint_value += f"{location_ref.location}; \n"
+            else:
+                for endpoint in finding.endpoints.all():
+                    endpoint_value += f"{endpoint}; \n"
+            endpoint_value = endpoint_value.removesuffix("; \n")
+            if len(endpoint_value) > EXCEL_CHAR_LIMIT:
+                endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            worksheet.cell(row=row_num, column=col_num, value=endpoint_value)
+            col_num += 1
 
-                vulnerability_ids_value = ""
-                for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
-                    if num_vulnerability_ids > 5:
-                        vulnerability_ids_value += "..."
-                        break
-                    vulnerability_ids_value += f"{vulnerability_id}; \n"
-                if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
-                    vulnerability_ids_value += finding.cve
-                vulnerability_ids_value = vulnerability_ids_value.removesuffix("; \n")
-                worksheet.cell(row=row_num, column=col_num, value=vulnerability_ids_value)
-                col_num += 1
-                # tags
-                tags_value = ""
-                for tag in finding.tags.all():
-                    tags_value += f"{tag}; \n"
-                tags_value = tags_value.removesuffix("; \n")
-                worksheet.cell(row=row_num, column=col_num, value=tags_value)
-                col_num += 1
+            vulnerability_ids_value = ""
+            for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
+                if num_vulnerability_ids > 5:
+                    vulnerability_ids_value += "..."
+                    break
+                vulnerability_ids_value += f"{vulnerability_id}; \n"
+            if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
+                vulnerability_ids_value += finding.cve
+            vulnerability_ids_value = vulnerability_ids_value.removesuffix("; \n")
+            worksheet.cell(row=row_num, column=col_num, value=vulnerability_ids_value)
+            col_num += 1
+            # tags
+            tags_value = ""
+            for tag in finding.tags.all():
+                tags_value += f"{tag}; \n"
+            tags_value = tags_value.removesuffix("; \n")
+            worksheet.cell(row=row_num, column=col_num, value=tags_value)
+            col_num += 1
 
-                # Status
-                status_value = finding.status()
-                worksheet.cell(row=row_num, column=col_num, value=status_value)
-                col_num += 1
+            # Status
+            status_value = finding.status()
+            worksheet.cell(row=row_num, column=col_num, value=status_value)
+            col_num += 1
 
-                # Notes
-                notes_value = ""
-                for note in finding.notes.filter(private=False):
-                    note_entry = note.entry.replace("\r", "")
-                    notes_value += f"{note_entry}; \n"
-                notes_value = notes_value.removesuffix("; \n")
-                if len(notes_value) > EXCEL_CHAR_LIMIT:
-                    notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                worksheet.cell(row=row_num, column=col_num, value=notes_value)
-                col_num += 1
+            # Notes
+            notes_value = ""
+            for note in finding.notes.filter(private=False):
+                note_entry = note.entry.replace("\r", "")
+                notes_value += f"{note_entry}; \n"
+            notes_value = notes_value.removesuffix("; \n")
+            if len(notes_value) > EXCEL_CHAR_LIMIT:
+                notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            worksheet.cell(row=row_num, column=col_num, value=notes_value)
+            col_num += 1
 
-                self.col_num = col_num
-                self.row_num = row_num
-                self.finding = finding
-                self.add_extra_values()
+            self.col_num = col_num
+            self.row_num = row_num
+            self.finding = finding
+            self.add_extra_values()
             row_num += 1
 
         store_cells_as_text(workbook)
