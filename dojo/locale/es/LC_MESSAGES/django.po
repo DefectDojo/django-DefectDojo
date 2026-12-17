@@ -84,6 +84,11 @@ msgid "All list items must be of string type."
 msgstr "Todos los elementos de la lista deben ser de tipo cadena."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Asegúrese de que cada etiqueta no tenga más de {max_length} caracteres."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Todos los elementos de la lista deben ser de tipo diccionario con las claves"
@@ -2589,6 +2594,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "Etiquetas"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Etiquetados"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -10073,3 +10082,16 @@ msgstr "Archivos actualizados correctamente."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Compruebe los datos del formulario e inténtelo de nuevo."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Ya existe una entrada con este nombre."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Este gráfico de barras representa el número de errores categorizados por severidad para cada entrada de la clasificación. El eje x enumera las entradas, y el eje y representa el recuento de errores para cada severidad. La siguiente tabla representa los mismos datos en formato de texto."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "El hallazgo %(root)s es en sí mismo un duplicado, por lo que este hallazgo no se puede marcar como su duplicado. Primero desmarque Duplicado en la página de edición del hallazgo %(root)s."

@@ -1,7 +1,6 @@
 # #  metrics
 import collections
 import logging
-import operator
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 
@@ -44,6 +43,7 @@ from dojo.utils import (
     get_punchcard_data,
     get_system_setting,
     opened_in_period,
+    parse_ids,
     queryset_check,
 )
 
@@ -90,7 +90,7 @@ def metrics(request, mtype):
         page_name = _("%(product_type)s Metrics") % {"product_type": mtype}
         prod_type = pt
     elif "test__engagement__product__prod_type" in request.GET:
-        prod_type = Product_Type.objects.filter(id__in=request.GET.getlist("test__engagement__product__prod_type", []))
+        prod_type = Product_Type.objects.filter(id__in=parse_ids(request.GET.getlist("test__engagement__product__prod_type")))
     else:
         prod_type = get_authorized_product_types("view")
     # legacy code calls has 'prod_type' as 'related_name' for product.... so weird looking prefetch
@@ -442,6 +442,15 @@ def product_type_counts(request):
             messages.add_message(request, messages.ERROR, labels.ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE,
                                  extra_tags="alert-danger")
 
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
+
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
     return render(request,
@@ -657,6 +666,15 @@ def product_tag_counts(request):
         else:
             messages.add_message(request, messages.ERROR, labels.ASSET_METRICS_TAG_COUNTS_ERROR_MESSAGE, extra_tags="alert-danger")
 
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
+
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
     return render(request,
@@ -793,21 +811,13 @@ def view_engineer(request, eid):
     age_buckets = _age_buckets(high_crit_open)
 
     # -------------
-    # Details table
-    details = sorted(
-        (
-            [
-                f.test.engagement.product.prod_type.name,
-                f.test.engagement.product.name,
-                f.severity,
-                f.title,
-                (date.today() - f.date).days,
-                "Accepted" if f.risk_accepted else "Active",
-                f.reporter,
-            ]
-            for f in open_findings
-        ),
-        key=operator.itemgetter(2),
+    # Details table: paginated, so an engineer with many open findings doesn't render them all at once.
+    # Ordered by severity rank (numerical_severity), not by the severity name, which sorted Info before Low.
+    details = get_page_items(
+        request,
+        open_findings.order_by("numerical_severity", "-date", "id"),
+        25,
+        prefix="details",
     )
 
     add_breadcrumb(title=f"{user.get_full_name()} Metrics", top_level=False, request=request)

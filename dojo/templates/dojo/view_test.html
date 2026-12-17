@@ -119,7 +119,6 @@
                             </i>
                         </th>
                     {% endif %}
-                    {% if test.api_scan_configuration %}<th>{% trans "API Scan Configuration" %}</th>{% endif %}
                     {% endblock test_header %}
                 </tr>
                 <tr>
@@ -159,17 +158,6 @@
                     <td>{{ test.version }}</td>
                     {% if 'TRACK_IMPORT_HISTORY'|setting_enabled and test.total_reimport_count %}
                         <td class="text-end">{{ test.total_reimport_count }}</td>
-                    {% endif %}
-                    {% if test.api_scan_configuration %}
-                        <td>
-                            {% if prod|has_object_permission:"edit" %}
-                                <a href="{% url 'edit_api_scan_configuration' prod.id test.api_scan_configuration.id %}">
-                                {% endif %}
-                                {{ test.api_scan_configuration }}
-                                {% if prod|has_object_permission:"edit" %}
-                                </a>
-                            {% endif %}
-                        </td>
                     {% endif %}
                     {% endblock test_body %}
                 </tr>

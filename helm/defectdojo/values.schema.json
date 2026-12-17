@@ -838,6 +838,7 @@
                                             "type": "string"
                                         },
                                         "memory": {
+                                            "description": "Four warm uwsgi processes use about 500Mi, and each concurrent password check (Argon2) adds about 100Mi. Raise this further when raising appSettings.processes or appSettings.threads.",
                                             "type": "string"
                                         }
                                     }

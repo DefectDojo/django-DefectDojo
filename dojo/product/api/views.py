@@ -2,7 +2,6 @@ from functools import partial
 
 from django.db.models import OuterRef, Value
 from django.db.models.functions import Coalesce
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -12,58 +11,28 @@ from rest_framework.response import Response
 import dojo.api_v2.mixins as dojo_mixins
 from dojo.api_v2 import prefetch
 from dojo.api_v2 import serializers as api_v2_serializers
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
-    DeprecationNoticeMixin,
-    PrefetchDojoModelViewSet,
     report_generate_response,
     schema_with_prefetch,
 )
 from dojo.authorization import api_permissions as permissions
-from dojo.models import Endpoint, Finding, Product, Product_API_Scan_Configuration
+from dojo.models import Endpoint, Finding, Product
+from dojo.product.api.dupe_delete_hold import ClearDupeDeleteHoldMixin
 from dojo.product.api.filters import ApiProductFilter
 from dojo.product.api.serializer import (
-    ProductAPIScanConfigurationSerializer,
     ProductSerializer,
 )
 from dojo.product.queries import (
-    get_authorized_product_api_scan_configurations,
     get_authorized_products,
 )
 from dojo.query_utils import build_count_subquery
 from dojo.utils import async_delete, get_setting
 
 
-# Authorization: object-based
-@extend_schema_view(**schema_with_prefetch())
-class ProductAPIScanConfigurationViewSet(
-    DeprecationNoticeMixin,
-    PrefetchDojoModelViewSet,
-):
-    deprecation = "api_scan_configuration"
-    serializer_class = ProductAPIScanConfigurationSerializer
-    queryset = Product_API_Scan_Configuration.objects.none()
-    filter_backends = (DjangoFilterBackend,)
-    filterset_fields = [
-        "id",
-        "product",
-        "tool_configuration",
-        "service_key_1",
-        "service_key_2",
-        "service_key_3",
-    ]
-    permission_classes = (
-        IsAuthenticated,
-        permissions.UserHasProductAPIScanConfigurationPermission,
-    )
-
-    def get_queryset(self):
-        return get_authorized_product_api_scan_configurations(
-            "view",
-        )
-
-
 @extend_schema_view(**schema_with_prefetch())
 class ProductViewSet(
+    ClearDupeDeleteHoldMixin,
     prefetch.PrefetchListMixin,
     prefetch.PrefetchRetrieveMixin,
     mixins.CreateModelMixin,
@@ -74,7 +43,7 @@ class ProductViewSet(
 ):
     serializer_class = ProductSerializer
     queryset = Product.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiProductFilter
     permission_classes = (
         IsAuthenticated,
