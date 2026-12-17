@@ -271,21 +271,18 @@ env = environ.FileAwareEnv(
     DD_JIRA_TEMPLATE_ROOT=(str, "dojo/templates/issue-trackers"),
     DD_TEMPLATE_DIR_PREFIX=(str, "dojo/templates/"),
     DD_DUPLICATE_CLUSTER_CASCADE_DELETE=(bool, False),
-    # Enable Rate Limiting for the login page
-    DD_RATE_LIMITER_ENABLED=(bool, False),
     # Account-recovery emails (password reset, forgot username) sent to one address per hour. 0 disables the limit.
     DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR=(int, 5),
     # A user changing their own email confirms the new address through a link sent to it. Needs a working
     # DD_EMAIL_URL. Off (the default), only an administrator changes a user's email.
     DD_EMAIL_CHANGE_CONFIRMATION_ENABLED=(bool, False),
+    # Login rate limiting: the rate is always counted, and DD_RATE_LIMITER_BLOCK decides whether requests over it are refused.
     # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates
     DD_RATE_LIMITER_RATE=(str, "5/m"),
     # Block the requests after rate limit is exceeded
     DD_RATE_LIMITER_BLOCK=(bool, False),
     # Forces the user to change password on next login.
     DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
-    # when enabled SonarQube API parser will download the security hotspots
-    DD_SONARQUBE_API_PARSER_HOTSPOTS=(bool, True),
     # When enabled, deleting objects will be occur from the bottom up. In the example of deleting an engagement
     # The objects will be deleted as follows Endpoints -> Findings -> Tests -> Engagement
     DD_ASYNC_OBJECT_DELETE=(bool, False),
@@ -680,6 +677,11 @@ READ_ONLY_MODE_RETRY_URLS = (
 )
 READ_ONLY_MODE_RETRY_AFTER_SECONDS = 300
 
+# Scheduled (beat) tasks that keep running while read-only mode is on. Every other scheduled
+# task is skipped when it runs, whenever its message was queued (a beat tick, a retry or an
+# on-demand dispatch). Tasks that are not scheduled still run, including ones already queued.
+READ_ONLY_MODE_ALLOWED_TASKS = ()
+
 AUTH_PASSWORD_VALIDATORS = [
     {
         "NAME": "dojo.user.validators.DojoCommonPasswordValidator",
@@ -705,7 +707,6 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 # https://django-ratelimit.readthedocs.io/en/stable/index.html
-RATE_LIMITER_ENABLED = env("DD_RATE_LIMITER_ENABLED")
 ACCOUNT_RECOVERY_EMAILS_PER_HOUR = env("DD_ACCOUNT_RECOVERY_EMAILS_PER_HOUR")
 EMAIL_CHANGE_CONFIRMATION_ENABLED = env("DD_EMAIL_CHANGE_CONFIRMATION_ENABLED")
 RATE_LIMITER_RATE = env("DD_RATE_LIMITER_RATE")  # Examples include 5/m 100/h and more https://django-ratelimit.readthedocs.io/en/stable/rates.html#simple-rates
@@ -874,8 +875,9 @@ REST_FRAMEWORK = {
     "EXCEPTION_HANDLER": "dojo.api_v2.exception_handler.custom_exception_handler",
 }
 
-if API_TOKENS_ENABLED:
-    REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] += ("dojo.user.authentication.ExpiringTokenAuthentication",)
+# Always installed: whether tokens are on is each instance's System Settings (DD_API_TOKENS_ENABLED is the
+# default), asked per request by ExpiringTokenAuthentication.authenticate.
+REST_FRAMEWORK["DEFAULT_AUTHENTICATION_CLASSES"] += ("dojo.user.authentication.ExpiringTokenAuthentication",)
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "DefectDojo API v2",
@@ -1100,7 +1102,7 @@ if env("DD_CELERY_TASK_DEFAULT_EXPIRES") > 0:
 if len(env("DD_CELERY_BROKER_TRANSPORT_OPTIONS")) > 0:
     CELERY_BROKER_TRANSPORT_OPTIONS = json.loads(env("DD_CELERY_BROKER_TRANSPORT_OPTIONS"))
 
-CELERY_IMPORTS = ("dojo.tools.tool_issue_updater", )
+CELERY_IMPORTS = ()
 
 # Watson async index update settings
 WATSON_ASYNC_INDEX_UPDATE_BATCH_SIZE = env("DD_WATSON_ASYNC_INDEX_UPDATE_BATCH_SIZE")
@@ -1144,13 +1146,6 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": timedelta(hours=8),
         "options": {
             "expires": int(60 * 60 * 8 * 1.2),  # If a task is not executed within 9.6 hours, it should be dropped from the queue. Two more tasks should be scheduled in the meantime.
-        },
-    },
-    "update-findings-from-source-issues": {
-        "task": "dojo.tools.tool_issue_updater.update_findings_from_source_issues",
-        "schedule": timedelta(hours=3),
-        "options": {
-            "expires": int(60 * 60 * 3 * 1.2),  # If a task is not executed within 9 hours, it should be dropped from the queue. Two more tasks should be scheduled in the meantime.
         },
     },
     "compute-sla-age-and-notify": {
@@ -1255,7 +1250,6 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "Cloudsploit Scan": ["title", "description"],
     "Coverity Scan JSON Report": ["title", "cwe", "line", "file_path", "description"],
     "SonarQube Scan": ["cwe", "severity", "file_path"],
-    "SonarQube API Import": ["title", "file_path", "line"],
     "Sonatype Application Scan": ["title", "cwe", "file_path", "component_name", "component_version", "vulnerability_ids"],
     "Dependency Check Scan": ["title", "cwe", "file_path"],
     "Dockle Scan": ["title", "description", "vuln_id_from_tool"],
@@ -1331,7 +1325,6 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "Whispers": ["vuln_id_from_tool", "file_path", "line"],
     "Blackduck Hub Scan": ["title", "vulnerability_ids", "component_name", "component_version"],
     "Veracode SourceClear Scan": ["title", "vulnerability_ids", "component_name", "component_version", "severity"],
-    "Vulners Scan": ["vuln_id_from_tool", "component_name"],
     "Twistlock Image Scan": ["title", "severity", "component_name", "component_version"],
     "NeuVector (REST)": ["title", "severity", "component_name", "component_version"],
     "NeuVector (compliance)": ["title", "vuln_id_from_tool", "description"],
@@ -1639,10 +1632,7 @@ HASHCODE_ALLOWS_NULL_CWE = {
     "Hadolint Dockerfile check": True,
     "Semgrep JSON Report": True,
     "Generic Findings Import": True,
-    "Edgescan Scan": True,
-    "Bugcrowd API Import": True,
     "Veracode SourceClear Scan": True,
-    "Vulners Scan": True,
     "Twistlock Image Scan": True,
     "Wpscan": True,
     "Rusty Hog Scan": True,
@@ -1793,14 +1783,12 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Codechecker Report native": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Coverity API": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Coverity Scan JSON Report": DEDUPE_ALGO_HASH_CODE,
-    "Cobalt.io API": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Crunch42 Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Dependency Track Finding Packaging Format (FPF) Export": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE,
     "Horusec Scan": DEDUPE_ALGO_HASH_CODE,
     "Mobsfscan Scan": DEDUPE_ALGO_HASH_CODE,
     "SonarQube Scan detailed": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "SonarQube Scan": DEDUPE_ALGO_HASH_CODE,
-    "SonarQube API Import": DEDUPE_ALGO_HASH_CODE,
     "Sonatype Application Scan": DEDUPE_ALGO_HASH_CODE,
     "Dependency Check Scan": DEDUPE_ALGO_HASH_CODE,
     "Dockle Scan": DEDUPE_ALGO_HASH_CODE,
@@ -1897,8 +1885,6 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Gitleaks Scan": DEDUPE_ALGO_HASH_CODE,
     "pip-audit Scan": DEDUPE_ALGO_HASH_CODE,
     "Nancy Scan": DEDUPE_ALGO_HASH_CODE,
-    "Edgescan Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
-    "Bugcrowd API Import": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Rubocop Scan": DEDUPE_ALGO_HASH_CODE,
     "JFrog Xray Scan": DEDUPE_ALGO_HASH_CODE,
     "CycloneDX Scan": DEDUPE_ALGO_HASH_CODE,
@@ -1914,10 +1900,8 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "PWN SAST": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Whispers": DEDUPE_ALGO_HASH_CODE,
     "Blackduck Hub Scan": DEDUPE_ALGO_HASH_CODE,
-    "BlackDuck API": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "Blackduck Binary Analysis": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "docker-bench-security Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
-    "Vulners Scan": DEDUPE_ALGO_HASH_CODE,
     "Twistlock Image Scan": DEDUPE_ALGO_HASH_CODE,
     "NeuVector (REST)": DEDUPE_ALGO_HASH_CODE,
     "NeuVector (compliance)": DEDUPE_ALGO_HASH_CODE,
@@ -2084,6 +2068,8 @@ JIRA_ISSUE_TYPE_CHOICES_CONFIG = (
     ("Security", "Security"),
 )
 
+# Each instance's own extra types live in System Settings (jira_extra_issue_types), taken from this once.
+JIRA_EXTRA_ISSUE_TYPES = env("DD_JIRA_EXTRA_ISSUE_TYPES")
 if env("DD_JIRA_EXTRA_ISSUE_TYPES"):
     for extra_type in env("DD_JIRA_EXTRA_ISSUE_TYPES").split(","):
         JIRA_ISSUE_TYPE_CHOICES_CONFIG += ((extra_type, extra_type),)
@@ -2241,9 +2227,6 @@ JIRA_TEMPLATE_ROOT = env("DD_JIRA_TEMPLATE_ROOT")
 TEMPLATE_DIR_PREFIX = env("DD_TEMPLATE_DIR_PREFIX")
 
 DUPLICATE_CLUSTER_CASCADE_DELETE = env("DD_DUPLICATE_CLUSTER_CASCADE_DELETE")
-
-# Deside if SonarQube API parser should download the security hotspots
-SONARQUBE_API_PARSER_HOTSPOTS = env("DD_SONARQUBE_API_PARSER_HOTSPOTS")
 
 # When enabled, deleting objects will be occur from the bottom up. In the example of deleting an engagement
 # The objects will be deleted as follows Endpoints -> Findings -> Tests -> Engagement

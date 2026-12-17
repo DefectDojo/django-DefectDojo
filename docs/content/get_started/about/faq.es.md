@@ -55,7 +55,7 @@ La asignación de roles y permisos generalmente se realiza a nivel de Tipo de pr
 
 Ya sea que forme un equipo de seguridad de una sola persona en una organización pequeña o que sea un CISO a cargo de numerosos proyectos de software, puede organizar fácilmente el [Control de acceso basado en roles (RBAC)](/admin/user_management/about_perms_and_roles/) para establecer correctamente el contexto de cada miembro del equipo y controlar el acceso a determinadas partes de la infraestructura.
 
-Por lo general, la asignación de roles y permisos se realiza a [nivel de Tipo de producto/Producto](/asset_modelling/os_hierarchy/product_hierarchy/). A cada miembro del equipo se le puede otorgar un rol correspondiente a uno o más Productos o Tipos de producto que determina cómo puede interactuar con los datos de vulnerabilidades correspondientes (por ejemplo, solo lectura, lectura-escritura o control total).
+Por lo general, la asignación de roles y permisos se realiza a [nivel de Tipo de producto/Producto](/asset_modelling/os_hierarchy/os__asset_hierarchy/). A cada miembro del equipo se le puede otorgar un rol correspondiente a uno o más Productos o Tipos de producto que determina cómo puede interactuar con los datos de vulnerabilidades correspondientes (por ejemplo, solo lectura, lectura-escritura o control total).
 
 ## Flujos de trabajo de importación
 

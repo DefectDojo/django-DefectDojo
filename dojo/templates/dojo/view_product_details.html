@@ -42,20 +42,6 @@
                     </a>
                   </li>
                 {% endif %}
-                <li role="separator" class="divider"></li>
-                {% if prod|has_object_permission:"add" %}
-                  <li role="presentation">
-                    <a class="" href="{% url 'add_api_scan_configuration' prod.id %}">
-                      <i class="fa-solid fa-plus"></i>{% trans "Add API Scan Configuration" %}
-                    </a>
-                  </li>
-                {% endif %}
-                <li role="presentation">
-                    <a title="{% trans 'View API Scan Configurations' %}"
-                        href="{% url 'view_api_scan_configurations' prod.id %}">
-                        <i class="fa-solid fa-rectangle-list"></i>{% trans "View API Scan Configurations" %}
-                    </a>
-                </li>
                 {% if system_settings.enable_product_tracking_files %}
                   <li role="separator" class="divider"></li>
                   {% if prod|has_object_permission:"add" %}

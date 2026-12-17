@@ -50,7 +50,7 @@ Editing can be turned on with the `DD_EDITABLE_MITIGATED_DATA` server setting. W
 
 * **Why it's off by default:** allowing a mitigation to be backdated can misrepresent SLA compliance — a Finding that was actually remediated *outside* its SLA window could be recorded as though it had been mitigated *within* SLA. Enabling the setting is forward-looking only; it does **not** change the Mitigated Date or age of any existing Findings.
 * **Everything stays auditable:** every change to a Finding, including edits to the Mitigated Date and Mitigated By, is captured in the Finding's history log — who made the change, when, and the previous and new values.
-* **Applying the setting:** `DD_EDITABLE_MITIGATED_DATA` is a server-level environment variable (see [Configuration](/get_started/open_source/configuration/)). Changing it requires a service restart to take effect.
+* **Applying the setting:** `DD_EDITABLE_MITIGATED_DATA` is a server-level environment variable (see [Configuration](/get_started/open_source/configuration/)). Changing it requires a service restart to take effect. A superuser can instead set **Editable mitigated data** in System Settings, which needs no restart. The field takes the variable's value the first time it is read and then keeps its own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
 * **DefectDojo Cloud / Pro:** this setting cannot be changed from the UI. Contact DefectDojo Support to have it enabled for your instance.
 
 ## Change a Field in Place
@@ -113,7 +113,7 @@ In DefectDojo Pro, accepting risk and removing a Risk Acceptance are permissions
 A permission counts when a role grants it on the Organization or Asset involved, or through a global role. The UI offers each action only to a user who holds the permission it needs:
 
 * **Risk Acceptances page:** **New Risk Acceptance**, in the toolbar and in an empty list, needs **Risk Acceptance > Add** on at least one Organization or Asset. A user who can only view Risk Acceptances still sees the list, each Risk Acceptance and its history, and is offered nothing that changes them.
-* **Finding ⋮ menu:** **Add Risk Acceptance** needs **Risk Acceptance > Add** on the Finding's Asset, and **Remove Risk Acceptance** needs **Risk Acceptance > Edit** on it.
+* **Finding ⋮ menu:** **Add Risk Acceptance** needs **Risk Acceptance > Add** on the Finding's Asset, and **Remove Risk Acceptance** needs **Risk Acceptance > Edit** on it. On a Risk Accepted Finding, **Close Finding** also needs **Risk Acceptance > Edit**, because closing the Finding removes it from its Risk Acceptance.
 * **Risk Acceptance button** on a Findings list: it needs **Risk Acceptance > Add** on every selected Finding's Asset. When that permission is what is missing, the message beside the button says so.
 * **Bulk Edit:** in **Simple Risk Acceptance Status**, **Accept Risk** needs **Risk Acceptance > Add** and **Unaccept Risk** needs **Risk Acceptance > Edit**, each on at least one Organization or Asset. With neither, the field is not shown.
 

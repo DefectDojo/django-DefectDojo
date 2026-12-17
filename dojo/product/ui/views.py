@@ -16,7 +16,7 @@ from django.db import DEFAULT_DB_ALIAS, connection
 from django.db.models import Count, DateField, F, IntegerField, OuterRef, Prefetch, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.db.models.query import QuerySet
-from django.http import Http404, HttpRequest, HttpResponseRedirect, JsonResponse
+from django.http import HttpRequest, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
@@ -28,7 +28,6 @@ import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.authorization.roles_permissions import Permissions
 from dojo.components.sql_group_concat import Sql_GroupConcat
-from dojo.decorators import deprecated_view
 from dojo.engagement.ui.filters import (
     EngagementFilter,
     EngagementFilterWithoutObjectLookups,
@@ -80,7 +79,6 @@ from dojo.models import (
     Note_Type,
     Notifications,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     System_Settings,
     Test,
@@ -97,9 +95,7 @@ from dojo.product.ui.filters import (
 )
 from dojo.product.ui.forms import (
     Add_Product_AuthorizedUsersForm,
-    DeleteProduct_API_Scan_ConfigurationForm,
     DeleteProductForm,
-    Product_API_Scan_ConfigurationForm,
     ProductForm,
 )
 from dojo.product_type.queries import (
@@ -107,8 +103,6 @@ from dojo.product_type.queries import (
 )
 from dojo.query_utils import build_count_subquery
 from dojo.templatetags.display_tags import asvs_calc_level
-from dojo.tool_config.factory import create_API
-from dojo.tools.factory import get_api_scan_configuration_hints
 from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
@@ -1725,134 +1719,3 @@ def delete_product_authorized_user(request, pid, user_id):
         extra_tags="alert-success",
     )
     return HttpResponseRedirect(reverse("view_product", args=(pid,)))
-
-
-@deprecated_view("api_scan_configuration")
-def add_api_scan_configuration(request, pid):
-    product = get_object_or_404(Product, id=pid)
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST, user=request.user)
-        if form.is_valid():
-            product_api_scan_configuration = form.save(commit=False)
-            product_api_scan_configuration.product = product
-            try:
-                api = create_API(product_api_scan_configuration.tool_configuration)
-                if api and hasattr(api, "test_product_connection"):
-                    result = api.test_product_connection(product_api_scan_configuration)
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         _("API connection successful with message: %(result)s.") % {"result": result},
-                                         extra_tags="alert-success")
-                product_api_scan_configuration.save()
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("API Scan Configuration added successfully."),
-                                     extra_tags="alert-success")
-                if "add_another" in request.POST:
-                    return HttpResponseRedirect(reverse("add_api_scan_configuration", args=(pid,)))
-                return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-            except Exception as e:
-                logger.exception("Unable to add API Scan Configuration")
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
-    else:
-        form = Product_API_Scan_ConfigurationForm(user=request.user)
-
-    product_tab = Product_Tab(product, title=_("Add API Scan Configuration"), tab="settings")
-
-    return render(request,
-                  "dojo/add_product_api_scan_configuration.html",
-                  {"form": form,
-                   "product_tab": product_tab,
-                   "product": product,
-                   "api_scan_configuration_hints": get_api_scan_configuration_hints(),
-                   })
-
-
-@deprecated_view("api_scan_configuration")
-def view_api_scan_configurations(request, pid):
-    product_api_scan_configurations = Product_API_Scan_Configuration.objects.filter(product=pid)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("API Scan Configurations"), tab="settings")
-    return render(request,
-                  "dojo/view_product_api_scan_configurations.html",
-                  {
-                      "product_api_scan_configurations": product_api_scan_configurations,
-                      "product_tab": product_tab,
-                      "pid": pid,
-                  })
-
-
-@deprecated_view("api_scan_configuration")
-def edit_api_scan_configuration(request, pid, pascid):
-    product_api_scan_configuration = get_object_or_404(Product_API_Scan_Configuration, id=pascid)
-
-    if product_api_scan_configuration.product.pk != int(
-            pid):  # user is trying to edit Tool Configuration from another product (trying to by-pass auth)
-        raise Http404
-
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST, instance=product_api_scan_configuration, user=request.user)
-        if form.is_valid():
-            try:
-                form_copy = form.save(commit=False)
-                api = create_API(form_copy.tool_configuration)
-                if api and hasattr(api, "test_product_connection"):
-                    result = api.test_product_connection(form_copy)
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         _("API connection successful with message: %(result)s.") % {"result": result},
-                                         extra_tags="alert-success")
-                form.save()
-
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("API Scan Configuration successfully updated."),
-                                     extra_tags="alert-success")
-                return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-            except Exception as e:
-                logger.info(e)
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
-    else:
-        form = Product_API_Scan_ConfigurationForm(instance=product_api_scan_configuration, user=request.user)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("Edit API Scan Configuration"), tab="settings")
-    return render(request,
-                  "dojo/edit_product_api_scan_configuration.html",
-                  {
-                      "form": form,
-                      "product_tab": product_tab,
-                      "api_scan_configuration_hints": get_api_scan_configuration_hints(),
-                  })
-
-
-@deprecated_view("api_scan_configuration")
-def delete_api_scan_configuration(request, pid, pascid):
-    product_api_scan_configuration = get_object_or_404(Product_API_Scan_Configuration, id=pascid)
-
-    if product_api_scan_configuration.product.pk != int(
-            pid):  # user is trying to delete Tool Configuration from another product (trying to by-pass auth)
-        raise Http404
-
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST)
-        product_api_scan_configuration.delete()
-        messages.add_message(request,
-                             messages.SUCCESS,
-                             _("API Scan Configuration deleted."),
-                             extra_tags="alert-success")
-        return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-    form = DeleteProduct_API_Scan_ConfigurationForm(instance=product_api_scan_configuration)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("Delete Tool Configuration"), tab="settings")
-    return render(request,
-                  "dojo/delete_product_api_scan_configuration.html",
-                  {
-                      "form": form,
-                      "product_tab": product_tab,
-                  })

@@ -269,6 +269,58 @@ class TagTests(DojoAPITestCase):
         persisted = sorted(tag.name for tag in Finding.objects.get(id=finding.id).tags.all())
         self.assertEqual(["tag3", "tag4"], persisted, msg=f"persisted={persisted}")
 
+    # Regression: a deeply nested tag list in string form answered a 500 instead of invalid_json
+    def test_finding_patch_tags_deeply_nested_string_is_invalid_json(self):
+        finding = Finding.objects.all().first()
+        finding.tags = ["tag1"]
+        finding.save()
+        url = reverse("finding-detail", args=(finding.id,))
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                response = self.client.patch(url, {"tags": "[" * depth + "]" * depth}, format="json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["tags"]))
+                persisted = [tag.name for tag in Finding.objects.get(id=finding.id).tags.all()]
+                self.assertEqual(["tag1"], persisted, msg=f"persisted={persisted}")
+
+    # Regression: a tag longer than the tag table's name column answered a 500 (DataError) instead of a 400
+    def test_patch_tags_longer_than_max_length_is_400(self):
+        finding = Finding.objects.all().first()
+        finding.tags = ["tag1"]
+        finding.save()
+        product = Product.objects.all().first()
+        product.tags = ["tag1"]
+        product.save()
+        targets = [
+            (reverse("finding-detail", args=(finding.id,)), Finding, finding.id),
+            (reverse("product-detail", args=(product.id,)), Product, product.id),
+        ]
+        cases = [
+            ["y" * 300],
+            ["y" * 256],
+            # split on the comma: one short tag, one too long
+            ["ok," + "y" * 256],
+            # 200 characters, but 400 once lowercased ("İ".lower() is two code points)
+            ["İ" * 200],
+        ]
+        for url, model, obj_id in targets:
+            for tags in cases:
+                with self.subTest(url=url, tags=tags[0][:20]):
+                    response = self.client.patch(url, {"tags": tags}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("no more than 255 characters", str(response.data["tags"]))
+                    persisted = [tag.name for tag in model.objects.get(id=obj_id).tags.all()]
+                    self.assertEqual(["tag1"], persisted, msg=f"persisted={persisted}")
+
+    def test_patch_tags_at_max_length_is_accepted(self):
+        finding = Finding.objects.all().first()
+        url = reverse("finding-detail", args=(finding.id,))
+        tag = "y" * 255
+        response = self.client.patch(url, {"tags": [tag]}, format="json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        persisted = [tag.name for tag in Finding.objects.get(id=finding.id).tags.all()]
+        self.assertEqual([tag], persisted)
+
     def test_finding_create_tags_with_slashes(self):
         tags = ["a/b/c"]
         finding_id = self.create_finding_with_tags(tags)

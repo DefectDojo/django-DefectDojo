@@ -21,7 +21,6 @@ from dojo.models import (
     Engagement,
     Finding,
     JIRA_Instance,
-    Product_API_Scan_Configuration,
     Test,
     Test_Import,
 )
@@ -57,15 +56,14 @@ class ImporterOptions:
         **kwargs: dict,
     ):
         self.active: bool = self.validate_active(*args, **kwargs)
-        self.api_scan_configuration: Product_API_Scan_Configuration | None = self.validate_api_scan_configuration(*args, **kwargs)
         self.apply_tags_to_endpoints: bool = self.validate_apply_tags_to_endpoints(*args, **kwargs)
         self.apply_tags_to_findings: bool = self.validate_apply_tags_to_findings(*args, **kwargs)
-        self.branch_tag: str = self.validate_branch_tag(*args, **kwargs)
-        self.build_id: str = self.validate_build_id(*args, **kwargs)
+        self.branch_tag: str | None = self.validate_branch_tag(*args, **kwargs)
+        self.build_id: str | None = self.validate_build_id(*args, **kwargs)
         self.close_old_findings_toggle: bool = self.validate_close_old_findings(*args, **kwargs)
         self.close_old_findings_product_scope: bool = self.validate_close_old_findings_product_scope(*args, **kwargs)
         self.do_not_reactivate: bool = self.validate_do_not_reactivate(*args, **kwargs)
-        self.commit_hash: str = self.validate_commit_hash(*args, **kwargs)
+        self.commit_hash: str | None = self.validate_commit_hash(*args, **kwargs)
         self.create_finding_groups_for_all_findings: bool = self.validate_create_finding_groups_for_all_findings(*args, **kwargs)
         self.endpoints_to_add: list[Endpoint] | list[AbstractLocation] | None = self.validate_endpoints_to_add(*args, **kwargs)
         self.engagement: Engagement | None = self.validate_engagement(*args, **kwargs)
@@ -84,7 +82,7 @@ class ImporterOptions:
         self.user: Dojo_User | None = self.validate_user(*args, **kwargs)
         self.test_title: str = self.validate_test_title(*args, **kwargs)
         self.verified: bool = self.validate_verified(*args, **kwargs)
-        self.version: str = self.validate_version(*args, **kwargs)
+        self.version: str | None = self.validate_version(*args, **kwargs)
         # Save this for last to use engagement and test for prefetching related to Jira info
         self.push_to_jira: bool = self.validate_push_to_jira(*args, **kwargs)
 
@@ -245,19 +243,6 @@ class ImporterOptions:
             **kwargs,
         )
 
-    def validate_api_scan_configuration(
-        self,
-        *args: list,
-        **kwargs: dict,
-    ) -> Product_API_Scan_Configuration | None:
-        return self.validate(
-            "api_scan_configuration",
-            expected_types=[Product_API_Scan_Configuration],
-            required=False,
-            default=None,
-            **kwargs,
-        )
-
     def validate_apply_tags_to_endpoints(
         self,
         *args: list,
@@ -293,7 +278,7 @@ class ImporterOptions:
             "branch_tag",
             expected_types=[str],
             required=False,
-            default="",
+            default=None,
             **kwargs,
         )
 
@@ -306,7 +291,7 @@ class ImporterOptions:
             "build_id",
             expected_types=[str],
             required=False,
-            default="",
+            default=None,
             **kwargs,
         )
 
@@ -377,7 +362,7 @@ class ImporterOptions:
             "commit_hash",
             expected_types=[str],
             required=False,
-            default="",
+            default=None,
             **kwargs,
         )
 
@@ -636,6 +621,6 @@ class ImporterOptions:
             "version",
             expected_types=[str],
             required=False,
-            default="",
+            default=None,
             **kwargs,
         )
