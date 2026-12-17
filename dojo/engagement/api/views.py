@@ -1,6 +1,5 @@
 from django.core.exceptions import ValidationError
 from django.urls import reverse
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema, extend_schema_view
 from rest_framework import status
@@ -11,8 +10,10 @@ from rest_framework.response import Response
 
 from dojo.api_v2 import serializers as api_v2_serializers
 from dojo.api_v2.prefetch.prefetcher import _Prefetcher
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import DojoModelViewSet, PrefetchDojoModelViewSet, report_generate_response, schema_with_prefetch
 from dojo.authorization import api_permissions as permissions
+from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.celery_dispatch import dojo_dispatch_task
 from dojo.engagement.api.filters import ApiEngagementFilter
 from dojo.engagement.api.serializer import (
@@ -23,7 +24,7 @@ from dojo.engagement.api.serializer import (
     EngagementToNotesSerializer,
 )
 from dojo.engagement.queries import get_authorized_engagements
-from dojo.engagement.services import close_engagement, reopen_engagement
+from dojo.engagement.services import close_engagement, reassign_engagement_product_endpoints, reopen_engagement
 from dojo.jira import services as jira_services
 from dojo.models import (
     Check_List,
@@ -33,6 +34,7 @@ from dojo.models import (
     NoteHistory,
     Notes,
 )
+from dojo.notes.helper import notes_prefetch
 from dojo.product.queries import get_authorized_engagement_presets
 from dojo.risk_acceptance import api as ra_api
 from dojo.utils import (
@@ -53,7 +55,7 @@ class EngagementViewSet(
 ):
     serializer_class = EngagementSerializer
     queryset = Engagement.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiEngagementFilter
 
     permission_classes = (
@@ -65,6 +67,22 @@ class EngagementViewSet(
     def risk_application_model_class(self):
         return Engagement
 
+    def perform_update(self, serializer):
+        # Moving an engagement to a different product must re-home its findings'
+        # endpoints/locations onto the new product, mirroring the Classic UI
+        # edit_engagement view. Covers PUT and PATCH (both route through here) and,
+        # via inheritance, the Pro Vue UI which moves engagements over this same path.
+        old_product = serializer.instance.product
+        # validated_data omits "product" on a PATCH that doesn't touch it -> no move.
+        new_product = serializer.validated_data.get("product", old_product)
+        if new_product != old_product:
+            # Destination-product edit check, mirroring the Classic edit_engagement view.
+            user_has_permission_or_403(self.request.user, new_product, "edit")
+        engagement = serializer.save()
+        if new_product != old_product:
+            # calculate_grade for both products is dispatched by the service itself.
+            reassign_engagement_product_endpoints(engagement, old_product, new_product)
+
     def destroy(self, request, *args, **kwargs):
         instance = self.get_object()
         if get_setting("ASYNC_OBJECT_DELETE"):
@@ -75,9 +93,15 @@ class EngagementViewSet(
         return Response(status=status.HTTP_204_NO_CONTENT)
 
     def get_queryset(self):
+        # prefetch_related keeps EngagementSerializer from issuing a query per
+        # row: tags are serialized for every engagement (TagListSerializerField),
+        # and notes/risk_acceptance/files are serialized as nested objects.
+        # Without the "tags" prefetch the list view's query count grows with the
+        # number of engagements returned. TestsViewSet prefetches "tags" for the
+        # same reason.
         return (
             get_authorized_engagements("view")
-            .prefetch_related("notes", "risk_acceptance", "files")
+            .prefetch_related(notes_prefetch(), "risk_acceptance", "files", "tags")
             .distinct()
         )
 
@@ -191,6 +215,7 @@ class EngagementViewSet(
                     reverse("view_engagement", args=(engagement.id,)),
                 ),
                 parent_title=f"Engagement: {engagement.name}",
+                parent=engagement,
             )
 
             serialized_note = api_v2_serializers.NoteSerializer(
@@ -202,7 +227,7 @@ class EngagementViewSet(
         notes = engagement.notes.all()
 
         serialized_notes = EngagementToNotesSerializer(
-            {"engagement_id": engagement, "notes": notes},
+            {"engagement_id": engagement, "notes": notes}, context=self.get_serializer_context(),
         )
         return Response(serialized_notes.data, status=status.HTTP_200_OK)
 
@@ -328,11 +353,14 @@ class EngagementViewSet(
     )
     def update_jira_epic(self, request, pk=None):
         engagement = self.get_object()
+        serializer = api_v2_serializers.EngagementUpdateJiraEpicSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        epic_kwargs = serializer.validated_data
         try:
             if engagement.has_jira_issue:
                 task = jira_services.get_epic_task("update_epic")
                 if task:
-                    dojo_dispatch_task(task, engagement.id, **request.data)
+                    dojo_dispatch_task(task, engagement.id, **epic_kwargs)
                 response = Response(
                     {"info": "Jira Epic update query sent"},
                     status=status.HTTP_200_OK,
@@ -340,7 +368,7 @@ class EngagementViewSet(
             else:
                 task = jira_services.get_epic_task("add_epic")
                 if task:
-                    dojo_dispatch_task(task, engagement.id, **request.data)
+                    dojo_dispatch_task(task, engagement.id, **epic_kwargs)
                 response = Response(
                     {"info": "Jira Epic create query sent"},
                     status=status.HTTP_200_OK,
@@ -359,7 +387,7 @@ class EngagementPresetsViewset(
 ):
     serializer_class = EngagementPresetsSerializer
     queryset = Engagement_Presets.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = ["id", "title", "product"]
     permission_classes = (
         IsAuthenticated,

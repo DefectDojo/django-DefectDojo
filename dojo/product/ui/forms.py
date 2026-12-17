@@ -1,15 +1,14 @@
 from django import forms
 from django.utils import timezone
 from django.utils.dates import MONTHS
+from django.utils.translation import gettext_lazy as _
 
 from dojo.labels import get_labels
 from dojo.models import (
     Dojo_User,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     SLA_Configuration,
-    Tool_Configuration,
 )
 from dojo.product.queries import get_authorized_products
 from dojo.product_type.queries import get_authorized_product_types
@@ -27,7 +26,7 @@ class ProductForm(forms.ModelForm):
                                        queryset=Product_Type.objects.none(),
                                        required=True)
 
-    sla_configuration = forms.ModelChoiceField(label="SLA Configuration",
+    sla_configuration = forms.ModelChoiceField(label=_("SLA Configuration"),
                                         queryset=SLA_Configuration.objects.all(),
                                         required=True,
                                         initial="Default")
@@ -44,6 +43,12 @@ class ProductForm(forms.ModelForm):
         self.fields["enable_product_tag_inheritance"].help_text = labels.ASSET_TAG_INHERITANCE_ENABLE_HELP
         if prod_type_id := kwargs.get("instance", Product()).prod_type_id:  # we are editing existing instance
             self.fields["prod_type"].queryset |= Product_Type.objects.filter(pk=prod_type_id)  # even if user does not have permission for any other ProdType we need to add at least assign ProdType to make form submittable (otherwise empty list was here which generated invalid form)
+
+        # Same reason as prod_type above: a queryset that excludes the instance's
+        # own value renders it unselected, and saving then writes None.
+        for contact in ("product_manager", "technical_contact", "team_manager"):
+            if current_id := getattr(self.instance, f"{contact}_id", None):
+                self.fields[contact].queryset |= Dojo_User.objects.filter(pk=current_id)
 
         # if this product has findings being asynchronously updated, disable the sla config field
         if self.instance.async_updating:
@@ -75,7 +80,7 @@ class DeleteProductForm(forms.ModelForm):
 
 class Add_Product_AuthorizedUsersForm(forms.Form):
     users = forms.ModelMultipleChoiceField(
-        queryset=Dojo_User.objects.none(), required=True, label="Users",
+        queryset=Dojo_User.objects.none(), required=True, label=_("Users"),
     )
 
     def __init__(self, *args, product=None, **kwargs):
@@ -126,29 +131,7 @@ class ProductTagCountsForm(ProductCountsFormBase):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         prods = get_authorized_products("view")
-        tags_available_to_user = Product.tags.tag_model.objects.filter(product__in=prods)
+        # The filter joins through the product<->tag table, which yields one row per tagged
+        # product; distinct() keeps each tag once (and keeps ModelChoiceField's get() unambiguous).
+        tags_available_to_user = Product.tags.tag_model.objects.filter(product__in=prods).distinct().order_by("name")
         self.fields["product_tag"].queryset = tags_available_to_user
-
-
-class Product_API_Scan_ConfigurationForm(forms.ModelForm):
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-
-    tool_configuration = forms.ModelChoiceField(
-        label="Tool Configuration",
-        queryset=Tool_Configuration.objects.all().order_by("name"),
-        required=True,
-    )
-
-    class Meta:
-        model = Product_API_Scan_Configuration
-        exclude = ["product"]
-
-
-class DeleteProduct_API_Scan_ConfigurationForm(forms.ModelForm):
-    id = forms.IntegerField(required=True, widget=forms.widgets.HiddenInput())
-
-    class Meta:
-        model = Product_API_Scan_Configuration
-        fields = ["id"]

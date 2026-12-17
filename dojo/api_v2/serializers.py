@@ -4,9 +4,8 @@ import re
 import time
 from datetime import datetime
 
+import django_tagulous as tagulous
 import six
-import tagulous
-from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -18,11 +17,14 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError as RestFrameworkValidationError
 
+from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
-from dojo.location.models import Location
+from dojo.location.feature import locations_enabled
+from dojo.location.models import Location, LocationProductReference
+from dojo.location.queries import get_authorized_locations
 from dojo.models import (
     DEDUPLICATION_EXECUTION_MODE_CHOICES,
     IMPORT_ACTIONS,
@@ -43,23 +45,23 @@ from dojo.models import (
     Network_Locations,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     SLA_Configuration,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
     Test,
     User,
 )
+from dojo.product.queries import get_authorized_products
 from dojo.product_announcements import (
     LargeScanSizeProductAnnouncement,
     ScanTypeProductAnnouncement,
 )
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
-    requires_tool_type,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -105,14 +107,14 @@ class DeltaStatisticsSerializer(serializers.Serializer):
 class ImportStatisticsSerializer(serializers.Serializer):
     before = SeverityStatusStatisticsSerializer(
         required=False,
-        help_text="Finding statistics as stored in Defect Dojo before the import",
+        help_text=_("Finding statistics as stored in Defect Dojo before the import"),
     )
     delta = DeltaStatisticsSerializer(
         required=False,
-        help_text="Finding statistics of modifications made by the reimport. Only available when TRACK_IMPORT_HISTORY has not been disabled.",
+        help_text=_("Finding statistics of modifications made by the reimport. Only available when TRACK_IMPORT_HISTORY has not been disabled."),
     )
     after = SeverityStatusStatisticsSerializer(
-        help_text="Finding statistics as stored in Defect Dojo after the import",
+        help_text=_("Finding statistics as stored in Defect Dojo after the import"),
     )
 
 
@@ -130,6 +132,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -148,10 +151,11 @@ class TagListSerializerField(serializers.ListField):
         if isinstance(data, list) and data == [""] and self.allow_empty:
             return []
         if isinstance(data, six.string_types):
-            if not data:
-                data = []
+            # An empty or blank string is the empty list, the same as [].
+            if not data.strip():
+                return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -170,8 +174,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)
@@ -211,6 +221,15 @@ class MetaSerializer(serializers.ModelSerializer):
         default=None,
         allow_null=True,
     )
+    # A Location is shared by every product that recorded the same value, so location
+    # metadata is scoped to one product. ``editable=False`` on the model keeps it out of
+    # ``ModelSerializer``'s generated fields, so it is declared here to be writable.
+    location_product = serializers.PrimaryKeyRelatedField(
+        queryset=Product.objects.all(),
+        required=False,
+        default=None,
+        allow_null=True,
+    )
     finding = serializers.PrimaryKeyRelatedField(
         queryset=Finding.objects.all(),
         required=False,
@@ -219,15 +238,38 @@ class MetaSerializer(serializers.ModelSerializer):
     )
 
     def validate(self, data):
-        if settings.V3_FEATURE_LOCATIONS and "endpoint" in data:
-            data["location"] = data.pop("endpoint")
+        if locations_enabled():
+            # Legacy clients name the location through ``endpoint``. The field defaults to
+            # None, so only an endpoint that was actually given may stand in for ``location``;
+            # popping unconditionally used to replace a real location with None.
+            endpoint = data.pop("endpoint", None)
+            if endpoint is not None:
+                data["location"] = endpoint
+        if (location_product := data.get("location_product")) is not None:
+            if (location := data.get("location")) is None:
+                raise serializers.ValidationError({"location_product": "location_product only applies to location metadata."})
+            if not LocationProductReference.objects.filter(location=location, product=location_product).exists():
+                raise serializers.ValidationError({"location_product": "The product does not reference this location."})
+        elif (location := data.get("location")) is not None and locations_enabled():
+            # Location metadata belongs to one product. A location recorded by a single
+            # product is scoped to it; one recorded by several products takes the caller's
+            # product when that is unambiguous, and otherwise the request has to say which one.
+            referencing = Product.objects.filter(locations__location=location)
+            if referencing.count() == 1:
+                data["location_product"] = referencing.get()
+            elif referencing.count() > 1:
+                user = getattr(self.context.get("request"), "user", None)
+                products = get_authorized_products("edit", user=user).filter(locations__location=location) if user else Product.objects.none()
+                if products.count() != 1:
+                    raise serializers.ValidationError({"location_product": "location_product is required for location metadata."})
+                data["location_product"] = products.get()
         DojoMeta(**data).clean()
         return data
 
     # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
                 queryset=Endpoint.objects.all(),
                 required=False,
@@ -265,7 +307,7 @@ class MetaMainSerializer(serializers.Serializer):
     # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
                 queryset=Endpoint.objects.all(),
                 required=False,
@@ -310,11 +352,8 @@ from dojo.notes.api.serializer import (  # noqa: E402, F401 -- re-export; prefet
 
 # Product serializers live in dojo/product/api/serializer.py. ProductSerializer is
 # re-exported because ReportGenerateSerializer (below) still references it;
-# ProductMetaSerializer because dojo/asset/api/serializers.py imports it;
-# ProductAPIScanConfigurationSerializer so the prefetcher can discover it via this
-# module (enables prefetching Product_API_Scan_Configuration on the /tests/ endpoint).
+# ProductMetaSerializer because dojo/asset/api/serializers.py imports it.
 from dojo.product.api.serializer import (  # noqa: E402 -- backward compat
-    ProductAPIScanConfigurationSerializer,  # noqa: F401 -- prefetcher discovery
     ProductMetaSerializer,  # noqa: F401 -- backward compat
     ProductSerializer,
 )
@@ -347,9 +386,6 @@ from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat r
     JIRAProjectSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_product.api.serializer import ToolProductSettingsSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_type.api.serializer import ToolTypeSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
 
 
 class SonarqubeIssueSerializer(serializers.ModelSerializer):
@@ -387,25 +423,25 @@ from dojo.test.api.serializer import (  # noqa: E402, F401 -- backward compat re
 class CommonImportScanSerializer(serializers.Serializer):
     scan_date = serializers.DateField(
         required=False,
-        help_text="Scan completion date will be used on all findings.",
+        help_text=_("Scan completion date will be used on all findings."),
     )
 
     minimum_severity = serializers.ChoiceField(
         choices=SEVERITY_CHOICES,
         default="Info",
-        help_text="Minimum severity level to be imported",
+        help_text=_("Minimum severity level to be imported"),
     )
     active = serializers.BooleanField(
-        help_text="Force findings to be active/inactive or default to the original tool (None)", required=False,
+        help_text=_("Force findings to be active/inactive or default to the original tool (None)"), required=False,
     )
     verified = serializers.BooleanField(
-        help_text="Force findings to be verified/not verified or default to the original tool (None)", required=False,
+        help_text=_("Force findings to be verified/not verified or default to the original tool (None)"), required=False,
     )
     endpoint_to_add = serializers.PrimaryKeyRelatedField(
         queryset=Location.objects.all(),
         required=False,
         default=None,
-        help_text="Enter the ID of a Location that is associated with the target Product. New Findings will be added to that Location.",
+        help_text=_("Enter the ID of a Location that is associated with the target Product. New Findings will be added to that Location."),
     )
     file = serializers.FileField(
         allow_empty_file=True,
@@ -423,12 +459,12 @@ class CommonImportScanSerializer(serializers.Serializer):
     engagement_name = serializers.CharField(required=False)
     engagement_end_date = serializers.DateField(
         required=False,
-        help_text="End Date for Engagement. Default is current time + 365 days. Required format year-month-day",
+        help_text=_("End Date for Engagement. Default is current time + 365 days. Required format year-month-day"),
     )
     source_code_management_uri = serializers.URLField(
         max_length=600,
         required=False,
-        help_text="Resource link to source code",
+        help_text=_("Resource link to source code"),
     )
 
     test_title = serializers.CharField(required=False)
@@ -449,33 +485,30 @@ class CommonImportScanSerializer(serializers.Serializer):
         "If omitted, falls back to the user's profile setting (deduplication_execution_mode).",
     )
     environment = serializers.CharField(required=False)
+    # allow_blank: on reimport an explicitly sent empty value clears the test's field, while
+    # a field left out keeps it (update_test_meta).
     build_id = serializers.CharField(
-        required=False, help_text="ID of the build that was scanned.",
+        required=False, allow_blank=True, help_text=_("ID of the build that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     branch_tag = serializers.CharField(
-        required=False, help_text="Branch or Tag that was scanned.",
+        required=False, allow_blank=True, help_text=_("Branch or Tag that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     commit_hash = serializers.CharField(
-        required=False, help_text="Commit that was scanned.",
-    )
-    api_scan_configuration = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        default=None,
-        queryset=Product_API_Scan_Configuration.objects.all(),
+        required=False, allow_blank=True, help_text=_("Commit that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     service = serializers.CharField(
         required=False,
-        help_text="A service is a self-contained piece of functionality within a Product. "
+        help_text=_("A service is a self-contained piece of functionality within a Product. "
         "This is an optional field which is used in deduplication and closing of old findings when set. "
-        "This affects the whole engagement/product depending on your deduplication scope.",
+        "This affects the whole engagement/product depending on your deduplication scope."),
     )
     group_by = serializers.ChoiceField(
         required=False,
         choices=Finding_Group.GROUP_BY_OPTIONS,
-        help_text="Choose an option to automatically group new findings by the chosen option.",
+        help_text=_("Choose an option to automatically group new findings by the chosen option."),
     )
     create_finding_groups_for_all_findings = serializers.BooleanField(
-        help_text="If set to false, finding groups will only be created when there is more than one grouped finding",
+        help_text=_("If set to false, finding groups will only be created when there is more than one grouped finding"),
         required=False,
         default=True,
     )
@@ -492,6 +525,15 @@ class CommonImportScanSerializer(serializers.Serializer):
         read_only=True,
         help_text=_("Also referred to as 'Organization' ID."),
     )
+    # Deliberately not allow_null: a response that never set the key (a background
+    # import, which has no Test_Import yet) omits it instead of reporting null.
+    test_import_id = serializers.IntegerField(
+        read_only=True,
+        required=False,
+        help_text=_("ID of the Test_Import record this import or reimport created, "
+        "which lists the findings it created, closed, reactivated and left untouched "
+        "(see /api/v2/test_imports/). Null when import history tracking is disabled."),
+    )
     statistics = ImportStatisticsSerializer(read_only=True, required=False)
     deduplication_complete = serializers.BooleanField(
         read_only=True,
@@ -503,24 +545,36 @@ class CommonImportScanSerializer(serializers.Serializer):
     )
     pro = serializers.ListField(read_only=True, required=False)
     apply_tags_to_findings = serializers.BooleanField(
-        help_text="If set to True, the tags will be applied to the findings",
+        help_text=_("If set to True, the tags will be applied to the findings"),
         required=False,
     )
     apply_tags_to_endpoints = serializers.BooleanField(
-        help_text="If set to True, the tags will be applied to the locations",
+        help_text=_("If set to True, the tags will be applied to the locations"),
         required=False,
     )
 
     # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not settings.V3_FEATURE_LOCATIONS:
+        # Scope endpoint_to_add to the locations/endpoints the requesting user is authorized for.
+        user = getattr(self.context.get("request"), "user", None)
+        # An unauthenticated user (e.g. AnonymousUser during OpenAPI schema
+        # generation, where the request has no real user) is truthy but cannot
+        # be authorization-scoped; treat it as no user so the field falls back to
+        # an empty queryset instead of raising on the AnonymousUser instance.
+        if user is not None and not user.is_authenticated:
+            user = None
+        if not locations_enabled():
             # TODO: why do we allow only existing endpoints?
             self.fields["endpoint_to_add"] = serializers.PrimaryKeyRelatedField(
-                queryset=Endpoint.objects.all(),
+                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
                 required=False,
                 default=None,
-                help_text="Enter the ID of an Endpoint that is associated with the target Product. New Findings will be added to that Endpoint.",
+                help_text=_("Enter the ID of an Endpoint that is associated with the target Product. New Findings will be added to that Endpoint."),
+            )
+        else:
+            self.fields["endpoint_to_add"].queryset = (
+                get_authorized_locations("view", user=user) if user else Location.objects.none()
             )
 
     def get_importer(
@@ -545,16 +599,18 @@ class CommonImportScanSerializer(serializers.Serializer):
         Raises exceptions in the event of an error
         """
         try:
-            logger.debug(f"process_scan called with context: {context}")
+            # Lazy: rendering the context reads the test (and its type) even when debug is off
+            logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             importer = self.get_importer(**context)
-            context["test"], _, _, _, _, _, _ = importer.process_scan(
+            context["test"], _, _, _, _, _, test_import = importer.process_scan(
                 context.pop("scan", None),
             )
             # Update the response body with some new data
             if test := context.get("test"):
                 data["test"] = test.id
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -577,18 +633,8 @@ class CommonImportScanSerializer(serializers.Serializer):
             msg = f"Uploading a Report File is required for {scan_type}"
             raise serializers.ValidationError(msg)
         if file and is_scan_file_too_large(file):
-            msg = f"Report file is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
-        tool_type = requires_tool_type(scan_type)
-        if tool_type:
-            api_scan_configuration = data.get("api_scan_configuration")
-            if (
-                api_scan_configuration
-                and tool_type
-                != api_scan_configuration.tool_configuration.tool_type.name
-            ):
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise serializers.ValidationError(msg)
         return data
 
     def validate_scan_date(self, value: str) -> None:
@@ -611,8 +657,8 @@ class CommonImportScanSerializer(serializers.Serializer):
         else:
             try:
                 environment = Development_Environment.objects.get(name=data.get("environment", "Development"))
-            except:
-                msg = "Environment named " + data.get("environment") + " does not exist."
+            except Development_Environment.DoesNotExist:
+                msg = "Environment named " + data.get("environment", "Development") + " does not exist."
                 raise ValidationError(msg)
 
         context["environment"] = environment
@@ -626,7 +672,7 @@ class CommonImportScanSerializer(serializers.Serializer):
         else:
             context["verified"] = None
         if endpoints_to_add := data.get("endpoint_to_add"):
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 # Note: The serializer resolves Location references, but we must pass along to the importer
                 # AbstractLocation objects, hence the .url access.
                 context["endpoints_to_add"] = [endpoints_to_add.url]
@@ -675,27 +721,27 @@ class ImportScanSerializer(CommonImportScanSerializer):
         queryset=Engagement.objects.all(), required=False,
     )
     tags = TagListSerializerField(
-        required=False, allow_empty=True, help_text="Add tags that help describe this scan.",
+        required=False, allow_empty=True, help_text=_("Add tags that help describe this scan."),
     )
     close_old_findings = serializers.BooleanField(
         required=False,
         default=False,
-        help_text="Old findings no longer present in the new report get closed as mitigated when importing. "
+        help_text=_("Old findings no longer present in the new report get closed as mitigated when importing. "
                     "If service has been set, only the findings for this service will be closed; "
                     "if no service is set, only findings without a service will be closed. "
-                    "This only affects findings within the same engagement.",
+                    "This only affects findings within the same engagement."),
     )
     close_old_findings_product_scope = serializers.BooleanField(
         required=False,
         default=False,
-        help_text="Old findings no longer present in the new report get closed as mitigated when importing. "
+        help_text=_("Old findings no longer present in the new report get closed as mitigated when importing. "
                     "If service has been set, only the findings for this service will be closed; "
                     "if no service is set, only findings without a service will be closed. "
                     "This only affects findings within the same product."
-                    "By default, it is false meaning that only old findings of the same type in the engagement are in scope.",
+                    "By default, it is false meaning that only old findings of the same type in the engagement are in scope."),
     )
     version = serializers.CharField(
-        required=False, help_text="Version that was scanned.",
+        required=False, help_text=_("Version that was scanned."),
     )
     # extra fields populated in response
     # need to use the _id suffix as without the serializer framework gets
@@ -724,7 +770,7 @@ class ImportScanSerializer(CommonImportScanSerializer):
         those inputs for any required info that is not present. In the event
         of an error, an exception will be raised and bubble up to the user
         """
-        auto_create = AutoCreateContextManager()
+        auto_create = AutoCreateContextManager.for_request(self.context.get("request"))
         # Process the context to make an conversions needed. Catch any exceptions
         # in this case and wrap them in a DRF exception
         try:
@@ -748,7 +794,10 @@ class ImportScanSerializer(CommonImportScanSerializer):
 
 class ReImportScanSerializer(CommonImportScanSerializer):
 
-    help_do_not_reactivate = "Select if the import should ignore active findings from the report, useful for triage-less scanners. Will keep existing findings closed, without reactivating them. For more information check the docs."
+    help_do_not_reactivate = _(
+        "Keep closed findings closed when they appear in the report again, instead of reactivating them. "
+        "New findings are still created, and open findings are processed as usual.",
+    )
     do_not_reactivate = serializers.BooleanField(
         default=False, required=False, help_text=help_do_not_reactivate,
     )
@@ -764,24 +813,25 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     close_old_findings = serializers.BooleanField(
         required=False,
         default=True,
-        help_text="Old findings no longer present in the new report get closed as mitigated when importing. "
+        help_text=_("Old findings no longer present in the new report get closed as mitigated when importing. "
                     "If service has been set, only the findings for this service will be closed; "
                     "if no service is set, only findings without a service will be closed. "
-                    "This only affects findings within the same test.",
+                    "This only affects findings within the same test."),
     )
     close_old_findings_product_scope = serializers.BooleanField(
         required=False,
         default=False,
-        help_text="This has no effect on reimport",
+        help_text=_("This has no effect on reimport"),
     )
     version = serializers.CharField(
         required=False,
-        help_text="Version that will be set on existing Test object. Leave empty to leave existing value in place.",
+        allow_blank=True,
+        help_text=_("Version that will be set on existing Test object. Leave it out to keep the existing value; send it empty to clear it."),
     )
     tags = TagListSerializerField(
         required=False,
         allow_empty=True,
-        help_text="Modify existing tags that help describe this scan. (Existing test tags will be overwritten)",
+        help_text=_("Modify existing tags that help describe this scan. (Existing test tags will be overwritten)"),
     )
 
     def set_context(
@@ -837,9 +887,11 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         """
         statistics_before, statistics_delta = None, None
         try:
-            logger.debug(f"process_scan called with context: {context}")
+            # Lazy: rendering the context reads the test (and its type) even when debug is off
+            logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             processor = None
+            test_import = None
             if test := context.get("test"):
                 statistics_before = test.statistics
                 processor = self.get_reimporter(**context)
@@ -858,7 +910,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
                 processor = self.get_importer(
                     **{**context, "close_old_findings": False},
                 )
-                context["test"], _, _, _, _, _, _ = processor.process_scan(
+                context["test"], _, _, _, _, _, test_import = processor.process_scan(
                     context.pop("scan", None),
                 )
             else:
@@ -868,6 +920,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
             if test := context.get("test"):
                 data["test"] = test
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -897,7 +950,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         # set the jira option again as it was overridden
         context["push_to_jira"] = push_to_jira
         # Process the auto create context inputs
-        auto_create_manager = AutoCreateContextManager()
+        auto_create_manager = AutoCreateContextManager.for_request(self.context.get("request"))
         self.process_auto_create_create_context(auto_create_manager, context)
         # Import the scan with all of the supplied data
         self.process_scan(auto_create_manager, data, context)
@@ -985,7 +1038,7 @@ class ImportLanguagesSerializer(serializers.Serializer):
 
     def validate(self, data):
         if is_scan_file_too_large(data["file"]):
-            msg = f"File is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"File is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
         return data
 
@@ -1086,7 +1139,7 @@ class ReportGenerateSerializer(serializers.Serializer):
         # V2-only exception. The lazy import avoids a circular import: endpoint_compat imports this
         # module (and its viewset references ReportGenerateSerializer in @extend_schema at
         # class-definition time).
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             from dojo.location.api.endpoint_compat import (  # noqa: PLC0415
                 V3EndpointCompatibleSerializer,
             )

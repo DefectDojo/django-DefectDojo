@@ -52,7 +52,6 @@ from dojo.api_v2.views import (
     SonarqubeIssueViewSet,
 )
 from dojo.asset.api.views import (
-    AssetAPIScanConfigurationViewSet,
     AssetViewSet,
 )
 from dojo.authorization.roles_permissions import Permissions, permission_to_action
@@ -72,6 +71,7 @@ from dojo.models import (
     App_Analysis,
     BurpRawRequestResponse,
     Development_Environment,
+    Dojo_User,
     DojoMeta,
     Endpoint,
     Endpoint_Status,
@@ -89,16 +89,12 @@ from dojo.models import (
     Notification_Webhooks,
     Notifications,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
     User,
     UserContactInfo,
 )
@@ -106,13 +102,10 @@ from dojo.notifications.api.views import NotificationsViewSet, NotificationWebho
 from dojo.organization.api.views import (
     OrganizationViewSet,
 )
-from dojo.product.api.views import ProductAPIScanConfigurationViewSet, ProductViewSet
+from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
-from dojo.tool_config.api.views import ToolConfigurationsViewSet
-from dojo.tool_product.api.views import ToolProductSettingsViewSet
-from dojo.tool_type.api.views import ToolTypesViewSet
 from dojo.url.api.views import URLViewSet
 from dojo.url.models import URL
 from dojo.user.api.views import UserContactInfoViewSet, UsersViewSet
@@ -944,6 +937,35 @@ class FindingCloseAPITest(DojoAPITestCase):
         self.assertFalse(finding.under_review)
         self.assertEqual(finding.last_reviewed, finding.mitigated)
 
+    def test_close_finding_without_is_mitigated_closes_as_mitigated(self):
+        finding = Finding.objects.get(id=7)
+        response = self.client.post(self._close_url(finding.id), {}, format="json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+
+        finding.refresh_from_db()
+        self.assertTrue(finding.is_mitigated)
+        self.assertFalse(finding.active)
+        self.assertIsNotNone(finding.mitigated)
+        self.assertEqual(finding.mitigated_by, self.admin)
+
+    def test_close_finding_without_is_mitigated_form_data_closes_as_mitigated(self):
+        finding = Finding.objects.get(id=7)
+        response = self.client.post(self._close_url(finding.id), {"note": "Closed by API"}, format="multipart")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+
+        finding.refresh_from_db()
+        self.assertTrue(finding.is_mitigated)
+        self.assertFalse(finding.active)
+
+    def test_close_finding_with_is_mitigated_false_is_kept(self):
+        finding = Finding.objects.get(id=7)
+        response = self.client.post(self._close_url(finding.id), {"is_mitigated": False}, format="json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+
+        finding.refresh_from_db()
+        self.assertFalse(finding.is_mitigated)
+        self.assertFalse(finding.active)
+
     def test_close_finding_with_note_and_mitigated_by_admin(self):
         finding = Finding.objects.get(id=7)
         note_type = Note_Type.objects.first()
@@ -1087,6 +1109,50 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
 
         self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:1000])
         self.assertIn("report_type", response.data)
+
+    # Every generate_report route honours report_type, not just the product one.
+    # (url, filename stem) pairs; the stem is the model the route reports on.
+    OTHER_REPORT_ROUTES = (
+        ("/api/v2/assets/1/generate_report/", "product_1"),
+        ("/api/v2/organizations/1/generate_report/", "product_type_1"),
+        ("/api/v2/product_types/1/generate_report/", "product_type_1"),
+    )
+
+    def _assert_report_formats(self, url, stem):
+        response = self.client.post(url, {}, format="json")
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("application/json", response["Content-Type"])
+        self.assertIn("findings", response.data)
+
+        response = self.client.post(url, {"report_type": "HTML"}, format="json")
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/html", response["Content-Type"])
+
+        response = self.client.post(url, {"report_type": "CSV"}, format="json")
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/csv", response["Content-Type"])
+        self.assertIn(f"attachment; filename={stem}_findings.csv", response["Content-Disposition"])
+
+        response = self.client.post(url, {"report_type": "Excel"}, format="json")
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn(
+            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+            response["Content-Type"],
+        )
+        self.assertIn(f"attachment; filename={stem}_findings.xlsx", response["Content-Disposition"])
+
+        response = self.client.post(url, {"report_type": "PDF"}, format="json")
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:1000])
+        self.assertIn("report_type", response.data)
+
+    def test_generate_report_formats_on_every_route(self):
+        for url, stem in self.OTHER_REPORT_ROUTES:
+            with self.subTest(url=url):
+                self._assert_report_formats(url, stem)
+
+    @skip_unless_v2
+    def test_generate_report_formats_on_endpoint_route(self):
+        self._assert_report_formats("/api/v2/endpoints/1/generate_report/", "endpoint_1")
 
 
 @versioned_fixtures
@@ -1624,18 +1690,6 @@ class LocationTest(BaseClass.ListRequestTest, BaseClass.RetrieveRequestTest):
         self.permission_check_class = Location
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
-    def test_list_object_not_authorized(self):
-        self.setUp_not_authorized()
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(403, response.status_code, response.content[:1000])
-
-    def test_detail_object_not_authorized(self):
-        self.setUp_not_authorized()
-        current_objects = self.endpoint_model.objects.all()
-        relative_url = self.url + f"{current_objects[0].id}/"
-        response = self.client.get(relative_url)
-        self.assertEqual(403, response.status_code, response.content[:1000])
-
 
 @skip_unless_v3
 class LocationFindingReferenceTest(BaseClass.BaseClassTest):
@@ -1830,8 +1884,10 @@ class RiskAcceptanceTest(BaseClass.BaseClassTest):
             "created": "2020-11-09T23:13:08.520000Z",
             "updated": "2023-09-15T17:17:39.462854Z",
             "owner": 1,
+            # 226 is already in the fixture's risk acceptance 1, and a finding belongs to one acceptance at a
+            # time, so the new acceptance takes 227: the same test, not yet risk accepted.
             "accepted_findings": [
-                226,
+                227,
             ],
             "notes": [],
         }
@@ -1896,6 +1952,25 @@ class FindingRequestResponseTest(DojoAPITestCase):
         response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
         self.assertEqual(200, response.status_code, response.content[:1000])
         self.assertEqual(BurpRawRequestResponse.objects.count(), length + 1)
+
+    # Regression: an empty req_resp string answered a 500
+    def test_request_response_post_empty_string_matches_empty_list(self):
+        url = "/api/v2/findings/7/request_response/"
+        empty_list = self.client.post(url, dumps({"req_resp": []}), content_type="application/json")
+        empty_string = self.client.post(url, dumps({"req_resp": ""}), content_type="application/json")
+        self.assertLess(empty_string.status_code, 500, empty_string.content[:1000])
+        self.assertEqual(empty_list.status_code, empty_string.status_code, empty_string.content[:1000])
+
+    # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
+    def test_request_response_post_deeply_nested_string_is_invalid_json(self):
+        length = BurpRawRequestResponse.objects.count()
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                payload = {"req_resp": "[" * depth + "]" * depth}
+                response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["req_resp"]))
+                self.assertEqual(BurpRawRequestResponse.objects.count(), length)
 
     def test_request_response_get(self):
         response = self.client.get("/api/v2/findings/7/request_response/", format="json")
@@ -2501,6 +2576,26 @@ class FindingMetadataTest(BaseClass.BaseClassTest):
         self.assertEqual(result["name"], "test_meta", "Metadata not edited correctly")
         self.assertEqual(result["value"], "40", "Metadata not edited correctly")
 
+    def test_update_rejects_oversized_value(self):
+        response = self.client.put(
+            self.base_url + "?name=test_meta",
+            data={"name": "test_meta", "value": "x" * 301},
+        )
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.data)
+
+        result = self.client.get(self.base_url).data[0]
+        self.assertEqual(result["value"], "20", "Rejected update still wrote to the database")
+
+    def test_update_rejects_missing_name(self):
+        response = self.client.put(self.base_url + "?name=test_meta", data={"value": "40"})
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.data)
+        # The unvalidated path also 400s here, but via IntegrityError with a misleading message.
+        self.assertIsInstance(response.data, dict, response.data)
+        self.assertIn("name", response.data)
+
+        result = self.client.get(self.base_url).data[0]
+        self.assertEqual(result["value"], "20", "Rejected update still wrote to the database")
+
     def test_delete(self):
         self.client.delete(self.base_url + "?name=test_meta")
         result = self.client.get(self.base_url).data
@@ -2587,6 +2682,69 @@ class JiraIssuesTest(BaseClass.BaseClassTest):
 
 
 @versioned_fixtures
+class JiraIssueProjectScopingTest(DojoAPITestCase):
+
+    """
+    The jira project on a jira finding mapping is writable, so a caller may only
+    reference a project they are allowed to edit. A member of one product must
+    not be able to attach or repoint a mapping to another product's project.
+    """
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        super().setUp()
+        pt_a = self.create_product_type("scoping-pt-a")
+        pt_b = self.create_product_type("scoping-pt-b")
+        self.product_a = self.create_product("scoping-prod-a", prod_type=pt_a)
+        self.product_b = self.create_product("scoping-prod-b", prod_type=pt_b)
+
+        self.user = Dojo_User.objects.create(username="jira-scoping-user", is_staff=False, is_superuser=False)
+        self.product_a.authorized_users.add(self.user)
+
+        Test_Type.objects.get_or_create(name="scoping-tt")
+        engagement = self.create_engagement("scoping-eng", self.product_a)
+        test = self.create_test(engagement=engagement, scan_type="scoping-tt", title="scoping-test")
+        self.finding = Finding.objects.create(
+            title="scoping-finding", test=test, severity="Low",
+            numerical_severity="S3", reporter=self.user,
+        )
+
+        # jira_instance is nullable; the scoping check only needs the projects to exist.
+        self.project_a = JIRA_Project.objects.create(product=self.product_a, project_key="AAA")
+        self.project_b = JIRA_Project.objects.create(product=self.product_b, project_key="BBB")
+
+        token = Token.objects.create(user=self.user)
+        self.client = APIClient()
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
+        self.url = reverse("jira_issue-list")
+
+    def test_create_rejects_unauthorized_jira_project(self):
+        before = JIRA_Issue.objects.count()
+        response = self.client.post(self.url, {
+            "jira_project": self.project_b.id, "jira_id": "1", "jira_key": "BBB-1",
+            "finding": self.finding.id,
+        }, format="json")
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:500])
+        self.assertEqual(before, JIRA_Issue.objects.count())
+
+    def test_create_allows_authorized_jira_project(self):
+        response = self.client.post(self.url, {
+            "jira_project": self.project_a.id, "jira_id": "1", "jira_key": "AAA-1",
+            "finding": self.finding.id,
+        }, format="json")
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+        self.assertEqual(self.project_a.id, JIRA_Issue.objects.get(id=response.data["id"]).jira_project_id)
+
+    def test_update_rejects_unauthorized_jira_project(self):
+        issue = JIRA_Issue.objects.create(jira_project=self.project_a, jira_id="1", jira_key="AAA-1", finding=self.finding)
+        response = self.client.patch(f"{self.url}{issue.id}/", {"jira_project": self.project_b.id}, format="json")
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:500])
+        issue.refresh_from_db()
+        self.assertEqual(self.project_a.id, issue.jira_project_id)
+
+
+@versioned_fixtures
 class JiraProjectTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata.json"]
 
@@ -2612,6 +2770,72 @@ class JiraProjectTest(BaseClass.BaseClassTest):
         self.permission_delete = Permissions.Product_Edit
         self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
+
+    # Regression: a deeply nested JSON string in a JSON field answered a 500 instead of a 400
+    def test_json_field_deeply_nested_string_is_invalid_json(self):
+        count = JIRA_Project.objects.count()
+        for field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
+            for depth in (10001, 100000):
+                with self.subTest(field=field, depth=depth):
+                    response = self.client.post(self.url, {**self.payload, field: "[" * depth + "]" * depth}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("Invalid JSON", str(response.data[field]))
+        self.assertEqual(count, JIRA_Project.objects.count())
+
+    # The accepted limit survives a real write: a JSON string nested exactly 10000 levels deep is
+    # stored in the jsonb column and reads back at the same depth.
+    def test_json_field_nested_at_limit_is_stored(self):
+        depth = 10000
+        response = self.client.post(self.url, {**self.payload, "custom_fields": "[" * depth + "]" * depth}, format="json")
+        self.assertEqual(201, response.status_code, response.content[:1000])
+        value = JIRA_Project.objects.get(id=response.data["id"]).custom_fields
+        levels = 0
+        while isinstance(value, list):
+            levels += 1
+            value = value[0] if value else None
+        self.assertEqual(depth, levels)
+
+    # A payload written before suppress_sla_notification_comments existed keeps working, and both SLA
+    # comment fields stay plain booleans in every response.
+    def test_sla_comment_fields_are_booleans_and_old_payloads_still_work(self):
+        for sent in (False, True):
+            created = self.client.post(self.url, {**self.payload, "product_jira_sla_notification": sent}, format="json")
+            self.assertEqual(201, created.status_code, created.content[:1000])
+            fetched = self.client.get(f"{self.url}{created.data['id']}/", format="json")
+            self.assertEqual(200, fetched.status_code, fetched.content[:1000])
+            persisted = JIRA_Project.objects.get(pk=created.data["id"])
+            self.assertEqual(
+                (
+                    created.data["product_jira_sla_notification"], created.data["suppress_sla_notification_comments"],
+                    fetched.data["product_jira_sla_notification"], fetched.data["suppress_sla_notification_comments"],
+                    persisted.product_jira_sla_notification, persisted.suppress_sla_notification_comments,
+                ),
+                (sent, False, sent, False, sent, False),
+                msg=f"sent product_jira_sla_notification={sent!r} without the new field",
+            )
+            self.assertIs(type(fetched.data["product_jira_sla_notification"]), bool)
+            self.assertIs(type(fetched.data["suppress_sla_notification_comments"]), bool)
+
+    def test_sla_comment_setting_cannot_both_send_and_suppress(self):
+        both = {"product_jira_sla_notification": True, "suppress_sla_notification_comments": True}
+        created = self.client.post(self.url, {**self.payload, **both}, format="json")
+        self.assertEqual(400, created.status_code, created.content[:1000])
+        self.assertIn("suppress_sla_notification_comments", created.data)
+
+        # A PATCH is checked against the stored value of the field it leaves out.
+        created = self.client.post(self.url, {**self.payload, "suppress_sla_notification_comments": True}, format="json")
+        self.assertEqual(201, created.status_code, created.content[:1000])
+        relative_url = f"{self.url}{created.data['id']}/"
+        response = self.client.patch(relative_url, {"product_jira_sla_notification": True}, format="json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        persisted = JIRA_Project.objects.get(pk=created.data["id"])
+        self.assertEqual((persisted.product_jira_sla_notification, persisted.suppress_sla_notification_comments), (False, True))
+
+        # Switching from suppress to send in one request is fine.
+        response = self.client.patch(relative_url, {"product_jira_sla_notification": True, "suppress_sla_notification_comments": False}, format="json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        persisted.refresh_from_db()
+        self.assertEqual((persisted.product_jira_sla_notification, persisted.suppress_sla_notification_comments), (True, False))
 
 
 @versioned_fixtures
@@ -2651,54 +2875,6 @@ class SonarqubeIssuesTransitionTest(BaseClass.BaseClassTest):
         }
         self.update_fields = {"sonarqube_status": "CLOSED"}
         self.test_type = TestType.STANDARD
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class Product_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "product_api_scan_configurations"
-        self.viewname = "product_api_scan_configuration"
-        self.viewset = ProductAPIScanConfigurationViewSet
-        self.payload = {
-            "product": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class Asset_API_Scan_ConfigurationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Product_API_Scan_Configuration
-        self.endpoint_path = "asset_api_scan_configurations"
-        self.viewname = "asset_api_scan_configuration"
-        self.viewset = AssetAPIScanConfigurationViewSet
-        self.payload = {
-            "asset": 2,
-            "service_key_1": "dojo_sonar_key",
-            "tool_configuration": 3,
-        }
-        self.update_fields = {"tool_configuration": 2}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product_API_Scan_Configuration
-        self.permission_create = Permissions.Product_API_Scan_Configuration_Add
-        self.permission_update = Permissions.Product_API_Scan_Configuration_Edit
-        self.permission_delete = Permissions.Product_API_Scan_Configuration_Delete
-        self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
@@ -2793,79 +2969,6 @@ class TestsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
 
 
 @versioned_fixtures
-class ToolConfigurationsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Configuration
-        self.viewname = "tool_configuration"
-        self.endpoint_path = "tool_configurations"
-        self.viewset = ToolConfigurationsViewSet
-        self.payload = {
-            "url": "http://www.example.com",
-            "name": "Tool Configuration",
-            "description": "",
-            "authentication_type": "API",
-            "username": "",
-            "password": "",
-            "auth_title": "",
-            "ssh": "",
-            "api_key": "test key",
-            "tool_type": 1,
-        }
-        self.update_fields = {"ssh": "test string"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 2
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class ToolProductSettingsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Product_Settings
-        self.endpoint_path = "tool_product_settings"
-        self.viewname = "tool_product_settings"
-        self.viewset = ToolProductSettingsViewSet
-        self.payload = {
-            "setting_url": "http://www.example.com",
-            "name": "Tool Product Setting",
-            "description": "test tool product setting",
-            "tool_project_id": "1",
-            "tool_configuration": 3,
-            "product": 2,
-        }
-        self.update_fields = {"tool_project_id": "2"}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product
-        self.permission_create = Permissions.Product_Edit
-        self.permission_update = Permissions.Product_Edit
-        self.permission_delete = Permissions.Product_Edit
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class ToolTypesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Type
-        self.endpoint_path = "tool_types"
-        self.viewname = "tool_type"
-        self.viewset = ToolTypesViewSet
-        self.payload = {
-            "name": "Tool Type",
-            "description": "test tool type",
-        }
-        self.update_fields = {"description": "changed description"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 3
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
 class NoteTypesTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata.json"]
 
@@ -2905,6 +3008,51 @@ class NotesTest(BaseClass.BaseClassTest):
         self.update_fields = {"entry": "changed entry"}
         self.test_type = TestType.STANDARD
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
+
+    # Regression: PATCH /api/v2/notes/<id>/ without an "entry" (e.g. a body that
+    # only carries read-only fields such as note_type) set entry to None and
+    # inserted a NoteHistory row with data=NULL, hitting the NOT NULL constraint
+    # on dojo_notehistory.data -> HTTP 500. It also silently blanked the note body.
+    @parameterized.expand([
+        # (patch payload, does the note body change?)
+        ({"note_type": None}, False),   # only a read-only field -> empty validated_data
+        ({}, False),                    # empty partial update
+        ({"entry": "changed via patch"}, True),
+    ])
+    def test_partial_update_entry_handling(self, patch_payload, entry_should_change):
+        listing = self.client.get(self.url, format="json").data
+        note_id = listing["results"][0]["id"]
+        detail_url = f"{self.url}{note_id}/"
+        original_entry = Notes.objects.get(id=note_id).entry
+        history_before = Notes.objects.get(id=note_id).history.count()
+
+        response = self.client.patch(detail_url, patch_payload, format="json")
+        self.assertEqual(200, response.status_code, response.content[:1000])
+
+        note = Notes.objects.get(id=note_id)
+        # A NoteHistory row is never written with data=NULL, whichever payload.
+        self.assertFalse(
+            note.history.filter(data__isnull=True).exists(),
+            msg="a NoteHistory row was persisted with data=NULL",
+        )
+        if entry_should_change:
+            self.assertEqual(
+                note.entry, "changed via patch",
+                msg=f"expected entry updated, persisted={note.entry!r}",
+            )
+            self.assertEqual(
+                note.history.count(), history_before + 1,
+                msg="an entry change should append exactly one history revision",
+            )
+        else:
+            self.assertEqual(
+                note.entry, original_entry,
+                msg=f"expected entry preserved={original_entry!r}, persisted={note.entry!r}",
+            )
+            self.assertEqual(
+                note.history.count(), history_before,
+                msg="a partial update that leaves the body unchanged must add no history",
+            )
 
 
 @versioned_fixtures
@@ -3631,8 +3779,11 @@ class ReimportScanTest(DojoAPITestCase):
 
             response = self.client.post(self.url, payload)
             self.assertEqual(403, response.status_code, response.content[:1000])
+            # A title lookup reads the report for its tool, so the user is refused on the engagement
+            # (which holds test 4, found via product name, engagement name, scan_type and test_title)
+            # before that lookup runs.
             mock.assert_called_with(User.objects.get(username="admin"),
-                Test.objects.get(id=4),  # test id found via product name and engagement name and scan_type and test_title
+                Test.objects.get(id=4).engagement,
                 permission_to_action(Permissions.Import_Scan_Result))
             importer_mock.assert_not_called()
             reimporter_mock.assert_not_called()
@@ -4239,3 +4390,35 @@ class BurpRawRequestResponseTest(BaseClass.BaseClassTest):
         self.test_type = TestType.STANDARD
         self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
+
+
+class OpenAPISchemaGenerationTest(DojoAPITestCase):
+
+    """
+    Render the full OpenAPI v3 schema and gate that generation is error-free.
+
+    drf-spectacular does not raise when it fails to introspect a view or
+    serializer -- it logs an error and drops the operation from the schema, so a
+    broken endpoint (e.g. a serializer whose field querysets raise for the
+    unauthenticated request used at schema time) silently ships incomplete API
+    docs and can trip downstream postprocessing. Fail the build if schema
+    generation produces any error.
+    """
+
+    def test_schema_generation_produces_no_errors(self):
+        GENERATOR_STATS.reset()
+        generator = spectacular_settings.DEFAULT_GENERATOR_CLASS()
+        schema = generator.get_schema(request=None, public=True)
+
+        # Structurally valid per the OpenAPI 3 spec ...
+        validate_schema(schema)
+
+        # ... and generated without drf-spectacular logging any error (a logged
+        # error means an operation was silently dropped from the schema).
+        errors = list(GENERATOR_STATS._error_cache)
+        self.assertEqual(
+            errors,
+            [],
+            f"OpenAPI schema generation produced {len(errors)} error(s):\n"
+            + "\n".join(str(error) for error in errors),
+        )

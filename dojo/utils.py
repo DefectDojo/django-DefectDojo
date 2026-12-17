@@ -16,11 +16,10 @@ from datetime import date, datetime, timedelta
 from functools import cached_property
 from math import pi, sqrt
 from pathlib import Path
+from urllib.parse import urlparse
 
-import bleach
 import crum
 import cvss
-import redis as redis_lib
 import vobject
 from amqp.exceptions import ChannelError
 from cryptography.exceptions import InvalidTag
@@ -41,21 +40,24 @@ from dateutil.relativedelta import MO, SU, relativedelta
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.signals import user_logged_in, user_logged_out, user_login_failed
+from django.core.cache import cache
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import IntegrityError, OperationalError, transaction
 from django.db.models import Case, Count, F, IntegerField, Q, Sum, Value, When
 from django.db.models.query import QuerySet
 from django.db.models.signals import post_save
 from django.dispatch import receiver
-from django.http import FileResponse, HttpResponseRedirect
+from django.http import FileResponse, Http404, HttpResponseRedirect
 from django.shortcuts import redirect as django_redirect
 from django.urls import get_resolver, reverse
 from django.utils import timezone
+from django.utils.html import escape, format_html
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
-from kombu import Connection
+from django.utils.translation import ngettext
 
 from dojo.celery import app
+from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict
 from dojo.finding.queries import get_authorized_findings
 from dojo.github.services import (
     add_external_issue_github,
@@ -64,6 +66,7 @@ from dojo.github.services import (
     update_external_issue_github,
 )
 from dojo.labels import get_labels
+from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.status import ProductLocationStatus
 from dojo.models import (
@@ -85,16 +88,46 @@ from dojo.models import (
     Test_Type,
     User,
 )
+from dojo.site_url import absolute_url, site_url
 
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 WEEKDAY_FRIDAY = 4  # date.weekday() starts with 0
+MAX_JSON_NESTING_DEPTH = 10000
 
 labels = get_labels()
 
 """
 Helper functions for DefectDojo
 """
+
+
+def parse_json_string(value):
+    if value.count("[") + value.count("{") > MAX_JSON_NESTING_DEPTH:
+        depth = 0
+        in_string = escaped = False
+        for pos, char in enumerate(value):
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif char == "\\":
+                    escaped = True
+                elif char == '"':
+                    in_string = False
+            elif char == '"':
+                in_string = True
+            elif char in "[{":
+                depth += 1
+                if depth > MAX_JSON_NESTING_DEPTH:
+                    msg = f"Nesting deeper than {MAX_JSON_NESTING_DEPTH} levels"
+                    raise json.JSONDecodeError(msg, value, pos)
+            elif char in "]}":
+                depth -= 1
+    try:
+        return json.loads(value)
+    except RecursionError as e:
+        msg = "Nesting too deep"
+        raise json.JSONDecodeError(msg, value, 0) from e
 
 
 def get_visible_scan_types():
@@ -225,6 +258,45 @@ def findings_this_period(findings, period_type, stuff, o_stuff, a_stuff):
             a_total,
         ))
         a_stuff.append(a_counts)
+
+
+def _restricted_kinds(restricted):
+    return ", ".join(sorted({str(obj._meta.verbose_name) for obj in restricted}))
+
+
+def restricted_delete_message(err):
+    """
+    A sentence saying why a delete was blocked by dependent rows, for a person to read.
+
+    str() of a RestrictedError is a tuple repr that names every referencing row, so this counts them and names
+    only their kinds (what to reassign).
+    """
+    restricted = list(err.restricted_objects or ())
+    if not restricted:
+        return _("It cannot be deleted while other records still refer to it.")
+    message = ngettext(
+        "It cannot be deleted while %(count)s other record still refers to it.",
+        "It cannot be deleted while %(count)s other records still refer to it.",
+        len(restricted),
+    ) % {"count": len(restricted)}
+    return message + " " + _("Records that refer to it: %(kinds)s.") % {"kinds": _restricted_kinds(restricted)}
+
+
+def restricted_delete_reason(err):
+    """
+    The reason alone, for a warning that already says what cannot be deleted ("User cannot be deleted: ...").
+
+    Counts the referencing rows and names their kinds, as :func:`restricted_delete_message` does.
+    """
+    restricted = list(err.restricted_objects or ())
+    if not restricted:
+        return _("other records still refer to it.")
+    reason = ngettext(
+        "%(count)s other record still refers to it.",
+        "%(count)s other records still refer to it.",
+        len(restricted),
+    ) % {"count": len(restricted)}
+    return reason + " " + _("Records that refer to it: %(kinds)s.") % {"kinds": _restricted_kinds(restricted)}
 
 
 def add_breadcrumb(parent=None,
@@ -539,7 +611,7 @@ def get_period_counts(findings,
         try:
             closed_in_range_count = findings_closed.filter(
                 mitigated__date__range=[new_date, end_date]).count()
-        except:
+        except Exception:
             closed_in_range_count = findings_closed.filter(
                 mitigated_time__range=[new_date, end_date]).count()
 
@@ -550,7 +622,7 @@ def get_period_counts(findings,
             ]
             try:
                 risks_a = accepted_findings.filter(risk_acceptance__created__date__range=date_range)
-            except:
+            except Exception:
                 risks_a = accepted_findings.filter(date__range=date_range)
         else:
             risks_a = None
@@ -570,14 +642,14 @@ def get_period_counts(findings,
                 severity = finding.severity
                 active = finding.active
 #                risk_accepted = finding.risk_accepted TODO: in future release
-            except:
+            except Exception:
                 severity = finding.finding.severity
                 active = finding.finding.active
 #                risk_accepted = finding.finding.risk_accepted
 
             try:
                 f_time = datetime.combine(finding.date, datetime.min.time()).replace(tzinfo=tz)
-            except:
+            except Exception:
                 f_time = finding.date
 
             if f_time <= end_date:
@@ -606,7 +678,7 @@ def get_period_counts(findings,
             for finding in risks_a:
                 try:
                     severity = finding.severity
-                except:
+                except Exception:
                     severity = finding.finding.severity
                 if severity == "Critical":
                     ra_crit_count += 1
@@ -978,12 +1050,10 @@ from dojo.notifications.helper import process_tag_notifications  # noqa: E402, F
 # time they are saved.
 #
 # REMOVAL TRACKING (legacy OFB path):
-# Migration 0272_reencrypt_tool_config_credentials_aes_gcm eagerly re-encrypts
-# every stored Tool_Configuration credential to "AES.2", so after it has run in
-# every environment there should be no "AES.1" values left in the database.
-# Once that migration is squashed/baked into the release floor (i.e. no upgrade
-# path can skip it) and any external integrations have been confirmed not to
-# persist their own "AES.1" values, the entire legacy path can be deleted:
+# Open source no longer stores any credential with these helpers: the Tool
+# Configurations that did were dropped by migration 0318. Once any external
+# integrations that call them have been confirmed not to persist their own
+# "AES.1" values, the entire legacy path can be deleted:
 #   - encrypt() / decrypt() / _pad_string() / _unpad_string() below
 #   - the OFB import at the top of this module
 #   - the "AES.1" else-branch in prepare_for_view()
@@ -1094,8 +1164,25 @@ def get_system_setting(setting, default=None):
     return getattr(system_settings, setting, (default if default is not None else None))
 
 
+def parse_ids(values: list[str]) -> list[int]:
+    return [int(value) for value in values if value.isdecimal() and len(value) <= 19]
+
+
+def get_lead_filter(lead_values: list[str]) -> Q | None:
+    if not lead_values or "0" in lead_values:
+        return None
+    lead_filter = Q(lead__in=parse_ids(lead_values))
+    if "-1" in lead_values:
+        return Q(lead__isnull=True) | lead_filter
+    return lead_filter
+
+
 def get_setting(setting):
-    return getattr(settings, setting)
+    # A behaviour setting the System Settings row can hold (dojo.system_settings.behaviour) reads the
+    # row first; every other name is the Django setting.
+    from dojo.system_settings.behaviour import get_setting as get_behaviour_setting  # noqa: PLC0415 circular import
+
+    return get_behaviour_setting(setting)
 
 
 def grade_product(crit, high, med, low):
@@ -1118,8 +1205,51 @@ def grade_product(crit, high, med, low):
     return max(health, 5)
 
 
-@app.task
+def grade_debounce_cache_key(product_id):
+    """The cache key that marks a grade recalculation as already queued for this product."""
+    return f"dojo_product_grade_pending:{product_id}"
+
+
+def schedule_product_grade(product_id, *, force_sync=False):
+    """
+    Queue a recalculation of the product's grade, at most once per debounce window.
+
+    Every finding save used to dispatch its own calculate_grade task, so a bulk operation queued one
+    task per finding for a value that only needs computing once per product per burst; on a large
+    import that was thousands of identical tasks competing with the import itself for the worker
+    pool. Here the first change in a window queues one task with a countdown of
+    PRODUCT_GRADE_DEBOUNCE_SECONDS and later changes in the window do nothing. The task drops the
+    marker as it starts, so a change that lands while it runs queues the follow-up it needs, and the
+    marker expires with the window, so a task the broker never delivered cannot block grading for good.
+
+    Only background dispatch is coalesced. A foreground recalculation (``force_sync``, or a user whose
+    profile blocks background execution) runs right away as before: its caller expects the grade when
+    the call returns, and there is no queue for it to flood. With the LocMem cache (no DD_CACHE_URL)
+    the window is per process, which coalesces less but never loses a recalculation.
+    """
+    from dojo.celery_dispatch import dojo_dispatch_task  # noqa: PLC0415 circular import
+    from dojo.decorators import we_want_async  # noqa: PLC0415 circular import
+
+    if force_sync:
+        return dojo_dispatch_task(calculate_grade, product_id, force_sync=True)
+    window = settings.PRODUCT_GRADE_DEBOUNCE_SECONDS
+    if window <= 0 or not we_want_async(func=calculate_grade):
+        return dojo_dispatch_task(calculate_grade, product_id)
+    if not cache.add(grade_debounce_cache_key(product_id), value=True, timeout=window):
+        logger.debug("grade recalculation for product %s is already queued", product_id)
+        return None
+    return dojo_dispatch_task(calculate_grade, product_id, countdown=window)
+
+
+# acks_late with reject_on_worker_lost: a worker child that dies mid-run (SIGTERM on a pod shutdown or
+# rollout, raised as WorkerLostError) puts the message back on the queue instead of losing it. Without
+# them the message was acknowledged as the task started, and since the task clears the debounce guard
+# first, nothing recalculated the grade until the product's findings changed again. A rerun is safe:
+# the grade is recomputed from the current findings and saved only when it changed, and the task holds
+# one aggregate row in memory, so it cannot be what killed the worker.
+@app.task(acks_late=True, reject_on_worker_lost=True)
 def calculate_grade(product_id, *args, **kwargs):
+    cache.delete(grade_debounce_cache_key(product_id))
     product = get_object_or_none(Product, id=product_id)
     if not product:
         logger.warning("Product with id %s does not exist, skipping calculate_grade", product_id)
@@ -1175,9 +1305,7 @@ def calculate_grade_internal(product, *args, **kwargs):
 def perform_product_grading(product):
     system_settings = System_Settings.objects.get()
     if system_settings.enable_product_grade:
-        from dojo.celery_dispatch import dojo_dispatch_task  # noqa: PLC0415 circular import
-
-        dojo_dispatch_task(calculate_grade, product.id)
+        schedule_product_grade(product.id)
 
 
 def get_celery_worker_status():
@@ -1192,9 +1320,21 @@ def get_celery_worker_status():
         return False
 
 
+def _broker_connection():
+    """
+    A connection to the Celery broker, opened the way Celery opens it.
+
+    It carries the broker transport, TLS options and credentials Celery is configured with
+    (``CELERY_BROKER_TRANSPORT``, ``CELERY_BROKER_USE_SSL``, a transport's credential provider),
+    which a client built from ``CELERY_BROKER_URL`` alone would leave out.
+    """
+    from dojo.celery import app  # noqa: PLC0415 circular import
+    return app.connection_for_read()
+
+
 def get_celery_queue_length():
     try:
-        with Connection(settings.CELERY_BROKER_URL) as conn, conn.SimpleQueue("celery") as queue:
+        with _broker_connection() as conn, conn.SimpleQueue("celery") as queue:
             return queue.qsize()
     except ChannelError as e:
         if "NOT_FOUND" in str(e):
@@ -1217,70 +1357,78 @@ _PURGE_MAX_TASKS = 10000  # fallback; prefer DD_CELERY_QUEUE_PURGE_MAX_TASKS
 def purge_celery_queue_by_task_name(task_name):
     """Remove all queued tasks with the given task name. Returns count removed, or None on error."""
     try:
-        client = redis_lib.from_url(settings.CELERY_BROKER_URL)
-        matching = [
-            msg_raw
-            for msg_raw in client.lrange("celery", 0, -1)
-            if json.loads(msg_raw).get("headers", {}).get("task") == task_name
-        ]
-        purge_max_tasks = getattr(settings, "CELERY_QUEUE_PURGE_MAX_TASKS", _PURGE_MAX_TASKS)
-        purge_batch_size = getattr(settings, "CELERY_QUEUE_PURGE_BATCH_SIZE", _PURGE_PIPELINE_BATCH_SIZE)
-        if len(matching) > purge_max_tasks:
-            logger.warning("Capping purge of '%s' to %d tasks (%d found)", task_name, purge_max_tasks, len(matching))
-            matching = matching[:purge_max_tasks]
-        logger.info("Purging %d queued tasks for '%s'", len(matching), task_name)
-        for i in range(0, len(matching), purge_batch_size):
-            batch = matching[i:i + purge_batch_size]
-            logger.debug("Purging batch %d-%d of %d", i + 1, i + len(batch), len(matching))
-            pipe = client.pipeline()
-            for msg_raw in batch:
-                pipe.lrem("celery", 1, msg_raw)
-            pipe.execute()
-        logger.info("Purged %d queued tasks for '%s'", len(matching), task_name)
-        return len(matching)
+        with _broker_connection() as conn:
+            client = conn.default_channel.client
+            matching = [
+                msg_raw
+                for msg_raw in client.lrange("celery", 0, -1)
+                if json.loads(msg_raw).get("headers", {}).get("task") == task_name
+            ]
+            purge_max_tasks = getattr(settings, "CELERY_QUEUE_PURGE_MAX_TASKS", _PURGE_MAX_TASKS)
+            purge_batch_size = getattr(settings, "CELERY_QUEUE_PURGE_BATCH_SIZE", _PURGE_PIPELINE_BATCH_SIZE)
+            if len(matching) > purge_max_tasks:
+                logger.warning("Capping purge of '%s' to %d tasks (%d found)", task_name, purge_max_tasks, len(matching))
+                matching = matching[:purge_max_tasks]
+            logger.info("Purging %d queued tasks for '%s'", len(matching), task_name)
+            for i in range(0, len(matching), purge_batch_size):
+                batch = matching[i:i + purge_batch_size]
+                logger.debug("Purging batch %d-%d of %d", i + 1, i + len(batch), len(matching))
+                pipe = client.pipeline()
+                for msg_raw in batch:
+                    pipe.lrem("celery", 1, msg_raw)
+                pipe.execute()
+            logger.info("Purged %d queued tasks for '%s'", len(matching), task_name)
+            return len(matching)
     except Exception:
         logger.exception("Failed to purge celery queue by task name")
         return None
 
 
 def get_celery_queue_details():
-    """Per-task breakdown of the celery queue. O(N) — expensive for large queues."""
+    """
+    Per-task breakdown of the celery queue. O(N) — expensive for large queues.
+
+    Position 1 is the oldest message, the next one a worker takes. kombu's Redis transport adds
+    messages at the head of the list (LPUSH) and workers take them from the tail (BRPOP), so the
+    list is read tail first.
+    """
     tasks = {}
     try:
-        client = redis_lib.from_url(settings.CELERY_BROKER_URL)
-        for i, msg_raw in enumerate(client.lrange("celery", 0, -1)):
-            try:
-                msg = json.loads(msg_raw)
-                headers = msg.get("headers", {})
-                task_name = headers.get("task", "unknown")
-                eta = headers.get("eta")
-                expires = headers.get("expires")
-            except Exception:
-                task_name = "unknown"
-                eta = None
-                expires = None
-            if task_name not in tasks:
-                tasks[task_name] = {
-                    "task_name": task_name,
-                    "count": 0,
-                    "oldest_position": i + 1,
-                    "newest_position": i + 1,
-                    "oldest_eta": eta,
-                    "newest_eta": eta,
-                    "earliest_expires": expires,
-                    "latest_expires": expires,
-                }
-            else:
-                tasks[task_name]["newest_position"] = i + 1
-                tasks[task_name]["newest_eta"] = eta
-                # ISO 8601 strings are lexicographically sortable
-                if expires is not None:
-                    cur = tasks[task_name]
-                    if cur["earliest_expires"] is None or expires < cur["earliest_expires"]:
-                        cur["earliest_expires"] = expires
-                    if cur["latest_expires"] is None or expires > cur["latest_expires"]:
-                        cur["latest_expires"] = expires
-            tasks[task_name]["count"] += 1
+        with _broker_connection() as conn:
+            client = conn.default_channel.client
+            for i, msg_raw in enumerate(reversed(client.lrange("celery", 0, -1))):
+                try:
+                    msg = json.loads(msg_raw)
+                    headers = msg.get("headers", {})
+                    task_name = headers.get("task", "unknown")
+                    eta = headers.get("eta")
+                    expires = headers.get("expires")
+                except Exception:
+                    task_name = "unknown"
+                    eta = None
+                    expires = None
+                if task_name not in tasks:
+                    tasks[task_name] = {
+                        "task_name": task_name,
+                        "count": 0,
+                        "oldest_position": i + 1,
+                        "newest_position": i + 1,
+                        "oldest_eta": eta,
+                        "newest_eta": eta,
+                        "earliest_expires": expires,
+                        "latest_expires": expires,
+                    }
+                else:
+                    tasks[task_name]["newest_position"] = i + 1
+                    tasks[task_name]["newest_eta"] = eta
+                    # ISO 8601 strings are lexicographically sortable
+                    if expires is not None:
+                        cur = tasks[task_name]
+                        if cur["earliest_expires"] is None or expires < cur["earliest_expires"]:
+                            cur["earliest_expires"] = expires
+                        if cur["latest_expires"] is None or expires > cur["latest_expires"]:
+                            cur["latest_expires"] = expires
+                tasks[task_name]["count"] += 1
     except Exception:
         return None
     return sorted(tasks.values(), key=operator.itemgetter("oldest_position"))
@@ -1314,7 +1462,7 @@ class Product_Tab:
     @cached_property
     def _active_endpoints(self):
         # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             return Endpoint.objects.filter(
                 product=self.product,
                 status_endpoint__mitigated=False,
@@ -1334,7 +1482,7 @@ class Product_Tab:
     @cached_property
     def endpoint_hosts_count(self):
         # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             return self._active_endpoints.values("host").distinct().count()
         return self._active_endpoints.values("url__host").distinct().count()
 
@@ -1427,14 +1575,13 @@ def max_safe(full_list):
 
 
 def get_full_url(relative_url):
-    return f"{get_site_url()}{relative_url}"
+    # Kept for existing callers; dojo.site_url.absolute_url is the helper to use.
+    return absolute_url(relative_url)
 
 
 def get_site_url():
-    if settings.SITE_URL:
-        return settings.SITE_URL
-    logger.warning("SITE URL undefined in settings, full_url cannot be created")
-    return "settings.SITE_URL"
+    # Kept for existing callers; dojo.site_url.site_url is the helper to use.
+    return site_url()
 
 
 @receiver(post_save, sender=User)
@@ -1468,7 +1615,7 @@ def redirect_to_return_url_or_else(request, or_else):
         return redirect(request, return_url.strip())
     if or_else:
         return redirect(request, or_else)
-    messages.add_message(request, messages.ERROR, "Unable to redirect anywhere.", extra_tags="alert-danger")
+    messages.add_message(request, messages.ERROR, _("Unable to redirect anywhere."), extra_tags="alert-danger")
     return redirect(request, request.get_full_path())
 
 
@@ -1493,7 +1640,7 @@ def file_size_mb(file_obj):
 def is_scan_file_too_large(scan_file):
     if hasattr(settings, "SCAN_FILE_MAX_SIZE"):
         size = file_size_mb(scan_file)
-        if size > settings.SCAN_FILE_MAX_SIZE:
+        if size > get_setting("SCAN_FILE_MAX_SIZE"):
             return True
     return False
 
@@ -1531,15 +1678,18 @@ def get_current_request():
     return crum.get_current_request()
 
 
+ALLOWED_LINK_SCHEMES = {"http", "https", "mailto"}
+
+
 def create_bleached_link(url, title):
-    link = '<a href="'
-    link += url
-    link += '" target="_blank" title="'
-    link += title
-    link += '">'
-    link += title
-    link += "</a>"
-    return bleach.clean(link, tags={"a"}, attributes={"a": ["href", "target", "title"]})
+    # format_html escapes the values but does not block a javascript:/data: href.
+    scheme = urlparse(url).scheme.lower()
+    if scheme and scheme not in ALLOWED_LINK_SCHEMES:
+        return escape(title)
+    return format_html(
+        '<a href="{}" target="_blank" rel="noopener noreferrer" title="{}">{}</a>',
+        url, title, title,
+    )
 
 
 def get_object_or_none(klass, *args, **kwargs):
@@ -1812,8 +1962,7 @@ def _get_object_name(obj):
     return obj.__class__.__name__
 
 
-@app.task
-def async_delete_task(model_label, pk, **kwargs):
+def _async_delete_object(model_label, pk, *, is_retry=False):
     """
     Delete an object and all its related objects using the SQL cascade walker.
 
@@ -1825,8 +1974,11 @@ def async_delete_task(model_label, pk, **kwargs):
     efficient bottom-up SQL deletion of all FK-related tables. The top-level
     object is deleted via ORM obj.delete() to fire Django signals.
 
-    Accepts **kwargs for _pgh_context injected by dojo_dispatch_task.
-    Uses PgHistoryTask base class (default) to preserve pghistory context for audit trail.
+    Steps 1-4 refetch or re-filter what they delete, so calling this again after a
+    failure in one of them resumes from whatever is left. Steps 5 and 6 are NOT
+    resumable: once the top-level obj.delete() commits, a re-invocation finds nothing
+    and returns early, so any post-delete work is skipped rather than redone. Pass
+    ``is_retry=True`` on a re-invocation so that case is logged as the anomaly it is.
     """
     from django.apps import apps  # noqa: PLC0415
 
@@ -1839,7 +1991,17 @@ def async_delete_task(model_label, pk, **kwargs):
     Model = apps.get_model(model_label)
     obj = Model.objects.filter(pk=pk).first()
     if obj is None:
-        logger.info("ASYNC_DELETE: %s pk=%s already gone, nothing to do", model_label, pk)
+        if is_retry:
+            # The top-level delete committed and the conflict came after it, so the
+            # object is gone and step 6 never ran. Louder than the first-call case:
+            # nothing is broken, but a product grade may now be stale.
+            logger.warning(
+                "ASYNC_DELETE: %s pk=%s already gone on a retry -- the delete itself "
+                "completed, but post-delete work (product grading) was not redone",
+                model_label, pk,
+            )
+        else:
+            logger.info("ASYNC_DELETE: %s pk=%s already gone, nothing to do", model_label, pk)
         return
 
     logger.debug("ASYNC_DELETE: Deleting %s: %s", _get_object_name(obj), obj)
@@ -1904,6 +2066,85 @@ def async_delete_task(model_label, pk, **kwargs):
     logger.info("ASYNC_DELETE: Successfully deleted %s: %s", obj_name, obj)
 
 
+# Seconds before the first retry; doubled on each subsequent attempt.
+ASYNC_DELETE_RETRY_DELAY = 5
+# How often to retry before reporting the conflict as a failure.
+ASYNC_DELETE_MAX_CONFLICT_RETRIES = 3
+
+
+def _is_retryable_delete_conflict(exc):
+    """
+    Whether a delete failure is a lost concurrency race worth retrying.
+
+    Two shapes, both caused by another transaction touching the same rows while the
+    cascade delete runs, and both cleared by re-running the resumable body:
+
+    * a deadlock or serialization failure raised mid-cascade (``OperationalError``); and
+    * a foreign-key violation from an import committing a new child row -- e.g. a
+      ``Test_Import`` for a ``Test`` being deleted -- between the cascade step (which
+      cleared the old children) and the top-level ``obj.delete()`` (``IntegrityError``).
+
+    Any other DB error (a statement timeout, a unique violation, a dropped connection) is
+    not a lost race, so it is surfaced rather than retried.
+    """
+    return is_transient_db_conflict(exc) or is_foreign_key_conflict(exc)
+
+
+@app.task(bind=True)
+def async_delete_task(self, model_label, pk, **kwargs):
+    """
+    Celery entry point for cascade deletion, retrying transient DB conflicts.
+
+    Deterministic lock ordering in the tag bookkeeping (see
+    ``dojo.tags.utils.bulk_remove_all_tags``) is what stops these deletes deadlocking
+    against each other. This retry is the backstop for the conflicts that ordering
+    cannot rule out -- a delete overlapping an import, say -- because the aborted
+    transaction's work is not wrong, only rolled back, and failing here would leave the
+    object partly deleted. That overlap has two shapes: a deadlock/serialization failure,
+    and a foreign-key violation when the import commits a new child row referencing a row
+    being deleted (see ``_is_retryable_delete_conflict``); both are retried the same way.
+
+    Only applies to background execution: under eager execution Celery re-runs the body
+    inline and ignores ``countdown``, which would retry into an unfinished conflicting
+    transaction, so eager callers get the error instead.
+
+    Accepts **kwargs for _pgh_context injected by dojo_dispatch_task.
+    Uses PgHistoryTask base class (default) to preserve pghistory context for audit trail.
+    """
+    retries = self.request.retries
+    try:
+        _async_delete_object(model_label, pk, is_retry=retries > 0)
+    except (OperationalError, IntegrityError) as exc:
+        if not _is_retryable_delete_conflict(exc):
+            raise
+        if self.request.is_eager:
+            # Verified against celery 5.6.3: under apply() retry re-invokes the body
+            # immediately and drops countdown, so retrying would just re-run the whole
+            # delete inside the caller's request while the winner may still be open.
+            logger.warning(
+                "ASYNC_DELETE: transient DB conflict on %s pk=%s running eagerly; "
+                "not retrying because eager retries ignore the backoff: %s",
+                model_label, pk, exc,
+            )
+            raise
+        if retries >= ASYNC_DELETE_MAX_CONFLICT_RETRIES:
+            logger.error(
+                "ASYNC_DELETE: giving up on %s pk=%s after %s transient DB conflict(s): %s",
+                model_label, pk, retries, exc,
+            )
+            raise
+        # Stagger tasks that deadlocked against each other so they do not collide
+        # again on the retry. The pk is a stable per-task offset, so no randomness
+        # is needed to spread them out.
+        backoff = ASYNC_DELETE_RETRY_DELAY * (2 ** retries)
+        countdown = backoff + backoff * (pk % 100) / 100
+        logger.warning(
+            "ASYNC_DELETE: transient DB conflict on %s pk=%s, retry %s/%s in %.1fs: %s",
+            model_label, pk, retries + 1, ASYNC_DELETE_MAX_CONFLICT_RETRIES, countdown, exc,
+        )
+        raise self.retry(exc=exc, countdown=countdown, max_retries=ASYNC_DELETE_MAX_CONFLICT_RETRIES)
+
+
 class async_delete:
 
     """
@@ -1944,7 +2185,12 @@ def log_user_login(sender, request, user, **kwargs):
 @receiver(user_logged_out)
 def log_user_logout(sender, request, user, **kwargs):
 
-    logger.info("logout user: %s via ip: %s", user.username, request.META.get("REMOTE_ADDR"))
+    # user can be None: Django's auth.logout() sends user_logged_out with user=None whenever the
+    # request has no authenticated user. This happens on an IdP-initiated SAML single-logout
+    # (POST /saml2/ls/) whose Django session has already expired -- djangosaml2 still calls
+    # auth.logout(request), so the signal fires with no user. Guard so logout cannot 500.
+    username = user.username if user is not None else "<anonymous>"
+    logger.info("logout user: %s via ip: %s", username, request.META.get("REMOTE_ADDR"))
 
 
 @receiver(user_login_failed)
@@ -2172,19 +2418,37 @@ def generate_file_response(file_object: FileUpload) -> FileResponse:
 
     This function assumes all permissions have previously validated/verified
     by the caller of this function.
+
+    The file is read through the field's storage backend (``storage.exists``,
+    ``storage.size`` and ``storage.open``), never through a path built from
+    ``MEDIA_ROOT``, so it works with any configured Django storage backend.
     """
     # Quick check to ensure we have the right type of object
     if not isinstance(file_object, FileUpload):
         msg = f"FileUpload object expected but type <{type(file_object)}> received."
         raise TypeError(msg)
-    # Determine the path of the file on disk within the MEDIA_ROOT
-    file_path = f"{settings.MEDIA_ROOT}/{file_object.file.url.lstrip(settings.MEDIA_URL)}"
+    field_file = file_object.file
+    storage = field_file.storage
+    name = field_file.name
     # Clean the title by removing some problematic characters
     cleaned_file_name = re.sub(r'[<>:"/\\|?*`=\'&%#;]', "-", file_object.title)
-
-    return generate_file_response_from_file_path(
-        file_path, file_name=cleaned_file_name, file_size=file_object.file.size,
+    # The database may reference a file that is no longer present in storage (e.g. media
+    # that was never persisted or was removed out of band). Reading its size in that case
+    # raises a low-level FileNotFoundError that surfaces as an HTTP 500.
+    # Treat a missing file as a 404 so the caller gets a clean "not found" response.
+    if not name or not storage.exists(name):
+        msg = f"File {cleaned_file_name} could not be found on disk"
+        raise Http404(msg)
+    full_file_name = f"{cleaned_file_name}{Path(name).suffix}"
+    response = FileResponse(
+        storage.open(name, "rb"),
+        filename=full_file_name,
+        content_type=mimetypes.guess_type(name)[0] or "application/octet-stream",
     )
+    # Add some important headers
+    response["Content-Disposition"] = f'attachment; filename="{full_file_name}"'
+    response["Content-Length"] = storage.size(name)
+    return response
 
 
 def generate_file_response_from_file_path(
@@ -2193,11 +2457,19 @@ def generate_file_response_from_file_path(
     """Serve an local file in a uniformed way."""
     # Determine the file path
     path = Path(file_path)
-    file_path_without_extension = path.parent / path.stem
+    # Guard against a missing file on disk so callers that pass a raw path (e.g. the
+    # engagement threat model download) also get a clean 404 instead of a low-level
+    # FileNotFoundError bubbling up as an HTTP 500.
+    if not path.is_file():
+        msg = f"File {path.name} could not be found on disk"
+        raise Http404(msg)
     file_extension = path.suffix
-    # Determine the file name if not supplied
+    # Determine the file name if not supplied. path.stem is the final path component
+    # without its extension (the previous Path.rsplit call raised AttributeError, so this
+    # branch — reached e.g. by the engagement threat-model download, which passes no
+    # file_name — always 500'd).
     if file_name is None:
-        file_name = file_path_without_extension.rsplit("/")[-1]
+        file_name = path.stem
     # Determine the file size if not supplied
     if file_size is None:
         file_size = pathlib.Path(file_path).stat().st_size

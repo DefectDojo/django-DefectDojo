@@ -1,6 +1,8 @@
 ---
 title: "SARIF"
 toc_hide: true
+aliases:
+  - "/en/connecting_your_tools/parsers/file/sarif/"
 ---
 OASIS Static Analysis Results Interchange Format (SARIF). SARIF is
 supported by many tools. More details about the format here:
@@ -23,7 +25,7 @@ For example:
 | Dockle | `Dockle` | `Dockle Scan (SARIF)` |
 | MobSF | `mobsfscan` | `mobsfscan (SARIF)` |
 
-This means that even though all of these tools produce SARIF output and are imported with `scan_type=SARIF`, each tool will create a **distinct Test Type** in DefectDojo. For more information on how report-defined Test Types work, see **[Test Types](/asset_modelling/os_hierarchy/product_hierarchy#test-types)**.
+This means that even though all of these tools produce SARIF output and are imported with `scan_type=SARIF`, each tool will create a **distinct Test Type** in DefectDojo. For more information on how report-defined Test Types work, see **[Test Types](/asset_modelling/os_hierarchy/os__asset_hierarchy/#test-types)**.
 
 ## Reimporting SARIF Results
 
@@ -34,6 +36,10 @@ When using the `/api/v2/reimport-scan/` endpoint, DefectDojo needs to match inco
 Each Test in DefectDojo represents results from a single tool. SARIF results from different tools (e.g. Semgrep, Trivy, MobSF) cannot be combined into the same Test, even though they share the same `scan_type=SARIF`. DefectDojo enforces this by validating that the tool name inside the SARIF file matches the existing Test's Test Type on reimport.
 
 This constraint is what makes reimport's comparison logic reliable: when a Finding is absent from a new report, DefectDojo can safely assume it has been resolved. If results from multiple tools were mixed in a single Test, DefectDojo would not be able to distinguish between a resolved Finding and a Finding that simply isn't covered by the current tool.
+
+## Vulnerability IDs
+
+A Finding gets a CVE as its vulnerability ID when the result's `ruleId` contains one. Many dependency scanners key a result by another identifier, such as a GHSA or RUSTSEC id, and list the CVE as a tag instead. So DefectDojo also reads the `tags` in the rule's and the result's `properties`: every tag that is a CVE id (`CVE-2021-44228`) or a GHSA id (`GHSA-jfh8-c2jp-5v3q`) and nothing else becomes a vulnerability ID, as does a `ruleId` that is itself a GHSA id. Matching ignores case and surrounding spaces, and the ID is stored in its standard form (`CVE-...` upper case, `GHSA-...` with a lower-case suffix). CVEs come first, so a CVE from the `ruleId` stays the primary one. The tags stay on the Finding as tags too.
 
 ## Support for Deduplication (Fingerprinting)
 

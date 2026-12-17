@@ -1,5 +1,4 @@
 from django.urls import reverse
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -8,8 +7,11 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.response import Response
 
 from dojo.api_v2 import serializers as api_v2_serializers
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate_response
 from dojo.authorization import api_permissions as permissions
+from dojo.jira import services as jira_services
+from dojo.location.feature import locations_enabled
 from dojo.models import (
     FileUpload,
     NoteHistory,
@@ -18,6 +20,7 @@ from dojo.models import (
     Test_Import,
     Test_Type,
 )
+from dojo.notes.helper import notes_prefetch
 from dojo.risk_acceptance import api as ra_api
 from dojo.test.api.filters import ApiTestFilter, TestImportAPIFilter
 from dojo.test.api.serializer import (
@@ -47,7 +50,7 @@ class TestsViewSet(
 ):
     serializer_class = TestSerializer
     queryset = Test.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiTestFilter
     permission_classes = (IsAuthenticated, permissions.UserHasTestPermission)
 
@@ -56,9 +59,27 @@ class TestsViewSet(
         return Test
 
     def get_queryset(self):
+        # select_related / prefetch_related keep TestSerializer from issuing a
+        # query per row: test_type is read three times per test (test_type_name,
+        # deduplication_algorithm, hash_code_fields), tags and the finding groups
+        # (with their JIRA issue) are serialized per test, and notes/files are
+        # already prefetched. Without these the list view's query count grows
+        # with the number of tests returned, producing 400+ queries for a single
+        # page on large instances. A group's JIRA issue url reads the issue's
+        # jira_project and its jira_instance, but only while JIRA is enabled, so
+        # those are batched too only then.
+        finding_group_issues = "finding_group_set__jira_issue"
+        if jira_services.is_enabled():
+            finding_group_issues += "__jira_project__jira_instance"
         return (
             get_authorized_tests("view")
-            .prefetch_related("notes", "files")
+            .select_related("test_type")
+            .prefetch_related(
+                notes_prefetch(),
+                "files",
+                "tags",
+                finding_group_issues,
+            )
             .distinct()
         )
 
@@ -168,6 +189,7 @@ class TestsViewSet(
                     reverse("view_test", args=(test.id,)),
                 ),
                 parent_title=f"Test: {test.title}",
+                parent=test,
             )
 
             serialized_note = api_v2_serializers.NoteSerializer(
@@ -179,7 +201,7 @@ class TestsViewSet(
         notes = test.notes.all()
 
         serialized_notes = TestToNotesSerializer(
-            {"test_id": test, "notes": notes},
+            {"test_id": test, "notes": notes}, context=self.get_serializer_context(),
         )
         return Response(serialized_notes.data, status=status.HTTP_200_OK)
 
@@ -258,7 +280,7 @@ class TestTypesViewSet(
 ):
     serializer_class = TestTypeSerializer
     queryset = Test_Type.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = [
         "name",
     ]
@@ -280,7 +302,7 @@ class TestImportViewSet(
 ):
     serializer_class = TestImportSerializer
     queryset = Test_Import.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
 
     filterset_class = TestImportAPIFilter
 
@@ -290,12 +312,21 @@ class TestImportViewSet(
     )
 
     def get_queryset(self):
+        # Under V3 the Endpoint model is deprecated and its __init__ raises, so prefetching the
+        # endpoints m2m hydrates the legacy rows a migrated finding still carries and 500s the
+        # whole list response. Select the prefetch by the flag, as the finding viewset does.
+        # TODO: Delete the endpoints branch after the move to Locations
+        location_prefetch = (
+            "findings_affected__locations__location__url"
+            if locations_enabled()
+            else "findings_affected__endpoints"
+        )
         return get_authorized_test_imports(
             "view",
         ).prefetch_related(
             "test_import_finding_action_set",
             "findings_affected",
-            "findings_affected__endpoints",
+            location_prefetch,
             "findings_affected__status_finding",
             "findings_affected__finding_meta",
             "findings_affected__jira_issue",

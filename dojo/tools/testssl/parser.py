@@ -2,13 +2,16 @@ import csv
 import hashlib
 import io
 
-from django.conf import settings
-
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.tools.locations import LocationData
 
 
 class TestsslParser:
+    # Merging repeated entries keeps every location, so the importer can split a merged finding
+    # back into one finding per location.
+    SPLITTABLE_PER_LOCATION = True
+
     def get_scan_types(self):
         return ["Testssl Scan"]
 
@@ -74,7 +77,7 @@ class TestsslParser:
                 if "-" in row["cwe"]:
                     finding.cwe = int(row["cwe"].split("-")[1].strip())
                 # manage endpoint/location
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     port = int(row["port"]) if row.get("port") and row["port"].isdigit() else None
                     finding.unsaved_locations.append(
                         LocationData.url(host=row["fqdn/ip"].split("/")[0], port=port),
@@ -98,7 +101,7 @@ class TestsslParser:
                     ).encode("utf-8"),
                 ).hexdigest()
                 if dupe_key in dupes:
-                    if settings.V3_FEATURE_LOCATIONS:
+                    if locations_enabled():
                         dupes[dupe_key].unsaved_locations.extend(
                             finding.unsaved_locations,
                         )

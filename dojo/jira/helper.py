@@ -6,13 +6,14 @@ from pathlib import Path
 from typing import Any
 
 import requests
-from dateutil.relativedelta import relativedelta
 from django.conf import settings
 from django.contrib import messages
+from django.core.cache import cache
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from jira import JIRA
 from jira.exceptions import JIRAError
 from requests.auth import HTTPBasicAuth
@@ -20,6 +21,7 @@ from requests.auth import HTTPBasicAuth
 from dojo.celery import app
 from dojo.celery_dispatch import dojo_dispatch_task
 from dojo.forms import JIRAEngagementForm, JIRAProjectForm
+from dojo.location.feature import locations_enabled
 from dojo.models import (
     Engagement,
     Finding,
@@ -35,6 +37,8 @@ from dojo.models import (
     User,
 )
 from dojo.notifications.helper import create_notification
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.system_settings.behaviour import jira_timeout
 from dojo.utils import (
     add_error_message_to_response,
     get_file_images,
@@ -436,8 +440,8 @@ def has_jira_configured(obj):
 
 
 def connect_to_jira(jira_server, jira_username, jira_password):
-    max_retries = getattr(settings, "JIRA_MAX_RETRIES", 3)
-    timeout = getattr(settings, "JIRA_TIMEOUT", (10, 30))
+    max_retries = get_behaviour_setting("JIRA_MAX_RETRIES")
+    timeout = jira_timeout()
 
     return JIRA(
         server=jira_server,
@@ -445,7 +449,7 @@ def connect_to_jira(jira_server, jira_username, jira_password):
         max_retries=max_retries,
         timeout=timeout,
         options={
-            "verify": settings.JIRA_SSL_VERIFY,
+            "verify": get_behaviour_setting("JIRA_SSL_VERIFY"),
             "headers": settings.ADDITIONAL_HEADERS,
         },
     )
@@ -460,6 +464,24 @@ def get_jira_connect_method():
         except ModuleNotFoundError:
             pass
     return connect_to_jira
+
+
+def get_jira_description_context_method():
+    """
+    Return the callable that may adjust the issue description's template context.
+
+    ``settings.JIRA_DESCRIPTION_CONTEXT_METHOD`` names it (``"module.function"``); it is called
+    as ``method(obj, context)`` and returns the context to render. Without the setting the
+    context is rendered as built.
+    """
+    if hasattr(settings, "JIRA_DESCRIPTION_CONTEXT_METHOD"):
+        try:
+            mn, _, fn = settings.JIRA_DESCRIPTION_CONTEXT_METHOD.rpartition(".")
+            m = importlib.import_module(mn)
+            return getattr(m, fn)
+        except (ModuleNotFoundError, AttributeError, ValueError):
+            pass
+    return lambda _obj, context: context
 
 
 def get_jira_connection_raw(jira_server, jira_username, jira_password):
@@ -594,6 +616,52 @@ def get_jira_comments(finding):
     return None
 
 
+def _jira_config_failure_ttl():
+    """Seconds to remember a project/issue-type level Jira failure. 0 disables the behavior."""
+    return getattr(settings, "JIRA_CONFIG_FAILURE_CACHE_TTL", 300)
+
+
+def _jira_config_failure_cache_key(jira_instance, project_key, issuetype_name):
+    return f"jira_config_failure:{jira_instance.id}:{project_key}:{issuetype_name}"
+
+
+def note_jira_config_failure(jira_instance, project_key, issuetype_name, exception, message):
+    """
+    Remember that this Jira project / issue type is currently unusable.
+
+    A misconfiguration (project key renamed or archived, Create Issue permission revoked,
+    issue type dropped from the project's scheme) fails identically for every object in an
+    import. Without this, a single import repeats the same doomed metadata call, error log
+    and user notification once per finding - hundreds of times, for minutes, with no chance
+    of a different outcome.
+
+    Only failures that cannot resolve themselves inside the cache window are recorded, so a
+    timeout or a Jira-side 5xx still lets the next object retry normally. A status of None is
+    what DefectDojo itself raises when Jira returns no matching project or issue type.
+    """
+    ttl = _jira_config_failure_ttl()
+    if not ttl:
+        return
+
+    if exception is not None and getattr(exception, "status_code", None) not in {None, 400, 401, 403, 404}:
+        return
+
+    cache.set(_jira_config_failure_cache_key(jira_instance, project_key, issuetype_name), message, ttl)
+
+
+def get_jira_config_failure(jira_instance, project_key, issuetype_name):
+    """Return the remembered failure message for this Jira project / issue type, if any."""
+    if not _jira_config_failure_ttl():
+        return None
+
+    return cache.get(_jira_config_failure_cache_key(jira_instance, project_key, issuetype_name))
+
+
+def clear_jira_config_failure(jira_instance, project_key, issuetype_name):
+    """Forget a remembered failure, so a fixed configuration recovers immediately."""
+    cache.delete(_jira_config_failure_cache_key(jira_instance, project_key, issuetype_name))
+
+
 def log_jira_generic_alert(title, description):
     """Creates a notification for JIRA errors happening outside the scope of a specific (finding/group/epic) object"""
     create_notification(
@@ -714,10 +782,11 @@ def jira_description(obj, **kwargs):
     elif isinstance(obj, Finding_Group):
         kwargs["finding_group"] = obj
 
-    kwargs["V3_FEATURE_LOCATIONS"] = settings.V3_FEATURE_LOCATIONS
+    kwargs["V3_FEATURE_LOCATIONS"] = locations_enabled()
+    kwargs = get_jira_description_context_method()(obj, kwargs)
     description = render_to_string(template, kwargs)
     defect_dojo_obj_url = get_full_url(obj.get_absolute_url())
-    max_length = getattr(settings, "JIRA_DESCRIPTION_MAX_LENGTH", 32767)
+    max_length = get_behaviour_setting("JIRA_DESCRIPTION_MAX_LENGTH")
     suffix = f"\n\nIssue Description Too Long: See [DefectDojo|{defect_dojo_obj_url}] for full description."
     if len(description) > max_length:
         # suffix can be longer after rendering do to urlenocoding, so we take twice the length of the suffix as a buffer
@@ -747,7 +816,7 @@ def jira_priority(obj):
 
 def jira_environment(obj):
     if isinstance(obj, Finding):
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             # TODO: Delete this after the move to Locations
             return "\n".join([str(endpoint) for endpoint in obj.endpoints.all()])
         return "\n".join([str(location_ref.location) for location_ref in obj.locations.all()])
@@ -762,7 +831,14 @@ def jira_environment(obj):
     return ""
 
 
-def push_to_jira(obj, *args, **kwargs) -> tuple[str, bool]:
+def push_to_jira(obj, *args, **kwargs):
+    """
+    Push an object to Jira, in the foreground or via a Celery worker.
+
+    Returns a (success, message) tuple when the push ran in the foreground, and
+    an AsyncResult when it was queued -- callers must not assume either shape.
+    Pass force_sync=True if you need the tuple, or use interpret_push_result.
+    """
     if obj is None:
         msg = "Cannot push None to JIRA"
         raise ValueError(msg)
@@ -936,6 +1012,13 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA instance has been deleted or is not available."
         return failure_to_add_message(message, None, obj)
 
+    # An earlier object already proved this project / issue type is misconfigured. Skip quietly
+    # (the first failure was logged and notified) instead of repeating it for every object in
+    # the import; the retry happens once the remembered failure expires.
+    if remembered_failure := get_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type):
+        logger.debug("skipping jira push for %d: %s", obj.id, remembered_failure)
+        return False, remembered_failure
+
     obj_can_be_pushed_to_jira, error_message, error_code = can_be_pushed_to_jira(obj)
     if not obj_can_be_pushed_to_jira:
         # Expected validation failures (not verified, not active, below threshold)
@@ -1003,6 +1086,7 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         return failure_to_add_message(message, e, obj)
     except Exception as e:
         message = f"Failed to fetch fields for {jira_instance.default_issue_type} under project {jira_project.project_key} - {e}"
+        note_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type, e, message)
         return failure_to_add_message(message, e, obj)
     # Create a new issue in Jira with the fields set in the last step
     try:
@@ -1016,6 +1100,8 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         j_issue.save()
         jira.issue(new_issue.id)
         logger.info("Created the following jira issue for %d:%s", obj.id, to_str_typed(obj))
+        # The configuration works, so a previously remembered failure is stale.
+        clear_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type)
     except Exception as e:
         message = f"Failed to create jira issue with the following payload: {fields} - {e}"
         return failure_to_add_message(message, e, obj)
@@ -1037,13 +1123,9 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
             findings = obj.findings.all()
 
         for find in findings:
-            for pic in get_file_images(find):
-                # It doesn't look like the celery cotainer has anything in the media
-                # folder. Has this feature ever worked?
+            for image in get_file_images(find, return_objects=True):
                 try:
-                    jira_attachment(
-                        find, jira, new_issue,
-                        settings.MEDIA_ROOT + "/" + pic)
+                    jira_attachment(find, jira, new_issue, image.file)
                 except FileNotFoundError as e:
                     logger.info(e)
     except Exception as e:
@@ -1077,6 +1159,15 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     return True, "JIRA issue created successfully."
 
 
+def _jira_project_readable(jira, project_key) -> bool:
+    """Whether the configured account can read the Jira project ``project_key`` (a 404 on an issue is then a deletion)."""
+    try:
+        jira.project(project_key)
+    except Exception:
+        return False
+    return True
+
+
 def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     def failure_to_update_message(message: str, exception: Exception, obj: Any) -> tuple[str, bool]:
         if exception:
@@ -1101,16 +1192,46 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA instance has been deleted or is not available."
         return failure_to_update_message(message, None, obj)
 
+    # See add_jira_issue: skip quietly while this project / issue type is known-broken.
+    if remembered_failure := get_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type):
+        logger.debug("skipping jira update for %d: %s", obj.id, remembered_failure)
+        return False, remembered_failure
+
     j_issue = obj.jira_issue
+    instance_name = jira_instance.configuration_name or jira_instance.url
     try:
         JIRAError.log_to_tempfile = False
         jira = get_jira_connection(jira_instance)
         if not jira:
             message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA connection could not be established."
             return failure_to_update_message(message, None, obj)
-        issue = jira.issue(j_issue.jira_id)
     except Exception as e:
-        message = f"The following jira instance could not be connected: {jira_instance} - {e}"
+        message = f"The following jira instance could not be connected: {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    try:
+        issue = jira.issue(j_issue.jira_id)
+    except JIRAError as e:
+        if e.status_code == 404:
+            # Jira answers 404 both for an issue that was deleted and for one the configured account may not see.
+            # Only when the account can still read the issue's project is the issue taken as deleted, and the stale
+            # link dropped so the next push creates a new issue; otherwise the link stays, so a credential or
+            # permission change never turns every push into a duplicate issue.
+            if _jira_project_readable(jira, jira_project.project_key):
+                message = (
+                    f"Jira issue {j_issue.jira_key} was not found in {instance_name}: it may have been deleted in "
+                    "Jira. The link to it was removed, so the next push creates a new issue."
+                )
+                j_issue.delete()
+                return failure_to_update_message(message, e, obj)
+            message = (
+                f"Jira issue {j_issue.jira_key} was not found in {instance_name}, or the configured account may not "
+                "see it. The link to it was kept."
+            )
+            return failure_to_update_message(message, e, obj)
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    except Exception as e:
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
         return failure_to_update_message(message, e, obj)
     # Set the list of labels to set on the jira issue
     labels = get_labels(obj) + get_tags(obj)
@@ -1145,6 +1266,7 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
             issuetype_fields=issuetype_fields)
     except Exception as e:
         message = f"Failed to fetch fields for {jira_instance.default_issue_type} under project {jira_project.project_key} - {e}"
+        note_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type, e, message)
         return failure_to_update_message(message, e, obj)
 
     # Update the status in jira FIRST, before applying the other field
@@ -1182,13 +1304,9 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
             findings = obj.findings.all()
 
         for find in findings:
-            for pic in get_file_images(find):
-                # It doesn't look like the celery container has anything in the media
-                # folder. Has this feature ever worked?
+            for image in get_file_images(find, return_objects=True):
                 try:
-                    jira_attachment(
-                        find, jira, issue,
-                        settings.MEDIA_ROOT + "/" + pic)
+                    jira_attachment(find, jira, issue, image.file)
                 except FileNotFoundError as e:
                     logger.info(e)
     except Exception as e:
@@ -1458,9 +1576,15 @@ def is_jira_project_valid(jira_project):
 
 
 def jira_attachment(finding, jira, issue, file, jira_filename=None):
+    """
+    Attach a file to a Jira issue.
+
+    ``file`` is a ``FieldFile`` (for example ``FileUpload.file``); it is read through
+    its storage backend rather than from a path on the local filesystem.
+    """
     basename = file
     if jira_filename is None:
-        basename = Path(file).name
+        basename = Path(file.name).name
 
     # Check to see if the file has been uploaded to Jira
     # TODO: JIRA: check for local existince of attachment as it currently crashes if local attachment doesn't exist
@@ -1473,8 +1597,8 @@ def jira_attachment(finding, jira, issue, file, jira_filename=None):
                     issue=issue, attachment=attachment, filename=jira_filename)
             else:
                 # read and upload a file
-                with Path(file).open("rb") as f:
-                    jira.add_attachment(issue=issue, attachment=f)
+                with file.open("rb") as f:
+                    jira.add_attachment(issue=issue, attachment=f, filename=basename)
         except JIRAError as e:
             logger.exception("Unable to add attachment")
             log_jira_alert("Attachment: " + e.text, finding)
@@ -1934,7 +2058,7 @@ def process_jira_project_form(request, instance=None, target=None, product=None,
 
                         messages.add_message(request,
                                                 messages.SUCCESS,
-                                                "JIRA Project config stored successfully.",
+                                                _("JIRA Project config stored successfully."),
                                                 extra_tags="alert-success")
                         error = False
                         logger.debug("stored JIRA_Project successfully")
@@ -1948,9 +2072,28 @@ def process_jira_project_form(request, instance=None, target=None, product=None,
         if error:
             messages.add_message(request,
                                     messages.ERROR,
-                                    "JIRA Project config not stored due to errors.",
+                                    _("JIRA Project config not stored due to errors."),
                                     extra_tags="alert-danger")
     return not error, jform
+
+
+def interpret_push_result(result) -> tuple[bool, str | None]:
+    """
+    Normalise a push_to_jira return value into (success, message).
+
+    push_to_jira returns whatever dojo_dispatch_task returns, and that differs
+    per dispatch path: the task's own (success, message) tuple when it runs in
+    the foreground, but an AsyncResult when it is handed to a Celery worker.
+    A queued push has not reported a result yet, so treat it as success --
+    failures inside the worker surface as alerts, not as a return value.
+
+    Callers must not test the raw return value for truthiness: a populated
+    (False, message) tuple and an AsyncResult are both truthy, so a failed push
+    reads as a successful one.
+    """
+    if isinstance(result, tuple):
+        return result
+    return True, None
 
 
 # return True if no errors
@@ -1975,13 +2118,15 @@ def process_jira_epic_form(request, engagement=None):
                 epic_priority = None
                 if jira_epic_form.cleaned_data.get("epic_priority"):
                     epic_priority = jira_epic_form.cleaned_data.get("epic_priority")
-                success, message = push_to_jira(engagement, epic_name=epic_name, epic_priority=epic_priority)
+                success, message = interpret_push_result(
+                    push_to_jira(engagement, epic_name=epic_name, epic_priority=epic_priority),
+                )
                 if success:
                     logger.debug("Push to JIRA for Epic queued successfully")
                     messages.add_message(
                         request,
                         messages.SUCCESS,
-                        "Push to JIRA for Epic queued succesfully, check alerts on the top right for errors",
+                        _("Push to JIRA for Epic queued succesfully, check alerts on the top right for errors"),
                         extra_tags="alert-success")
                 else:
                     error = True
@@ -2067,8 +2212,7 @@ def process_resolution_from_jira(
                     logger.debug(f"Creating risk acceptance for finding linked to {jira_issue.jira_key}.")
                     # loads the expiration from the system setting "Risk acceptance form default days" as otherwise
                     # the acceptance will never expire
-                    risk_acceptance_form_default_days = get_system_setting("risk_acceptance_form_default_days", 90)
-                    expiration_date_from_system_settings = timezone.now() + relativedelta(days=risk_acceptance_form_default_days)
+                    expiration_date_from_system_settings = ra_helper.default_expiration_date()
                     ra = Risk_Acceptance.objects.create(
                         accepted_by=assignee_name,
                         owner=finding.reporter,
@@ -2095,7 +2239,7 @@ def process_resolution_from_jira(
             finding.mitigated = jira_now
             finding.is_mitigated = True
             finding.mitigated_by, _created = User.objects.get_or_create(username="JIRA")
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 for location_ref in finding.locations.all():
                     location_ref.location.disassociate_from_finding(finding)
             else:
@@ -2104,7 +2248,7 @@ def process_resolution_from_jira(
             finding.false_p = False
             ra_helper.risk_unaccept(User.objects.get_or_create(username="JIRA")[0], finding)
             status_changed = True
-    elif not finding.active and (finding_group is None or settings.JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN):
+    elif not finding.active and (finding_group is None or get_behaviour_setting("JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN")):
         # Reopen / Open Jira issue
         logger.debug(f"Re-opening related finding of {jira_issue.jira_key}")
         finding.active = True

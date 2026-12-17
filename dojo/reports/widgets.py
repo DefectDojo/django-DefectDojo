@@ -3,7 +3,6 @@ import json
 from collections import OrderedDict
 
 from django import forms
-from django.conf import settings
 from django.forms import Widget
 from django.forms.utils import flatatt
 from django.http import QueryDict
@@ -18,6 +17,7 @@ from dojo.finding.ui.filters import (
     ReportFindingFilterWithoutObjectLookups,
 )
 from dojo.labels import get_labels
+from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.status import FindingLocationStatus
 from dojo.models import Endpoint, Finding
@@ -153,6 +153,7 @@ class PageBreak(Widget):
         return mark_safe(
             "<div data-multiple='true'  class='panel panel-available-widget'><div class='panel-heading' title='Click "
             "and drag to move' data-toggle='tooltip'><div class='clearfix'><h5 style='width: 90%' class='pull-left'>"
+            "<i class='fa-solid fa-scissors dd-card-icon' aria-hidden='true'></i>"
             + self.get_html() + "</h5><span class='fa-solid fa-up-down-left-right pull-right icon'></span></div></div>"
             "<form id='page-break'><input type='hidden' name='page-break'/></form></div>")
 
@@ -355,7 +356,8 @@ class EndpointList(Widget):
     def get_html(self):
         html = render_to_string("dojo/custom_html_report_endpoint_list.html",
                                 {"title": self.title,
-                                 "endpoints": prefetch_related_endpoints_for_report(self.endpoints.qs),
+                                 "endpoints": prefetch_related_endpoints_for_report(
+                                     self.endpoints.qs, user=getattr(self.request, "user", None)),
                                  "include_finding_notes": self.finding_notes,
                                  "include_finding_images": self.finding_images,
                                  "host": self.host,
@@ -369,7 +371,7 @@ class EndpointList(Widget):
                                  "request": self.request,
                                  "title": self.title,
                                  "extra_help": self.extra_help,
-                                 "V3_FEATURE_LOCATIONS": settings.V3_FEATURE_LOCATIONS,
+                                 "V3_FEATURE_LOCATIONS": locations_enabled(),
                                  })
         return mark_safe(html)
 
@@ -395,7 +397,7 @@ def report_widget_factory(
 
         if list(widget.keys())[0] == "endpoint-list":
             d = convert_to_querydict(widget.get(list(widget.keys())[0]))
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 endpoints = Location.objects.filter(findings__status=FindingLocationStatus.Active).distinct()
                 endpoints = URLFilter(d, queryset=endpoints, user=request.user)
             else:

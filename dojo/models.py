@@ -4,12 +4,12 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
-import tagulous.admin
 from django.contrib import admin
 from django.contrib.auth import get_user_model
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVector
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count
 from django.db.models.expressions import Case, When
@@ -19,8 +19,8 @@ from django.utils import timezone
 from django.utils.deconstruct import deconstructible
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
-from tagulous.models import TagField
-from tagulous.models.managers import FakeTagRelatedManager  # noqa: F401 -- backward compat re-export
+from django_tagulous.models import TagField
+from django_tagulous.models.managers import FakeTagRelatedManager  # noqa: F401 -- backward compat re-export
 
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
@@ -46,27 +46,42 @@ def _get_annotations_for_statistics():
 
 
 def _get_statistics_for_queryset(qs, annotation_factory):
+    return _get_statistics_by_group(qs, annotation_factory)[None]
+
+
+def _get_statistics_by_group(qs, annotation_factory, group_field=None, groups=(None,)):
+    """
+    Per-severity statistics of ``qs``, one query for all of ``groups``.
+
+    Without ``group_field`` the result is ``{None: stats}``. With it, the rows are also grouped by that
+    field and the result maps each value in ``groups`` to its own stats (the defaults when it has no rows).
+    """
+    annotations = annotation_factory()
+    group_by = ["sev"] if group_field is None else [group_field, "sev"]
     # order by to get rid of default ordering that would mess with group_by
     # group by severity (lowercase)
-    values = qs.annotate(sev=Lower("severity")).values("sev").order_by()
+    values = qs.annotate(sev=Lower("severity")).values(*group_by).order_by()
     # add annotation for each status field
-    values = values.annotate(**annotation_factory())
+    values = values.annotate(**annotations)
     # make sure sev and total are included
-    stat_fields = ["sev", "total", *STATS_FIELDS]
-    # go for it
-    values = values.values(*stat_fields)
+    values = values.values(*group_by, "total", *STATS_FIELDS)
 
-    # not sure if there's a smarter way to convert a list of dicts into a dict of dicts
     # need to copy the DEFAULT_STATS otherwise it gets overwritten
-    stats = copy.copy(DEFAULT_STATS)
+    result = {group: copy.copy(DEFAULT_STATS) for group in groups}
+    totals = {group: dict.fromkeys(annotations, 0) for group in groups}
     for row in values:
+        group = row.pop(group_field) if group_field is not None else None
+        if group not in result:
+            continue
         sev = row.pop("sev")
-        stats[sev] = row
-
-    values_total = qs.values()
-    values_total = values_total.aggregate(**annotation_factory())
-    stats["total"] = values_total
-    return stats
+        result[group][sev] = row
+        # Every annotation is a count, so the per-severity rows add up to what aggregating
+        # the whole queryset returns, without a second query.
+        for key in annotations:
+            totals[group][key] += row[key]
+    for group, stats in result.items():
+        stats["total"] = totals[group]
+    return result
 
 
 def _sync_inherited_tags(obj, incoming_inherited_tags):
@@ -146,6 +161,7 @@ def get_current_datetime():
     return timezone.now()
 
 
+from dojo.cicd_infrastructure.models import CICDInfrastructure  # noqa: E402, F401 -- re-export
 from dojo.file_uploads.models import FileAccessToken, FileUpload  # noqa: E402, F401 -- re-export
 from dojo.note_type.models import Note_Type  # noqa: E402, F401 -- re-export
 from dojo.notes.models import (  # noqa: E402, F401 -- re-export; Notes used by Risk_Acceptance.notes M2M below
@@ -154,10 +170,10 @@ from dojo.notes.models import (  # noqa: E402, F401 -- re-export; Notes used by 
 )
 from dojo.product.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     Product,
-    Product_API_Scan_Configuration,  # noqa: F401 -- re-export
     Product_Line,  # noqa: F401 -- re-export
 )
 from dojo.product_type.models import Product_Type  # noqa: E402, F401 -- re-export
+from dojo.query_hooks import HookedManager, UnfilteredManager  # noqa: E402
 from dojo.reports.models import Report_Type  # noqa: E402, F401 -- re-export
 from dojo.test.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     IMPORT_ACTIONS,  # noqa: F401 -- re-export
@@ -195,12 +211,27 @@ class DojoMeta(models.Model):
                                  null=True,
                                  editable=False,
                                  related_name="location_meta")
+    # Scopes location metadata per product, since a Location row is shared by every product
+    # that references it. Not a parent relation, so clean() below does not count it.
+    location_product = models.ForeignKey("Product",
+                                 on_delete=models.CASCADE,
+                                 null=True,
+                                 editable=False,
+                                 related_name="location_meta_scope")
+
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
 
     class Meta:
         unique_together = (("product", "name"),
                            ("endpoint", "name"),
                            ("finding", "name"),
-                           ("location", "name"))
+                           ("location", "location_product", "name"))
 
     def __str__(self):
         return f"{self.name}: {self.value}"
@@ -228,6 +259,11 @@ class DojoMeta(models.Model):
             raise ValidationError(msg)
 
 
+# The longest SLA period, in days (about 100 years): a sane upper bound for a remediation period, well inside the
+# date range a finding's SLA expiration can hold. 0 makes a finding due on the day its SLA starts.
+SLA_DAYS_MAX = 36500
+
+
 class SLA_Configuration(models.Model):
     name = models.CharField(max_length=128, unique=True, blank=False, verbose_name=_("Custom SLA Name"),
         help_text=_("A unique name for the set of SLAs."))
@@ -237,6 +273,7 @@ class SLA_Configuration(models.Model):
         blank=True)
     critical = models.IntegerField(
         default=7,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Critical Finding SLA Days"),
         help_text=_("The number of days to remediate a critical finding."))
     enforce_critical = models.BooleanField(
@@ -245,6 +282,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, critical findings will be assigned an SLA expiration date based on the critical finding SLA days within this SLA configuration."))
     high = models.IntegerField(
         default=30,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("High Finding SLA Days"),
         help_text=_("The number of days to remediate a high finding."))
     enforce_high = models.BooleanField(
@@ -253,6 +291,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, high findings will be assigned an SLA expiration date based on the high finding SLA days within this SLA configuration."))
     medium = models.IntegerField(
         default=90,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Medium Finding SLA Days"),
         help_text=_("The number of days to remediate a medium finding."))
     enforce_medium = models.BooleanField(
@@ -261,6 +300,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, medium findings will be assigned an SLA expiration date based on the medium finding SLA days within this SLA configuration."))
     low = models.IntegerField(
         default=120,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Low Finding SLA Days"),
         help_text=_("The number of days to remediate a low finding."))
     enforce_low = models.BooleanField(
@@ -336,14 +376,6 @@ class SLA_Configuration(models.Model):
                 # same instance does not trigger the lock-revert path at line 1058.
                 self.async_updating = False
 
-    def clean(self):
-        sla_days = [self.critical, self.high, self.medium, self.low]
-
-        for sla_day in sla_days:
-            if sla_day < 1:
-                msg = "SLA Days must be at least 1"
-                raise ValidationError(msg)
-
     def delete(self, *args, **kwargs):
         logger.debug("%d sla configuration delete", self.id)
 
@@ -355,10 +387,6 @@ class SLA_Configuration(models.Model):
 
     def get_summary(self):
         return f"{self.name} - Critical: {self.critical}, High: {self.high}, Medium: {self.medium}, Low: {self.low}"
-
-
-from dojo.tool_config.models import Tool_Configuration  # noqa: E402, F401 -- re-export
-from dojo.tool_type.models import Tool_Type  # noqa: E402, F401 -- re-export
 
 
 class Network_Locations(models.Model):
@@ -374,6 +402,11 @@ from dojo.engagement.models import (  # noqa: E402 -- re-export; class-body FKs 
     ENGAGEMENT_STATUS_CHOICES,  # noqa: F401 -- re-export
     Engagement,
     Engagement_Presets,  # noqa: F401 -- re-export
+)
+from dojo.product_attributes.models import (  # noqa: E402, F401 -- re-export; Product FKs below reference these
+    Product_Lifecycle,
+    Product_Origin,
+    Product_Platform,
 )
 
 
@@ -404,7 +437,11 @@ from dojo.finding.models import (  # noqa: E402 -- re-export; class-body FKs bel
     Finding_CWE,  # noqa: F401 -- re-export
     Finding_Group,  # noqa: F401 -- re-export
     Finding_Template,
-    Vulnerability_Id,  # noqa: F401 -- re-export
+    Vulnerability_Id,  # noqa: F401 -- re-export (legacy; retained for a transition period, see model)
+)
+from dojo.vulnerability.models import (  # noqa: E402 -- re-export; FKs reference dojo.Finding / dojo.Vulnerability by string
+    FindingVulnerabilityReference,  # noqa: F401 -- re-export
+    Vulnerability,  # noqa: F401 -- re-export
 )
 
 
@@ -493,7 +530,6 @@ from dojo.notifications.models import (  # noqa: E402, F401  -- backward compat
     Notifications,
 )
 from dojo.risk_acceptance.models import Risk_Acceptance  # noqa: E402, F401 -- re-export
-from dojo.tool_product.models import Tool_Product_History, Tool_Product_Settings  # noqa: E402, F401 -- re-export
 
 
 class Language_Type(models.Model):
@@ -514,6 +550,14 @@ class Languages(models.Model):
     code = models.IntegerField(blank=True, null=True, verbose_name=_("Number of code lines"))
     created = models.DateTimeField(auto_now_add=True, null=False)
 
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
+
     class Meta:
         unique_together = [("language", "product")]
 
@@ -533,6 +577,14 @@ class App_Analysis(models.Model):
     created = models.DateTimeField(auto_now_add=True, null=False)
 
     tags = TagField(blank=True, force_lowercase=True)
+
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
 
     class Meta:
         indexes = [
@@ -608,15 +660,15 @@ from dojo.utils import (  # noqa: E402
     parse_cvss_data,  # noqa: F401 -- backward compat re-export; side-effect loads dojo.utils → dojo.location models
 )
 
-tagulous.admin.register(Product.tags)
-tagulous.admin.register(Test.tags)
-tagulous.admin.register(Test.inherited_tags)
-tagulous.admin.register(Finding.tags)
-tagulous.admin.register(Finding.inherited_tags)
-tagulous.admin.register(Engagement.tags)
-tagulous.admin.register(Engagement.inherited_tags)
-tagulous.admin.register(Finding_Template.tags)
-tagulous.admin.register(App_Analysis.tags)
+admin.site.register(Product.tags.tag_model)
+admin.site.register(Test.tags.tag_model)
+admin.site.register(Test.inherited_tags.tag_model)
+admin.site.register(Finding.tags.tag_model)
+admin.site.register(Finding.inherited_tags.tag_model)
+admin.site.register(Engagement.tags.tag_model)
+admin.site.register(Engagement.inherited_tags.tag_model)
+admin.site.register(Finding_Template.tags.tag_model)
+admin.site.register(App_Analysis.tags.tag_model)
 # Objects_Product.tags registered in dojo/object/admin.py
 
 # Testing

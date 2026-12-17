@@ -8,9 +8,10 @@ from django.db import models
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
-from tagulous.models import TagField
+from django_tagulous.models import TagField
 
-from dojo.base_models.base import BaseModel
+from dojo.base_models.base import BaseManager, BaseModel
+from dojo.query_hooks import HookedBaseManager, HookedManager, UnfilteredManager
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,14 @@ class Engagement_Presets(models.Model):
     scope = models.CharField(max_length=800, help_text=_("Scope of Engagement testing, IP's/Resources/URL's)"), default=None, blank=True)
     product = models.ForeignKey("dojo.Product", on_delete=models.CASCADE)
     created = models.DateTimeField(auto_now_add=True, null=False)
+
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
 
     class Meta:
         ordering = ["title"]
@@ -85,18 +94,27 @@ class Engagement(BaseModel):
                                    null=True, blank=True, help_text=_("Commit hash from repo"), verbose_name=_("Commit Hash"))
     branch_tag = models.CharField(editable=True, max_length=150,
                                    null=True, blank=True, help_text=_("Tag or branch of the product the engagement tested."), verbose_name=_("Branch/Tag"))
-    build_server = models.ForeignKey("dojo.Tool_Configuration", verbose_name=_("Build Server"), help_text=_("Build server responsible for CI/CD test"), null=True, blank=True, related_name="build_server", on_delete=models.CASCADE)
-    source_code_management_server = models.ForeignKey("dojo.Tool_Configuration", null=True, blank=True, verbose_name=_("SCM Server"), help_text=_("Source code server for CI/CD test"), related_name="source_code_management_server", on_delete=models.CASCADE)
     source_code_management_uri = models.URLField(max_length=600, null=True, blank=True, editable=True, verbose_name=_("Repo"), help_text=_("Resource link to source code"))
-    orchestration_engine = models.ForeignKey("dojo.Tool_Configuration", verbose_name=_("Orchestration Engine"), help_text=_("Orchestration service responsible for CI/CD test"), null=True, blank=True, related_name="orchestration", on_delete=models.CASCADE)
+    cicd_scm_server = models.ForeignKey("dojo.CICDInfrastructure", null=True, blank=True, related_name="engagements_as_scm_server", on_delete=models.SET_NULL, limit_choices_to={"infrastructure_type": "scm_server"}, verbose_name=_("SCM Server"), help_text=_("Source code management server used for this CI/CD engagement"))
+    cicd_build_server = models.ForeignKey("dojo.CICDInfrastructure", null=True, blank=True, related_name="engagements_as_build_server", on_delete=models.SET_NULL, limit_choices_to={"infrastructure_type": "build_server"}, verbose_name=_("Build Server"), help_text=_("Build server used for this CI/CD engagement"))
+    cicd_orchestration_engine = models.ForeignKey("dojo.CICDInfrastructure", null=True, blank=True, related_name="engagements_as_orchestration", on_delete=models.SET_NULL, limit_choices_to={"infrastructure_type": "orchestration"}, verbose_name=_("Orchestration Engine"), help_text=_("Orchestration engine used for this CI/CD engagement"))
     deduplication_on_engagement = models.BooleanField(default=False, verbose_name=_("Deduplication within this engagement only"), help_text=_("If enabled deduplication will only mark a finding in this engagement as duplicate of another finding if both findings are in this engagement. If disabled, deduplication is on the product level."))
 
     tags = TagField(blank=True, force_lowercase=True, help_text=_("Add tags that help describe this engagement. Choose from the list or add new tags. Press Enter key to add."))
     inherited_tags = TagField(blank=True, force_lowercase=True, help_text=_("Internal use tags sepcifically for maintaining parity with product. This field will be present as a subset in the tags field"))
 
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedBaseManager()
+    unfiltered = BaseManager()
+
     class Meta:
         ordering = ["-target_start"]
         indexes = [
+            models.Index(fields=["archive_batch"], condition=models.Q(archive_batch__isnull=False), name="dojo_engagement_archive_batch"),
             models.Index(fields=["product", "active"]),
             # Global search (pro/search/): weighted tsvector FTS + trigram fuzzy match.
             GinIndex(
@@ -114,6 +132,27 @@ class Engagement(BaseModel):
 
     def get_absolute_url(self):
         return reverse("view_engagement", args=[str(self.id)])
+
+    def pre_save_logic(self) -> None:
+        """
+        Fill in an empty `status` / `engagement_type` from the field's own default.
+
+        Both columns are nullable, but neither offers an empty choice and both declare a
+        default, so an empty value carries no meaning the rest of the codebase can read --
+        filters, reports and the UI all assume one of the listed choices. Django counts
+        None among a field's empty values, so a row storing NULL in either column failed
+        its own validation ("This field cannot be blank.") on every save, which made rows
+        written before these defaults existed permanently unsavable: every (re)import
+        writes its engagement back at the end of a run, so one such row turned every scan
+        ingest into that engagement into a hard failure.
+
+        Normalizing here rather than widening the fields to `blank=True` keeps a value
+        outside the choice list from becoming valid, and lets each affected row heal the
+        next time anything saves it.
+        """
+        for field_name in ("status", "engagement_type"):
+            if not getattr(self, field_name):
+                setattr(self, field_name, self._meta.get_field(field_name).get_default())
 
     def copy(self):
         from dojo.models import Test, copy_model_util  # noqa: PLC0415 -- lazy import, avoids circular dependency

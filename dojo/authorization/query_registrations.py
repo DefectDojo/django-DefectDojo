@@ -16,7 +16,7 @@ from crum import get_current_user
 from django.db.models import Q
 
 from dojo.authorization.query_filters import register_auth_filter
-from dojo.authorization.roles_permissions import permission_to_action
+from dojo.authorization.roles_permissions import Action, permission_to_action
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.models import (
     App_Analysis,
@@ -32,15 +32,13 @@ from dojo.models import (
     JIRA_Project,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Test,
     Test_Import,
-    Tool_Product_Settings,
-    Vulnerability_Id,
 )
 from dojo.request_cache import cache_for_request_or_task
+from dojo.vulnerability.models import FindingVulnerabilityReference, Vulnerability
 
 
 def _resolve_user(user):
@@ -60,6 +58,15 @@ def _is_unrestricted(user, action):
     if user.is_superuser:
         return True
     return bool(user.is_staff)
+
+
+def _requires_staff(action):
+    """
+    Actions ``user_has_permission`` gates on is_staff rather than on
+    membership. Only reached after the superuser/staff bypass above, so
+    membership must not scope a queryset for these.
+    """
+    return action in {Action.Delete, Action.StaffOnly, Action.SuperuserOnly}
 
 
 def _authorized_product_ids(user):
@@ -126,6 +133,8 @@ def _filter_by_authorized_products(queryset, product_path, permission, user=None
     action = permission_to_action(permission)
     if _is_unrestricted(user, action):
         return queryset
+    if _requires_staff(action):
+        return queryset.none()
     return queryset.filter(**{f"{product_path}__id__in": _authorized_product_ids(user)})
 
 
@@ -138,8 +147,11 @@ def _get_authorized_products(permission, user=None):
     user = _resolve_user(user)
     if user is None or getattr(user, "is_anonymous", False):
         return Product.objects.none()
-    if _is_unrestricted(user, permission_to_action(permission)):
+    action = permission_to_action(permission)
+    if _is_unrestricted(user, action):
         return Product.objects.all().order_by("name")
+    if _requires_staff(action):
+        return Product.objects.none()
     return Product.objects.filter(
         Q(authorized_users=user) | Q(prod_type__authorized_users=user),
     ).distinct().order_by("name")
@@ -225,11 +237,12 @@ def _get_authorized_dojo_meta(permission):
         return DojoMeta.objects.none()
     if _is_unrestricted(user, permission_to_action(permission)):
         return DojoMeta.objects.all()
+    # _authorized_product_ids already includes products reachable via product-type
+    # membership, so the product / finding / endpoint clauses below cover product-type
+    # authorization on their own.
     authorized_products = _authorized_product_ids(user)
-    authorized_product_types = _authorized_product_type_ids(user)
     return DojoMeta.objects.filter(
         Q(product__id__in=authorized_products)
-        | Q(product_type__id__in=authorized_product_types)
         | Q(finding__test__engagement__product__id__in=authorized_products)
         | Q(endpoint__product__id__in=authorized_products),
     )
@@ -252,28 +265,19 @@ def _get_authorized_engagement_presets(permission):
 register_auth_filter("product.get_authorized_engagement_presets", _get_authorized_engagement_presets)
 
 
-def _get_authorized_product_api_scan_configurations(permission):
-    return _filter_by_authorized_products(
-        Product_API_Scan_Configuration.objects.all(), "product", permission,
-    )
-
-
-register_auth_filter("product.get_authorized_product_api_scan_configurations", _get_authorized_product_api_scan_configurations)
-
-
 def _get_authorized_jira_projects(permission, user=None):
     user = _resolve_user(user)
     if user is None or getattr(user, "is_anonymous", False):
         return JIRA_Project.objects.none()
     if _is_unrestricted(user, permission_to_action(permission)):
-        return JIRA_Project.objects.all()
+        return JIRA_Project.objects.all().order_by("id")
     authorized_products = _authorized_product_ids(user)
     authorized_product_types = _authorized_product_type_ids(user)
     return JIRA_Project.objects.filter(
         Q(product__id__in=authorized_products)
         | Q(product__prod_type__id__in=authorized_product_types)
         | Q(engagement__product__id__in=authorized_products),
-    ).distinct()
+    ).distinct().order_by("id")
 
 
 register_auth_filter("jira_link.get_authorized_jira_projects", _get_authorized_jira_projects)
@@ -284,23 +288,16 @@ def _get_authorized_jira_issues(permission):
     if user is None or getattr(user, "is_anonymous", False):
         return JIRA_Issue.objects.none()
     if _is_unrestricted(user, permission_to_action(permission)):
-        return JIRA_Issue.objects.all()
+        return JIRA_Issue.objects.all().order_by("id")
     authorized_products = _authorized_product_ids(user)
     return JIRA_Issue.objects.filter(
         Q(engagement__product__id__in=authorized_products)
         | Q(finding__test__engagement__product__id__in=authorized_products)
         | Q(finding_group__test__engagement__product__id__in=authorized_products),
-    )
+    ).order_by("id")
 
 
 register_auth_filter("jira_link.get_authorized_jira_issues", _get_authorized_jira_issues)
-
-
-def _get_authorized_tool_product_settings(permission):
-    return _filter_by_authorized_products(Tool_Product_Settings.objects.all(), "product", permission)
-
-
-register_auth_filter("tool_product.get_authorized_tool_product_settings", _get_authorized_tool_product_settings)
 
 
 # ---------------------------------------------------------------------------
@@ -313,8 +310,11 @@ def _get_authorized_locations(permission, queryset=None, user=None):
     qs = queryset if queryset is not None else Location.objects.all()
     if user is None or getattr(user, "is_anonymous", False):
         return qs.none()
-    if _is_unrestricted(user, permission_to_action(permission)):
+    action = permission_to_action(permission)
+    if _is_unrestricted(user, action):
         return qs
+    if _requires_staff(action):
+        return qs.none()
     authorized_products = _authorized_product_ids(user)
     return qs.filter(products__product__id__in=authorized_products).distinct()
 
@@ -395,8 +395,11 @@ def _get_authorized_findings(permission, queryset=None, user=None):
     qs = queryset if queryset is not None else Finding.objects.all()
     if user is None or getattr(user, "is_anonymous", False):
         return qs.none()
-    if _is_unrestricted(user, permission_to_action(permission)):
+    action = permission_to_action(permission)
+    if _is_unrestricted(user, action):
         return qs
+    if _requires_staff(action):
+        return qs.none()
     return qs.filter(test__engagement__product__id__in=_authorized_product_ids(user))
 
 
@@ -404,9 +407,22 @@ register_auth_filter("finding.get_authorized_findings", _get_authorized_findings
 register_auth_filter("finding.get_authorized_findings_for_queryset", _get_authorized_findings)
 
 
-def _get_authorized_vulnerability_ids(permission, queryset=None, user=None):
+def _get_authorized_vulnerability_id_entities(permission, queryset=None, user=None):
     user = _resolve_user(user)
-    qs = queryset if queryset is not None else Vulnerability_Id.objects.all()
+    qs = queryset if queryset is not None else Vulnerability.objects.all()
+    if user is None or getattr(user, "is_anonymous", False):
+        return qs.none()
+    if _is_unrestricted(user, permission_to_action(permission)):
+        return qs
+    # An entity links to findings across many products; distinct() collapses the join fan-out.
+    return qs.filter(
+        finding_references__finding__test__engagement__product__id__in=_authorized_product_ids(user),
+    ).distinct()
+
+
+def _get_authorized_finding_vulnerability_references(permission, queryset=None, user=None):
+    user = _resolve_user(user)
+    qs = queryset if queryset is not None else FindingVulnerabilityReference.objects.all()
     if user is None or getattr(user, "is_anonymous", False):
         return qs.none()
     if _is_unrestricted(user, permission_to_action(permission)):
@@ -414,8 +430,8 @@ def _get_authorized_vulnerability_ids(permission, queryset=None, user=None):
     return qs.filter(finding__test__engagement__product__id__in=_authorized_product_ids(user))
 
 
-register_auth_filter("finding.get_authorized_vulnerability_ids", _get_authorized_vulnerability_ids)
-register_auth_filter("finding.get_authorized_vulnerability_ids_for_queryset", _get_authorized_vulnerability_ids)
+register_auth_filter("vulnerability_id.get_authorized_entities", _get_authorized_vulnerability_id_entities)
+register_auth_filter("vulnerability_id.get_authorized_references", _get_authorized_finding_vulnerability_references)
 
 
 # ---------------------------------------------------------------------------
@@ -443,13 +459,14 @@ register_auth_filter("user.get_authorized_users", _get_authorized_users)
 
 
 def _get_authorized_users_for_product_type(users, product_type, permission):
+    """
+    Narrow ``users`` to the ones authorized on ``product_type``.
+
+    The result describes the candidate users, not the caller: it is used to pick
+    notification recipients and lead/reviewer choices, so it is the same whoever asks.
+    """
     if users is None:
         users = Dojo_User.objects.all()
-    user = get_current_user()
-    if user is None or getattr(user, "is_anonymous", False):
-        return users.none()
-    if _is_unrestricted(user, permission_to_action(permission)) or user.is_staff:
-        return users
     if product_type is None:
         return users.none()
     # OS: users authorized on this product type via authorized_users, plus
@@ -464,21 +481,18 @@ register_auth_filter("user.get_authorized_users_for_product_type", _get_authoriz
 
 
 def _get_authorized_users_for_product_and_product_type(users, product, permission):
+    """Narrow ``users`` to the ones authorized on ``product`` (see ``_get_authorized_users_for_product_type``)."""
     if users is None:
         users = Dojo_User.objects.all()
-    user = get_current_user()
-    if user is None or getattr(user, "is_anonymous", False):
-        return users.none()
-    if _is_unrestricted(user, permission_to_action(permission)) or user.is_staff:
-        return users
     if product is None:
         return users.none()
     # OS: users authorized on this product via authorized_users (directly on
     # the product or via its product type), plus superusers (2.58.4 always
-    # surfaced is_superuser users as candidates).
+    # surfaced is_superuser users as candidates). Subqueries keep the caller's
+    # annotations intact, and prod_type_id avoids loading the product type.
     return users.filter(
-        Q(id__in=product.authorized_users.values("id"))
-        | Q(id__in=product.prod_type.authorized_users.values("id"))
+        Q(id__in=Dojo_User.objects.filter(authorized_products=product).values("id"))
+        | Q(id__in=Dojo_User.objects.filter(authorized_product_types=product.prod_type_id).values("id"))
         | Q(is_superuser=True),
     )
 

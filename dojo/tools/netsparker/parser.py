@@ -4,9 +4,10 @@ import json
 import html2text
 from cvss import parser as cvss_parser
 from dateutil import parser as date_parser
-from django.conf import settings
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
 
@@ -30,6 +31,10 @@ def _parse_date(date_str):
 
 
 class NetsparkerParser:
+    # Merging repeated entries keeps every location, so the importer can split a merged finding
+    # back into one finding per location.
+    SPLITTABLE_PER_LOCATION = True
+
     def get_scan_types(self):
         return ["Netsparker Scan"]
 
@@ -70,7 +75,7 @@ class NetsparkerParser:
             dupe_key = title
             request = item["HttpRequest"].get("Content", None)
             response = item["HttpResponse"].get("Content", None)
-            finding_date = (_parse_date(item.get("FirstSeenDate")) or scan_date) if settings.USE_FIRST_SEEN else scan_date
+            finding_date = (_parse_date(item.get("FirstSeenDate")) or scan_date) if get_behaviour_setting("USE_FIRST_SEEN") else scan_date
 
             finding = Finding(
                 title=title,
@@ -111,7 +116,7 @@ class NetsparkerParser:
                         finding.cvssv3 = cvss_objects[0].clean_vector()
             finding.unsaved_req_resp = [{"req": str(request), "resp": str(response)}]
             # manage endpoint/location
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 finding.unsaved_locations = [LocationData.url(url=url)]
             else:
                 # TODO: Delete this after the move to Locations
@@ -120,7 +125,7 @@ class NetsparkerParser:
             if dupe_key in dupes:
                 find = dupes[dupe_key]
                 find.unsaved_req_resp.extend(finding.unsaved_req_resp)
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     find.unsaved_locations.extend(finding.unsaved_locations)
                 else:
                     # TODO: Delete this after the move to Locations

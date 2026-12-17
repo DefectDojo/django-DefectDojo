@@ -1,4 +1,10 @@
+import time
+from unittest.mock import patch
+
+from django.conf import settings
 from django.contrib.auth.models import Permission
+from django.core.cache import cache
+from django.test import override_settings
 from django.urls import reverse
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
@@ -37,7 +43,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-2",
-            "email": "admin@dojo.com",
+            "email": "api-user-2@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -52,17 +58,45 @@ class UserTest(APITestCase):
         # user with weak password
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-3",
-            "email": "admin@dojo.com",
+            "email": "api-user-3@example.com",
             "password": "weakPassword",
         }, format="json")
         self.assertEqual(r.status_code, 400, r.content[:1000])
         self.assertIn("Password must contain at least 1 digit, 0-9.", r.content.decode("utf-8"))
 
+    def test_rate_limiter_has_no_enabled_setting(self):
+        # Limiting follows DD_RATE_LIMITER_RATE, _BLOCK and _ACCOUNT_LOCKOUT; there is no on/off switch.
+        self.assertFalse(hasattr(settings, "RATE_LIMITER_ENABLED"))
+
+    @override_settings(RATE_LIMITER_BLOCK=True, RATE_LIMITER_RATE="3/m")
+    def test_api_token_auth_is_rate_limited(self):
+        # Posted as JSON, like API clients do: that leaves request.POST empty.
+        cache.clear()
+        anon = APIClient()
+        url = reverse("api-token-auth")
+        creds = {"username": "ratelimit-probe", "password": "not-the-real-password"}
+
+        # django-ratelimit counts hits in fixed wall-clock windows (60s for a
+        # "/m" rate, jittered per key). Each failed login runs a full password
+        # hash, so on a slow runner this loop can take several seconds and
+        # straddle a window boundary, resetting the counter mid-loop: 3 allowed,
+        # then blocked, then 2 more allowed after the reset. Pin the window so
+        # all 8 requests deterministically land in the same bucket.
+        pinned_window = int(time.time()) + 3600
+        with patch("django_ratelimit.core._get_window", return_value=pinned_window):
+            reached_auth_view = 0
+            for _ in range(8):
+                r = anon.post(url, creds, format="json")
+                if b"non_field_errors" in r.content:
+                    reached_auth_view += 1
+
+        self.assertEqual(reached_auth_view, 3, "api-token-auth should honor the configured rate limit")
+
     def test_user_change_password(self):
         # some user
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-4",
-            "email": "admin@dojo.com",
+            "email": "api-user-4@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -71,19 +105,19 @@ class UserTest(APITestCase):
         r = self.client.put("{}{}/".format(reverse("user-list"), user_id), {
             "username": "api-user-4",
             "first_name": "first",
-            "email": "admin@dojo.com",
+            "email": "api-user-4@example.com",
         }, format="json")
         self.assertEqual(r.status_code, 200, r.content[:1000])
 
         r = self.client.patch("{}{}/".format(reverse("user-list"), user_id), {
             "last_name": "last",
-            "email": "admin@dojo.com",
+            "email": "api-user-4@example.com",
         }, format="json")
         self.assertEqual(r.status_code, 200, r.content[:1000])
 
         r = self.client.put("{}{}/".format(reverse("user-list"), user_id), {
             "username": "api-user-4",
-            "email": "admin@dojo.com",
+            "email": "api-user-4@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 400, r.content[:1000])
@@ -91,7 +125,7 @@ class UserTest(APITestCase):
 
         r = self.client.patch("{}{}/".format(reverse("user-list"), user_id), {
             "password": "testTEST1234!@#$",
-            "email": "admin@dojo.com",
+            "email": "api-user-4@example.com",
         }, format="json")
         self.assertEqual(r.status_code, 400, r.content[:1000])
         self.assertIn("Update of password though API is not allowed", r.content.decode("utf-8"))
@@ -101,7 +135,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-10",
-            "email": "admin@dojo.com",
+            "email": "api-user-10@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -110,7 +144,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-2",
-            "email": "admin@dojo.com",
+            "email": "api-user-2@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -137,7 +171,7 @@ class UserTest(APITestCase):
     def test_user_reset_api_token_as_superuser(self):
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-reset-1",
-            "email": "admin@dojo.com",
+            "email": "api-user-reset-1@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -173,7 +207,7 @@ class UserTest(APITestCase):
         # Create a target
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-reset-target",
-            "email": "admin@dojo.com",
+            "email": "api-user-reset-target@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -183,7 +217,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-nonpriv",
-            "email": "admin@dojo.com",
+            "email": "api-user-nonpriv@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -213,7 +247,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-mgr",
-            "email": "admin@dojo.com",
+            "email": "api-user-mgr@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -246,7 +280,7 @@ class UserTest(APITestCase):
         # Target-escalation: setting is_staff on another user must be rejected.
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-target",
-            "email": "admin@dojo.com",
+            "email": "api-user-target@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -262,7 +296,7 @@ class UserTest(APITestCase):
         # Create-time escalation must also be rejected.
         r = mgr_client.post(reverse("user-list"), {
             "username": "api-user-staff-on-create",
-            "email": "admin@dojo.com",
+            "email": "api-user-staff-on-create@example.com",
             "password": password,
             "is_staff": True,
         }, format="json")
@@ -278,7 +312,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-mgr2",
-            "email": "admin@dojo.com",
+            "email": "api-user-mgr2@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -302,7 +336,7 @@ class UserTest(APITestCase):
         """Positive control: a superuser is still allowed to toggle is_staff."""
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-promotable",
-            "email": "admin@dojo.com",
+            "email": "api-user-promotable@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -314,6 +348,134 @@ class UserTest(APITestCase):
         self.assertEqual(r.status_code, 200, r.content[:1000])
         self.assertTrue(User.objects.get(id=user_id).is_staff)
 
+    def test_non_superuser_cannot_grant_configuration_permissions_via_api(self):
+        """
+        Only superusers may assign configuration permissions. A non-superuser,
+        even one holding the delegated change_user permission, must not be able
+        to grant configuration permissions to their own account or to another
+        user, whether on update or at create time. Configuration permissions
+        are privilege-bearing (managing users, groups, tool configurations, and
+        so on), so assigning them is a superuser-only action.
+        """
+        password = "testTEST1234!@#$"
+        r = self.client.post(reverse("user-list"), {
+            "username": "api-cfgperm-mgr",
+            "email": "api-cfgperm-mgr@example.com",
+            "password": password,
+        }, format="json")
+        self.assertEqual(r.status_code, 201, r.content[:1000])
+        mgr = User.objects.get(username="api-cfgperm-mgr")
+        # Delegated user-manager: may change and create users, nothing more.
+        mgr.user_permissions.add(
+            Permission.objects.get(codename="change_user"),
+            Permission.objects.get(codename="add_user"),
+        )
+        delete_user = Permission.objects.get(codename="delete_user")
+        add_group = Permission.objects.get(codename="add_group")
+
+        token_resp = self.client.post(reverse("api-token-auth"), {
+            "username": "api-cfgperm-mgr",
+            "password": password,
+        }, format="json")
+        self.assertEqual(token_resp.status_code, 200, token_resp.content[:1000])
+        mgr_client = APIClient()
+        mgr_client.credentials(HTTP_AUTHORIZATION="Token " + token_resp.json()["token"])
+
+        # Self-escalation: granting themselves additional configuration
+        # permissions must be rejected.
+        r = mgr_client.patch("{}{}/".format(reverse("user-list"), mgr.id), {
+            "configuration_permissions": [delete_user.id, add_group.id],
+        }, format="json")
+        self.assertEqual(r.status_code, 400, r.content[:1000])
+        self.assertIn(
+            "Only superusers are allowed to change configuration permissions.",
+            r.content.decode("utf-8"),
+        )
+        self.assertFalse(User.objects.get(id=mgr.id).has_perm("auth.delete_user"))
+        self.assertFalse(User.objects.get(id=mgr.id).has_perm("auth.add_group"))
+
+        # Target-escalation: granting configuration permissions to another user
+        # must be rejected.
+        r = self.client.post(reverse("user-list"), {
+            "username": "api-cfgperm-target",
+            "email": "api-cfgperm-target@example.com",
+            "password": password,
+        }, format="json")
+        self.assertEqual(r.status_code, 201, r.content[:1000])
+        target_id = r.json()["id"]
+
+        r = mgr_client.patch("{}{}/".format(reverse("user-list"), target_id), {
+            "configuration_permissions": [delete_user.id],
+        }, format="json")
+        self.assertEqual(r.status_code, 400, r.content[:1000])
+        self.assertFalse(User.objects.get(id=target_id).has_perm("auth.delete_user"))
+
+        # Create-time escalation must also be rejected.
+        r = mgr_client.post(reverse("user-list"), {
+            "username": "api-cfgperm-on-create",
+            "email": "api-cfgperm-on-create@example.com",
+            "password": password,
+            "configuration_permissions": [delete_user.id],
+        }, format="json")
+        self.assertEqual(r.status_code, 400, r.content[:1000])
+        self.assertFalse(User.objects.filter(username="api-cfgperm-on-create").exists())
+
+    def test_non_superuser_can_resend_unchanged_configuration_permissions(self):
+        """
+        Negative control: the guard only fires when configuration permissions
+        actually change, so a delegated user-manager can still PATCH their own
+        account (including re-sending the configuration permissions they already
+        hold) without being blocked.
+        """
+        password = "testTEST1234!@#$"
+        r = self.client.post(reverse("user-list"), {
+            "username": "api-cfgperm-mgr2",
+            "email": "api-cfgperm-mgr2@example.com",
+            "password": password,
+        }, format="json")
+        self.assertEqual(r.status_code, 201, r.content[:1000])
+        mgr = User.objects.get(username="api-cfgperm-mgr2")
+        change_user = Permission.objects.get(codename="change_user")
+        mgr.user_permissions.add(change_user)
+
+        token_resp = self.client.post(reverse("api-token-auth"), {
+            "username": "api-cfgperm-mgr2",
+            "password": password,
+        }, format="json")
+        self.assertEqual(token_resp.status_code, 200, token_resp.content[:1000])
+        mgr_client = APIClient()
+        mgr_client.credentials(HTTP_AUTHORIZATION="Token " + token_resp.json()["token"])
+
+        # Re-sending the same configuration permission the user already holds is
+        # a no-op and must be allowed.
+        r = mgr_client.patch("{}{}/".format(reverse("user-list"), mgr.id), {
+            "configuration_permissions": [change_user.id],
+        }, format="json")
+        self.assertEqual(r.status_code, 200, r.content[:1000])
+
+        # Editing an unrelated field is likewise unaffected.
+        r = mgr_client.patch("{}{}/".format(reverse("user-list"), mgr.id), {
+            "first_name": "Renamed",
+        }, format="json")
+        self.assertEqual(r.status_code, 200, r.content[:1000])
+
+    def test_superuser_can_set_configuration_permissions_via_api(self):
+        """Positive control: a superuser may still assign configuration permissions."""
+        r = self.client.post(reverse("user-list"), {
+            "username": "api-cfgperm-grantable",
+            "email": "api-cfgperm-grantable@example.com",
+            "password": "testTEST1234!@#$",
+        }, format="json")
+        self.assertEqual(r.status_code, 201, r.content[:1000])
+        user_id = r.json()["id"]
+        delete_user = Permission.objects.get(codename="delete_user")
+
+        r = self.client.patch("{}{}/".format(reverse("user-list"), user_id), {
+            "configuration_permissions": [delete_user.id],
+        }, format="json")
+        self.assertEqual(r.status_code, 200, r.content[:1000])
+        self.assertTrue(User.objects.get(id=user_id).has_perm("auth.delete_user"))
+
     def test_user_reset_api_token_denies_global_owner_legacy(self):
         """
         Legacy: Global_Role(role=Owner) is inert. Resetting another
@@ -323,7 +485,7 @@ class UserTest(APITestCase):
         password = "testTEST1234!@#$"
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-global-owner",
-            "email": "admin@dojo.com",
+            "email": "api-user-global-owner@example.com",
             "password": password,
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])
@@ -338,7 +500,7 @@ class UserTest(APITestCase):
         # Create target
         r = self.client.post(reverse("user-list"), {
             "username": "api-user-reset-2",
-            "email": "admin@dojo.com",
+            "email": "api-user-reset-2@example.com",
             "password": "testTEST1234!@#$",
         }, format="json")
         self.assertEqual(r.status_code, 201, r.content[:1000])

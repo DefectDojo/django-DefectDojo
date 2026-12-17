@@ -2,6 +2,7 @@ import base64
 import collections
 import json
 import logging
+from functools import cached_property
 
 import six
 from django.conf import settings
@@ -11,21 +12,26 @@ from django.utils.translation import gettext_lazy as _
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 from rest_framework.fields import DictField
+from rest_framework.relations import MANY_RELATION_KWARGS
 
 import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_permission
 from dojo.celery_dispatch import dojo_dispatch_task
+from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.cwe import cwe_label, cwe_number
 from dojo.finding.helper import (
     save_cwes,
     save_endpoints_template,
     save_vulnerability_ids,
     save_vulnerability_ids_template,
+    set_found_by_locking_finding_first,
 )
 from dojo.finding.models import BurpRawRequestResponse
 from dojo.jira import services as jira_services
 from dojo.jira.api.serializers import JIRAIssueSerializer
+from dojo.location.feature import locations_enabled
 from dojo.location.models import LocationFindingReference
+from dojo.location.queries import get_authorized_location_finding_reference
 from dojo.models import (
     SEVERITIES,
     Development_Environment,
@@ -43,10 +49,11 @@ from dojo.models import (
     Test,
     Test_Type,
     User,
-    Vulnerability_Id,
+    Vulnerability,
 )
 from dojo.notifications.helper import async_create_notification
 from dojo.user.queries import get_authorized_users
+from dojo.utils import parse_json_string
 
 logger = logging.getLogger(__name__)
 
@@ -112,9 +119,9 @@ class RequestResponseSerializerField(serializers.ListSerializer):
     def to_internal_value(self, data):
         if isinstance(data, six.string_types):
             if not data:
-                data = []
+                data = "[]"
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -281,24 +288,86 @@ class FindingRelatedFieldsSerializer(serializers.Serializer):
     test = serializers.SerializerMethodField()
     jira = serializers.SerializerMethodField()
 
+    # One nested serializer per instance, reused for every row: building one builds its whole field tree
+    # (three levels under the test), and nothing in that tree depends on the row being serialized.
+    @cached_property
+    def _test_serializer(self):
+        return FindingTestSerializer(read_only=True)
+
+    @cached_property
+    def _jira_serializer(self):
+        return JIRAIssueSerializer(read_only=True)
+
     @extend_schema_field(FindingTestSerializer)
     def get_test(self, obj):
-        return FindingTestSerializer(read_only=True).to_representation(
-            obj.test,
-        )
+        return self._test_serializer.to_representation(obj.test)
 
     @extend_schema_field(JIRAIssueSerializer)
     def get_jira(self, obj):
         issue = jira_services.get_issue(obj)
         if issue is None:
             return None
-        return JIRAIssueSerializer(read_only=True).to_representation(issue)
+        return self._jira_serializer.to_representation(issue)
 
 
 class VulnerabilityIdSerializer(serializers.ModelSerializer):
     class Meta:
-        model = Vulnerability_Id
+        # Schema-only (OpenAPI) shape for VulnerabilityIdsField; points at the Vulnerability entity,
+        # which carries the same ``vulnerability_id`` string column.
+        model = Vulnerability
         fields = ["vulnerability_id"]
+
+
+@extend_schema_field(VulnerabilityIdSerializer(many=True))
+class VulnerabilityIdsField(serializers.Field):
+
+    """
+    Wire-frozen v2 vulnerability_ids field.
+
+    Reads ``[{"vulnerability_id": str}]`` from the finding's entity references (ordered,
+    primary/cve first). Accepts the same object list (tolerating bare strings) on write and hands
+    the parsed strings to create/update under ``parsed_vulnerability_ids``, which funnel to
+    save_vulnerability_ids (unchanged path).
+    """
+
+    def __init__(self, **kwargs):
+        kwargs["source"] = "*"
+        kwargs.setdefault("required", False)
+        super().__init__(**kwargs)
+
+    def get_attribute(self, instance):
+        # source="*" -> to_representation receives the whole Finding.
+        return instance
+
+    def to_representation(self, finding):
+        from dojo.vulnerability.queries import finding_vulnerability_id_strings  # noqa: PLC0415 -- avoid import cycle
+        return [{"vulnerability_id": value} for value in finding_vulnerability_id_strings(finding)]
+
+    def to_internal_value(self, data):
+        if not isinstance(data, list):
+            msg = "Expected a list of vulnerability ids."
+            raise serializers.ValidationError(msg)
+        parsed = []
+        for item in data:
+            if isinstance(item, dict):
+                if "vulnerability_id" not in item:
+                    msg = 'Each vulnerability id object requires a "vulnerability_id" key.'
+                    raise serializers.ValidationError(msg)
+                value = item["vulnerability_id"]
+                if not isinstance(value, str):
+                    # Everything downstream (save_vulnerability_ids -> the entity store, and the
+                    # cve mirror) assumes strings, so a non-string here has to be a 400 rather
+                    # than an AttributeError 500 further down.
+                    msg = 'Each "vulnerability_id" value must be a string.'
+                    raise serializers.ValidationError(msg)
+                parsed.append(value)
+            elif isinstance(item, str):
+                parsed.append(item)
+            else:
+                msg = 'Each vulnerability id must be a string or {"vulnerability_id": "..."}.'
+                raise serializers.ValidationError(msg)
+        # source="*" merges this dict into validated_data; create/update pop the key.
+        return {"parsed_vulnerability_ids": parsed}
 
 
 @extend_schema_field(serializers.CharField())
@@ -325,6 +394,78 @@ class FindingCweSerializer(serializers.ModelSerializer):
         fields = ["cwe"]
 
 
+def _bulk_key(field, data):
+    """The primary key ``data`` names, as the bulk load keys it; None when only DRF's own lookup can judge it."""
+    if field.pk_field is not None or isinstance(data, bool):
+        return None
+    try:
+        return field.get_queryset().model._meta.pk.get_prep_value(data)
+    except (TypeError, ValueError, ValidationError):
+        return None
+
+
+class _BulkManyRelatedField(serializers.ManyRelatedField):
+
+    """Loads every id in the list with one query before the child resolves each item against what it found."""
+
+    def to_internal_value(self, data):
+        keys = []
+        if not isinstance(data, str) and hasattr(data, "__iter__"):
+            keys = [key for key in (_bulk_key(self.child_relation, item) for item in data) if key is not None]
+        self.child_relation.loaded = (
+            {obj.pk: obj for obj in self.child_relation.get_queryset().filter(pk__in=keys)} if keys else {}
+        )
+        try:
+            return super().to_internal_value(data)
+        finally:
+            self.child_relation.loaded = {}
+
+
+class BulkPrimaryKeyRelatedField(serializers.PrimaryKeyRelatedField):
+
+    """
+    ``PrimaryKeyRelatedField`` that, with ``many=True``, resolves the whole list with one query.
+
+    DRF's runs a ``queryset.get(pk=...)`` per id, so a finding written back with a hundred endpoints cost a hundred
+    queries. An id the bulk load found resolves to that row. One it did not find (or could not read as a key) goes
+    through DRF's own lookup, so the errors are DRF's, word for word.
+    """
+
+    # What the list field loaded for the call in progress: replaced per call, never mutated.
+    loaded: dict = {}
+
+    @classmethod
+    def many_init(cls, *args, **kwargs):
+        # DRF's many_init, with the list field above
+        list_kwargs = {"child_relation": cls(*args, **kwargs)}
+        list_kwargs.update({key: value for key, value in kwargs.items() if key in MANY_RELATION_KWARGS})
+        return _BulkManyRelatedField(**list_kwargs)
+
+    def to_internal_value(self, data):
+        key = _bulk_key(self, data) if self.loaded else None
+        if key is not None and key in self.loaded:
+            return self.loaded[key]
+        return super().to_internal_value(data)
+
+
+def sync_finding_locations(finding, location_refs):
+    """
+    Point ``finding`` at the locations of ``location_refs``, the references an ``endpoints`` write submitted.
+
+    A reference to a location the write left out is removed and one to a new location is associated. A reference
+    the finding already has to a submitted location stays as it is, with its status, audit and test, as an edit
+    in the UI and a legacy endpoint write leave theirs.
+    """
+    submitted = {ref.location_id: ref for ref in location_refs}
+    current = dict(LocationFindingReference.objects.filter(finding=finding).values_list("pk", "location_id"))
+    if dropped := [pk for pk, location_id in current.items() if location_id not in submitted]:
+        LocationFindingReference.objects.filter(pk__in=dropped).delete()
+    linked = set(current.values())
+    for location_id, ref in submitted.items():
+        if location_id not in linked:
+            ref.location.associate_with_finding(finding)
+
+
 class FindingSerializer(serializers.ModelSerializer):
     mitigated = serializers.DateTimeField(required=False, allow_null=True)
     mitigated_by = serializers.PrimaryKeyRelatedField(required=False, allow_null=True, queryset=User.objects.all())
@@ -338,6 +479,14 @@ class FindingSerializer(serializers.ModelSerializer):
     sla_days_remaining = serializers.IntegerField(read_only=True, allow_null=True)
     finding_meta = FindingMetaSerializer(read_only=True, many=True)
     related_fields = serializers.SerializerMethodField(allow_null=True)
+    # Flat convenience field: the finding's test type name (e.g. "Cloud Posture
+    # Scan"), without requiring related_fields=true. API consumers that route on
+    # the scanner/tool that produced a finding (the Sensei engine keys IaC
+    # remediation on test_type_name) read this directly. A dotted-source CharField
+    # rather than a method: it is the same read, and allow_null makes DRF return
+    # None if any hop is missing. No extra query — FindingViewSet.get_queryset
+    # already prefetches test__test_type.
+    test_type_name = serializers.CharField(source="test.test_type.name", read_only=True, allow_null=True)
     # for backwards compatibility
     jira_creation = serializers.SerializerMethodField(read_only=True, allow_null=True)
     jira_change = serializers.SerializerMethodField(read_only=True, allow_null=True)
@@ -345,9 +494,7 @@ class FindingSerializer(serializers.ModelSerializer):
     finding_groups = FindingGroupSerializer(
         source="finding_group_set", many=True, read_only=True,
     )
-    vulnerability_ids = VulnerabilityIdSerializer(
-        source="vulnerability_id_set", many=True, required=False,
-    )
+    vulnerability_ids = VulnerabilityIdsField(required=False)
     cwes = FindingCweSerializer(
         source="finding_cwe_set", many=True, required=False,
     )
@@ -367,6 +514,8 @@ class FindingSerializer(serializers.ModelSerializer):
             "cve",
             "inherited_tags",
         )
+        # The related model is superuser-only; only the SonarQube importer assigns it.
+        read_only_fields = ("sonarqube_issue",)
 
     def get_fields(self):
         from dojo.api_v2.serializers import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
@@ -379,20 +528,42 @@ class FindingSerializer(serializers.ModelSerializer):
     # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if not settings.V3_FEATURE_LOCATIONS:
-            self.fields["endpoints"] = serializers.PrimaryKeyRelatedField(
-                many=True, required=False, queryset=Endpoint.objects.all(),
+        # Scope the endpoints field to the references the requesting user is authorized
+        # for, mirroring the scoping the finding UI form already applies.
+        user = getattr(self.context.get("request"), "user", None)
+        # An unauthenticated user (e.g. AnonymousUser during OpenAPI schema
+        # generation, where the request has no real user) is truthy but cannot
+        # be authorization-scoped; treat it as no user so the field falls back to
+        # an empty queryset instead of raising on the AnonymousUser instance.
+        if user is not None and not user.is_authenticated:
+            user = None
+        # A subclass may have dropped the field (e.g. a response-fields filter); adding it back would
+        # serialize, and query, a relation the response does not ask for.
+        if "endpoints" not in self.fields:
+            return
+        if not locations_enabled():
+            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
+                many=True, required=False,
+                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
             )
+        else:
+            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
+                source="locations", many=True, required=False,
+                queryset=get_authorized_location_finding_reference("view", user=user)
+                if user else LocationFindingReference.objects.none(),
+            )
+
+    def shows_accepted_risks(self, obj) -> bool:
+        """Whether accepted_risks lists obj's risk acceptances: only for a requester who may edit the finding."""
+        request = self.context.get("request")
+        return request is not None and user_has_permission(request.user, obj, "edit")
 
     def get_accepted_risks(self, obj):
         from dojo.api_v2.serializers import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
             RiskAcceptanceSerializer,
         )
         # schema annotation applied lazily at module bottom (avoids circular import)
-        request = self.context.get("request")
-        if request is None:
-            return []
-        if not user_has_permission(request.user, obj, "edit"):
+        if not self.shows_accepted_risks(obj):
             return []
         return RiskAcceptanceSerializer(
             obj.risk_acceptance_set.all(), many=True,
@@ -414,10 +585,14 @@ class FindingSerializer(serializers.ModelSerializer):
 
         query_params = request.query_params
         if query_params.get("related_fields", "false") == "true":
-            return FindingRelatedFieldsSerializer(
-                required=False,
-            ).to_representation(obj)
+            return self._related_fields_serializer.to_representation(obj)
         return None
+
+    @cached_property
+    def _related_fields_serializer(self):
+        # Built on the first row that asks for it and reused for the rest: a list page serializes every row
+        # with one FindingSerializer, so the page builds this (and its nested serializers) once, not per row.
+        return FindingRelatedFieldsSerializer(required=False)
 
     def get_display_status(self, obj) -> str:
         return obj.status()
@@ -439,20 +614,26 @@ class FindingSerializer(serializers.ModelSerializer):
         # push_all_issues already checked in api views.py
         push_to_jira = validated_data.pop("push_to_jira")
 
-        # Save vulnerability ids and pop them
-        parsed_vulnerability_ids = []
-        if (vulnerability_ids := validated_data.pop("vulnerability_id_set", None)):
-            logger.debug("VULNERABILITY_ID_SET: %s", vulnerability_ids)
-            parsed_vulnerability_ids.extend(vulnerability_id["vulnerability_id"] for vulnerability_id in vulnerability_ids)
-            logger.debug("SETTING CVE FROM VULNERABILITY_ID_SET: %s", parsed_vulnerability_ids[0])
+        # Save vulnerability ids and pop them (VulnerabilityIdsField parsed them to strings)
+        parsed_vulnerability_ids = validated_data.pop("parsed_vulnerability_ids", None) or []
+        if parsed_vulnerability_ids:
+            logger.debug("SETTING CVE FROM VULNERABILITY_IDS: %s", parsed_vulnerability_ids[0])
             validated_data["cve"] = parsed_vulnerability_ids[0]
 
-        # CWEs (mirror vulnerability_ids): the first entry is the primary Finding.cwe; the rest
-        # become Finding_CWE rows via save_cwes() below.
+        # CWEs (mirror vulnerability_ids): the primary Finding.cwe plus extra Finding_CWE rows
+        # persisted via save_cwes() below. Precedence: an explicit scalar `cwe` in the request
+        # stays the primary and every `cwes` entry is treated as an extra (save_cwes dedupes the
+        # overlap); otherwise the first `cwes` entry becomes the primary and is mirrored into the
+        # scalar, with the remainder kept as the extras.
         parsed_cwes = None
+        cwe_extras = []
         if (cwes := validated_data.pop("finding_cwe_set", None)) is not None:
             parsed_cwes = [entry["cwe"] for entry in cwes]
-            validated_data["cwe"] = cwe_number(parsed_cwes[0]) if parsed_cwes else 0
+            if "cwe" in getattr(self, "initial_data", {}):
+                cwe_extras = parsed_cwes
+            else:
+                validated_data["cwe"] = cwe_number(parsed_cwes[0]) if parsed_cwes else 0
+                cwe_extras = parsed_cwes[1:]
 
         # Save the reporter on the finding
         if reporter_id := validated_data.get("reporter"):
@@ -467,7 +648,7 @@ class FindingSerializer(serializers.ModelSerializer):
         found_by = validated_data.pop("found_by", None)
         # Handle updates to found_by data
         if found_by:
-            instance.found_by.set(found_by)
+            set_found_by_locking_finding_first(instance, found_by)
         # If there is no argument entered for found_by, the user would like to clear out the values on the Finding's found_by field
         # Findings still maintain original found_by value associated with their test
         # In the event the user does not supply the found_by field at all, we do not modify it
@@ -475,7 +656,7 @@ class FindingSerializer(serializers.ModelSerializer):
             instance.found_by.clear()
 
         locations = None
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             locations = validated_data.pop("locations", None)
 
         instance = super().update(
@@ -487,14 +668,11 @@ class FindingSerializer(serializers.ModelSerializer):
         # unconditionally would wipe a finding's extra Finding_CWE rows on any partial PATCH that
         # omits the field (mirrors the guarded vulnerability-id path above).
         if parsed_cwes is not None:
-            instance.unsaved_cwes = parsed_cwes[1:]
+            instance.unsaved_cwes = cwe_extras
             save_cwes(instance)
 
-        if settings.V3_FEATURE_LOCATIONS and locations is not None:
-            for location_ref in instance.locations.all():
-                location_ref.location.disassociate_from_finding(instance)
-            for location_ref in locations:
-                location_ref.location.associate_with_finding(instance)
+        if locations_enabled() and locations is not None:
+            sync_finding_locations(instance, locations)
 
         if push_to_jira or jira_services.is_keep_in_sync(instance):
             # Push synchronously so that we can see jira errors in real time
@@ -603,9 +781,7 @@ class FindingCreateSerializer(serializers.ModelSerializer):
     )
     url = serializers.CharField(allow_null=True, default=None)
     push_to_jira = serializers.BooleanField(default=False)
-    vulnerability_ids = VulnerabilityIdSerializer(
-        source="vulnerability_id_set", many=True, required=False,
-    )
+    vulnerability_ids = VulnerabilityIdsField(required=False)
     cwes = FindingCweSerializer(
         source="finding_cwe_set", many=True, required=False,
     )
@@ -619,6 +795,8 @@ class FindingCreateSerializer(serializers.ModelSerializer):
             "cve",
             "inherited_tags",
         )
+        # The related model is superuser-only; only the SonarQube importer assigns it.
+        read_only_fields = ("sonarqube_issue",)
         extra_kwargs = {
             "active": {"required": True},
             "verified": {"required": True},
@@ -639,21 +817,26 @@ class FindingCreateSerializer(serializers.ModelSerializer):
         notes = validated_data.pop("notes", None)
         found_by = validated_data.pop("found_by", None)
         reviewers = validated_data.pop("reviewers", None)
-        # Process the vulnerability IDs specially
-        parsed_vulnerability_ids = []
-        if (vulnerability_ids := validated_data.pop("vulnerability_id_set", None)):
-            logger.debug("VULNERABILITY_ID_SET: %s", vulnerability_ids)
-            parsed_vulnerability_ids.extend(vulnerability_id["vulnerability_id"] for vulnerability_id in vulnerability_ids)
-            logger.debug("PARSED_VULNERABILITY_IDST: %s", parsed_vulnerability_ids)
-            logger.debug("SETTING CVE FROM VULNERABILITY_ID_SET: %s", parsed_vulnerability_ids[0])
+        # Process the vulnerability IDs specially (VulnerabilityIdsField parsed them to strings)
+        parsed_vulnerability_ids = validated_data.pop("parsed_vulnerability_ids", None) or []
+        if parsed_vulnerability_ids:
+            logger.debug("PARSED_VULNERABILITY_IDS: %s", parsed_vulnerability_ids)
+            logger.debug("SETTING CVE FROM VULNERABILITY_IDS: %s", parsed_vulnerability_ids[0])
             validated_data["cve"] = parsed_vulnerability_ids[0]
-            # validated_data["unsaved_vulnerability_ids"] = parsed_vulnerability_ids
 
-        # CWEs (mirror vulnerability_ids): first entry is the primary cwe, the rest are extras.
+        # CWEs (mirror vulnerability_ids): the primary cwe plus extras. Precedence: an explicit
+        # scalar `cwe` in the request stays the primary and every `cwes` entry is treated as an
+        # extra (save_cwes dedupes the overlap); otherwise the first `cwes` entry becomes the
+        # primary and is mirrored into the scalar, with the remainder kept as the extras.
         parsed_cwes = None
+        cwe_extras = []
         if (cwes := validated_data.pop("finding_cwe_set", None)) is not None:
             parsed_cwes = [entry["cwe"] for entry in cwes]
-            validated_data["cwe"] = cwe_number(parsed_cwes[0]) if parsed_cwes else 0
+            if "cwe" in getattr(self, "initial_data", {}):
+                cwe_extras = parsed_cwes
+            else:
+                validated_data["cwe"] = cwe_number(parsed_cwes[0]) if parsed_cwes else 0
+                cwe_extras = parsed_cwes[1:]
 
         # super.create() doesn't accept unsaved_vulnerability_ids or dedupe_option=False, so call save directly.
         new_finding = Finding(**validated_data)
@@ -666,13 +849,13 @@ class FindingCreateSerializer(serializers.ModelSerializer):
         if notes:
             new_finding.notes.set(notes)
         if found_by:
-            new_finding.found_by.set(found_by)
+            set_found_by_locking_finding_first(new_finding, found_by)
         if reviewers:
             new_finding.reviewers.set(reviewers)
         if parsed_vulnerability_ids:
             save_vulnerability_ids(new_finding, parsed_vulnerability_ids)
         if parsed_cwes is not None:
-            new_finding.unsaved_cwes = parsed_cwes[1:]
+            new_finding.unsaved_cwes = cwe_extras
         save_cwes(new_finding)
 
         if push_to_jira:
@@ -868,7 +1051,8 @@ class FindingToFilesSerializer(serializers.Serializer):
 
 
 class FindingCloseSerializer(serializers.ModelSerializer):
-    is_mitigated = serializers.BooleanField(required=False)
+    # Closing without saying how closes the finding as mitigated, for JSON and form bodies alike.
+    is_mitigated = serializers.BooleanField(required=False, default=True)
     mitigated = serializers.DateTimeField(required=False)
     false_p = serializers.BooleanField(required=False)
     out_of_scope = serializers.BooleanField(required=False)

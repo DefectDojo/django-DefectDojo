@@ -1,7 +1,6 @@
 # #  metrics
 import collections
 import logging
-import operator
 from calendar import monthrange
 from datetime import date, datetime, timedelta
 
@@ -19,6 +18,7 @@ from django.views.decorators.cache import cache_page
 from django.views.decorators.vary import vary_on_cookie
 
 from dojo.authorization.authorization import user_has_permission_or_403
+from dojo.finding.queries import get_authorized_findings
 from dojo.forms import ProductTagCountsForm, ProductTypeCountsForm, SimpleMetricsForm
 from dojo.labels import get_labels
 from dojo.metrics.utils import (
@@ -43,6 +43,7 @@ from dojo.utils import (
     get_punchcard_data,
     get_system_setting,
     opened_in_period,
+    parse_ids,
     queryset_check,
 )
 
@@ -89,7 +90,7 @@ def metrics(request, mtype):
         page_name = _("%(product_type)s Metrics") % {"product_type": mtype}
         prod_type = pt
     elif "test__engagement__product__prod_type" in request.GET:
-        prod_type = Product_Type.objects.filter(id__in=request.GET.getlist("test__engagement__product__prod_type", []))
+        prod_type = Product_Type.objects.filter(id__in=parse_ids(request.GET.getlist("test__engagement__product__prod_type")))
     else:
         prod_type = get_authorized_product_types("view")
     # legacy code calls has 'prod_type' as 'related_name' for product.... so weird looking prefetch
@@ -441,6 +442,15 @@ def product_type_counts(request):
             messages.add_message(request, messages.ERROR, labels.ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE,
                                  extra_tags="alert-danger")
 
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
+
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
     return render(request,
@@ -656,6 +666,15 @@ def product_tag_counts(request):
         else:
             messages.add_message(request, messages.ERROR, labels.ASSET_METRICS_TAG_COUNTS_ERROR_MESSAGE, extra_tags="alert-danger")
 
+    if all_current_in_pt is not None:
+        # Paginated: an organization or tag can hold tens of thousands of open findings.
+        all_current_in_pt = get_page_items(
+            request,
+            all_current_in_pt.order_by("numerical_severity", "-date", "id"),
+            25,
+            prefix="open",
+        )
+
     add_breadcrumb(title=_("Bi-Weekly Metrics"), top_level=True, request=request)
 
     return render(request,
@@ -711,13 +730,14 @@ def view_engineer(request, eid):
 
     # ---------------
     # Base query-sets
-    reporter_findings = Finding.objects.filter(reporter=user)
+    authorized_findings = get_authorized_findings("view")
+    reporter_findings = authorized_findings.filter(reporter=user)
     if get_system_setting("enforce_verified_status", True) or get_system_setting(
         "enforce_verified_status_metrics", True,
     ):
         reporter_findings = reporter_findings.filter(verified=True)
 
-    closed_findings = Finding.objects.filter(mitigated_by=user)
+    closed_findings = authorized_findings.filter(mitigated_by=user)
     open_findings = (
         reporter_findings.filter(mitigated__isnull=True)
         .select_related("test__engagement__product__prod_type", "reporter")
@@ -732,7 +752,7 @@ def view_engineer(request, eid):
     open_month = reporter_findings.filter(date__gte=month_start, date__lt=month_end)
     closed_month = closed_findings.filter(mitigated__gte=month_start, mitigated__lt=month_end)
     accepted_month = (
-        Finding.objects.filter(
+        authorized_findings.filter(
             risk_acceptance__owner=user,
             risk_acceptance__created__gte=month_start,
             risk_acceptance__created__lt=month_end,
@@ -744,7 +764,7 @@ def view_engineer(request, eid):
     open_week = reporter_findings.filter(date__gte=week_start, date__lt=week_end)
     closed_week = closed_findings.filter(mitigated__gte=week_start, mitigated__lt=week_end)
     accepted_week = (
-        Finding.objects.filter(
+        authorized_findings.filter(
             risk_acceptance__owner=user,
             risk_acceptance__created__gte=week_start,
             risk_acceptance__created__lt=week_end,
@@ -767,8 +787,8 @@ def view_engineer(request, eid):
     findings_this_period(reporter_findings, 0, weekly_total_series, weekly_open_series, weekly_accepted_series)
 
     ras_owner_qs = Risk_Acceptance.objects.filter(owner=user)
-    _augment_series_with_accepted(monthly_accepted_series, ras_owner_qs, period="month", tz=tz)
-    _augment_series_with_accepted(weekly_accepted_series, ras_owner_qs, period="week", tz=tz)
+    _augment_series_with_accepted(monthly_accepted_series, ras_owner_qs, period="month", tz=tz, findings=authorized_findings)
+    _augment_series_with_accepted(weekly_accepted_series, ras_owner_qs, period="week", tz=tz, findings=authorized_findings)
 
     chart_data = [["Date", "S0", "S1", "S2", "S3", "Total"], *monthly_open_series]
     a_chart_data = [["Date", "S0", "S1", "S2", "S3", "Total"], *monthly_accepted_series]
@@ -791,21 +811,13 @@ def view_engineer(request, eid):
     age_buckets = _age_buckets(high_crit_open)
 
     # -------------
-    # Details table
-    details = sorted(
-        (
-            [
-                f.test.engagement.product.prod_type.name,
-                f.test.engagement.product.name,
-                f.severity,
-                f.title,
-                (date.today() - f.date).days,
-                "Accepted" if f.risk_accepted else "Active",
-                f.reporter,
-            ]
-            for f in open_findings
-        ),
-        key=operator.itemgetter(2),
+    # Details table: paginated, so an engineer with many open findings doesn't render them all at once.
+    # Ordered by severity rank (numerical_severity), not by the severity name, which sorted Info before Low.
+    details = get_page_items(
+        request,
+        open_findings.order_by("numerical_severity", "-date", "id"),
+        25,
+        prefix="details",
     )
 
     add_breadcrumb(title=f"{user.get_full_name()} Metrics", top_level=False, request=request)
@@ -882,7 +894,7 @@ def _age_buckets(qs):
     )
 
 
-def _augment_series_with_accepted(series: list[list], ras_qs, *, period: str, tz):
+def _augment_series_with_accepted(series: list[list], ras_qs, *, period: str, tz, findings):
     """Mutate `series` in-place, adding per-severity counts for accepted findings."""
     if not series:  # no buckets to augment
         return
@@ -905,7 +917,7 @@ def _augment_series_with_accepted(series: list[list], ras_qs, *, period: str, tz
             end = start + timedelta(days=7)  # next Monday 00:00 (exclusive)
 
         accepted = (
-            Finding.objects.filter(
+            findings.filter(
                 risk_acceptance__owner=owner,
                 risk_acceptance__created__gte=start,
                 risk_acceptance__created__lt=end,

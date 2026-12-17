@@ -1,8 +1,9 @@
 import logging
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 
-from dojo.models import Development_Environment, Engagement, Product_API_Scan_Configuration, Test, Test_Type
+from dojo.models import Development_Environment, Engagement, Test, Test_Type
 from dojo.user.queries import get_authorized_users, get_authorized_users_for_product_and_product_type
 from dojo.utils import get_product
 from dojo.validators import tag_validator
@@ -22,7 +23,7 @@ class TestForm(forms.ModelForm):
         attrs={"class": "datepicker", "autocomplete": "off"}))
     lead = forms.ModelChoiceField(
         queryset=None,
-        required=False, label="Testing Lead")
+        required=False, label=_("Testing Lead"))
 
     def __init__(self, *args, **kwargs):
         obj = None
@@ -38,7 +39,6 @@ class TestForm(forms.ModelForm):
         if obj:
             product = get_product(obj)
             self.fields["lead"].queryset = get_authorized_users_for_product_and_product_type(None, product, "view").filter(is_active=True)
-            self.fields["api_scan_configuration"].queryset = Product_API_Scan_Configuration.objects.filter(product=product)
         else:
             self.fields["lead"].queryset = get_authorized_users("view").filter(is_active=True)
 
@@ -57,8 +57,7 @@ class TestForm(forms.ModelForm):
     class Meta:
         model = Test
         fields = ["title", "test_type", "target_start", "target_end", "description",
-                  "environment", "percent_complete", "tags", "lead", "version", "branch_tag", "build_id", "commit_hash",
-                  "api_scan_configuration"]
+                  "environment", "percent_complete", "tags", "lead", "version", "branch_tag", "build_id", "commit_hash"]
 
     def clean_tags(self):
         tag_validator(self.cleaned_data.get("tags"))

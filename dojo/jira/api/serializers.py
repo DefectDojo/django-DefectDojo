@@ -4,11 +4,15 @@ from django.urls import reverse
 from rest_framework import serializers
 
 from dojo.jira import services as jira_services
+from dojo.jira.models import sla_notification_conflict, sla_notification_conflict_message
+from dojo.jira.queries import get_authorized_jira_projects
 from dojo.models import (
     JIRA_Instance,
     JIRA_Issue,
     JIRA_Project,
 )
+from dojo.system_settings.behaviour import jira_issue_type_choices
+from dojo.utils import parse_json_string
 
 
 class JIRAIssueSerializer(serializers.ModelSerializer):
@@ -17,6 +21,20 @@ class JIRAIssueSerializer(serializers.ModelSerializer):
     class Meta:
         model = JIRA_Issue
         fields = "__all__"
+
+    def get_fields(self):
+        fields = super().get_fields()
+        # The jira_project relation is writable, so restrict the choosable
+        # projects to the ones the caller is allowed to edit. Otherwise the
+        # field would resolve any project id from the full manager on write.
+        jira_project_field = fields.get("jira_project")
+        user = getattr(self.context.get("request"), "user", None)
+        # Only narrow for a real authenticated request. An anonymous/absent
+        # user (e.g. OpenAPI schema generation) keeps the default queryset and
+        # must not be handed to the authorization filter.
+        if jira_project_field is not None and user is not None and not user.is_anonymous:
+            jira_project_field.queryset = get_authorized_jira_projects("edit", user=user)
+        return fields
 
     def get_url(self, obj) -> str:
         return jira_services.get_issue_url(obj)
@@ -59,6 +77,22 @@ class JIRAInstanceSerializer(serializers.ModelSerializer):
             "password": {"write_only": True},
         }
 
+    def get_fields(self):
+        fields = super().get_fields()
+        # The issue types are this instance's, read per request (jira_issue_type_choices).
+        fields["default_issue_type"] = serializers.ChoiceField(
+            choices=jira_issue_type_choices(),
+            required=False,
+            help_text=JIRA_Instance._meta.get_field("default_issue_type").help_text,
+        )
+        return fields
+
+    def validate(self, data):
+        # Keep the stored password only while the URL stays the same, as the UI does.
+        if self.instance is not None and "url" in data and not data.get("password") and not jira_services.url_unchanged(self.instance, data["url"]):
+            raise serializers.ValidationError({"password": "This field is required when changing the URL."})
+        return super().validate(data)
+
 
 class JIRAProjectSerializer(serializers.ModelSerializer):
     class Meta:
@@ -80,9 +114,17 @@ class JIRAProjectSerializer(serializers.ModelSerializer):
         for json_field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
             if json_field in data and isinstance(data[json_field], str):
                 try:
-                    data[json_field] = json.loads(data[json_field])
+                    data[json_field] = parse_json_string(data[json_field])
                 except json.JSONDecodeError as e:
                     raise serializers.ValidationError({json_field: f"Invalid JSON: {e}"}) from e
+
+        # A field the request leaves out keeps its stored value (or its default on create).
+        send, suppress = (
+            data.get(field, getattr(self.instance, field, False))
+            for field in ("product_jira_sla_notification", "suppress_sla_notification_comments")
+        )
+        if sla_notification_conflict(send, suppress):
+            raise serializers.ValidationError({"suppress_sla_notification_comments": sla_notification_conflict_message()})
 
         return data
 

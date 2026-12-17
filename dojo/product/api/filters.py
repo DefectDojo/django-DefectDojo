@@ -18,6 +18,11 @@ from dojo.filters import (
 )
 from dojo.labels import get_labels
 from dojo.models import Product
+from dojo.product_attributes.choices import (
+    lifecycle_value_choices,
+    origin_value_choices,
+    platform_value_choices,
+)
 
 labels = get_labels()
 
@@ -26,14 +31,16 @@ class ApiProductFilter(DojoFilter):
     # BooleanFilter
     external_audience = BooleanFilter(field_name="external_audience")
     internet_accessible = BooleanFilter(field_name="internet_accessible")
+    # true: the assets Delete Duplicates is held for (Product.dupe_delete_held_at set); false: the others.
+    dupe_delete_held = BooleanFilter(field_name="dupe_delete_held_at", lookup_expr="isnull", exclude=True)
     # CharFilter
     name = CharFilter(lookup_expr="icontains")
     name_exact = CharFilter(field_name="name", lookup_expr="iexact")
     description = CharFilter(lookup_expr="icontains")
     business_criticality = MultipleChoiceFilter(choices=Product.BUSINESS_CRITICALITY_CHOICES)
-    platform = MultipleChoiceFilter(choices=Product.PLATFORM_CHOICES)
-    lifecycle = MultipleChoiceFilter(choices=Product.LIFECYCLE_CHOICES)
-    origin = MultipleChoiceFilter(choices=Product.ORIGIN_CHOICES)
+    platform = MultipleChoiceFilter(field_name="platform__value", choices=platform_value_choices)
+    lifecycle = MultipleChoiceFilter(field_name="lifecycle__value", choices=lifecycle_value_choices)
+    origin = MultipleChoiceFilter(field_name="origin__value", choices=origin_value_choices)
     # NumberInFilter
     id = NumberInFilter(field_name="id", lookup_expr="in")
     product_manager = NumberInFilter(field_name="product_manager", lookup_expr="in")
@@ -74,9 +81,9 @@ class ApiProductFilter(DojoFilter):
             ("created", "created"),
             ("prod_numeric_grade", "prod_numeric_grade"),
             ("business_criticality", "business_criticality"),
-            ("platform", "platform"),
-            ("lifecycle", "lifecycle"),
-            ("origin", "origin"),
+            ("platform__name", "platform"),
+            ("lifecycle__name", "lifecycle"),
+            ("origin__name", "origin"),
             ("revenue", "revenue"),
             ("external_audience", "external_audience"),
             ("internet_accessible", "internet_accessible"),

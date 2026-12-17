@@ -8,7 +8,6 @@ from dojo.models import (
     Finding,
     Finding_Group,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Test,
 )
@@ -55,11 +54,7 @@ URL_PERMISSIONS = {
     "engagement_presets": [("object", Product, "view", "pid")],
     "edit_engagement_presets": [("object", Product, "edit", "pid")],
     "add_engagement_presets": [("object", Product, "edit", "pid")],
-    "delete_engagement_presets": [("object", Product, "edit", "pid")],
-    "add_api_scan_configuration": [("object", Product, "add", "pid")],
-    "view_api_scan_configurations": [("object", Product, "view", "pid")],
-    "edit_api_scan_configuration": [("object", Product_API_Scan_Configuration, "edit", "pascid")],
-    "delete_api_scan_configuration": [("object", Product_API_Scan_Configuration, "delete", "pascid")],
+    "delete_engagement_presets": [("object", Product, "delete", "pid")],
 
     # -----------------------------------------------------------------------
     # Engagement (dojo/engagement/ui/views.py  ->  dojo/engagement/ui/urls.py)
@@ -135,7 +130,7 @@ URL_PERMISSIONS = {
     "finding_group_unlink_jira": [("object", Finding_Group, "edit", "fgid")],
 
     # -----------------------------------------------------------------------
-    # Endpoint (dojo/endpoint/views.py  ->  dojo/endpoint/urls.py)
+    # Endpoint (dojo/endpoint/ui/views.py  ->  dojo/endpoint/ui/urls.py)
     # -----------------------------------------------------------------------
     "view_endpoint": [("object", Endpoint, "view", "eid")],
     "view_endpoint_host": [("object", Endpoint, "view", "eid")],
@@ -166,28 +161,6 @@ URL_PERMISSIONS = {
     "product_endpoint_report": [("object", Product, "view", "pid")],
     "engagement_report": [("object", Engagement, "view", "eid")],
     "test_report": [("object", Test, "view", "tid")],
-
-    # -----------------------------------------------------------------------
-    # Tool Product (dojo/tool_product/views.py  ->  dojo/tool_product/urls.py)
-    # -----------------------------------------------------------------------
-    "new_tool_product": [("object", Product, "edit", "pid")],
-    "all_tool_product": [("object", Product, "edit", "pid")],
-    "edit_tool_product": [("object", Product, "edit", "pid")],
-    "delete_tool_product": [("object", Product, "edit", "pid")],
-
-    # -----------------------------------------------------------------------
-    # Tool Type (dojo/tool_type/views.py  ->  dojo/tool_type/urls.py)
-    # -----------------------------------------------------------------------
-    "add_tool_type": [("config", "dojo.add_tool_type")],
-    "edit_tool_type": [("config", "dojo.change_tool_type")],
-    "tool_type": [("config", "dojo.view_tool_type")],
-
-    # -----------------------------------------------------------------------
-    # Tool Config (dojo/tool_config/views.py  ->  dojo/tool_config/urls.py)
-    # -----------------------------------------------------------------------
-    "add_tool_config": [("config", "dojo.add_tool_configuration")],
-    "edit_tool_config": [("config", "dojo.change_tool_configuration")],
-    "tool_config": [("config", "dojo.view_tool_configuration")],
 
     # -----------------------------------------------------------------------
     # Benchmark (dojo/benchmark/views.py  ->  dojo/benchmark/urls.py)
@@ -303,6 +276,10 @@ URL_PERMISSIONS = {
 # a "location_id" kwarg, so the URL-name -> check mapping needs to point
 # at the active route's model + kwarg for the middleware to apply the
 # right per-object check.
+# This mapping is built once at import, alongside the route wiring in dojo/urls.py,
+# so it stays on settings.V3_FEATURE_LOCATIONS rather than the runtime
+# dojo.location.feature accessor -- it must match whichever routes were mounted at
+# boot. See dojo/location/feature.py and pro/features/relabel.py:14-28.
 if settings.V3_FEATURE_LOCATIONS:
     URL_PERMISSIONS.update({
         "view_endpoint":           [("object", Location, "view", "location_id")],

@@ -4,13 +4,16 @@ import datetime
 import re
 
 from defusedxml.ElementTree import parse
-from django.conf import settings
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.tools.locations import LocationData
 
 
 class PingCastleParser:
+    # Merging repeated entries keeps every location, so the importer can split a merged finding
+    # back into one finding per location.
+    SPLITTABLE_PER_LOCATION = True
 
     CVE_REGEX = re.compile(r"(CVE-\d{4}-\d{4,7})", re.IGNORECASE)
 
@@ -79,7 +82,7 @@ class PingCastleParser:
             if cves:
                 finding.unsaved_vulnerability_ids = cves
 
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 if self._is_dc_specific_risk(risk_id, model, rationale):
                     finding.unsaved_locations.extend(dc_locations)
                 elif domain_fqdn:
@@ -100,7 +103,7 @@ class PingCastleParser:
             if dupe_key in dupes:
                 existing = dupes[dupe_key]
                 existing.description += "\n\n-----\n\n" + finding.description
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     existing.unsaved_locations.extend(finding.unsaved_locations)
                 else:
                     # TODO: Delete this after the move to Locations
@@ -164,7 +167,7 @@ class PingCastleParser:
                     "function": rpc.attrib.get("Function", ""),
                 })
             dc_infos.append(dc_info)
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 if name:
                     locations.append(LocationData.url(host=name))
                 locations.extend(LocationData.url(host=ip) for ip in ips)

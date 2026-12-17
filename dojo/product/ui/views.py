@@ -8,16 +8,15 @@ from functools import partial
 from math import ceil
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.postgres.aggregates import StringAgg
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DEFAULT_DB_ALIAS, connection
-from django.db.models import Count, DateField, F, OuterRef, Prefetch, Q, Subquery, Sum, Value
+from django.db.models import Count, DateField, F, IntegerField, OuterRef, Prefetch, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.db.models.query import QuerySet
-from django.http import Http404, HttpRequest, HttpResponseRedirect, JsonResponse
+from django.http import HttpRequest, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
@@ -61,6 +60,8 @@ from dojo.forms import (
 )
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
+from dojo.location.feature import locations_enabled
+from dojo.location.models import LocationProductReference
 from dojo.models import (
     App_Analysis,
     Benchmark_Product_Summary,
@@ -78,7 +79,6 @@ from dojo.models import (
     Note_Type,
     Notifications,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     System_Settings,
     Test,
@@ -95,9 +95,7 @@ from dojo.product.ui.filters import (
 )
 from dojo.product.ui.forms import (
     Add_Product_AuthorizedUsersForm,
-    DeleteProduct_API_Scan_ConfigurationForm,
     DeleteProductForm,
-    Product_API_Scan_ConfigurationForm,
     ProductForm,
 )
 from dojo.product_type.queries import (
@@ -105,8 +103,6 @@ from dojo.product_type.queries import (
 )
 from dojo.query_utils import build_count_subquery
 from dojo.templatetags.display_tags import asvs_calc_level
-from dojo.tool_config.factory import create_API
-from dojo.tools.factory import get_api_scan_configuration_hints
 from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
@@ -131,6 +127,35 @@ logger = logging.getLogger(__name__)
 labels = get_labels()
 
 
+def annotate_product_findings_count(prods):
+    base_findings = Finding.objects.filter(test__engagement__product_id=OuterRef("pk"), active=True)
+    return prods.annotate(
+        findings_count=Coalesce(
+            build_count_subquery(base_findings, group_field="test__engagement__product_id"), Value(0),
+        ),
+    )
+
+
+def annotate_product_location_counts(prods):
+    location_refs = LocationProductReference.objects.filter(product_id=OuterRef("pk"))
+    return prods.annotate(
+        location_count=Coalesce(
+            build_count_subquery(location_refs, group_field="product_id"), Value(0),
+        ),
+        location_host_count=Coalesce(
+            Subquery(
+                location_refs.order_by()
+                .values("product_id")
+                .annotate(c=Count("location__url__host", distinct=True))
+                .order_by("product_id")
+                .values("c")[:1],
+                output_field=IntegerField(),
+            ),
+            Value(0),
+        ),
+    )
+
+
 def product(request):
     prods = get_authorized_products("view")
     # perform all stuff for filtering and pagination first, before annotation/prefetching
@@ -138,17 +163,9 @@ def product(request):
     # see https://code.djangoproject.com/ticket/23771 and https://code.djangoproject.com/ticket/25375
 
     name_words = prods.values_list("name", flat=True)
-    base_findings = Finding.objects.filter(test__engagement__product_id=OuterRef("pk"), active=True)
-    prods = prods.annotate(
-        findings_count=Coalesce(
-            build_count_subquery(base_findings, group_field="test__engagement__product_id"), Value(0),
-        ),
-    )
-    if settings.V3_FEATURE_LOCATIONS:
-        prods = prods.annotate(
-            location_host_count=Count("locations__location__url__host", distinct=True),
-            location_count=Count("locations", distinct=True),
-        )
+    prods = annotate_product_findings_count(prods)
+    if locations_enabled():
+        prods = annotate_product_location_counts(prods)
 
     filter_string_matching = get_system_setting("filter_string_matching", False)
     filter_class = ProductFilterWithoutObjectLookups if filter_string_matching else ProductFilter
@@ -212,7 +229,7 @@ def prefetch_for_product(prods):
     )
 
     # TODO: Delete this after the move to Locations
-    if not settings.V3_FEATURE_LOCATIONS:
+    if not locations_enabled():
         active_endpoint_qs = Endpoint.objects.filter(
             status_endpoint__mitigated=False,
             status_endpoint__false_positive=False,
@@ -1264,7 +1281,7 @@ def manage_meta_data(request, pid):
         if formset.is_valid():
             formset.save()
             messages.add_message(
-                request, messages.SUCCESS, "Metadata updated successfully.", extra_tags="alert-success",
+                request, messages.SUCCESS, _("Metadata updated successfully."), extra_tags="alert-success",
             )
             return HttpResponseRedirect(reverse("view_product", args=(pid,)))
 
@@ -1702,130 +1719,3 @@ def delete_product_authorized_user(request, pid, user_id):
         extra_tags="alert-success",
     )
     return HttpResponseRedirect(reverse("view_product", args=(pid,)))
-
-
-def add_api_scan_configuration(request, pid):
-    product = get_object_or_404(Product, id=pid)
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST)
-        if form.is_valid():
-            product_api_scan_configuration = form.save(commit=False)
-            product_api_scan_configuration.product = product
-            try:
-                api = create_API(product_api_scan_configuration.tool_configuration)
-                if api and hasattr(api, "test_product_connection"):
-                    result = api.test_product_connection(product_api_scan_configuration)
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         _("API connection successful with message: %(result)s.") % {"result": result},
-                                         extra_tags="alert-success")
-                product_api_scan_configuration.save()
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("API Scan Configuration added successfully."),
-                                     extra_tags="alert-success")
-                if "add_another" in request.POST:
-                    return HttpResponseRedirect(reverse("add_api_scan_configuration", args=(pid,)))
-                return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-            except Exception as e:
-                logger.exception("Unable to add API Scan Configuration")
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
-    else:
-        form = Product_API_Scan_ConfigurationForm()
-
-    product_tab = Product_Tab(product, title=_("Add API Scan Configuration"), tab="settings")
-
-    return render(request,
-                  "dojo/add_product_api_scan_configuration.html",
-                  {"form": form,
-                   "product_tab": product_tab,
-                   "product": product,
-                   "api_scan_configuration_hints": get_api_scan_configuration_hints(),
-                   })
-
-
-def view_api_scan_configurations(request, pid):
-    product_api_scan_configurations = Product_API_Scan_Configuration.objects.filter(product=pid)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("API Scan Configurations"), tab="settings")
-    return render(request,
-                  "dojo/view_product_api_scan_configurations.html",
-                  {
-                      "product_api_scan_configurations": product_api_scan_configurations,
-                      "product_tab": product_tab,
-                      "pid": pid,
-                  })
-
-
-def edit_api_scan_configuration(request, pid, pascid):
-    product_api_scan_configuration = get_object_or_404(Product_API_Scan_Configuration, id=pascid)
-
-    if product_api_scan_configuration.product.pk != int(
-            pid):  # user is trying to edit Tool Configuration from another product (trying to by-pass auth)
-        raise Http404
-
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST, instance=product_api_scan_configuration)
-        if form.is_valid():
-            try:
-                form_copy = form.save(commit=False)
-                api = create_API(form_copy.tool_configuration)
-                if api and hasattr(api, "test_product_connection"):
-                    result = api.test_product_connection(form_copy)
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         _("API connection successful with message: %(result)s.") % {"result": result},
-                                         extra_tags="alert-success")
-                form.save()
-
-                messages.add_message(request,
-                                     messages.SUCCESS,
-                                     _("API Scan Configuration successfully updated."),
-                                     extra_tags="alert-success")
-                return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-            except Exception as e:
-                logger.info(e)
-                messages.add_message(request,
-                                     messages.ERROR,
-                                     str(e),
-                                     extra_tags="alert-danger")
-    else:
-        form = Product_API_Scan_ConfigurationForm(instance=product_api_scan_configuration)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("Edit API Scan Configuration"), tab="settings")
-    return render(request,
-                  "dojo/edit_product_api_scan_configuration.html",
-                  {
-                      "form": form,
-                      "product_tab": product_tab,
-                      "api_scan_configuration_hints": get_api_scan_configuration_hints(),
-                  })
-
-
-def delete_api_scan_configuration(request, pid, pascid):
-    product_api_scan_configuration = get_object_or_404(Product_API_Scan_Configuration, id=pascid)
-
-    if product_api_scan_configuration.product.pk != int(
-            pid):  # user is trying to delete Tool Configuration from another product (trying to by-pass auth)
-        raise Http404
-
-    if request.method == "POST":
-        form = Product_API_Scan_ConfigurationForm(request.POST)
-        product_api_scan_configuration.delete()
-        messages.add_message(request,
-                             messages.SUCCESS,
-                             _("API Scan Configuration deleted."),
-                             extra_tags="alert-success")
-        return HttpResponseRedirect(reverse("view_api_scan_configurations", args=(pid,)))
-    form = DeleteProduct_API_Scan_ConfigurationForm(instance=product_api_scan_configuration)
-
-    product_tab = Product_Tab(get_object_or_404(Product, id=pid), title=_("Delete Tool Configuration"), tab="settings")
-    return render(request,
-                  "dojo/delete_product_api_scan_configuration.html",
-                  {
-                      "form": form,
-                      "product_tab": product_tab,
-                  })

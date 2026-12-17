@@ -22,7 +22,7 @@
         <div class="panel-heading">
             <div class="clearfix">
                 <h3 class="pull-left finding-title">
-                    {{ finding.title }}
+                    <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{{ finding.title }}
                     {% include "dojo/snippets/tags.html" with tags=finding.tags.all %}
                     {% if finding.last_reviewed %}
                         <small>Last Reviewed {{ finding.last_reviewed | naturalday }}
@@ -46,7 +46,7 @@
                 </h3>
                     <div class="dropdown pull-right">
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                data-toggle="dropdown" aria-expanded="true" aria-label="Findings options">
+                                data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Findings options' %}">
                             <span class="fa-solid fa-bars"></span>
                             <span class="caret"></span>
                         </button>
@@ -88,17 +88,19 @@
                             {% endif %}
                             {% if finding|has_object_permission:"edit" %}
                                 <li role="presentation">
-                                    <a href="{% url 'touch_finding' finding.id %}">
+                                    <a href="#" onclick="this.nextElementSibling.submit(); return false;">
                                         <i class="fa-solid fa-clock"></i> Touch Finding
                                     </a>
+                                    <form method="post" action="{% url 'touch_finding' finding.id %}">{% csrf_token %}</form>
                                 </li>
                             {% endif %}
                             <li role="separator" class="divider"></li>
                             {% if "add"|has_global_permission %}
                                 <li role="presentation">
-                                    <a href="{% url 'mktemplate' finding.id %}">
+                                    <a href="#" onclick="this.nextElementSibling.submit(); return false;">
                                         <i class="fa-solid fa-copy"></i> Make Finding a Template
                                     </a>
+                                    <form method="post" action="{% url 'mktemplate' finding.id %}">{% csrf_token %}</form>
                                 </li>
                             {% endif %}
 
@@ -121,9 +123,10 @@
                                 <li role="separator" class="divider"></li>
                                 {% if finding.mitigated %}
                                     <li role="presentation">
-                                        <a href="{% url 'reopen_finding' finding.id %}">
+                                        <a href="#" onclick="this.nextElementSibling.submit(); return false;">
                                             <i class="fa-solid fa-bug"></i> Open Finding
                                         </a>
+                                        <form method="post" action="{% url 'reopen_finding' finding.id %}">{% csrf_token %}</form>
                                     </li>
                                 {% else %}
                                 {% if not finding.verified %}
@@ -143,17 +146,19 @@
                             {% if finding|has_object_permission:"edit" %}
                                 {% if finding.risk_accepted %}
                                     <li role="presentation">
-                                    <a href="{% url 'risk_unaccept_finding' finding.id %}?return_url={{ request.get_full_path|urlencode }}">
+                                    <a href="#" onclick="this.nextElementSibling.submit(); return false;">
                                         <i class="fa-solid fa-circle-exclamation"></i> Unaccept Risk
                                     </a>
+                                    <form method="post" action="{% url 'risk_unaccept_finding' finding.id %}">{% csrf_token %}<input type="hidden" name="return_url" value="{{ request.get_full_path }}"></form>
                                     </li>
                                 {% else %}
                                     {% if not finding.duplicate %}
                                         {% if finding.test.engagement.product.enable_simple_risk_acceptance %}
                                             <li role="presentation">
-                                                <a href="{% url 'simple_risk_accept_finding' finding.id %}?return_url={{ request.get_full_path|urlencode }}">
+                                                <a href="#" onclick="this.nextElementSibling.submit(); return false;">
                                                     <i class="fa-solid fa-circle-exclamation"></i> Accept Risk
                                                 </a>
+                                                <form method="post" action="{% url 'simple_risk_accept_finding' finding.id %}">{% csrf_token %}<input type="hidden" name="return_url" value="{{ request.get_full_path }}"></form>
                                             </li>
                                         {% endif %}
                                         {% if finding.test.engagement.product.enable_full_risk_acceptance %}
@@ -180,7 +185,7 @@
                                 </li>
                                 <form id="delete-finding-form" method="post" action="{% url 'delete_finding' finding.id %}">
                                     {% csrf_token %}
-                                    <input type="hidden" label="delete_finding" aria-label="delete_finding" name="id" value="{{ finding.id }}"/>
+                                    <input type="hidden" label="delete_finding" aria-label="{% trans 'delete_finding' %}" name="id" value="{{ finding.id }}"/>
                                     {% if system_settings.enable_jira and finding.has_jira_issue %}
                                         <label class="small">
                                             <input type="checkbox" name="push_to_jira" value="true"/>
@@ -204,7 +209,7 @@
                                 Alert: This Finding is under review and may not be 100% accurate.
                             </span>
                             {% if finding|has_object_permission:"edit" and clear_peer_review %}
-                                [<a title="Clear Review" class="text-primary" style="display: inline !important;"
+                                [<a title="{% trans 'Clear Review' %}" class="text-primary" style="display: inline !important;"
                                     href="{% url 'clear_finding_review' finding.id %}">Clear Review</a>]
                             {% endif %}
                         </th>
@@ -217,7 +222,7 @@
                                 <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
                                 Alert: Please review this finding to verify if the defect is remediated.
                             </span>
-                            [<a title="Review Finding for Closure" class="text-primary"
+                            [<a title="{% trans 'Review Finding for Closure' %}" class="text-primary"
                                 style="display: inline !important;"
                                 href="{% url 'defect_finding_review' finding.id %}">Review Finding for Closure</a>]
                         </th>
@@ -237,13 +242,13 @@
                         {% if finding.risk_acceptance_set.all %}
                             <th>Risk Acceptance</th>
                         {% endif %}
-                        {% if finding.duplicate_finding %}
+                        {% if finding.duplicate_finding_in_product %}
                         <th>Original</th>
                         {% endif %}
                         {% if duplicate_cluster and not finding.duplicate %}
-                            <th title="Findings that are marked as duplicate of this finding">Duplicates</th>
+                            <th title="{% trans 'Findings that are marked as duplicate of this finding' %}">Duplicates</th>
                         {% elif duplicate_cluster and finding.duplicate %}
-                            <th title="Findings that are also marked as duplicates of the same original finding">Duplicate Cluster</th>
+                            <th title="{% trans 'Findings that are also marked as duplicates of the same original finding' %}">Duplicate Cluster</th>
                         {% endif %}
                         <th>Type</th>
                         <th>Date discovered</th>
@@ -324,7 +329,7 @@
                                 {% endfor %}
                             </td>
                         {% endif %}
-                        {% if finding.duplicate_finding %}
+                        {% if finding.duplicate_finding_in_product %}
                             <td>
                                 <div class="align-top">
                                     <div class="dropdown">
@@ -334,7 +339,7 @@
                                         <ul class="dropdown-menu" role="menu" aria-labelledby="dropdownMenu1">
                                         <li>
                                             <a class="" href="{% url 'view_finding' finding.duplicate_finding.id %}">
-                                            <i class="fa-solid fa-bug" title="valentino"></i> {{ finding.duplicate_finding|finding_extended_title }}</i>
+                                            <i class="fa-solid fa-bug" title="{% trans 'valentino' %}"></i> {{ finding.duplicate_finding|finding_extended_title }}</i>
                                             </a>
                                         </li>
                                         </ul>
@@ -405,7 +410,7 @@
                                 </a>
                             {% endif %}
                             </td>
-                        <td class="text-right">
+                        <td class="text-end">
                         {% with finding|first_vulnerability_id as first_vulnerability_id %}
                         {% if first_vulnerability_id %}
                             {% if first_vulnerability_id|has_vulnerability_url %}
@@ -419,11 +424,11 @@
                         </td>
                         {% if finding.epss_score != None or finding.epss_percentile != None %}
                                 {% if finding.epss_score != None and finding.epss_percentile != None %}
-                                    <td class="text-right">{{ finding.epss_score|multiply:100|floatformat:"2" }}% / {{ finding.epss_percentile|multiply:100|floatformat:"2" }}%</td>
+                                    <td class="text-end">{{ finding.epss_score|multiply:100|floatformat:"2" }}% / {{ finding.epss_percentile|multiply:100|floatformat:"2" }}%</td>
                                 {% elif finding.epss_score != None and finding.epss_percentile == None %}
-                                    <td class="text-right">{{ finding.epss_score|multiply:100|floatformat:"2" }}%</td>
+                                    <td class="text-end">{{ finding.epss_score|multiply:100|floatformat:"2" }}%</td>
                                 {% elif finding.epss_score == None and finding.epss_percentile != None %}
-                                    <td class="text-right">{{ finding.epss_percentile|multiply:100|floatformat:"2" }}%</td>
+                                    <td class="text-end">{{ finding.epss_percentile|multiply:100|floatformat:"2" }}%</td>
                                 {% endif %}
                         {% endif %}
                         <td>
@@ -453,7 +458,7 @@
                 <th>Additional Vulnerability Ids</th>
             </tr>
             <tr>
-                <td class="text-right">
+                <td class="text-end">
                     {% for vulnerability_id in additional_vulnerability_ids %}
                         {% if vulnerability_id|has_vulnerability_url%}
                             <a target="_blank" href="{{ vulnerability_id|vulnerability_url }}">
@@ -599,7 +604,7 @@
                 <td>
                     <span>
                         {{ finding.get_file_path_with_link|safe }}
-                        <i class="fa-solid fa-copy fa-align-right copytoclipboard" title="copy to clipboard"
+                        <i class="fa-solid fa-copy fa-align-right copytoclipboard" title="{% trans 'copy to clipboard' %}"
                         data-clipboard-text="{{finding.file_path}}"></i>
                     </span>
                 </td>
@@ -655,15 +660,15 @@
                         {% if finding.has_jira_issue %}
                             <a href="{{ finding | jira_issue_url }}"
                             target="_blank" title="{{ finding | jira_issue_url }}">{{ finding | jira_key }}</a>
-                            <i id="unlink_jira" class="fa-solid fa-trash" title="Unlink JIRA issue from this finding." hx-post="{% url 'finding_unlink_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" hx-confirm="Are you sure you want to unlink this JIRA issue?" style="cursor:pointer"></i>
-                            <i id="push_to_jira" class="fa-solid fa-share-from-square" title="Push finding data to linked JIRA issue." hx-post="{% url 'finding_push_to_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
+                            <i id="unlink_jira" class="fa-solid fa-trash" title="{% trans 'Unlink JIRA issue from this finding.' %}" hx-post="{% url 'finding_unlink_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" hx-confirm="Are you sure you want to unlink this JIRA issue?" style="cursor:pointer"></i>
+                            <i id="push_to_jira" class="fa-solid fa-share-from-square" title="{% trans 'Push finding data to linked JIRA issue.' %}" hx-post="{% url 'finding_push_to_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
                         {% else %}
                             {% if can_be_pushed_to_jira %}
                                 {% if not finding.has_jira_group_issue %}
                                 None
-                                <i id="push_to_jira" class="fa-solid fa-share-from-square" title="Create JIRA issue for this finding" hx-post="{% url 'finding_push_to_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
-                                {% comment %} <a href="{% url 'finding_link_to_jira' finding.id %}" title="Link existing JIRA issue to finding.">
-                                    <i class="fa-solid fa-asterisk" title="Link existing JIRA issue to finding."></i>
+                                <i id="push_to_jira" class="fa-solid fa-share-from-square" title="{% trans 'Create JIRA issue for this finding' %}" hx-post="{% url 'finding_push_to_jira' finding.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
+                                {% comment %} <a href="{% url 'finding_link_to_jira' finding.id %}" title="{% trans 'Link existing JIRA issue to finding.' %}">
+                                    <i class="fa-solid fa-asterisk" title="{% trans 'Link existing JIRA issue to finding.' %}"></i>
                                 </a> {% endcomment %}
                                 {% endif %}
                             {% else %}
@@ -691,7 +696,7 @@
                 {% if 'is_finding_groups_enabled'|system_setting_enabled and finding.finding_group %}
                     <td>
                         <a href="{% url 'view_finding_group' finding.finding_group.id %}" title="{{ finding.finding_group.name }}">{{ finding.finding_group.name }}</a>
-                        <i id="push_group_to_jira_{{ finding.finding_group.group.id }}" data-group-id="{{ finding.finding_group.id }}" class="fa-solid fa-share-from-square push_group_to_jira" title="Update JIRA issue with current data from this group of findings." hx-post="{% url 'finding_group_push_to_jira' finding.finding_group.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
+                        <i id="push_group_to_jira_{{ finding.finding_group.group.id }}" data-group-id="{{ finding.finding_group.id }}" class="fa-solid fa-share-from-square push_group_to_jira" title="{% trans 'Update JIRA issue with current data from this group of findings.' %}" hx-post="{% url 'finding_group_push_to_jira' finding.finding_group.id %}" hx-swap="none" hx-on::after-request="window.location.reload()" style="cursor:pointer"></i>
                     </td>
                 {% endif %}
                 {% if finding.effort_for_fixing %}
@@ -739,11 +744,11 @@
         <div id="duplicate_cluster" style="padding-top: 6em; margin-top: -6em;"></div>
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>Duplicate Cluster ({{ finding|finding_duplicate_cluster_size }})<span class="pull-right"><a data-toggle="collapse" id="duplicate_tree_toggle" href="#duplicate_tree"><i class="fa-solid fa-chevron-down"></i></a></span></h4>
+                <h4><i class="fa-solid fa-clone dd-card-icon" aria-hidden="true"></i>Duplicate Cluster ({{ finding|finding_duplicate_cluster_size }})<span class="pull-right"><a data-toggle="collapse" id="duplicate_tree_toggle" href="#duplicate_tree"><i class="fa-solid fa-chevron-down"></i></a></span></h4>
             </div>
             <div id="duplicate_tree" class="panel-body collapse">
                 {% if finding.duplicate_finding %}
-                    {% include "dojo/finding_related_list.html" with finding_context=finding finding_first_related=finding.duplicate_finding finding_list=duplicate_cluster prefix='duplicate' %}
+                    {% include "dojo/finding_related_list.html" with finding_context=finding finding_first_related=finding.duplicate_finding_in_product finding_list=duplicate_cluster prefix='duplicate' %}
                 {% else %}
                     {% include "dojo/finding_related_list.html" with finding_context=finding finding_first_related=finding finding_list=duplicate_cluster prefix='duplicate' %}
                 {% endif %}
@@ -754,7 +759,7 @@
     {% if similar_findings_enabled %}
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4 class="has-filters">Similar Findings ({{ similar_findings.paginator.count }})
+                <h4 class="has-filters"><i class="fa-solid fa-clone dd-card-icon" aria-hidden="true"></i>Similar Findings ({{ similar_findings.paginator.count }})
                     <i class="fa-solid fa-circle-question has-popover"
                        data-content="Opening this panel shows findings in this Asset that are not exact duplicates,
                         but have similar values for Vulnerability Id, CWE, file_path, line number, unique_id_from_tool.
@@ -763,7 +768,7 @@
                         mentioned above.">
                     </i>
                     <span class="pull-right">
-                        <button id="show-filters" aria-label="Filters" data-toggle="collapse" data-target="#the-filters-wrapper" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                        <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters-wrapper" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
                         &nbsp;
                         <a data-toggle="collapse" href="#the-filters-wrapper"><i class="fa-solid fa-chevron-down"></i></a>
                     </span>
@@ -794,13 +799,13 @@
             <div class="panel-heading">
                 <div class="clearfix">
                     <h4 class="has-filters">
-                        {% trans "Import History" %} ({{ test_import_finding_actions_count }})
+                        <i class="fa-solid fa-clock-rotate-left dd-card-icon" aria-hidden="true"></i>{% trans "Import History" %} ({{ test_import_finding_actions_count }})
                         <i class="fa-solid fa-circle-question has-popover"
                         data-content="List of imports/reimports that created/closed/reactivated this finding in any test.">
                         </i>
                         <div class="dropdown pull-right">
                             <button id="show-filters"
-                                    aria-label="Filters"
+                                    aria-label="{% trans 'Filters' %}"
                                     data-toggle="collapse"
                                     data-target="#import-history-filters"
                                     class="btn btn-primary toggle-filters">
@@ -891,10 +896,10 @@
     <!--Import activity end -->
 
     <div class="hidden" style="padding-bottom: 5px;" id="bulk_edit_menu">
-        <div class="btn-toolbar" role="toolbar" aria-label="Toolbar with button groups">
-            <div class="btn-group mr-2" role="group" aria-label="Second group">
+        <div class="btn-toolbar" role="toolbar" aria-label="{% trans 'Toolbar with button groups' %}">
+            <div class="btn-group me-2" role="group" aria-label="{% trans 'Second group' %}">
                 <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="dropdownMenu2"
-                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" aria-label="Bulk Edit">
+                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" aria-label="{% trans 'Bulk Edit' %}">
                     Bulk Edit
                     <span class="caret"></span>
                 </button>
@@ -953,8 +958,8 @@
                     </li>
                 </ul>
             </div>
-            <div class="btn-group mr-2" role="group">
-                <button type="button" class="btn btn-sm btn-primary remove-from-finding" data-toggle="tooltip" data-placement="bottom" title="Remove selected endpoints from this finding" aria-label="Remove selected endpoints from this finding">
+            <div class="btn-group me-2" role="group">
+                <button type="button" class="btn btn-sm btn-primary remove-from-finding" data-toggle="tooltip" data-placement="bottom" title="{% trans 'Remove selected endpoints from this finding' %}" aria-label="{% trans 'Remove selected endpoints from this finding' %}">
                     <i class="fa-solid fa-trash"></i>
                 </button>
             </div>
@@ -966,7 +971,7 @@
     <div class="view-finding">
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>Description <span class="pull-right"><a data-toggle="collapse" href="#vuln_desc"><i
+                <h4><i class="fa-solid fa-align-left dd-card-icon" aria-hidden="true"></i>Description <span class="pull-right"><a data-toggle="collapse" href="#vuln_desc"><i
                         class="fa-solid fa-chevron-up"></i></a></span></h4>
             </div>
             <div id="vuln_desc" class="panel-body finding-description collapse in">
@@ -979,10 +984,10 @@
                 <div class="col-md-12" id="cred">
                     <div class="panel panel-default">
                         <div class="panel-heading">
-                            <h4>Files<span class="pull-right">
+                            <h4><i class="fa-solid fa-paperclip dd-card-icon" aria-hidden="true"></i>Files<span class="pull-right">
                             <a data-toggle="collapse" href="#add_feat_files">
                                 <i class="fa-solid fa-chevron-down"></i></a></span>
-                            <a title="Manage Files" name="Manage Files" class="btn btn-sm btn-primary pull-right"
+                            <a title="{% trans 'Manage Files' %}" name="Manage Files" class="btn btn-sm btn-primary pull-right"
                                 href="{% url 'manage_files' oid=finding.id obj_type='Finding' %}">
                                 <span class="fa-solid fa-pen-to-square"></span></a>
                             </h4>
@@ -995,7 +1000,7 @@
                                     {% url 'access_file' fid=file.id oid=finding.id obj_type='Finding' as image_url %}
                                     <a href="{{ image_url }}" target="_blank" download>
                                         {% if file|get_thumbnail %}
-                                            <img src="{{ image_url }}" alt="thumbnail" style="width:150px">
+                                            <img src="{{ image_url }}" alt="{% trans 'thumbnail' %}" style="width:150px">
                                         {% else %}
                                             <span style="font-size: 50px;" class="fa-solid fa-file"></span>
                                         {% endif %}
@@ -1014,7 +1019,7 @@
 
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>Mitigation <span class="pull-right"><a data-toggle="collapse" href="#vuln_mitigation"><i
+                <h4><i class="fa-solid fa-shield-halved dd-card-icon" aria-hidden="true"></i>Mitigation <span class="pull-right"><a data-toggle="collapse" href="#vuln_mitigation"><i
                         class="fa-solid fa-chevron-{% if finding.mitigation %}up{%else%}down{%endif%}"></i></a></span></h4>
             </div>
             <div id="vuln_mitigation" class="panel-body collapse {% if finding.mitigation %}in{%endif%}">
@@ -1024,14 +1029,14 @@
         {% if finding.burprawrequestresponse_set.all %}
             <div class="panel panel-default">
                 <div class="panel-heading">
-                    <h4>Request / Response Pairs <span class="pull-right"><a data-toggle="collapse" href="#vuln_req_res">
+                    <h4><i class="fa-solid fa-right-left dd-card-icon" aria-hidden="true"></i>Request / Response Pairs <span class="pull-right"><a data-toggle="collapse" href="#vuln_req_res">
                         <i class="fa-solid fa-chevron-down"></i></a></span></h4>
                 </div>
                 <div id="vuln_req_res" class="panel-body collapse">
                     {% for req_resp in finding.burprawrequestresponse_set.all %}
                         <div class="panel panel-default">
                             <div class="panel-heading">
-                                <h4>Request #{{ forloop.counter }}<span class="pull-right">
+                                <h4><i class="fa-solid fa-arrow-right dd-card-icon" aria-hidden="true"></i>Request #{{ forloop.counter }}<span class="pull-right">
                                     <a data-toggle="collapse" href="#vuln_req_{{ forloop.counter }}">
                                         <i class="fa-solid fa-chevron-down"></i></a></span></h4>
                             </div>
@@ -1041,7 +1046,7 @@
                         </div>
                         <div class="panel panel-default">
                             <div class="panel-heading">
-                                <h4>Response #{{ forloop.counter }}<span class="pull-right">
+                                <h4><i class="fa-solid fa-arrow-left dd-card-icon" aria-hidden="true"></i>Response #{{ forloop.counter }}<span class="pull-right">
                                     <a data-toggle="collapse" href="#vuln_res_{{ forloop.counter }}">
                                         <i class="fa-solid fa-chevron-down"></i></a></span></h4>
                             </div>
@@ -1056,7 +1061,7 @@
         {% endif %}
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>Impact <span class="pull-right"><a data-toggle="collapse" href="#vuln_impact"><i
+                <h4><i class="fa-solid fa-burst dd-card-icon" aria-hidden="true"></i>Impact <span class="pull-right"><a data-toggle="collapse" href="#vuln_impact"><i
                         class="fa-solid fa-chevron-{% if finding.impact %}up{%else%}down{%endif%}"></i></a></span></h4>
             </div>
             <div id="vuln_impact" class="panel-body collapse {% if finding.impact %}in{%endif%}">
@@ -1066,7 +1071,7 @@
 
         <div class="panel panel-default" id="steps">
             <div class="panel-heading">
-                <h4>Steps To Reproduce <span class="pull-right"><a data-toggle="collapse" href="#vuln_reproduce"><i
+                <h4><i class="fa-solid fa-list-ol dd-card-icon" aria-hidden="true"></i>Steps To Reproduce <span class="pull-right"><a data-toggle="collapse" href="#vuln_reproduce"><i
                         class="fa-solid fa-chevron-{% if finding.steps_to_reproduce %}up{%else%}down{%endif%}"></i></a></span></h4>
             </div>
             <div id="vuln_reproduce" class="panel-body collapse {% if finding.steps_to_reproduce %}in{%endif%}">
@@ -1076,7 +1081,7 @@
 
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>Severity Justification <span class="pull-right"><a data-toggle="collapse" href="#sev_just"><i
+                <h4><i class="fa-solid fa-gauge-high dd-card-icon" aria-hidden="true"></i>Severity Justification <span class="pull-right"><a data-toggle="collapse" href="#sev_just"><i
                         class="fa-solid fa-chevron-{% if finding.severity_justification %}up{%else%}down{%endif%}"></i></a></span></h4>
             </div>
             <div id="sev_just" class="panel-body collapse {% if finding.severity_justification %}in{%endif%}">
@@ -1086,7 +1091,7 @@
 
         <div class="panel panel-default">
             <div class="panel-heading">
-                <h4>References <span class="pull-right"><a data-toggle="collapse" href="#vuln_refs"><i
+                <h4><i class="fa-solid fa-link dd-card-icon" aria-hidden="true"></i>References <span class="pull-right"><a data-toggle="collapse" href="#vuln_refs"><i
                         class="fa-solid fa-chevron-{% if finding.references %}up{%else%}down{%endif%}"></i></a></span></h4>
             </div>
             <div id="vuln_refs" class="panel-body collapse {% if finding.references %}in{%endif%}">

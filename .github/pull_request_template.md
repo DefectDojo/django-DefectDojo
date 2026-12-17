@@ -6,7 +6,7 @@ Learn more here: https://github.com/DefectDojo/django-DefectDojo/blob/master/rea
 **Description**
 
 Describe the feature / bug fix implemented by this PR.
-If this is a new parser, [the parser guide](https://docs.defectdojo.com/en/open_source/contributing/how-to-write-a-parser/) may be worth (re)reading.
+If this is a new parser, [the parser guide](https://docs.defectdojo.com/get_started/contributing/how-to-write-a-parser/) may be worth (re)reading.
 
 **Test results**
 
@@ -22,8 +22,7 @@ Please update any documentation when needed in the [documentation folder](https:
 This checklist is for your information.
 
 - [ ] Make sure to rebase your PR against the very latest `dev`.
-- [ ] Features/Changes should be submitted against the `dev`.
-- [ ] Bugfixes should be submitted against the `bugfix` branch.
+- [ ] Submit all PRs, features and bug fixes alike, against the `dev` branch.
 - [ ] Give a meaningful name to your PR, as it may end up being used in the release notes.
 - [ ] Your code is Ruff compliant (see [ruff.toml](../ruff.toml)).
 - [ ] Your code is python 3.13 compliant.

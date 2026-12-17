@@ -1,6 +1,8 @@
 ---
 title: "Dependency Check"
 toc_hide: true
+aliases:
+  - "/en/connecting_your_tools/parsers/file/dependency_check/"
 ---
 OWASP Dependency Check output can be imported in Xml format. This parser ingests the vulnerable dependencies and inherits the suppressions.
 
@@ -23,11 +25,14 @@ DC bundles dependencies under five scenarios:
 5. **NPM same name + version** — the same npm package discovered via different resolution paths (e.g. `package-lock.json` + `node_modules`).
 
 
+### CPE locations (Pro)
+With Locations enabled, each finding also carries a [CPE location](/asset_modelling/locations/pro__cpe_locations/) for every CPE Dependency-Check matched its dependency to (`identifiers/vulnerabilityIds/id`, or `identifier type="cpe"` in older reports).
+
 ### Sample Scan Data
 Sample Dependency Check scans can be found [here](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/dependency_check).
 
 ### Default Deduplication Hashcode Fields
-By default, DefectDojo identifies duplicate Findings using these [hashcode fields](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/):
+By default, DefectDojo identifies duplicate Findings using these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
 
 - title
 - cwe

@@ -1,8 +1,10 @@
+import io
+import json
 import re
 
 from dojo.models import Test
 from dojo.tools.trivy.parser import TrivyParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
 def sample_path(file_name):
@@ -381,3 +383,100 @@ Number  Content
                 self.assertEqual("Medium", finding.severity)
                 self.assertEqual("CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N", finding.cvssv4)
                 self.assertEqual(6.3, finding.cvssv4_score)
+
+
+class TestTrivyParserDependencyLocations(DojoTestCase):
+
+    """A vulnerability's package becomes a Dependency location, by Package URL when Trivy reports one."""
+
+    def _dependency_locations(self, finding):
+        return [loc.data for loc in finding.unsaved_locations if loc.type == "dependency"]
+
+    @skip_unless_v3
+    def test_the_reported_package_url_identifies_the_dependency(self):
+        with (get_unit_tests_scans_path("trivy") / "cvss_severity_source.json").open(encoding="utf-8") as test_file:
+            findings = TrivyParser().get_findings(test_file, Test())
+        curl = next(finding for finding in findings if finding.component_name == "curl")
+        dependencies = self._dependency_locations(curl)
+        self.assertEqual(1, len(dependencies))
+        self.assertEqual("pkg:deb/ubuntu/curl@7.81.0-1ubuntu1.14?arch=amd64&distro=ubuntu-22.04", dependencies[0]["purl"])
+        self.assertEqual("", dependencies[0]["name"])
+
+    @skip_unless_v3
+    def test_a_package_without_a_package_url_falls_back_to_name_and_version(self):
+        with (get_unit_tests_scans_path("trivy") / "cvss_severity_source.json").open(encoding="utf-8") as test_file:
+            findings = TrivyParser().get_findings(test_file, Test())
+        certifi = next(finding for finding in findings if finding.component_name == "certifi")
+        dependencies = self._dependency_locations(certifi)
+        self.assertEqual(1, len(dependencies))
+        self.assertEqual("", dependencies[0]["purl"])
+        self.assertEqual("certifi", dependencies[0]["name"])
+        self.assertEqual(certifi.component_version, dependencies[0]["version"])
+
+    @skip_unless_v3
+    def test_a_package_url_that_does_not_parse_falls_back_to_name_and_version(self):
+        report = {
+            "SchemaVersion": 2,
+            "Results": [
+                {
+                    "Target": "requirements.txt",
+                    "Class": "lang-pkgs",
+                    "Type": "pip",
+                    "Vulnerabilities": [
+                        {
+                            "VulnerabilityID": "CVE-2023-37920",
+                            "PkgName": "certifi",
+                            "PkgIdentifier": {"PURL": "not-a-package-url"},
+                            "InstalledVersion": "2022.12.7",
+                            "Severity": "HIGH",
+                        },
+                    ],
+                },
+            ],
+        }
+        (finding,) = TrivyParser().get_findings(io.BytesIO(json.dumps(report).encode()), Test())
+        dependencies = self._dependency_locations(finding)
+        self.assertEqual(1, len(dependencies))
+        self.assertEqual("", dependencies[0]["purl"])
+        self.assertEqual("certifi", dependencies[0]["name"])
+        self.assertEqual("2022.12.7", dependencies[0]["version"])
+
+
+class TestTrivyParserImageLocations(DojoTestCase):
+
+    """A container_image scan attaches the scanned image to every finding as an Image location."""
+
+    def _image_locations(self, finding):
+        return [loc.data for loc in finding.unsaved_locations if loc.type == "image"]
+
+    @skip_unless_v3
+    def test_tag_only_image_when_no_digest_is_reported(self):
+        with (get_unit_tests_scans_path("trivy") / "scheme_2_many_vulns.json").open(encoding="utf-8") as test_file:
+            findings = TrivyParser().get_findings(test_file, Test())
+        self.assertTrue(findings)
+        for finding in findings:
+            self.assertEqual(
+                [{"registry": "", "repository": "teamdojo", "digest": "", "tag": "latest", "oci_source": "", "oci_revision": ""}],
+                self._image_locations(finding),
+            )
+
+    @skip_unless_v3
+    def test_one_image_location_per_repo_digest(self):
+        with (get_unit_tests_scans_path("trivy") / "image_multi_digest.json").open(encoding="utf-8") as test_file:
+            findings = TrivyParser().get_findings(test_file, Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(
+            [
+                {"registry": "ghcr.io", "repository": "example/api", "digest": "sha256:a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1", "tag": "1.4.2", "oci_source": "", "oci_revision": ""},
+                {"registry": "ghcr.io", "repository": "example/api", "digest": "sha256:b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2", "tag": "1.4.2", "oci_source": "", "oci_revision": ""},
+            ],
+            self._image_locations(findings[0]),
+        )
+
+    @skip_unless_v3
+    def test_non_image_artifacts_add_no_image_location(self):
+        with (get_unit_tests_scans_path("trivy") / "misconfigurations_and_secrets.json").open(encoding="utf-8") as test_file:
+            findings = TrivyParser().get_findings(test_file, Test())
+        self.assertTrue(findings)
+        for finding in findings:
+            self.assertEqual([], self._image_locations(finding))

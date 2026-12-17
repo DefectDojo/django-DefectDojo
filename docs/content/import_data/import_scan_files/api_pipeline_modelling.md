@@ -11,26 +11,28 @@ DefectDojo’s API allows for robust pipeline solutions, which automatically ing
 
 These pipelines can be created by directly calling our API **/reimport** endpoint with an attached scan file in a way that closely resembles our **Import Scan Form**. 
 
+For GitHub Actions workflows, the official DefectDojo action calls this endpoint for you. See [Import from GitHub Actions](/import_data/import_scan_files/github_actions/).
+
 ## DefectDojo’s API
 
-DefectDojo’s API is documented in\-app using the OpenAPI framework. You can access this documentation from the User Menu in the top right\-hand corner, under **‘API v2 OpenAPI3’**.
+DefectDojo’s API is documented in\-app using the OpenAPI framework. You can access this documentation from the user menu, under **API v2 Docs**. In DefectDojo Pro, the user menu opens from your username at the bottom of the sidebar; in the Open Source UI, it is in the top right\-hand corner.
 
 \- The documentation can be used to test API calls with various parameters, and does so using your own user’s API Token.
 
-If you need to access an API token for a script or another integration, you can find that information under the **API v2 Token** option from the same menu.
+If you need to access an API token for a script or another integration, you can find that information under the **API v2 Token** option from the same menu (**API v2 Key** in the Open Source UI).
 
 ![image](images/api_pipeline_modelling.png)
 
 ### General API Considerations
 
-* Although our OpenAPI documentation is detailed regarding the parameters that can be used with each endpoint, it assumes that the reader has a solid understanding of DefectDojo’s key concepts. (Product Hierarchy, Findings, Deduplication, etc).
+* Although our OpenAPI documentation is detailed regarding the parameters that can be used with each endpoint, it assumes that the reader has a solid understanding of DefectDojo’s key concepts. (Asset Hierarchy, Findings, Deduplication, etc).
 * Users who want a working import integration but are less familiar with DefectDojo as a whole should consider our **Universal Importer**.
 * DefectDojo’s API can sometimes create unintended data objects, particularly if ‘Auto\-Create Context’ is used on the **/import** or **/reimport** endpoint.
 * Fortunately, it is very difficult to accidentally delete data using the API. Most objects can only be removed using a dedicated **DELETE** call to the relevant endpoint.
 
 ### Specific notes on /import and /reimport endpoints
 
-The **/reimport** endpoint can be used for both an initial Import, or a “Reimport” which extends a Test with additional Findings. You do not need to first create a Test with **/import** before you can use the **/reimport** endpoint. As long as ‘Auto Create Context’ is enabled, the /reimport endpoint can create a new Test, Engagement, Product or Product Type. In almost all cases, you can use the **/reimport** endpoint exclusively when adding data via API.
+The **/reimport** endpoint can be used for both an initial Import, or a “Reimport” which extends a Test with additional Findings. You do not need to first create a Test with **/import** before you can use the **/reimport** endpoint. As long as ‘Auto Create Context’ is enabled, the /reimport endpoint can create a new Test, Engagement, Asset or Organization. In almost all cases, you can use the **/reimport** endpoint exclusively when adding data via API.
 
 However, the **/import** endpoint can instead be used for a pipeline where you always want to store each scan result in a discrete Test object, rather than using **/reimport** to handle the diff within a single Test object. Either option is acceptable, and the endpoint you choose depends on your reporting structure, or whether you need to inspect an isolated run of a Pipeline.
 

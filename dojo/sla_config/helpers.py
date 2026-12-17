@@ -50,7 +50,8 @@ def update_sla_expiration_dates_sla_config_sync(sla_config: SLA_Configuration, p
     # use update as we don't want save() and signals to be triggered
     products.update(async_updating=False)
 
-    # reset the async updating flag to false for this sla config
+    # reset the async updating flag to false for this sla config: that one column only, so an edit
+    # saved while the update ran is not overwritten with the configuration as it was loaded
     sla_config.async_updating = False
-    super(SLA_Configuration, sla_config).save()
+    SLA_Configuration.objects.filter(id=sla_config.id).update(async_updating=False)
     logger.info("DONE Updating finding SLA expiration dates within the %s SLA configuration", sla_config)

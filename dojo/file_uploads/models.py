@@ -14,16 +14,18 @@ from dojo.models import (  # UniqueUploadNameProvider kept in dojo.models for mi
 
 
 class FileUpload(models.Model):
-    title = models.CharField(max_length=100, unique=True)
+    # Not unique: a FileUpload belongs to whichever Engagement/Test/Finding it is
+    # attached to, so the same name has to be usable in more than one of them.
+    title = models.CharField(max_length=100)
     file = models.FileField(upload_to=UniqueUploadNameProvider("uploaded_files"))
 
     def delete(self, *args, **kwargs):
         """Delete the model and remove the file from storage."""
         storage = self.file.storage
-        path = self.file.path
+        name = self.file.name
         super().delete(*args, **kwargs)
-        if path and storage.exists(path):
-            storage.delete(path)
+        if name and storage.exists(name):
+            storage.delete(name)
 
     def copy(self):
         copy = copy_model_util(self)

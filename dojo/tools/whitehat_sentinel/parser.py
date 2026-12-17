@@ -5,8 +5,7 @@ import re
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from django.conf import settings
-
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 
 if TYPE_CHECKING:
@@ -111,7 +110,7 @@ class WhiteHatSentinelParser:
         description_ref = {"description": "", "reference_link": ""}
 
         # The references section is always between <h2> or <strong> tags
-        reference_heading_regex = "<.+>References<.+>"
+        reference_heading_regex = "<[^<>]+>References<[^<>]+>"
 
         description_chunks = re.split(
             reference_heading_regex,
@@ -278,8 +277,7 @@ class WhiteHatSentinelParser:
                     unique_id_from_tool=whitehat_vuln["id"],
                 )
 
-                if settings.V3_FEATURE_LOCATIONS:
-                    # TODO: Delete this after the move to Locations
+                if locations_enabled():
                     # Get Locations from Attack Vectors
                     locations = self._convert_attack_vectors_to_locations(
                         whitehat_vuln["attack_vectors"],

@@ -1,7 +1,9 @@
+import hmac
 import json
 
 # from unittest import skip
 import logging
+from unittest import mock
 
 from django.urls import reverse
 
@@ -448,6 +450,35 @@ class JIRAWebhookTest(DojoTestCase):
         response = self.client.post(reverse("jira_web_hook_secret", args=(self.incorrect_secret, )))
         self.assertEqual(200, response.status_code, response.content[:1000])
 
+    # The secret in the webhook URL was compared with "!=", whose run time depends on how many
+    # leading characters match; it is now compared in constant time.
+    def test_webhook_secret_is_compared_in_constant_time(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        with mock.patch("dojo.jira.views.hmac.compare_digest", wraps=hmac.compare_digest) as compare:
+            self.client.post(reverse("jira_web_hook_secret", args=(self.incorrect_secret, )))
+        compare.assert_called_once_with(self.incorrect_secret.encode(), self.correct_secret.encode())
+
+    def test_webhook_secret_incorrect_secret_is_rejected(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        with self.assertLogs("dojo.jira.views", level="INFO") as logs:
+            response = self.client.post(reverse("jira_web_hook_secret", args=(self.incorrect_secret, )))
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertIn("Invalid or no secret provided to JIRA Webhook", "\n".join(logs.output))
+
+    def test_webhook_secret_non_ascii_secret_is_rejected_not_an_error(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        with self.assertLogs("dojo.jira.views", level="INFO") as logs:
+            response = self.client.post(reverse("jira_web_hook_secret", args=("\u00fcn\u00efc\u00f6d\u00e9", )))
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertIn("Invalid or no secret provided to JIRA Webhook", "\n".join(logs.output))
+
+    def test_webhook_secret_enabled_no_secret_is_rejected(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        with self.assertLogs("dojo.jira.views", level="INFO") as logs:
+            response = self.client.post(reverse("jira_web_hook"))
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertIn("Invalid or no secret provided to JIRA Webhook", "\n".join(logs.output))
+
     def test_webhook_secret_enabled_correct_secret(self):
         self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
         response = self.client.post(reverse("jira_web_hook_secret", args=(self.correct_secret, )))
@@ -639,6 +670,36 @@ class JIRAWebhookTest(DojoTestCase):
                                     content_type="application/json")
 
         self.assertEqual(200, response.status_code, response.content[:1000])
+
+    def test_webhook_unlinked_issue_returns_the_not_linked_message(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+
+        # no JIRA_Issue row carries this id at all
+        body = json.loads(self.jira_issue_update_template_string)
+        body["issue"]["id"] = 999999
+
+        response = self.client.post(reverse("jira_web_hook_secret", args=(self.correct_secret, )),
+                                    body,
+                                    content_type="application/json")
+
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertEqual(b"JIRA issue 999999 is not linked to a DefectDojo Finding", response.content)
+
+    def test_webhook_failure_does_not_echo_the_request_body(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+
+        # "updated" is required by the handler, so dropping it forces the fall-through handler
+        body = json.loads(self.jira_issue_update_template_string)
+        body["issue"]["fields"].pop("updated")
+        body["canary"] = "DO-NOT-ECHO-THIS"
+
+        response = self.client.post(reverse("jira_web_hook_secret", args=(self.correct_secret, )),
+                                    body,
+                                    content_type="application/json")
+
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertNotIn(b"DO-NOT-ECHO-THIS", response.content)
+        self.assertNotIn(b"Original Exception", response.content)
 
     def test_webhook_issue_updated_extracts_comment(self):
         self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)

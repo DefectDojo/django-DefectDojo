@@ -1,17 +1,13 @@
-import csv
 import logging
 import mimetypes
-import operator
 import re
 import time
 from datetime import datetime, timedelta
-from functools import partial, reduce
-from pathlib import Path
+from functools import partial
 from tempfile import NamedTemporaryFile
 from time import strftime
 
 import pghistory
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.auth.models import User
@@ -20,10 +16,19 @@ from django.db import DEFAULT_DB_ALIAS
 from django.db.models import OuterRef, Q, Value
 from django.db.models.functions import Coalesce
 from django.db.models.query import Prefetch, QuerySet
-from django.http import HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, QueryDict, StreamingHttpResponse
+from django.http import (
+    Http404,
+    HttpRequest,
+    HttpResponse,
+    HttpResponseRedirect,
+    JsonResponse,
+    QueryDict,
+    StreamingHttpResponse,
+)
 from django.shortcuts import get_object_or_404, render
 from django.urls import Resolver404, reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views import View
 from django.views.decorators.cache import cache_page
 from django.views.decorators.http import require_POST
@@ -33,10 +38,12 @@ from openpyxl.styles import Font
 
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.authorization.authorization import user_has_permission_or_403
+from dojo.endpoint.queries import get_import_form_endpoints
 from dojo.endpoint.utils import save_endpoints_to_add
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.engagement.services import (
     close_engagement,
+    reassign_engagement_product_endpoints,
     reopen_engagement,
 )
 from dojo.engagement.services import (
@@ -74,24 +81,24 @@ from dojo.forms import (
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.jira import services as jira_services
-from dojo.location.models import Location
+from dojo.location.feature import locations_enabled
+from dojo.location.queries import get_import_form_locations
 from dojo.location.utils import save_locations_to_add
 from dojo.models import (
     Check_List,
     Development_Environment,
     Dojo_User,
-    Endpoint,
     Engagement,
     Finding,
     Note_Type,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     Risk_Acceptance,
     System_Settings,
     Test,
     Test_Import,
 )
+from dojo.notes.helper import visible_notes
 from dojo.notifications.helper import create_notification
 from dojo.product.queries import get_authorized_products
 from dojo.product_announcements import (
@@ -112,6 +119,7 @@ from dojo.utils import (
     async_delete,
     generate_file_response_from_file_path,
     get_cal_event,
+    get_lead_filter,
     get_page_items,
     get_return_url,
     get_setting,
@@ -119,6 +127,7 @@ from dojo.utils import (
     handle_uploaded_threat,
     redirect_to_return_url_or_else,
 )
+from dojo.utils_spreadsheet import TextCellWriter, store_cells_as_text
 
 logger = logging.getLogger(__name__)
 
@@ -130,16 +139,9 @@ def engagement_calendar(request):
     if not get_system_setting("enable_calendar"):
         raise Resolver404
 
-    if "lead" not in request.GET or "0" in request.GET.getlist("lead"):
-        engagements = get_authorized_engagements("view")
-    else:
-        filters = []
-        leads = request.GET.getlist("lead", "")
-        if "-1" in request.GET.getlist("lead"):
-            leads.remove("-1")
-            filters.append(Q(lead__isnull=True))
-        filters.append(Q(lead__in=leads))
-        engagements = get_authorized_engagements("view").filter(reduce(operator.or_, filters))
+    engagements = get_authorized_engagements("view")
+    if (lead_filter := get_lead_filter(request.GET.getlist("lead"))) is not None:
+        engagements = engagements.filter(lead_filter)
 
     engagements = engagements.select_related("lead")
     engagements = engagements.prefetch_related("product")
@@ -283,13 +285,16 @@ def edit_engagement(request, eid):
         if form.is_valid():
             # first save engagement details
             new_status = form.cleaned_data.get("status")
-            if form.cleaned_data.get("product") != engagement.product:
+            old_product = engagement.product
+            new_product = form.cleaned_data.get("product")
+            product_changed = new_product != old_product
+            if product_changed:
                 user_has_permission_or_403(
                     request.user,
-                    form.cleaned_data.get("product"),
+                    new_product,
                     "edit",
                 )
-            engagement.product = form.cleaned_data.get("product")
+            engagement.product = new_product
             engagement = form.save(commit=False)
             if (new_status in {"Cancelled", "Completed"}):
                 engagement.active = False
@@ -297,11 +302,15 @@ def edit_engagement(request, eid):
                 engagement.active = True
             engagement.save()
             form.save_m2m()
+            # When the engagement moves to a different product, re-home its findings'
+            # endpoints/locations onto the new product so they no longer reference the old one.
+            if product_changed:
+                reassign_engagement_product_endpoints(engagement, old_product, new_product)
 
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Engagement updated successfully.",
+                _("Engagement updated successfully."),
                 extra_tags="alert-success")
 
             success, jira_project_form = jira_services.process_project_form(request, instance=jira_project, target="engagement", engagement=engagement, product=engagement.product)
@@ -397,13 +406,13 @@ def copy_engagement(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Engagement Copied successfully.",
+                _("Engagement Copied successfully."),
                 extra_tags="alert-success")
             return redirect_to_return_url_or_else(request, reverse("view_engagements", args=(product.id, )))
         messages.add_message(
             request,
             messages.ERROR,
-            "Unable to copy engagement, please try again.",
+            _("Unable to copy engagement, please try again."),
             extra_tags="alert-danger")
 
     product_tab = Product_Tab(product, title="Copy Engagement", tab="engagements")
@@ -490,7 +499,7 @@ class ViewEngagement(View):
                 "check": check,
                 "threat": eng.tmodel_path,
                 "form": form,
-                "notes": notes,
+                "notes": visible_notes(notes, request.user),
                 "files": files,
                 "risks_accepted": risks_accepted,
                 "jissue": jissue,
@@ -551,7 +560,7 @@ class ViewEngagement(View):
             title = f"Engagement: {eng.name} on {eng.product.name}"
             messages.add_message(request,
                                  messages.SUCCESS,
-                                 "Note added successfully.",
+                                 _("Note added successfully."),
                                  extra_tags="alert-success")
 
         add_breadcrumb(parent=eng, top_level=False, request=request)
@@ -571,7 +580,7 @@ class ViewEngagement(View):
                 "check": check,
                 "threat": eng.tmodel_path,
                 "form": form,
-                "notes": notes,
+                "notes": visible_notes(notes, request.user),
                 "files": files,
                 "risks_accepted": risks_accepted,
                 "jissue": jissue,
@@ -633,7 +642,7 @@ def add_tests(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Test added successfully.",
+                _("Test added successfully."),
                 extra_tags="alert-success")
 
             create_notification(
@@ -787,18 +796,17 @@ class ImportScanResultsView(View):
         # Get the product tab and any additional custom breadcrumbs
         product_tab, custom_breadcrumb = self.get_product_tab(product, engagement)
 
-        if settings.V3_FEATURE_LOCATIONS:
-            endpoints = Location.objects.filter(products__product_id=product_tab.product.id)
+        if locations_enabled():
+            endpoints = get_import_form_locations(product_tab.product, user)
         else:
             # TODO: Delete this after the move to Locations
-            endpoints = Endpoint.objects.filter(product__id=product_tab.product.id)
+            endpoints = get_import_form_endpoints(product_tab.product, user)
 
         # Get the import form with some initial data in place
         form = self.get_form(
             request,
             environment=environment,
             endpoints=endpoints,
-            api_scan_configuration=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, engagement_or_product)
@@ -938,7 +946,6 @@ class ImportScanResultsView(View):
             "branch_tag": form.cleaned_data.get("branch_tag") or None,
             "build_id": form.cleaned_data.get("build_id") or None,
             "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
             "service": form.cleaned_data.get("service") or None,
             "close_old_findings": form.cleaned_data.get("close_old_findings", None),
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
@@ -959,7 +966,7 @@ class ImportScanResultsView(View):
         if close_old_findings_product_scope := form.cleaned_data.get("close_old_findings_product_scope", None):
             context["close_old_findings_product_scope"] = close_old_findings_product_scope
             context["close_old_findings"] = True
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             # Save newly added locations
             added_locations = save_locations_to_add(form.endpoints_to_add_list)
             locations_from_form = [location.url for location in form.cleaned_data["endpoints"]]
@@ -1086,13 +1093,14 @@ class ImportScanResultsView(View):
         return self.success_redirect(request, context)
 
 
+@require_POST
 def close_eng(request, eid):
     eng = Engagement.objects.get(id=eid)
     close_engagement(eng)
     messages.add_message(
         request,
         messages.SUCCESS,
-        "Engagement closed successfully.",
+        _("Engagement closed successfully."),
         extra_tags="alert-success")
     return HttpResponseRedirect(reverse("view_engagements", args=(eng.product.id, )))
 
@@ -1107,7 +1115,7 @@ def unlink_jira(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Link to JIRA epic successfully deleted",
+                _("Link to JIRA epic successfully deleted"),
                 extra_tags="alert-success",
             )
             return JsonResponse({"result": "OK"})
@@ -1116,7 +1124,7 @@ def unlink_jira(request, eid):
             messages.add_message(
                 request,
                 messages.ERROR,
-                "Link to JIRA epic could not be deleted, see alerts for details",
+                _("Link to JIRA epic could not be deleted, see alerts for details"),
                 extra_tags="alert-danger",
             )
             return HttpResponse(status=500)
@@ -1124,19 +1132,20 @@ def unlink_jira(request, eid):
         messages.add_message(
             request,
             messages.ERROR,
-            "Link to JIRA epic not found",
+            _("Link to JIRA epic not found"),
             extra_tags="alert-danger",
         )
         return HttpResponse(status=400)
 
 
+@require_POST
 def reopen_eng(request, eid):
     eng = Engagement.objects.get(id=eid)
     reopen_engagement(eng)
     messages.add_message(
         request,
         messages.SUCCESS,
-        "Engagement reopened successfully.",
+        _("Engagement reopened successfully."),
         extra_tags="alert-success")
     return HttpResponseRedirect(reverse("view_engagements", args=(eng.product.id, )))
 
@@ -1178,7 +1187,7 @@ def complete_checklist(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Checklist saved.",
+                _("Checklist saved."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(
                 reverse("view_engagement", args=(eid, )))
@@ -1201,13 +1210,13 @@ def add_risk_acceptance(request, eid, fid=None):
     eng = get_object_or_404(Engagement, id=eid)
     finding = None
     if fid:
-        finding = get_object_or_404(Finding, id=fid)
+        finding = get_object_or_404(Finding, id=fid, test__engagement=eng)
 
     if not eng.product.enable_full_risk_acceptance:
         raise PermissionDenied
 
     if request.method == "POST":
-        form = RiskAcceptanceForm(request.POST, request.FILES)
+        form = RiskAcceptanceForm(request.POST, request.FILES, engagement=eng)
         if form.is_valid():
             # first capture notes param as it cannot be saved directly as m2m
             notes = None
@@ -1243,13 +1252,13 @@ def add_risk_acceptance(request, eid, fid=None):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Risk acceptance saved.",
+                _("Risk acceptance saved."),
                 extra_tags="alert-success")
 
             return redirect_to_return_url_or_else(request, reverse("view_engagement", args=(eid, )))
     else:
         risk_acceptance_title_suggestion = f"Accept: {finding}"
-        form = RiskAcceptanceForm(initial={"owner": request.user, "name": risk_acceptance_title_suggestion})
+        form = RiskAcceptanceForm(initial={"owner": request.user, "name": risk_acceptance_title_suggestion}, engagement=eng)
 
     finding_choices = Finding.objects.filter(duplicate=False, test__engagement=eng).filter(NOT_ACCEPTED_FINDINGS_QUERY).prefetch_related("test", "finding_group_set").order_by("test__id", "numerical_severity", "title")
 
@@ -1289,10 +1298,12 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
     errors = False
 
     if request.method == "POST":
+        # The page itself only needs view access; changing the risk acceptance needs edit.
+        user_has_permission_or_403(request.user, risk_acceptance, "edit")
         # deleting before instantiating the form otherwise django messes up and we end up with an empty path value
         if len(request.FILES) > 0:
             logger.debug("new proof uploaded")
-            risk_acceptance.path.delete()
+            ra_helper.delete_proof(risk_acceptance)
 
         if "decision" in request.POST:
             old_expiration_date = risk_acceptance.expiration_date
@@ -1310,7 +1321,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Risk Acceptance saved successfully.",
+                    _("Risk Acceptance saved successfully."),
                     extra_tags="alert-success")
 
         if "entry" in request.POST:
@@ -1325,24 +1336,24 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Note added successfully.",
+                    _("Note added successfully."),
                     extra_tags="alert-success")
 
         if "delete_note" in request.POST:
-            note = get_object_or_404(Notes, pk=request.POST["delete_note_id"])
+            note = get_object_or_404(risk_acceptance.notes, pk=request.POST["delete_note_id"])
             if note.author.username == request.user.username:
                 risk_acceptance.notes.remove(note)
                 note.delete()
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Note deleted successfully.",
+                    _("Note deleted successfully."),
                     extra_tags="alert-success")
             else:
                 messages.add_message(
                     request,
                     messages.ERROR,
-                    "Since you are not the note's author, it was not deleted.",
+                    _("Since you are not the note's author, it was not deleted."),
                     extra_tags="alert-danger")
 
         if edit_mode and "remove_finding" in request.POST:
@@ -1355,7 +1366,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Finding removed successfully from risk acceptance.",
+                _("Finding removed successfully from risk acceptance."),
                 extra_tags="alert-success")
 
         if "replace_file" in request.POST:
@@ -1369,14 +1380,14 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "New Proof uploaded successfully.",
+                    _("New Proof uploaded successfully."),
                     extra_tags="alert-success")
             else:
                 logger.error(replace_form.errors)
 
         if "add_findings" in request.POST:
             add_findings_form = AddFindingsRiskAcceptanceForm(
-                request.POST, request.FILES, instance=risk_acceptance)
+                request.POST, request.FILES, instance=risk_acceptance, engagement=eng)
             errors = errors or not add_findings_form.is_valid()
             if not errors:
                 findings = add_findings_form.cleaned_data["accepted_findings"]
@@ -1398,7 +1409,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
 
     note_form = NoteForm()
     replace_form = ReplaceRiskAcceptanceProofForm(instance=risk_acceptance)
-    add_findings_form = AddFindingsRiskAcceptanceForm(instance=risk_acceptance)
+    add_findings_form = AddFindingsRiskAcceptanceForm(instance=risk_acceptance, engagement=eng)
 
     accepted_findings = risk_acceptance.accepted_findings.order_by("numerical_severity")
     fpage = get_page_items(request, accepted_findings, 15)
@@ -1423,7 +1434,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
             "engagement": eng,
             "product_tab": product_tab,
             "accepted_findings": fpage,
-            "notes": risk_acceptance.notes.all(),
+            "notes": visible_notes(risk_acceptance.notes.all(), request.user),
             "eng": eng,
             "edit_mode": edit_mode,
             "risk_acceptance_form": risk_acceptance_form,
@@ -1438,6 +1449,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
         })
 
 
+@require_POST
 def expire_risk_acceptance(request, eid, raid):
     risk_acceptance = get_object_or_404(prefetch_for_expiration(Risk_Acceptance.objects.all()), pk=raid)
     # Validate the engagement ID exists before moving forward
@@ -1448,6 +1460,7 @@ def expire_risk_acceptance(request, eid, raid):
     return redirect_to_return_url_or_else(request, reverse("view_risk_acceptance", args=(eid, raid)))
 
 
+@require_POST
 def reinstate_risk_acceptance(request, eid, raid):
     risk_acceptance = get_object_or_404(prefetch_for_expiration(Risk_Acceptance.objects.all()), pk=raid)
     eng = get_object_or_404(Engagement.objects.filter(risk_acceptance=risk_acceptance), pk=eid)
@@ -1459,6 +1472,7 @@ def reinstate_risk_acceptance(request, eid, raid):
     return redirect_to_return_url_or_else(request, reverse("view_risk_acceptance", args=(eid, raid)))
 
 
+@require_POST
 def delete_risk_acceptance(request, eid, raid):
     risk_acceptance = get_object_or_404(Risk_Acceptance, pk=raid)
     eng = get_object_or_404(Engagement.objects.filter(risk_acceptance=risk_acceptance), pk=eid)
@@ -1467,7 +1481,7 @@ def delete_risk_acceptance(request, eid, raid):
     messages.add_message(
         request,
         messages.SUCCESS,
-        "Risk acceptance deleted successfully.",
+        _("Risk acceptance deleted successfully."),
         extra_tags="alert-success")
     return HttpResponseRedirect(reverse("view_engagement", args=(eng.id, )))
 
@@ -1478,7 +1492,14 @@ def download_risk_acceptance(request, eid, raid):
     # Ensure the risk acceptance is under the supplied engagement
     if not Engagement.objects.filter(risk_acceptance=risk_acceptance, id=eid).exists():
         raise PermissionDenied
-    file_handle = (Path(settings.MEDIA_ROOT) / risk_acceptance.path.name).open(mode="rb")
+    # No proof uploaded, or the file is gone from storage. Opening it blindly raises
+    # ValueError/FileNotFoundError, which surfaces as a 500 rather than a missing file.
+    if not risk_acceptance.path:
+        raise Http404
+    proof = risk_acceptance.path
+    if not proof.storage.exists(proof.name):
+        raise Http404
+    file_handle = proof.storage.open(proof.name, "rb")
     response = StreamingHttpResponse(FileIterWrapper(file_handle))
     if hasattr(response, "_resource_closers"):
         response._resource_closers.append(file_handle.close)
@@ -1514,7 +1535,7 @@ def upload_threatmodel(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Threat model saved.",
+                _("Threat model saved."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(
                 reverse("view_engagement", args=(eid, )))
@@ -1604,8 +1625,8 @@ def get_excludes():
 
 
 def get_foreign_keys():
-    return ["build_server", "lead", "orchestration_engine", "preset", "product",
-        "report_type", "requester", "source_code_management_server"]
+    return ["cicd_build_server", "cicd_orchestration_engine", "cicd_scm_server",
+        "lead", "preset", "product", "report_type", "requester"]
 
 
 def csv_export(request):
@@ -1615,7 +1636,7 @@ def csv_export(request):
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = "attachment; filename=engagements.csv"
 
-    writer = csv.writer(response)
+    writer = TextCellWriter(response)
 
     first_row = True
     for engagement in engagements:
@@ -1681,6 +1702,7 @@ def excel_export(request):
             worksheet.cell(row=row_num, column=col_num, value=getattr(engagement, "test_count", 0))
         row_num += 1
 
+    store_cells_as_text(workbook)
     with NamedTemporaryFile() as tmp:
         workbook.save(tmp.name)
         tmp.seek(0)

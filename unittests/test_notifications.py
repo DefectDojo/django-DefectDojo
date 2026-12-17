@@ -6,9 +6,11 @@ from unittest.mock import Mock, patch
 import pghistory
 from auditlog.context import set_actor
 from crum import impersonate
+from django.db.utils import DataError
 from django.test import RequestFactory, override_settings
 from django.urls import reverse
 from django.utils import timezone
+from parameterized import parameterized
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
@@ -36,6 +38,7 @@ from dojo.models import (
 )
 from dojo.notifications.helper import (
     AlertNotificationManger,
+    NotificationManagerHelpers,
     WebhookNotificationManger,
     async_create_notification,
     create_notification,
@@ -95,6 +98,60 @@ class TestNotifications(DojoTestCase):
         self.assertEqual("slack" in merged_notifications.other, True)  # default alert from global
         self.assertEqual(len(merged_notifications.other), 3)
         self.assertEqual(merged_notifications.other, {"alert", "mail", "slack"})
+
+    def test_merge_notifications_list_merges_scan_added_empty(self):
+        """
+        scan_added_empty was the one MultiSelectField the merge left out, so it
+        only ever kept the first record's value.
+        """
+        user = User.objects.get(username="admin")
+        global_personal_notifications = Notifications(user=user)
+        global_personal_notifications.scan_added_empty = ["alert"]
+        global_personal_notifications.save()
+        global_personal_notifications = Notifications.objects.get(id=global_personal_notifications.id)
+
+        personal_product_notifications = Notifications(user=user, product=Product.objects.all()[0])
+        personal_product_notifications.scan_added_empty = ["mail"]
+        personal_product_notifications.save()
+        personal_product_notifications = Notifications.objects.get(id=personal_product_notifications.id)
+
+        merged_notifications = Notifications.merge_notifications_list(
+            [global_personal_notifications, personal_product_notifications],
+        )
+
+        self.assertEqual({"alert", "mail"}, set(merged_notifications.scan_added_empty))
+
+    def test_every_multiselect_field_is_merged(self):
+        """
+        Guard against a new notification event being added to the model and not to
+        merge_notifications_list, which is how scan_added_empty was missed.
+        """
+        from multiselectfield import MultiSelectField  # noqa: PLC0415 -- test-only import
+
+        user = User.objects.get(username="admin")
+        first = Notifications(user=user)
+        second = Notifications(user=user, product=Product.objects.all()[0])
+        fields = [
+            f.name for f in Notifications._meta.get_fields()
+            if isinstance(f, MultiSelectField)
+        ]
+        self.assertGreater(len(fields), 0)
+        for name in fields:
+            setattr(first, name, ["alert"])
+            setattr(second, name, ["mail"])
+        first.save()
+        second.save()
+        first = Notifications.objects.get(id=first.id)
+        second = Notifications.objects.get(id=second.id)
+
+        merged = Notifications.merge_notifications_list([first, second])
+
+        for name in fields:
+            with self.subTest(field=name):
+                self.assertEqual(
+                    {"alert", "mail"}, set(getattr(merged, name)),
+                    f"{name} is not merged by merge_notifications_list",
+                )
 
     # @patch("dojo.notifications.helper.AlertNotificationManger.send_alert_notification", wraps=AlertNotificationManger.send_alert_notification)
     @patch("dojo.notifications.helper.NotificationManager._get_manager_instance")
@@ -206,14 +263,23 @@ class TestNotifications(DojoTestCase):
             create_notification(event="user_mentioned", title="user_mentioned", recipients=["admin"])
             self.assertEqual(mock_manager.send_alert_notification.call_count, last_count + 1)
 
+    def test_fallback_template_escapes_description(self):
+        # events without a channel template of their own render through other.tpl
+        payload = '<a href="https://evil.example/phish">click</a>'
+        manager = AlertNotificationManger()
+        for channel in ("mail", "slack", "alert"):
+            with self.subTest(channel=channel):
+                message = manager._create_notification_message(
+                    "finding_added", None, channel, {"description": payload, "title": "t", "url": None},
+                )
+                self.assertNotIn(payload, message)
+                self.assertIn("&lt;a href=", message)
 
-@skip("Legacy authorization changes the recipient-filtering count: under "
-      "RBAC, get_authorized_users_for_product_and_product_type expanded "
-      "permission via per-product / product_type Role rows, group expansion, "
-      "and Global_Role; under legacy that helper gates only on the caller's "
-      "is_staff/is_superuser status (the listed users' role rows are inert). "
-      "These hardcoded call_count == 6 assertions need re-baselining with a "
-      "fresh count on the new contract.")
+
+@skip("The hardcoded call counts and label texts in these assertions predate two changes: "
+      "notification recipients now follow product membership rather than the caller's "
+      "is_staff/is_superuser status, and the V3 relabel renamed products and product types "
+      "in the descriptions and URLs. They need re-baselining against the current behavior.")
 @versioned_fixtures
 class TestNotificationTriggers(DojoTestCase):
     fixtures = ["dojo_testdata.json"]
@@ -571,7 +637,7 @@ class TestAsyncNotificationDispatch(DojoTestCase):
     def setUp(self):
         self.admin = User.objects.get(username="admin")
 
-    @patch("dojo.engagement.signals.dojo_dispatch_task")
+    @patch("dojo.engagement.signals.dojo_dispatch_task_on_commit")
     def test_engagement_added_dispatches_async(self, mock_dispatch):
         prod = Product.objects.first()
         eng = Engagement.objects.create(product=prod, target_start=timezone.now(), target_end=timezone.now())
@@ -586,7 +652,7 @@ class TestAsyncNotificationDispatch(DojoTestCase):
         self.assertNotIn("engagement", kwargs)
         self.assertNotIn("product", kwargs)
 
-    @patch("dojo.product.signals.dojo_dispatch_task")
+    @patch("dojo.product.signals.dojo_dispatch_task_on_commit")
     def test_product_added_dispatches_async(self, mock_dispatch):
         prod_type = Product_Type.objects.first()
         prod = Product.objects.create(prod_type=prod_type, description="test", name="async dispatch prod")
@@ -599,7 +665,7 @@ class TestAsyncNotificationDispatch(DojoTestCase):
         self.assertEqual(kwargs["product_id"], prod.id)
         self.assertNotIn("product", kwargs)
 
-    @patch("dojo.product_type.signals.dojo_dispatch_task")
+    @patch("dojo.product_type.signals.dojo_dispatch_task_on_commit")
     def test_product_type_added_dispatches_async(self, mock_dispatch):
         prod_type = Product_Type.objects.create(name="async dispatch prod type")
 
@@ -684,7 +750,9 @@ class TestAsyncNotificationTaskBody(DojoTestCase):
         # dojo_dispatch_task takes the sync branch and the task body calls create_notification
         # (module-level helper inside async_create_notification) synchronously.
         prod = Product.objects.first()
-        eng = Engagement.objects.create(product=prod, target_start=timezone.now(), target_end=timezone.now())
+        # The signal dispatches once the creating transaction commits.
+        with self.captureOnCommitCallbacks(execute=True):
+            eng = Engagement.objects.create(product=prod, target_start=timezone.now(), target_end=timezone.now())
 
         mock_create.assert_called_once()
         kwargs = mock_create.call_args[1]
@@ -976,7 +1044,8 @@ class TestNotificationWebhooks(DojoTestCase):
 
     @patch("requests.request", **{"return_value.status_code": 200})
     def test_headers(self, mock):
-        Product_Type.objects.create(name="notif prod type")
+        with self.captureOnCommitCallbacks(execute=True):
+            Product_Type.objects.create(name="notif prod type")
         self.assertEqual(mock.call_args.kwargs["headers"], {
             "User-Agent": f"DefectDojo-{dd_version}",
             "X-DefectDojo-Event": "product_type_added",
@@ -999,7 +1068,8 @@ class TestNotificationWebhooks(DojoTestCase):
             })
 
         with self.subTest("product_type_added"):
-            prod_type = Product_Type.objects.create(name="notif prod type")
+            with self.captureOnCommitCallbacks(execute=True):
+                prod_type = Product_Type.objects.create(name="notif prod type")
             self.assertEqual(mock.call_args.kwargs["headers"]["X-DefectDojo-Event"], "product_type_added")
             self.maxDiff = None
             self.assertEqual(mock.call_args.kwargs["json"], {
@@ -1017,7 +1087,8 @@ class TestNotificationWebhooks(DojoTestCase):
             })
 
         with self.subTest("product_added"):
-            prod = Product.objects.create(name="notif prod", description="test", prod_type=prod_type)
+            with self.captureOnCommitCallbacks(execute=True):
+                prod = Product.objects.create(name="notif prod", description="test", prod_type=prod_type)
             self.assertEqual(mock.call_args.kwargs["headers"]["X-DefectDojo-Event"], "product_added")
             self.maxDiff = None
             self.assertEqual(mock.call_args.kwargs["json"], {
@@ -1041,7 +1112,8 @@ class TestNotificationWebhooks(DojoTestCase):
             })
 
         with self.subTest("engagement_added"):
-            eng = Engagement.objects.create(name="notif eng", product=prod, target_start=timezone.now(), target_end=timezone.now())
+            with self.captureOnCommitCallbacks(execute=True):
+                eng = Engagement.objects.create(name="notif eng", product=prod, target_start=timezone.now(), target_end=timezone.now())
             self.assertEqual(mock.call_args.kwargs["headers"]["X-DefectDojo-Event"], "engagement_added")
             self.maxDiff = None
             self.assertEqual(mock.call_args.kwargs["json"], {
@@ -1306,6 +1378,57 @@ class TestNotificationWebhooks(DojoTestCase):
 
 
 @versioned_fixtures
+class TestNotificationRecipientScoping(DojoTestCase):
+
+    """Product notifications reach the users authorized on the product, whoever triggered them."""
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        self.product = Product.objects.get(id=1)
+        self.admin = Dojo_User.objects.get(username="admin")
+        self.member = Dojo_User.objects.create(username="scoping_member", is_active=True)
+        self.product.authorized_users.add(self.member)
+        self.outsider = Dojo_User.objects.create(username="scoping_outsider", is_active=True)
+        for user in (self.member, self.outsider):
+            notifications, _ = Notifications.objects.get_or_create(user=user, product=None)
+            notifications.other = ["alert"]
+            notifications.save()
+
+    def _notify(self, actor, title):
+        with impersonate(actor):
+            create_notification(event="other", title=title, product=self.product, url="/product/1")
+
+    def _alerted(self, user, title):
+        return Alerts.objects.filter(user_id=user, title=title).exists()
+
+    @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+    def test_superuser_action_reaches_members_only(self):
+        self._notify(self.admin, "scoping superuser")
+        self.assertTrue(self._alerted(self.member, "scoping superuser"))
+        self.assertFalse(self._alerted(self.outsider, "scoping superuser"))
+
+    @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+    def test_member_action_reaches_members_only(self):
+        self._notify(self.member, "scoping member")
+        self.assertTrue(self._alerted(self.member, "scoping member"))
+        self.assertFalse(self._alerted(self.outsider, "scoping member"))
+
+    @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+    def test_notification_without_an_actor_still_reaches_members(self):
+        self._notify(None, "scoping no actor")
+        self.assertTrue(self._alerted(self.member, "scoping no actor"))
+        self.assertFalse(self._alerted(self.outsider, "scoping no actor"))
+
+    @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
+    def test_recipients_accept_user_instances(self):
+        with impersonate(self.admin):
+            create_notification(event="other", title="direct recipient", recipients=[self.outsider], url="/x")
+        self.assertTrue(self._alerted(self.outsider, "direct recipient"))
+        self.assertFalse(self._alerted(self.member, "direct recipient"))
+
+
+@versioned_fixtures
 class TestProcessTagNotifications(DojoTestCase):
 
     """
@@ -1365,6 +1488,34 @@ class TestProcessTagNotifications(DojoTestCase):
             "a username containing '.' must be matched in full, not truncated to 'jane'",
         )
 
+    def _mention_on(self, author, entry, parent):
+        note = Notes.objects.create(entry=entry, author=author)
+        request = RequestFactory().get("/")
+        request.user = author
+        with impersonate(author):
+            process_tag_notifications(request, note, parent_url="/finding/2", parent_title="Finding: Example", parent=parent)
+
+    def test_mention_reaches_a_user_who_can_see_the_parent(self):
+        author = Dojo_User.objects.get(username="admin")
+        finding = Finding.objects.get(id=2)
+        mentioned = Dojo_User.objects.create(username="mention_member", is_active=True)
+        finding.test.engagement.product.authorized_users.add(mentioned)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention_on(author, "@mention_member please look", finding)
+
+        self.assertEqual(1, Alerts.objects.filter(user_id=mentioned, source="User Mentioned").count())
+
+    def test_mention_skips_a_user_who_cannot_see_the_parent(self):
+        author = Dojo_User.objects.get(username="admin")
+        finding = Finding.objects.get(id=2)
+        mentioned = Dojo_User.objects.create(username="mention_outsider", is_active=True)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention_on(author, "@mention_outsider please look", finding)
+
+        self.assertFalse(Alerts.objects.filter(user_id=mentioned).exists())
+
     def test_email_address_in_prose_is_not_a_mention(self):
         author = Dojo_User.objects.get(username="admin")
         mentioned = Dojo_User.objects.create(username="ops", is_active=True)
@@ -1376,3 +1527,280 @@ class TestProcessTagNotifications(DojoTestCase):
             Alerts.objects.filter(user_id=mentioned).exists(),
             "an email-like token in prose (no whitespace before '@') must not notify",
         )
+
+    def test_mention_matches_a_mixed_case_username_as_typed(self):
+        author = Dojo_User.objects.get(username="admin")
+        mentioned = Dojo_User.objects.create(username="MixedCase", is_active=True)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention(author, "@MixedCase please take a look")
+
+        self.assertEqual(
+            1,
+            Alerts.objects.filter(user_id=mentioned, source="User Mentioned").count(),
+            "a username with capital letters must be matched when typed with the same case",
+        )
+
+    def test_mention_matches_a_mixed_case_username_in_another_case(self):
+        author = Dojo_User.objects.get(username="admin")
+        mentioned = Dojo_User.objects.create(username="MixedCase", is_active=True)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention(author, "@mixedcase please take a look")
+
+        self.assertEqual(
+            1,
+            Alerts.objects.filter(user_id=mentioned, source="User Mentioned").count(),
+            "an @mention must match the username regardless of the case it was typed in",
+        )
+
+    def test_mention_of_an_inactive_mixed_case_user_does_not_notify(self):
+        author = Dojo_User.objects.get(username="admin")
+        mentioned = Dojo_User.objects.create(username="MixedCase", is_active=False)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention(author, "@MixedCase and @mixedcase please take a look")
+
+        self.assertFalse(Alerts.objects.filter(user_id=mentioned).exists())
+
+    def test_mention_prefers_the_exact_case_when_usernames_differ_only_in_case(self):
+        author = Dojo_User.objects.get(username="admin")
+        upper = Dojo_User.objects.create(username="Casey", is_active=True)
+        lower = Dojo_User.objects.create(username="casey", is_active=True)
+        self._enable_mention_alerts(upper)
+        self._enable_mention_alerts(lower)
+
+        self._mention(author, "@Casey please take a look")
+
+        self.assertEqual(1, Alerts.objects.filter(user_id=upper, source="User Mentioned").count())
+        self.assertFalse(Alerts.objects.filter(user_id=lower).exists())
+
+    def test_ambiguous_case_insensitive_mention_notifies_nobody(self):
+        author = Dojo_User.objects.get(username="admin")
+        upper = Dojo_User.objects.create(username="Casey", is_active=True)
+        lower = Dojo_User.objects.create(username="casey", is_active=True)
+        self._enable_mention_alerts(upper)
+        self._enable_mention_alerts(lower)
+
+        self._mention(author, "@CASEY please take a look")
+
+        self.assertFalse(
+            Alerts.objects.filter(user_id__in=[upper, lower]).exists(),
+            "a mention that matches two users only case-insensitively must not guess between them",
+        )
+
+    def test_mention_reaches_each_user_once_however_often_mentioned(self):
+        author = Dojo_User.objects.get(username="admin")
+        mentioned = Dojo_User.objects.create(username="MixedCase", is_active=True)
+        self._enable_mention_alerts(mentioned)
+
+        self._mention(author, "@MixedCase @mixedcase @MIXEDCASE.")
+
+        self.assertEqual(1, Alerts.objects.filter(user_id=mentioned, source="User Mentioned").count())
+
+    def _recipients_and_queries(self, entry, expected_queries):
+        author = Dojo_User.objects.get(username="admin")
+        note = Notes.objects.create(entry=entry, author=author)
+        request = RequestFactory().get("/")
+        request.user = author
+        with patch("dojo.notifications.helper.create_notification") as notify, self.assertNumQueries(expected_queries):
+            process_tag_notifications(request, note, parent_url="/finding/1", parent_title="Finding: Example")
+        return sorted(notify.call_args.kwargs["recipients"])
+
+    def test_mentions_typed_in_the_stored_case_are_resolved_in_one_query(self):
+        for username in ("Alpha", "bravo", "Charlie"):
+            Dojo_User.objects.create(username=username, is_active=True)
+
+        recipients = self._recipients_and_queries("@Alpha @bravo @Charlie", expected_queries=1)
+
+        self.assertEqual(["Alpha", "Charlie", "bravo"], recipients)
+
+    def test_mentions_in_another_case_add_one_query_however_many_there_are(self):
+        for username in ("Alpha", "bravo", "Charlie"):
+            Dojo_User.objects.create(username=username, is_active=True)
+
+        recipients = self._recipients_and_queries("@alpha @Bravo @Charlie @nobody", expected_queries=2)
+
+        self.assertEqual(["Alpha", "Charlie", "bravo"], recipients)
+
+
+@versioned_fixtures
+class TestMentionNotificationsApi(APITestCase):
+
+    """A note posted through /api/v2/ notifies a mentioned user whatever the case of their username."""
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        token = Token.objects.get(user__username="admin")
+        self.client = APIClient()
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
+        self.finding = Finding.objects.get(id=2)
+
+    def _user_who_can_see_the_finding(self, *, is_active=True):
+        user = Dojo_User.objects.create(username="MixedCase", is_active=is_active)
+        self.finding.test.engagement.product.authorized_users.add(user)
+        notifications, _ = Notifications.objects.get_or_create(user=user, product=None)
+        notifications.user_mentioned = ["alert"]
+        notifications.save()
+        return user
+
+    def _post_note(self, entry):
+        response = self.client.post(f"/api/v2/findings/{self.finding.id}/notes/", {"entry": entry}, format="json")
+        self.assertEqual(201, response.status_code, response.content[:1000])
+
+    @parameterized.expand([("@MixedCase hi",), ("@mixedcase hi",)])
+    def test_note_mention_creates_an_alert(self, entry):
+        user = self._user_who_can_see_the_finding()
+
+        self._post_note(entry)
+
+        self.assertEqual(1, Alerts.objects.filter(user_id=user, source="User Mentioned").count())
+
+    def test_note_mention_of_an_inactive_user_creates_no_alert(self):
+        user = self._user_who_can_see_the_finding(is_active=False)
+
+        self._post_note("@MixedCase @mixedcase hi")
+
+        self.assertFalse(Alerts.objects.filter(user_id=user).exists())
+
+
+@versioned_fixtures
+class TestReviewRequestedWebhookTemplate(DojoTestCase):
+
+    """
+    The webhooks channel needs its own review_requested template.
+
+    ``NotificationManagerHelpers._create_notification_message`` renders
+    ``notifications/<channel>/<event>.tpl`` and, on TemplateDoesNotExist,
+    quietly falls back to ``other.tpl``. That fallback is a generic
+    description blob: a webhook subscriber reacting to review requests
+    would receive no finding id, no reviewers, and no requester, with
+    nothing in the payload to indicate the specific template was missing.
+    """
+
+    fixtures = ["dojo_testdata.json"]
+
+    def _render(self, channel):
+        finding = Finding.objects.first()
+        requested_by = Dojo_User.objects.get(username="admin")
+        reviewer = Dojo_User.objects.create(username="wh-reviewer", first_name="Wanda", last_name="Reviewer")
+        return NotificationManagerHelpers()._create_notification_message(
+            event="review_requested",
+            user=requested_by,
+            notification_type=channel,
+            kwargs={
+                "finding": finding,
+                "requested_by": requested_by,
+                "reviewers": [reviewer],
+                "title": "Finding Review Requested",
+                "description": "admin has requested a review",
+                "url": reverse("view_finding", args=(finding.id,)),
+            },
+        ), finding, reviewer
+
+    def test_webhook_payload_carries_review_details(self):
+        rendered, finding, reviewer = self._render("webhooks")
+
+        # The event-specific fields are the whole point — other.tpl carries none of them.
+        self.assertIn("finding:", rendered)
+        self.assertIn(f"id: {finding.pk}", rendered)
+        self.assertIn("requested_by:", rendered)
+        self.assertIn("reviewers:", rendered)
+        self.assertIn(reviewer.username, rendered)
+
+    def test_webhook_payload_is_not_the_generic_fallback(self):
+        """
+        Pin the fallback behaviour itself.
+
+        Rendering an event that genuinely has no webhook template gives the
+        generic shape; review_requested must not match it. Comparing against
+        a real fallback render keeps this honest if other.tpl changes.
+        """
+        rendered, _, _ = self._render("webhooks")
+        fallback = NotificationManagerHelpers()._create_notification_message(
+            event="event_with_no_template",
+            user=Dojo_User.objects.get(username="admin"),
+            notification_type="webhooks",
+            kwargs={"title": "Finding Review Requested", "description": "admin has requested a review"},
+        )
+        self.assertNotEqual(rendered.strip(), fallback.strip())
+        self.assertNotIn("finding:", fallback)
+
+
+@versioned_fixtures
+class TestAlertNotificationResilience(DojoTestCase):
+
+    """
+    Regression: a failure to persist an in-app Alert (e.g. the ``dojo_alerts``
+    primary-key sequence reaching the PostgreSQL int4 maximum, 2147483647) must
+    not propagate out of the notification helper. Alert creation is a side
+    effect of operations like scan import, and ``send_alert_notification``
+    already guards its own ``alert.save()`` -- but its fallback ``_log_alert``
+    saved another Alert without a guard, so the same underlying DB failure
+    re-raised there and aborted the caller (customer-reported: reimport-scan
+    failing wholesale because the alert could not be written).
+    """
+
+    fixtures = ["dojo_testdata.json"]
+
+    SEQUENCE_EXHAUSTED_MESSAGE = (
+        'nextval: reached maximum value of sequence "dojo_alerts_id_seq" (2147483647)'
+    )
+
+    def _failing_save(self, *_args, **_kwargs):
+        raise DataError(self.SEQUENCE_EXHAUSTED_MESSAGE)
+
+    @parameterized.expand([
+        (True,),
+        (False,),
+    ])
+    def test_alert_persistence_failure_does_not_propagate(self, save_fails):
+        """
+        ``send_alert_notification`` must return normally whether the underlying
+        Alert save succeeds or fails; a persistence failure is swallowed and
+        logged, never raised to the caller (which would break scan import).
+        """
+        admin = Dojo_User.objects.get(username="admin")
+        manager = AlertNotificationManger()
+
+        if save_fails:
+            with patch.object(Alerts, "save", side_effect=self._failing_save):
+                # Must NOT raise, even though both the primary alert save and the
+                # ``_log_alert`` fallback save hit the same DB failure.
+                manager.send_alert_notification(
+                    "scan_added",
+                    user=admin,
+                    title="Regression alert persistence failure",
+                    url=reverse("alerts"),
+                )
+        else:
+            before = Alerts.objects.count()
+            manager.send_alert_notification(
+                "scan_added",
+                user=admin,
+                title="Regression alert persistence success",
+                url=reverse("alerts"),
+            )
+            after = Alerts.objects.count()
+            self.assertEqual(
+                after, before + 1,
+                msg=f"expected one Alert persisted, before={before} after={after}",
+            )
+
+    def test_log_alert_fallback_does_not_propagate_db_failure(self):
+        """
+        ``_log_alert`` is the last-resort error logger for every notification
+        channel. If persisting its own Alert fails, it must log and return, not
+        raise -- otherwise an infrastructure-level DB failure defeats the
+        per-channel error isolation of the whole notification pipeline.
+        """
+        manager = AlertNotificationManger()
+        with patch.object(Alerts, "save", side_effect=self._failing_save):
+            manager._log_alert(
+                DataError(self.SEQUENCE_EXHAUSTED_MESSAGE),
+                "Alert Notification",
+                title="Regression log_alert failure",
+                description=self.SEQUENCE_EXHAUSTED_MESSAGE,
+                url=reverse("alerts"),
+            )

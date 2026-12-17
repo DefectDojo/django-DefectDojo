@@ -1,5 +1,6 @@
 
 from django.conf import settings
+from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent
 from django.db.models import Model
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, serializers
@@ -20,18 +21,22 @@ from dojo.authorization.roles_permissions import Permissions
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.location.models import Location
 from dojo.models import (
+    CICDInfrastructure,
     Development_Environment,
     Endpoint,
     Engagement,
     Finding,
     Finding_Group,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Regulation,
     SLA_Configuration,
     Test,
 )
+
+# Imported from the leaf module (not dojo.models) to avoid a circular import during
+# dojo.models loading, matching how Location is imported above.
+from dojo.product_attributes.models import Product_Lifecycle, Product_Origin, Product_Platform
 
 
 def check_post_permission(
@@ -166,13 +171,14 @@ class BaseDjangoModelPermission(permissions.BasePermission):
         "DELETE": "delete",
     }
 
-    def _evaluate_permissions(self, request: Request, permissions: dict[str, str]) -> bool:
+    def _evaluate_permissions(self, request: Request, permissions: dict[str, str], method: str | None = None) -> bool:
+        method = method or request.method
         # Short circuit if the request method is not in the expected methods
-        if request.method not in permissions:
+        if method not in permissions:
             return True
         # Evaluate the permissions as usual
-        for method, permission in permissions.items():
-            if request.method == method:
+        for mapped_method, permission in permissions.items():
+            if method == mapped_method:
                 return user_has_configuration_permission(
                     request.user,
                     f"{self.django_model._meta.app_label}.{permission}_{self.django_model._meta.model_name}",
@@ -186,7 +192,9 @@ class BaseDjangoModelPermission(permissions.BasePermission):
         return self._evaluate_permissions(request, expected_request_method_permission_map)
 
     def has_object_permission(self, request: Request, view, obj):
-        return self._evaluate_permissions(request, self.request_method_permission_map)
+        # delete_preview lists what a delete would remove, so it answers to the delete permission.
+        method = "DELETE" if getattr(view, "action", None) == "delete_preview" else None
+        return self._evaluate_permissions(request, self.request_method_permission_map, method=method)
 
 
 class UserHasAppAnalysisPermission(permissions.BasePermission):
@@ -239,7 +247,22 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
                 "post_permission": "edit",
             },
         },
+        # Location metadata is scoped to one product. Edit rights on a shared Location come
+        # from any product that references it, so the scoped product is checked on its own.
+        "location_product": {
+            "model": Product,
+            "permissions": {
+                "get_permission": "view",
+                "put_permission": "edit",
+                "delete_permission": "edit",
+                "post_permission": "edit",
+            },
+        },
         # TODO: Delete this after the move to Locations
+        # This permission table is built once at import to match the /api/v2 routes
+        # mounted at boot, so it stays on settings.V3_FEATURE_LOCATIONS rather than the
+        # runtime dojo.location.feature accessor. See dojo/location/feature.py and
+        # pro/features/relabel.py:14-28.
         "endpoint": {
             "model": Endpoint if not settings.V3_FEATURE_LOCATIONS else Location,
             "permissions": {
@@ -256,6 +279,8 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
             "GET": "get_permission",
             "POST": "post_permission",
             # PATCH is generally not used here, but this endpoint is sorta odd...
+            # ...it accepts PUT and PATCH alike, so both must authorize the target.
+            "PUT": "put_permission",
             "PATCH": "put_permission",
         }
         for request_method, permission_type in method_to_permission_map.items():
@@ -293,27 +318,6 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
             )
 
         return has_permission_result
-
-
-class UserHasToolProductSettingsPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request, Product, "product", "edit",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj.product,
-                "view",
-                "edit",
-                "edit",
-            )
-            and check_update_permission(
-                request, obj, "edit", "product",
-            )
-        )
 
 
 # TODO: Delete this after the move to Locations
@@ -429,9 +433,16 @@ class UserHasRiskAcceptancePermission(permissions.BasePermission):
         return True
 
     def has_object_permission(self, request, view, obj):
+        # The fourth argument is the POST permission, and it has to be given: without it
+        # check_object_permission passes None down to user_has_permission for every POST. This
+        # codebase happens to answer False to an unmapped permission, so it degrades to a 403 --
+        # but an authorization layer that treats "no permission named" as unimplemented raises
+        # instead, turning that into a 500. It went unnoticed because this viewset had no POST
+        # actions until expire and reinstate were added.
         return check_object_permission(
             request,
             obj,
+            "edit",
             "edit",
             "edit",
             "edit",
@@ -516,16 +527,32 @@ class UserHasImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
-        auto_create = AutoCreateContextManager()
+        auto_create = AutoCreateContextManager.for_request(request)
         # Process the context to make an conversions needed. Catch any exceptions
         # in this case and wrap them in a DRF exception
         try:
             converted_dict = auto_create.convert_querydict_to_dict(request.data)
+            # engagement_id is read-only on ImportScanSerializer and dropped during validation,
+            # so only the engagement field may name the target here, as it does at execution
+            converted_dict.pop("engagement_id", None)
             auto_create.process_import_meta_data_from_dict(converted_dict)
             # Get an existing product
             converted_dict["product_type"] = auto_create.get_target_product_type_if_exists(**converted_dict)
             converted_dict["product"] = auto_create.get_target_product_if_exists(**converted_dict)
             converted_dict["engagement"] = auto_create.get_target_engagement_if_exists(**converted_dict)
+        except (TooManyFieldsSent, RequestDataTooBig) as e:
+            # A very large scan import (too many form fields, or a body over the size limit)
+            # trips Django's DATA_UPLOAD_MAX_NUMBER_FIELDS / DATA_UPLOAD_MAX_MEMORY_SIZE guard
+            # while this permission check parses request.data. Surface it as a clear client
+            # error instead of letting the SuspiciousOperation escape as an opaque 400 that
+            # also pages on-call via error reporting.
+            msg = (
+                "The scan import request exceeded the server's upload limits "
+                "(too many form fields, or the request body is too large). Reduce the "
+                "number of fields in the request, or ask your administrator to increase "
+                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
+            )
+            raise ValidationError(msg) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -581,11 +608,26 @@ class UserHasMetaImportPermission(permissions.BasePermission):
         # in this case and wrap them in a DRF exception
         try:
             converted_dict = auto_create.convert_querydict_to_dict(request.data)
+            # product_id is read-only on EndpointMetaImporterSerializer, so only product may name the target
+            converted_dict.pop("product_id", None)
             auto_create.process_import_meta_data_from_dict(converted_dict)
             # Get an existing product
             product = auto_create.get_target_product_if_exists(**converted_dict)
             if not product:
                 product = auto_create.get_target_product_by_id_if_exists(**converted_dict)
+        except (TooManyFieldsSent, RequestDataTooBig) as e:
+            # A very large scan import (too many form fields, or a body over the size limit)
+            # trips Django's DATA_UPLOAD_MAX_NUMBER_FIELDS / DATA_UPLOAD_MAX_MEMORY_SIZE guard
+            # while this permission check parses request.data. Surface it as a clear client
+            # error instead of letting the SuspiciousOperation escape as an opaque 400 that
+            # also pages on-call via error reporting.
+            msg = (
+                "The scan import request exceeded the server's upload limits "
+                "(too many form fields, or the request body is too large). Reduce the "
+                "number of fields in the request, or ask your administrator to increase "
+                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
+            )
+            raise ValidationError(msg) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -691,11 +733,13 @@ class UserHasReimportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
-        auto_create = AutoCreateContextManager()
+        auto_create = AutoCreateContextManager.for_request(request)
         # Process the context to make an conversions needed. Catch any exceptions
         # in this case and wrap them in a DRF exception
         try:
             converted_dict = auto_create.convert_querydict_to_dict(request.data)
+            # test_id is read-only on ReImportScanSerializer, so only test may name the target
+            converted_dict.pop("test_id", None)
             auto_create.process_import_meta_data_from_dict(converted_dict)
             # engagement is not a declared field on ReImportScanSerializer and will be
             # stripped during validation — don't use it in the permission check either,
@@ -706,7 +750,30 @@ class UserHasReimportPermission(permissions.BasePermission):
             converted_dict["product_type"] = auto_create.get_target_product_type_if_exists(**converted_dict)
             converted_dict["product"] = auto_create.get_target_product_if_exists(**converted_dict)
             converted_dict["engagement"] = auto_create.get_target_engagement_if_exists(**converted_dict)
+            # The title lookup reads the report for its tool. Refuse a user who may not import into
+            # the engagement before it does: every test it can match is in this engagement and takes
+            # its product's permission, so the test check below would refuse them all the same.
+            if (
+                (engagement := converted_dict["engagement"]) is not None
+                and converted_dict.get("test_title")
+                and not converted_dict.get("test_id")
+                and not user_has_permission(request.user, engagement, "import")
+            ):
+                return False
             converted_dict["test"] = auto_create.get_target_test_if_exists(**converted_dict)
+        except (TooManyFieldsSent, RequestDataTooBig) as e:
+            # A very large scan import (too many form fields, or a body over the size limit)
+            # trips Django's DATA_UPLOAD_MAX_NUMBER_FIELDS / DATA_UPLOAD_MAX_MEMORY_SIZE guard
+            # while this permission check parses request.data. Surface it as a clear client
+            # error instead of letting the SuspiciousOperation escape as an opaque 400 that
+            # also pages on-call via error reporting.
+            msg = (
+                "The scan import request exceeded the server's upload limits "
+                "(too many form fields, or the request body is too large). Reduce the "
+                "number of fields in the request, or ask your administrator to increase "
+                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
+            )
+            raise ValidationError(msg) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -763,28 +830,17 @@ class UserHasReimportPermission(permissions.BasePermission):
 
 class UserHasTestPermission(permissions.BasePermission):
     def has_permission(self, request, view):
-        return (
-            check_post_permission(
-                request, Engagement, "engagement", "add",
-            )
-            and check_post_permission(
-                request, Product_API_Scan_Configuration,
-                "api_scan_configuration", "view", required=False,
-            )
+        return check_post_permission(
+            request, Engagement, "engagement", "add",
         )
 
     def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "view", "api_scan_configuration",
-            )
+        return check_object_permission(
+            request,
+            obj,
+            "view",
+            "edit",
+            "delete",
         )
 
 
@@ -848,54 +904,6 @@ class UserHasLanguagePermission(permissions.BasePermission):
             )
             and check_update_permission(
                 request, obj, "add", "product",
-            )
-        )
-
-
-class UserHasProductAPIScanConfigurationPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request,
-            Product,
-            "product",
-            "add",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "add", "product",
-            )
-        )
-
-
-class UserHasAssetAPIScanConfigurationPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request,
-            Product,
-            "asset",
-            "add",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "add", "asset", "product",
             )
         )
 
@@ -1075,7 +1083,7 @@ class UserHasEngagementPresetPermission(permissions.BasePermission):
                 obj.product,
                 "view",
                 "edit",
-                "edit",
+                "delete",
                 "edit",
             )
             and check_update_permission(
@@ -1101,11 +1109,55 @@ class UserHasDevelopmentEnvironmentPermission(BaseDjangoModelPermission):
     }
 
 
+class UserHasProductPlatformPermission(BaseDjangoModelPermission):
+    django_model = Product_Platform
+    # Reads are open to any authenticated user (the asset form and asset views need to
+    # render the option labels). Writes require the configuration permission.
+    request_method_permission_map = {
+        "POST": "add",
+        "PUT": "change",
+        "PATCH": "change",
+        "DELETE": "delete",
+    }
+
+
+class UserHasProductLifecyclePermission(BaseDjangoModelPermission):
+    django_model = Product_Lifecycle
+    request_method_permission_map = {
+        "POST": "add",
+        "PUT": "change",
+        "PATCH": "change",
+        "DELETE": "delete",
+    }
+
+
+class UserHasProductOriginPermission(BaseDjangoModelPermission):
+    django_model = Product_Origin
+    request_method_permission_map = {
+        "POST": "add",
+        "PUT": "change",
+        "PATCH": "change",
+        "DELETE": "delete",
+    }
+
+
 class UserHasRegulationPermission(BaseDjangoModelPermission):
     django_model = Regulation
     # https://github.com/DefectDojo/django-DefectDojo/blob/963d4a35bfd8f5138330f0d70595a755fa4999b0/dojo/user/utils.py#L104
     # It looks like view permission was explicitly not supported, so I assume
     # reading these endpoints are not necessarily restricted (unless you're auth'd of course)
+    request_method_permission_map = {
+        "POST": "add",
+        "PUT": "change",
+        "PATCH": "change",
+        "DELETE": "delete",
+    }
+
+
+class UserHasCICDInfrastructurePermission(BaseDjangoModelPermission):
+    django_model = CICDInfrastructure
+    # Reads are open to any authenticated user (engagement views surface CICD
+    # references and need to render them). Writes require elevated privileges.
     request_method_permission_map = {
         "POST": "add",
         "PUT": "change",

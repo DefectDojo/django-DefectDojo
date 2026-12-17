@@ -3,9 +3,10 @@ import uuid
 from datetime import datetime
 
 from defusedxml import ElementTree
-from django.conf import settings
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
 XML_NAMESPACE = {"x": "https://www.veracode.com/schema/reports/export/1.0"}
@@ -168,7 +169,7 @@ class VeracodeXMLParser:
 
         # Get the date based on the first_seen setting
         try:
-            if settings.USE_FIRST_SEEN:
+            if get_behaviour_setting("USE_FIRST_SEEN"):
                 if date := xml_node.get("date_first_occurrence", None):
                     finding.date = datetime.strptime(date, "%Y-%m-%d %H:%M:%S %Z")
             elif date := xml_node.get("date_last_occurrence", None):
@@ -247,7 +248,7 @@ class VeracodeXMLParser:
         if isinstance(sast_source_obj, str):
             finding.sast_source_object = sast_source_obj or None
 
-        if settings.V3_FEATURE_LOCATIONS and finding.file_path:
+        if locations_enabled() and finding.file_path:
             finding.unsaved_locations.append(
                 LocationData.code(
                     file_path=finding.file_path,
@@ -271,7 +272,7 @@ class VeracodeXMLParser:
         finding.dynamic_finding = True
 
         url_host = xml_node.attrib.get("url")
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             finding.unsaved_locations = [LocationData.url(url=url_host)]
         else:
             # TODO: Delete this after the move to Locations

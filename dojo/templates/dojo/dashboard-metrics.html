@@ -33,7 +33,7 @@
                 <div class="dropdown pull-right">
                     {% if not V3_FEATURE_LOCATIONS %}
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                data-toggle="dropdown" label="view_selector" aria-label="view_selector" aria-expanded="true">
+                                data-toggle="dropdown" label="view_selector" aria-label="{% trans 'view_selector' %}" aria-expanded="true">
                             <span class="fa-solid fa-bars"></span>
                             <span class="caret"></span>
                         </button>
@@ -57,7 +57,7 @@
     <div class="row metric-data">
         <div class="col-md-6 section-start">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Open Bug Count by Month" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-line dd-card-icon" aria-hidden="true"></i>{% trans "Open Bug Count by Month" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-describedby="opened-per-month-description" aria-labelledby="opened-per-month-title"
@@ -99,7 +99,7 @@
 
         <div class="col-md-6">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Risk Accepted Bug Count by Month" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-line dd-card-icon" aria-hidden="true"></i>{% trans "Risk Accepted Bug Count by Month" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-describedby="accepted-per-month-description" aria-labelledby="accepted-per-month-title"
@@ -141,7 +141,7 @@
 
         <div class="col-md-12 section-start">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Open Bug Count by Week" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-line dd-card-icon" aria-hidden="true"></i>{% trans "Open Bug Count by Week" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-describedby="opened-per-week-description" aria-labelledby="opened-per-week-title" class="graph"
@@ -183,7 +183,7 @@
 
         <div class="col-md-12 section-start">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Risk Accepted Bug Count by Week" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-line dd-card-icon" aria-hidden="true"></i>{% trans "Risk Accepted Bug Count by Week" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-describedby="accepted-per-week-description" aria-labelledby="accepted-per-week-title"
@@ -227,26 +227,25 @@
         {% if top_ten_products %}
             <div class="col-md-12 section-start">
                 <div class="panel panel-default">
-                    <div class="panel-heading">{% blocktrans with length=top_ten_products|length %}Top {{ length }} Products By Bug
-                        Severity{% endblocktrans %}</div>
+                    <div class="panel-heading"><i class="fa-solid fa-ranking-star dd-card-icon" aria-hidden="true"></i>{{ labels.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL }}</div>
                     <!-- /.panel-heading -->
                     <div class="panel-body">
                         <div aria-labelledby="top-ten-title" aria-describedby="top-ten-description" class="graph" id="top-ten" role="img" tabindex="0"></div>
                     </div>
                     <div class="sr-only">
-                        <h3 id="top-ten-title">{% trans "Top Products By Bug Severity" %}</h3>
+                        <h3 id="top-ten-title">{{ labels.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL }}</h3>
                         <p id="top-ten-description">
-                            {% blocktrans %}
-                            This bar chart represents the number of bugs categorized by severity for the top {{ length }} products.
-                            The x-axiscrepresents different products, and the y-axis represents the count of bugs for each severity. 
+                            {% blocktrans trimmed %}
+                            This bar chart represents the number of bugs categorized by severity for each entry in the ranking.
+                            The x-axis lists the entries, and the y-axis represents the count of bugs for each severity.
                             The following table represents the same data in text format.
                             {% endblocktrans %}
                         </p>
                         <table id="top-ten-table" aria-labelledby="top-ten-title" tabindex="0">
-                            <caption>{% trans "Bug count by severity for top products" %}</caption>
+                            <caption>{{ labels.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL }}</caption>
                             <thead>
                                 <tr>
-                                    <th>{% trans "Product" %}</th>
+                                    <th>{{ labels.ASSET_LABEL }}</th>
                                     <th>{% trans "Critical" %}</th>
                                     <th>{% trans "High" %}</th>
                                     <th>{% trans "Medium" %}</th>
@@ -274,7 +273,7 @@
 
         <div class="col-md-4 section-start">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Total Findings In Period By Severity" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-pie dd-card-icon" aria-hidden="true"></i>{% trans "Total Findings In Period By Severity" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-labelledby="severity-pie-title" aria-describedby="opened-in-period-description" class="graph" id="opened_in_period" role="img"
@@ -296,7 +295,7 @@
 
         <div class="col-md-4">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Total Findings Risk Accepted In Period By Severity" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-pie dd-card-icon" aria-hidden="true"></i>{% trans "Total Findings Risk Accepted In Period By Severity" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div aria-labelledby="total-accepted-severity-pie-title" aria-describedby="total-accepted-in-period-description" class="graph" id="total_accepted_in_period"
@@ -321,7 +320,7 @@
 
         <div class="col-md-4">
             <div class="panel panel-default">
-                <div class="panel-heading">{% trans "Total Findings Closed In Period By Severity" %}</div>
+                <div class="panel-heading"><i class="fa-solid fa-chart-pie dd-card-icon" aria-hidden="true"></i>{% trans "Total Findings Closed In Period By Severity" %}</div>
                 <!-- /.panel-heading -->
                 <div class="panel-body">
                     <div
@@ -348,7 +347,7 @@
             <div class="col-lg-12 section-start">
                 <div class="panel panel-default">
                     <div class="panel-heading">
-                        {% trans "Weekly activity, displayed by day, of findings reported.*" %}
+                        <i class="fa-solid fa-chart-line dd-card-icon" aria-hidden="true"></i>{% trans "Weekly activity, displayed by day, of findings reported.*" %}
                     </div>
                     <div class="panel-body">
                         <div

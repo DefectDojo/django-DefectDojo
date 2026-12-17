@@ -3,13 +3,17 @@ import datetime
 
 from cpe import CPE
 from defusedxml.ElementTree import parse
-from django.conf import settings
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
-from dojo.tools.locations import LocationData
+from dojo.tools.locations import LocationAssociationData, LocationData
 
 
 class NmapParser:
+    # Merging repeated entries keeps every location, so the importer can split a merged finding
+    # back into one finding per location.
+    SPLITTABLE_PER_LOCATION = True
+
     def get_scan_types(self):
         return ["Nmap Scan"]
 
@@ -45,6 +49,16 @@ class NmapParser:
                 if host.find("hostnames/hostname[@type='PTR']") is not None
                 else None
             )
+            # The location's host is the PTR name when there is one; keep the host's addresses on the finding's
+            # reference instead of dropping them.
+            reported_host = LocationAssociationData.reported_host(
+                hostname=fqdn,
+                ips=[
+                    address.attrib.get("addr")
+                    for address in host.findall("address")
+                    if address.attrib.get("addrtype") in {"ipv4", "ipv6"}
+                ],
+            )
             for hosts in host.find("hostnames"):
                 host_info += "**" + hosts.attrib["type"] + ":** " + hosts.attrib["name"] + "\n"
 
@@ -68,9 +82,9 @@ class NmapParser:
                     "portid" in port_element.attrib
                     and port_element.attrib["portid"].isdigit()
                 ) else None
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     location = LocationData.url(
-                        host=fqdn or ip, protocol=protocol, port=port,
+                        host=fqdn or ip, protocol=protocol, port=port, association=reported_host,
                     )
                 else:
                     # TODO: Delete this after the move to Locations
@@ -140,7 +154,7 @@ class NmapParser:
                     if report_date:
                         find.date = report_date
 
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     find.unsaved_locations.append(location)
                 else:
                     # TODO: Delete this after the move to Locations
@@ -206,7 +220,7 @@ class NmapParser:
                     vuln_id_from_tool=vuln_id,
                     nb_occurences=1,
                 )
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     finding.unsaved_locations = [location]
                 else:
                     # TODO: Delete this after the move to Locations
@@ -229,7 +243,7 @@ class NmapParser:
                         find.description += (
                             "\n-----\n\n" + finding.description
                         )  # fives '-' produces an horizontal line
-                    if settings.V3_FEATURE_LOCATIONS:
+                    if locations_enabled():
                         find.unsaved_locations.extend(finding.unsaved_locations)
                     else:
                         # TODO: Delete this after the move to Locations

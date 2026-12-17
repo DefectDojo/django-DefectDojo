@@ -1,11 +1,22 @@
+"""
+Bulk tag operations for DefectDojo models.
+
+These deliberately bypass django-tagulous's per-instance TagField API (and its
+signal-driven count maintenance) to keep imports and bulk operations fast.
+django-tagulous 2.2.x added its own batch-tagging support upstream, but we
+keep maintaining this implementation ourselves rather than switching to it,
+since it's tailored to DefectDojo's needs (Product tag-inheritance exclusion,
+deterministic lock ordering to avoid deadlocks, minimal query counts).
+"""
+
 from __future__ import annotations
 
 import logging
 from collections.abc import Iterable
 
 from django.conf import settings
-from django.db import models, transaction
-from tagulous.utils import parse_tags
+from django.db import connection, connections, models, router, transaction
+from django_tagulous.utils import parse_tags
 
 from dojo.models import Product  # local import to avoid circulars at import time
 
@@ -85,11 +96,11 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
             elif field.remote_field.model == tag_model:
                 target_field_name = field_name
 
+    # Query 1: ensure every tag exists, resolving each to its row up front.
+    resolved_tags = []
     for single_tag_name in tag_names:
         if not single_tag_name:
             continue
-
-        # Query 1: ensure the tag exists once per tag
         if tag_field.tag_options.case_sensitive:
             tag, _ = tag_model.objects.get_or_create(
                 name=single_tag_name,
@@ -100,7 +111,17 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
                 name__iexact=single_tag_name,
                 defaults={"name": single_tag_name, "protected": False},
             )
+        resolved_tags.append(tag)
 
+    # Apply the tags in ascending tag-id order. Each tag's batch loop issues a count
+    # UPDATE that locks that tag's row (dojo_tagulous_<model>_tags); inside an import
+    # the surrounding transaction holds that lock until commit. Two concurrent callers
+    # adding an overlapping set of tags would otherwise lock those rows in the order
+    # the tags were supplied and could take them in opposite orders, deadlocking
+    # (Postgres 40P01). Sorting by tag id makes the lock sequence identical for every
+    # caller so the cycle cannot form -- the same reasoning as bulk_remove_all_tags
+    # (see #15486), applied to the add path.
+    for tag in sorted(resolved_tags, key=lambda resolved_tag: resolved_tag.pk):
         # Process in batches to manage memory
         for i in range(0, len(instances), batch_size):
             batch_instances = instances[i:i + batch_size]
@@ -291,7 +312,7 @@ def bulk_add_tag_mapping(
     2. Bulk-create any missing tag objects (one INSERT + one re-fetch if needed).
     3. Fetch all pre-existing through-model rows for these (instance, tag) pairs in one query.
     4. Bulk-create all new relationships in one query (batched by ``batch_size``).
-    5. Update all tag counts in one ``UPDATE … CASE WHEN …`` query.
+    5. Update all tag counts in one ``UPDATE`` query, which locks the tag rows in id order.
 
     Args:
         tag_to_instances: mapping of tag_name -> list of instances that should receive
@@ -305,9 +326,6 @@ def bulk_add_tag_mapping(
 
     """
     from collections import defaultdict  # noqa: PLC0415
-
-    from django.db.models import Case, IntegerField, When  # noqa: PLC0415
-    from django.db.models.functions import Lower  # noqa: PLC0415
 
     if not tag_to_instances:
         return 0
@@ -350,25 +368,26 @@ def bulk_add_tag_mapping(
 
     all_tag_names = list(tag_to_instances.keys())
 
-    def _key(name: str) -> str:
-        return name if case_sensitive else name.lower()
-
-    # --- Query 1: fetch existing tag objects ---
+    # --- Query 1: fetch existing tag objects, keyed by the name as requested ---
+    existing_tags: dict[str, object] = {}
     if case_sensitive:
-        existing_tags: dict[str, object] = {
-            t.name: t
-            for t in tag_model.objects.filter(name__in=all_tag_names)
-        }
-        missing_names = [n for n in all_tag_names if n not in existing_tags]
+        existing_tags.update((t.name, t) for t in tag_model.objects.filter(name__in=all_tag_names))
     else:
-        # Annotate with lowercased name for a case-insensitive IN lookup
-        existing_tags = {
-            t.name_lower: t
-            for t in tag_model.objects.annotate(name_lower=Lower("name")).filter(
-                name_lower__in=[n.lower() for n in all_tag_names],
-            )
-        }
-        missing_names = [n for n in all_tag_names if n.lower() not in existing_tags]
+        # Match each name the way tagulous does (name__iexact: UPPER("name"::text) = UPPER(%s)), which
+        # the UPPER(name) index serves; LOWER(name) is served by no index and reads the whole tag table.
+        # PostgreSQL upper-cases both sides: Python's str.upper() differs from it for some letters
+        # ("ß", and letters newer than the database's Unicode tables), and would match other tags.
+        # Where several stored tags differ only in case, a name resolves to the oldest of them.
+        for t in tag_model.objects.raw(
+            "SELECT t.*, requested.name AS requested_name"
+            " FROM unnest(%s::text[]) AS requested(name)"
+            f" JOIN {connection.ops.quote_name(tag_model._meta.db_table)} t"
+            ' ON UPPER(t."name"::text) = UPPER(requested.name)'
+            " ORDER BY t.id",
+            [all_tag_names],
+        ):
+            existing_tags.setdefault(t.requested_name, t)
+    missing_names = [n for n in all_tag_names if n not in existing_tags]
 
     # --- Query 2: create missing tag objects ---
     # Use get_or_create to call model.save(), which lets tagulous generate the slug field.
@@ -379,7 +398,7 @@ def bulk_add_tag_mapping(
                 tag, _ = tag_model.objects.get_or_create(name=n, defaults={"protected": False})
             else:
                 tag, _ = tag_model.objects.get_or_create(name__iexact=n, defaults={"name": n, "protected": False})
-            existing_tags[_key(n)] = tag
+            existing_tags[n] = tag
 
     # --- Query 3: fetch all pre-existing (instance, tag) through-model rows ---
     all_instance_ids = {inst.pk for inst in all_instances}
@@ -396,38 +415,56 @@ def bulk_add_tag_mapping(
     created_per_tag: dict[int, int] = defaultdict(int)
 
     for tag_name, instances in tag_to_instances.items():
-        tag = existing_tags.get(_key(tag_name))
+        tag = existing_tags.get(tag_name)
         if tag is None:
             continue
         for instance in instances:
-            if (instance.pk, tag.pk) not in existing_pairs:
+            pair = (instance.pk, tag.pk)
+            if pair not in existing_pairs:
                 new_relationships.append(
                     through_model(**{source_field_name: instance, target_field_name: tag}),
                 )
                 created_per_tag[tag.pk] += 1
+                # One instance can reach the same tag twice in one call (a repeated name, or two case
+                # variants of it): queue and count the pair once.
+                existing_pairs.add(pair)
 
     if not new_relationships:
         return 0
 
     # --- Query 4: bulk-create all new relationships (batched for memory) ---
-    # Use len(new_relationships) for the count: existing pairs were already filtered out above,
-    # so every entry here is new. bulk_create return value is unreliable with ignore_conflicts.
+    # Use len(new_relationships) for the count: existing and already-queued pairs were filtered out
+    # above, so every entry here is new and unique. bulk_create return value is unreliable with ignore_conflicts.
     total_created = len(new_relationships)
     with transaction.atomic():
         for i in range(0, len(new_relationships), batch_size):
             batch = new_relationships[i : i + batch_size]
             through_model.objects.bulk_create(batch, ignore_conflicts=True)
 
-    # --- Query 5: update all tag counts in one UPDATE … CASE WHEN … ---
-    tag_model.objects.filter(pk__in=list(created_per_tag.keys())).update(
-        count=Case(
-            *[
-                When(pk=pk, then=models.F("count") + delta)
-                for pk, delta in created_per_tag.items()
-            ],
-            output_field=IntegerField(),
-        ),
-    )
+    # --- Query 5: update all tag counts in one UPDATE ---
+    # A bare UPDATE ... WHERE id IN (...) locks the rows in the order its plan reads them: id order
+    # for an index scan, but physical order for a sequential or bitmap heap scan (the plan a small
+    # tag table gets), and every count update moves a row. Another count writer takes the same rows
+    # in ascending id order (bulk_add_tags_to_instances, bulk_remove_all_tags, the importer's test
+    # tag write), so two imports sharing tags could each hold a row the other needed and deadlock
+    # (Postgres 40P01). The UPDATE therefore reaches its rows through a subquery that locks them
+    # ORDER BY id: it only updates a row the subquery has already locked, so the locks are taken in
+    # id order whatever plan either part gets, still in one statement (no transaction of its own,
+    # no extra query). FOR NO KEY UPDATE is the lock the UPDATE takes anyway, so this changes only
+    # when the locks are taken, not which. The ORM cannot say this: it refuses select_for_update
+    # outside a transaction even inside a subquery.
+    tag_ids = sorted(created_per_tag)
+    db = router.db_for_write(tag_model)
+    quote = connections[db].ops.quote_name
+    table, pk = quote(tag_model._meta.db_table), quote(tag_model._meta.pk.column)
+    with connections[db].cursor() as cursor:
+        cursor.execute(
+            f"UPDATE {table} SET count = {table}.count + delta.n"
+            " FROM unnest(%s::int[], %s::int[]) AS delta(id, n)"
+            f" WHERE {table}.{pk} = delta.id AND {table}.{pk} IN"
+            f" (SELECT {pk} FROM {table} WHERE {pk} = ANY(%s::int[]) ORDER BY {pk} FOR NO KEY UPDATE)",
+            [tag_ids, [created_per_tag[tag_id] for tag_id in tag_ids], tag_ids],
+        )
 
     for instance in all_instances:
         prefetch_cache = getattr(instance, "_prefetched_objects_cache", None)
@@ -496,11 +533,18 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
         if not source_field_name or not target_field_name:
             continue
 
-        # Get affected tag IDs and their counts before deletion
+        # Get affected tag IDs and their counts before deletion.
+        # order_by(tag id) is load-bearing, not cosmetic: the loop below locks one tag
+        # row per UPDATE, and two callers removing tags from an overlapping tag set
+        # would otherwise take those row locks in unrelated orders and deadlock
+        # (Postgres 40P01). Sorting makes the lock sequence identical for every caller,
+        # so the cycle cannot form. It also pins the GROUP BY to this one column, which
+        # a model's default Meta.ordering would otherwise silently widen.
         affected_tags = (
             through_model.objects.filter(**{f"{source_field_name}__in": instance_ids_qs})
             .values(target_field_name)
             .annotate(num=models.Count("id"))
+            .order_by(target_field_name)
         )
 
         # Decrement tag counts. Tag counts are not used in DefectDojo but we

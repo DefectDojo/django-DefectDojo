@@ -11,13 +11,15 @@ from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone as tz
 from django.utils.html import escape
+from django.utils.translation import gettext as _
 from django.views import View
 
 from dojo.authorization.authorization import (
     user_has_configuration_permission,
-    user_has_permission,
+    user_has_configuration_permission_or_403,
     user_has_permission_or_403,
 )
+from dojo.engagement.queries import get_authorized_engagements
 from dojo.forms import (
     AddEngagementForm,
     ExistingEngagementForm,
@@ -75,13 +77,13 @@ def delete_engagement_survey(request, eid, sid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire deleted successfully.",
+                _("Questionnaire deleted successfully."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("view_engagement", args=(engagement.id, )))
         messages.add_message(
             request,
             messages.ERROR,
-            "Unable to delete Questionnaire.",
+            _("Unable to delete Questionnaire."),
             extra_tags="alert-danger")
 
     add_breadcrumb(
@@ -99,20 +101,7 @@ def delete_engagement_survey(request, eid, sid):
 def answer_questionnaire(request, eid, sid):
     engagement = get_object_or_404(Engagement, id=eid)
     survey = get_object_or_404(Answered_Survey.objects.filter(engagement=engagement), id=sid)
-    system_settings = System_Settings.objects.all()[0]
-
-    if not system_settings.allow_anonymous_survey_repsonse:
-        auth = user_has_permission(
-            request.user,
-            engagement,
-            "edit")
-        if not auth:
-            messages.add_message(
-                request,
-                messages.ERROR,
-                "You must be authorized to answer questionnaire. Otherwise, enable anonymous response in system settings.",
-                extra_tags="alert-danger")
-            raise PermissionDenied
+    user_has_permission_or_403(request.user, engagement, "edit")
 
     questions = get_answered_questions(survey=survey, read_only=False)
 
@@ -142,13 +131,13 @@ def answer_questionnaire(request, eid, sid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Successfully answered, all answers valid.",
+                _("Successfully answered, all answers valid."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("view_engagement", args=(engagement.id, )))
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire has errors, please correct.",
+            _("Questionnaire has errors, please correct."),
             extra_tags="alert-danger")
     add_breadcrumb(
         title="Answer " + survey.survey.name + " Survey",
@@ -234,7 +223,7 @@ def add_questionnaire(request, eid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire successfully added, answers pending.",
+                _("Questionnaire successfully added, answers pending."),
                 extra_tags="alert-success")
             if "respond_survey" in request.POST:
                 return HttpResponseRedirect(reverse("answer_questionnaire", args=(eid, survey.id)))
@@ -242,7 +231,7 @@ def add_questionnaire(request, eid):
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire could not be added.",
+            _("Questionnaire could not be added."),
             extra_tags="alert-danger")
 
     form.fields["survey"].queryset = surveys
@@ -267,7 +256,7 @@ def edit_questionnaire(request, sid):
         messages.add_message(
             request,
             messages.ERROR,
-            "This questionnaire already has answered instances. If you change it, the responses may no longer be valid.",
+            _("This questionnaire already has answered instances. If you change it, the responses may no longer be valid."),
             extra_tags="alert-info")
 
     if request.method == "POST":
@@ -281,13 +270,13 @@ def edit_questionnaire(request, sid):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Questionnaire successfully updated, you may now add/edit questions.",
+                    _("Questionnaire successfully updated, you may now add/edit questions."),
                     extra_tags="alert-success")
                 return HttpResponseRedirect(reverse("edit_questionnaire", args=(survey.id,)))
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "No changes detected, questionnaire not updated.",
+                _("No changes detected, questionnaire not updated."),
                 extra_tags="alert-warning")
             if "add_questions" in request.POST:
                 return HttpResponseRedirect(reverse("edit_questionnaire_questions", args=(survey.id,)))
@@ -295,7 +284,7 @@ def edit_questionnaire(request, sid):
             messages.add_message(
                 request,
                 messages.ERROR,
-                "Please correct any errors displayed below.",
+                _("Please correct any errors displayed below."),
                 extra_tags="alert-danger")
 
     add_breadcrumb(title="Edit Questionnaire", top_level=False, request=request)
@@ -311,6 +300,11 @@ def delete_questionnaire(request, sid):
     form = Delete_Eng_Survey_Form(instance=survey)
     rels = ["Previewing the relationships has been disabled.", ""]
     display_preview = get_setting("DELETE_PREVIEW")
+    if display_preview and Answered_Survey.objects.filter(survey=survey, engagement__isnull=False).exclude(
+        engagement__in=get_authorized_engagements("view"),
+    ).exists():
+        display_preview = False
+        rels = [_("The preview is hidden because some answers to this questionnaire belong to engagements you cannot view."), ""]
     if display_preview:
         collector = NestedObjects(using=DEFAULT_DB_ALIAS)
         collector.collect([survey])
@@ -324,7 +318,7 @@ def delete_questionnaire(request, sid):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Questionnaire and relationships removed.",
+                    _("Questionnaire and relationships removed."),
                     extra_tags="alert-success")
                 return HttpResponseRedirect(reverse("questionnaire"))
 
@@ -347,15 +341,16 @@ def create_questionnaire(request):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire successfully created, you may now add questions.",
+                _("Questionnaire successfully created, you may now add questions."),
                 extra_tags="alert-success")
-            if "add_questions" in request.POST:
+            if "add_questions" in request.POST and user_has_configuration_permission(
+                    request.user, "dojo.change_engagement_survey"):
                 return HttpResponseRedirect(reverse("edit_questionnaire_questions", args=(survey.id,)))
             return HttpResponseRedirect(reverse("questionnaire"))
         messages.add_message(
             request,
             messages.ERROR,
-            "Please correct any errors displayed below.",
+            _("Please correct any errors displayed below."),
             extra_tags="alert-danger")
 
     add_breadcrumb(title="Create Questionnaire", top_level=False, request=request)
@@ -366,12 +361,9 @@ def create_questionnaire(request):
     })
 
 
-# complex permission check inside the function
 def edit_questionnaire_questions(request, sid):
     survey = get_object_or_404(Engagement_Survey, id=sid)
-    if not user_has_configuration_permission(request.user, "dojo.add_engagement_survey") and \
-            not user_has_configuration_permission(request.user, "dojo.change_engagement_survey"):
-        raise PermissionDenied
+    user_has_configuration_permission_or_403(request.user, "dojo.change_engagement_survey")
 
     answered_surveys = Answered_Survey.objects.filter(survey=survey)
     reverted = False
@@ -392,18 +384,18 @@ def edit_questionnaire_questions(request, sid):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Answered questionnaires associated with this survey have been set to uncompleted.",
+                    _("Answered questionnaires associated with this survey have been set to uncompleted."),
                     extra_tags="alert-warning")
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire questions successfully saved.",
+                _("Questionnaire questions successfully saved."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("questionnaire"))
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire questions not saved, please correct any errors displayed below.",
+            _("Questionnaire questions not saved, please correct any errors displayed below."),
             extra_tags="alert-success")
 
     add_breadcrumb(title="Update Questionnaire Questions", top_level=False, request=request)
@@ -470,7 +462,7 @@ def create_question(request):
                     messages.add_message(
                         request,
                         messages.SUCCESS,
-                        "Text Question added successfully.",
+                        _("Text Question added successfully."),
                         extra_tags="alert-success")
                     return HttpResponseRedirect(reverse("questions"))
                 error = True
@@ -492,7 +484,7 @@ def create_question(request):
                     messages.add_message(
                         request,
                         messages.SUCCESS,
-                        "Choice Question added successfully.",
+                        _("Choice Question added successfully."),
                         extra_tags="alert-success")
                     return HttpResponseRedirect(reverse("questions"))
                 error = True
@@ -525,8 +517,8 @@ def edit_question(request, qid):
             messages.add_message(
                 request,
                 messages.ERROR,
-                "This question is part of an already answered survey. If you change it, the responses "
-                "may no longer be valid.",
+                _("This question is part of an already answered survey. If you change it, the responses "
+                "may no longer be valid."),
                 extra_tags="alert-info")
     content_type = str(ContentType.objects.get_for_model(question))
 
@@ -557,12 +549,12 @@ def edit_question(request, qid):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Answered surveys associated with this survey have been set to uncompleted.",
+                    _("Answered surveys associated with this survey have been set to uncompleted."),
                     extra_tags="alert-warning")
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Question updated successfully.",
+                _("Question updated successfully."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("questions"))
 
@@ -584,7 +576,7 @@ def add_choices(request):
                 messages.add_message(
                     request,
                     messages.SUCCESS,
-                    "Choice added successfully.",
+                    _("Choice added successfully."),
                     extra_tags="alert-success")
             if "_popup" in request.GET:
                 resp = ""
@@ -614,7 +606,7 @@ def add_empty_questionnaire(request):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Engagement Created, Questionnaire successfully added, answers pending.",
+                _("Engagement Created, Questionnaire successfully added, answers pending."),
                 extra_tags="alert-success")
             if "respond_survey" in request.POST:
                 return HttpResponseRedirect(reverse("dashboard"))
@@ -622,7 +614,7 @@ def add_empty_questionnaire(request):
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire could not be added.",
+            _("Questionnaire could not be added."),
             extra_tags="alert-danger")
 
     form.fields["survey"].queryset = surveys
@@ -637,6 +629,10 @@ def add_empty_questionnaire(request):
 
 def view_empty_survey(request, esid):
     survey = get_object_or_404(Answered_Survey, id=esid)
+    if survey.engagement:
+        # A questionnaire that is linked to an engagement is scoped to that
+        # engagement, whichever route reaches it.
+        user_has_permission_or_403(request.user, survey.engagement, "view")
     engagement = None
     questions = get_answered_questions(survey=survey, read_only=True)
     add_breadcrumb(
@@ -655,6 +651,8 @@ def view_empty_survey(request, esid):
 def delete_empty_questionnaire(request, esid):
     engagement = None
     survey = get_object_or_404(Answered_Survey, id=esid)
+    if survey.engagement:
+        user_has_permission_or_403(request.user, survey.engagement, "edit")
     questions = get_answered_questions(survey=survey, read_only=True)
     form = Delete_Questionnaire_Form(instance=survey)
 
@@ -670,13 +668,13 @@ def delete_empty_questionnaire(request, esid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire deleted successfully.",
+                _("Questionnaire deleted successfully."),
                 extra_tags="alert-success")
-            return HttpResponseRedirect(reverse("survey"))
+            return HttpResponseRedirect(reverse("questionnaire"))
         messages.add_message(
             request,
             messages.ERROR,
-            "Unable to delete Questionnaire.",
+            _("Unable to delete Questionnaire."),
             extra_tags="alert-danger")
 
     add_breadcrumb(
@@ -704,13 +702,13 @@ def delete_general_questionnaire(request, esid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire deleted successfully.",
+                _("Questionnaire deleted successfully."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("questionnaire"))
         messages.add_message(
             request,
             messages.ERROR,
-            "Unable to delete questionnaire.",
+            _("Unable to delete questionnaire."),
             extra_tags="alert-danger")
 
     add_breadcrumb(
@@ -727,6 +725,9 @@ def delete_general_questionnaire(request, esid):
 
 def answer_empty_survey(request, esid):
     general_survey = get_object_or_404(General_Survey, id=esid)
+    # Same comparison as the sweep in questionnaire(), so the two cannot disagree.
+    if general_survey.expiration < tz.now():
+        raise Http404
     engagement_survey = get_object_or_404(Engagement_Survey, id=general_survey.survey_id)
     engagement, survey = None, None
     settings = System_Settings.objects.all()[0]
@@ -736,7 +737,7 @@ def answer_empty_survey(request, esid):
             messages.add_message(
                 request,
                 messages.ERROR,
-                "You must be logged in to answer questionnaire. Otherwise, enable anonymous response in system settings.",
+                _("You must be logged in to answer questionnaire. Otherwise, enable anonymous response in system settings."),
                 extra_tags="alert-danger")
             # will render 403
             raise PermissionDenied
@@ -793,7 +794,7 @@ def answer_empty_survey(request, esid):
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire has errors, please correct.",
+            _("Questionnaire has errors, please correct."),
             extra_tags="alert-danger")
     add_breadcrumb(
         title="Answer Empty " + engagement_survey.name + " Questionnaire",
@@ -832,13 +833,13 @@ def engagement_empty_survey(request, esid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Engagement created and questionnaire successfully linked.",
+                _("Engagement created and questionnaire successfully linked."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("edit_engagement", args=(engagement.id, )))
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire could not be added.",
+            _("Questionnaire could not be added."),
             extra_tags="alert-danger")
     add_breadcrumb(
         title="Link Questionnaire to new Engagement",
@@ -876,14 +877,14 @@ class ExistingEngagementEmptySurveyView(View):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Questionnaire successfully linked to Engagement.",
+                _("Questionnaire successfully linked to Engagement."),
                 extra_tags="alert-success")
             return HttpResponseRedirect(reverse("view_engagement", args=(engagement.id,)))
 
         messages.add_message(
             request,
             messages.ERROR,
-            "Questionnaire could not be linked to the selected Engagement.",
+            _("Questionnaire could not be linked to the selected Engagement."),
             extra_tags="alert-danger")
         self.add_breadcrumb(request)
         return render(request, self.get_template(), {"form": form})

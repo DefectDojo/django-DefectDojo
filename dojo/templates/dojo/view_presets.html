@@ -1,14 +1,16 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load navigation_tags %}
 {% load get_config_setting %}
+{% load authorization_tags %}
 {% block content %}
     {{ block.super }}
     <div class="row">
       <div class="col-md-12">
           <div class="panel panel-default table-responsive">
               <div class="panel-heading">
-                  <h4>Engagement Presets
-                      <a title="Add New Engagement Preset" class="pull-right btn btn-primary btn-sm"
+                  <h4><i class="fa-solid fa-sliders dd-card-icon" aria-hidden="true"></i>Engagement Presets
+                      <a title="{% trans 'Add New Engagement Preset' %}" class="pull-right btn btn-primary btn-sm"
                          href="{% url 'add_engagement_presets' prod.id %}"><span class="fa-solid fa-plus"></span></a>
                   </h4>
               </div>
@@ -50,8 +52,10 @@
                                 <div class="btn-group">
                                     <a class="btn btn-sm btn-warning"
                                        href="{% url 'edit_engagement_presets' preset.product.id preset.id  %}">Edit</a>
+                                    {% if preset.product|has_object_permission:"delete" %}
                                     <a class="btn btn-sm btn-danger delete-finding"
                                        href="{% url 'delete_engagement_presets' preset.product.id preset.id  %}">Delete</a>
+                                    {% endif %}
                                 </div>
                             </td>
                           </tr>

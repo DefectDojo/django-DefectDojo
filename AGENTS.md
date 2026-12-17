@@ -1,5 +1,95 @@
 # DefectDojo Development Guide
 
+## Branch Check (do this before writing any code)
+
+Establish the current branch and its release line *before* editing files, and state
+both back to the user. This applies to every change, including one-line fixes.
+
+All work targets `dev`. Every release, the weekly patch (`X.Y.100`, `X.Y.200`, ...) and
+the monthly minor (`X.Y.0`), is cut from `dev` and merged into `master`. There is no
+separate patch branch and no hotfix path off `master`.
+
+| Branch | Ships in | Base work here when |
+|--------|----------|---------------------|
+| `dev` | the next release, patch or minor, whichever the schedule puts first | always: bug fixes, regressions, features, refactors, schema/model changes |
+| `master` | already released | never, except an explicit release task |
+
+```bash
+git branch --show-current
+# Is a topic branch on the working line? Ancestry, not the branch name:
+git merge-base --is-ancestor origin/dev HEAD 2>/dev/null && echo "contains origin/dev"
+```
+
+Rules:
+
+- **Base every change on `dev`.** Bug fixes and features both go there, and ship in the
+  next release from `dev`.
+- Judge a topic branch by whether it *contains* `origin/dev`, not by its name. A branch
+  cut from `master` or an old release branch is not on the working line: say so and offer
+  `git switch -c <name> origin/dev`.
+- The PR base branch is `dev`.
+
+### On `master`, stop and get explicit confirmation
+
+`.claude/hooks/branch-guard.sh` enforces this: it runs on `Write`/`Edit`/`NotebookEdit`
+and on `git commit`, and denies them while the checkout is on `master` (or a detached
+HEAD at `origin/master`). When it fires, do not retry and do not work around it. Tell the
+user the checkout is on `master`, ask them to confirm the change is genuinely intended
+for the released line (a release task), and wait for the answer. On confirmation, run
+the `touch` command the hook prints; that command is deliberately not allowlisted, so
+approving its prompt *is* the confirmation. Without confirmation, move
+the work to `dev` first: `git switch -c <name> origin/dev`.
+
+The ack covers one session. A `SessionStart` hook reports the branch and its release line
+at startup so the branch is settled before the first edit.
+
+## Pull Requests
+
+### Every new PR gets a milestone, and that milestone already exists
+
+Set the milestone in the same step that opens the PR, not in a later cleanup pass. Every
+PR targets `dev`, and the next release from `dev` is whichever release the schedule puts
+first, patch (`X.Y.<hundreds>`) or minor (`X.Y.0`). So the milestone is the earliest
+**open** milestone of either kind whose due date is still in the future. A milestone due
+today or overdue is usually a release already cut, so a PR opened now will not make it.
+Read the answer out of the repo instead of from memory:
+
+```bash
+gh api repos/DefectDojo/django-DefectDojo/milestones --paginate --jq '[.[] | select(.state=="open" and .due_on > (now|todate))] | sort_by(.due_on)[0].title'
+```
+
+Attach it on creation, or immediately after if the body is written in a second step:
+
+```bash
+gh pr create ... --milestone "3.2.100"
+gh pr edit <n> --milestone "3.2.100"
+```
+
+**Never create a milestone.** The milestone list is the published release schedule, so a
+milestone invented at PR time is a release that does not exist. If the query returns
+`null`, the schedule has not been extended that far: say so and leave the PR
+unmilestoned.
+
+## Skills
+
+Repo-scoped skills live under `.claude/skills/<name>/SKILL.md` (each with helper scripts
+alongside). Invoke the matching one when the task fits:
+
+- **`defectdojo-dev`** — the primary dev/test loop: bring the local Docker stack up on
+  `localhost:8080`, reproduce a bug on the target branch before fixing it, write behavioral
+  unit tests, drive the UI with the Playwright MCP, and fetch an API token to exercise the
+  REST API. The same review lenses (scalability, performance, memory, DB resourcing, query
+  design, security, DRF serializer exposure) let it double as an inbound PR reviewer, with a
+  dedicated checklist for infra/Helm/deployment PRs. Helpers: `get-api-token.sh`,
+  `run-tests.sh`. Use when developing/testing a change, reproducing or fixing a bug, writing
+  a regression test, or reviewing any PR (app, API, or Helm chart).
+- **`defectdojo-parser`** — author and review scan-report parsers (`dojo/tools/<name>/parser.py`)
+  to the project's real conventions: factory contract, dedup registration in
+  `settings.dist.py`, `defusedxml`/utf-8/`Endpoint.from_uri` rules, the 0/1/many test set with
+  attribute-level assertions, sample-file sanitization/size discipline, and the
+  `unittests/test_parsers.py` meta-test. Helper: `new-parser-checklist.sh`. Use when writing a
+  new parser, adding a scan type, or reviewing a parser PR.
+
 ## Project Overview
 
 DefectDojo is a Django application (`dojo` app) for vulnerability management. The codebase is undergoing a modular reorganization to move from monolithic files toward self-contained domain modules.
@@ -54,6 +144,7 @@ Modules in various stages of reorganization:
 |--------|-----------|-------------|-----|------|--------|
 | **url** | In module | N/A | Done | Done | **Complete** |
 | **location** | In module | N/A | N/A | Done | **Complete** |
+| **cicd_infrastructure** | In module | N/A | Done | Done | **Complete** |
 | **product_type** | In module | N/A | Done | Done | **Complete** (#14970) |
 | **test** | In module | N/A | Done | Done | **Complete** (#14971) |
 | **engagement** | In module | In module | Done | Done | **Complete** (#14972) |

@@ -5,8 +5,11 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
+from rest_framework.authtoken.serializers import AuthTokenSerializer
 
 from dojo.models import Dojo_User, UserContactInfo
+from dojo.user.authentication import token_expires_at
+from dojo.user.email_ownership import api_self_change_refusal, taken_email_error
 from dojo.user.utils import get_configuration_permissions_codenames
 
 User = get_user_model()
@@ -17,6 +20,7 @@ class UserSerializer(serializers.ModelSerializer):
     last_login = serializers.DateTimeField(read_only=True, allow_null=True)
     email = serializers.EmailField(required=True)
     token_last_reset = serializers.SerializerMethodField()
+    token_expiry = serializers.SerializerMethodField()
     password_last_reset = serializers.SerializerMethodField()
     password = serializers.CharField(
         write_only=True,
@@ -48,6 +52,7 @@ class UserSerializer(serializers.ModelSerializer):
             "is_staff",
             "is_superuser",
             "token_last_reset",
+            "token_expiry",
             "password_last_reset",
             "password",
             "configuration_permissions",
@@ -59,9 +64,35 @@ class UserSerializer(serializers.ModelSerializer):
         return getattr(uci, "token_last_reset", None)
 
     @extend_schema_field(serializers.DateTimeField(allow_null=True))
+    def get_token_expiry(self, instance):
+        """Effective expiry, including the instance-wide default, not just an explicit override."""
+        # Read the token through the reverse one-to-one so a select_related on the
+        # viewset queryset serves it without a per-row query. Point the token back
+        # at the already-loaded instance so token_expires_at() reuses the
+        # select_related usercontactinfo instead of re-fetching user + contact info.
+        token = getattr(instance, "auth_token", None)
+        if token is None:
+            return None
+        token.user = instance
+        return token_expires_at(token)
+
+    @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_password_last_reset(self, instance):
         uci = getattr(instance, "usercontactinfo", None)
         return getattr(uci, "password_last_reset", None)
+
+    @property
+    def _allowed_configuration_permission_ids(self):
+        # The set of allowed configuration-permission ids is the same for every
+        # row, so resolve it once per serializer instead of running the same
+        # values_list query for each user in a list response.
+        if not hasattr(self, "_allowed_configuration_permission_ids_cache"):
+            self._allowed_configuration_permission_ids_cache = set(
+                self.fields[
+                    "configuration_permissions"
+                ].child_relation.queryset.values_list("id", flat=True),
+            )
+        return self._allowed_configuration_permission_ids_cache
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
@@ -69,13 +100,8 @@ class UserSerializer(serializers.ModelSerializer):
         # This will show only "configuration_permissions" even if user has also
         # other permissions
         all_permissions = set(ret["configuration_permissions"])
-        allowed_configuration_permissions = set(
-            self.fields[
-                "configuration_permissions"
-            ].child_relation.queryset.values_list("id", flat=True),
-        )
         ret["configuration_permissions"] = list(
-            all_permissions.intersection(allowed_configuration_permissions),
+            all_permissions.intersection(self._allowed_configuration_permission_ids),
         )
 
         return ret
@@ -155,6 +181,54 @@ class UserSerializer(serializers.ModelSerializer):
             msg = "Only superusers are allowed to add or edit staff users."
             raise ValidationError(msg)
 
+        # Configuration permissions are privilege-bearing: they grant the
+        # ability to manage users, groups, tool configurations, and so on.
+        # Only superusers may assign or change them, which keeps the set of
+        # grantable capabilities under superuser control and mirrors the
+        # is_staff / is_superuser guards above. The "configuration_permissions"
+        # field maps to the "user_permissions" source.
+        if "user_permissions" in data and not self.context["request"].user.is_superuser:
+            requested_permissions = set(data.get("user_permissions") or [])
+            if self.instance is not None:
+                allowed_configuration_permissions = set(
+                    self.fields["configuration_permissions"].child_relation.queryset.all(),
+                )
+                current_permissions = (
+                    set(self.instance.user_permissions.all())
+                    & allowed_configuration_permissions
+                )
+            else:
+                current_permissions = set()
+            if requested_permissions != current_permissions:
+                msg = "Only superusers are allowed to change configuration permissions."
+                raise ValidationError(msg)
+
+        # Identity fields (username/email) determine who an account is and drive
+        # the email-based password-reset flow. A non-superuser holding user-management
+        # permissions must not be able to change the identity of *another* account:
+        # changing a victim's email and then triggering a password reset is an
+        # account-takeover vector. Users may still edit their own identity fields,
+        # and superusers retain full control. Mirrors the is_superuser / is_staff /
+        # configuration_permissions guards above.
+        request_user = self.context["request"].user
+        if (
+            self.instance is not None
+            and not request_user.is_superuser
+            and self.instance.pk != request_user.pk
+        ):
+            for identity_field in ("username", "email"):
+                if identity_field in data and data[identity_field] != getattr(self.instance, identity_field):
+                    msg = "Only superusers are allowed to change the username or email of another user."
+                    raise ValidationError(msg)
+
+        # Your own new email goes through the profile, which proves you own it (dojo.user.email_ownership).
+        if "email" in data and (refusal := api_self_change_refusal(request_user, self.instance, data["email"])):
+            raise ValidationError({"email": [refusal]})
+
+        # A new email is unique, ignoring case (dojo.user.email_ownership); an unchanged one is never refused.
+        if "email" in data and (error := taken_email_error(self.instance, data["email"])):
+            raise ValidationError({"email": [error]})
+
         if self.context["request"].method in {"PATCH", "PUT"} and "password" in data:
             msg = "Update of password though API is not allowed"
             raise ValidationError(msg)
@@ -196,3 +270,29 @@ class AddUserSerializer(serializers.ModelSerializer):
 class UserProfileSerializer(serializers.Serializer):
     user = UserSerializer(many=False)
     user_contact_info = UserContactInfoSerializer(many=False, required=False)
+
+
+class RevokeApiTokenSerializer(serializers.Serializer):
+
+    """Input for revoking a single API token by its key value."""
+
+    key = serializers.CharField(write_only=True, trim_whitespace=True, max_length=256)
+
+    def validate_key(self, value):
+        value = value.strip()
+        if not value:
+            msg = "key may not be blank."
+            raise serializers.ValidationError(msg)
+        return value
+
+
+class ForcedResetAuthTokenSerializer(AuthTokenSerializer):
+
+    """Credential check that also refuses an account still owing a forced password reset."""
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        if Dojo_User.force_password_reset(attrs["user"]):
+            msg = "A password reset is required before this account can obtain an API token."
+            raise serializers.ValidationError(msg, code="authorization")
+        return attrs

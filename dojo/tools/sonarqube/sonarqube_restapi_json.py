@@ -1,9 +1,9 @@
 import re
 
 import dateutil.parser
-from django.conf import settings
 from django.utils import timezone
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
@@ -52,6 +52,7 @@ class SonarQubeRESTAPIJSON:
                     description += self.returncomponent(json_content, component)
                     item = Finding(
                         title=rule + "_" + key,
+                        unique_id_from_tool=key,
                         description=description,
                         test=test,
                         severity=self.severitytranslator(issue.get("severity")),
@@ -91,7 +92,7 @@ class SonarQubeRESTAPIJSON:
                     component_name = None
                     component_version = None
                     if "Filename: " in message and " | " in message:
-                        component_pattern = r"Filename: .* \| "
+                        component_pattern = r"Filename: [^|]* \| "
                         comp = re.findall(component_pattern, message)
                         if comp:
                             component_result = comp[0].split("Filename: ")[1].split(" | ")[0]
@@ -123,6 +124,7 @@ class SonarQubeRESTAPIJSON:
                     description += self.returncomponent(json_content, component)
                     item = Finding(
                         title=rule + "_" + key,
+                        unique_id_from_tool=key,
                         description=description,
                         test=test,
                         severity=self.severitytranslator(issue.get("severity")),
@@ -136,7 +138,7 @@ class SonarQubeRESTAPIJSON:
                         line=line,
                         date=date,
                     )
-                    if settings.V3_FEATURE_LOCATIONS and component:
+                    if locations_enabled() and component:
                         item.unsaved_locations.append(
                             LocationData.code(file_path=component, line=line),
                         )
@@ -204,6 +206,7 @@ class SonarQubeRESTAPIJSON:
                     description += self.returncomponent(json_content, component)
                     item = Finding(
                         title=rule + "_" + key,
+                        unique_id_from_tool=key,
                         description=description,
                         test=test,
                         severity=self.severitytranslator(issue.get("severity")),
@@ -213,7 +216,7 @@ class SonarQubeRESTAPIJSON:
                         line=line,
                         date=date,
                     )
-                    if settings.V3_FEATURE_LOCATIONS and component:
+                    if locations_enabled() and component:
                         item.unsaved_locations.append(
                             LocationData.code(file_path=component, line=line),
                         )
@@ -257,6 +260,7 @@ class SonarQubeRESTAPIJSON:
                 description += self.returncomponent(json_content, component)
                 item = Finding(
                     title=ruleKey + "_" + key,
+                    unique_id_from_tool=key,
                     description=description,
                     test=test,
                     severity=self.severitytranslator(hotspot.get("vulnerabilityProbability")),
@@ -266,7 +270,7 @@ class SonarQubeRESTAPIJSON:
                     line=line,
                     date=date,
                 )
-                if settings.V3_FEATURE_LOCATIONS and component:
+                if locations_enabled() and component:
                     item.unsaved_locations.append(
                         LocationData.code(file_path=component, line=line),
                     )

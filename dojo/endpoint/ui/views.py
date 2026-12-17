@@ -3,7 +3,6 @@ from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
 from django.apps import apps
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.core.exceptions import PermissionDenied
@@ -14,9 +13,9 @@ from django.http import HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.translation import gettext as _
 
 from dojo.authorization.authorization import user_has_permission_or_403
-from dojo.celery_dispatch import dojo_dispatch_task
 from dojo.endpoint.queries import get_authorized_endpoints_for_queryset
 from dojo.endpoint.ui.filters import EndpointFilter, EndpointFilterWithoutObjectLookups
 from dojo.endpoint.utils import clean_hosts_run, endpoint_meta_import
@@ -30,17 +29,19 @@ from dojo.forms import (
 from dojo.models import DojoMeta, Endpoint, Endpoint_Status, Finding, Product
 from dojo.query_utils import build_count_subquery
 from dojo.reports.ui.views import generate_report
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
     add_error_message_to_response,
-    calculate_grade,
     get_page_items,
     get_period_counts,
     get_setting,
     get_system_setting,
     is_scan_file_too_large,
+    parse_ids,
     redirect,
+    schedule_product_grade,
 )
 
 logger = logging.getLogger(__name__)
@@ -85,12 +86,10 @@ def process_endpoints_view(request, *, host_view=False, vulnerable=False):
     add_breadcrumb(title=view_name, top_level=not len(request.GET), request=request)
 
     product_tab = None
-    if "product" in request.GET:
-        p = request.GET.getlist("product", [])
-        if len(p) == 1:
-            product = get_object_or_404(Product, id=p[0])
-            user_has_permission_or_403(request.user, product, "view")
-            product_tab = Product_Tab(product, view_name, tab="endpoints")
+    if len(product_ids := parse_ids(request.GET.getlist("product"))) == 1:
+        product = get_object_or_404(Product, id=product_ids[0])
+        user_has_permission_or_403(request.user, product, "view")
+        product_tab = Product_Tab(product, view_name, tab="endpoints")
 
     return render(
         request, "dojo/endpoints.html", {
@@ -197,7 +196,7 @@ def edit_endpoint(request, eid):
             endpoint = form.save()
             messages.add_message(request,
                                  messages.SUCCESS,
-                                 "Endpoint updated successfully.",
+                                 _("Endpoint updated successfully."),
                                  extra_tags="alert-success")
             return HttpResponseRedirect(reverse("view_endpoint", args=(endpoint.id,)))
     else:
@@ -227,7 +226,7 @@ def delete_endpoint(request, eid):
                 endpoint.delete()
                 messages.add_message(request,
                                      messages.SUCCESS,
-                                     "Endpoint and relationships removed.",
+                                     _("Endpoint and relationships removed."),
                                      extra_tags="alert-success")
                 return HttpResponseRedirect(reverse("view_product", args=(product.id,)))
 
@@ -263,7 +262,7 @@ def add_endpoint(request, pid):
                 e.save()
             messages.add_message(request,
                                  messages.SUCCESS,
-                                 "Endpoint added successfully.",
+                                 _("Endpoint added successfully."),
                                  extra_tags="alert-success")
             return HttpResponseRedirect(reverse("endpoint") + "?product=" + pid)
 
@@ -288,7 +287,7 @@ def add_product_endpoint(request):
                 e.save()
             messages.add_message(request,
                                  messages.SUCCESS,
-                                 "Endpoint added successfully.",
+                                 _("Endpoint added successfully."),
                                  extra_tags="alert-success")
             return HttpResponseRedirect(reverse("endpoint") + f"?product={form.product.id}")
     add_breadcrumb(title="Add Endpoint", top_level=False, request=request)
@@ -310,7 +309,7 @@ def manage_meta_data(request, eid):
         if formset.is_valid():
             formset.save()
             messages.add_message(
-                request, messages.SUCCESS, "Metadata updated successfully.", extra_tags="alert-success",
+                request, messages.SUCCESS, _("Metadata updated successfully."), extra_tags="alert-success",
             )
             return HttpResponseRedirect(reverse("view_endpoint", args=(eid,)))
 
@@ -344,7 +343,7 @@ def endpoint_bulk_update_all(request, pid=None):
             product_calc = list(Product.objects.filter(endpoint__id__in=endpoints_to_update).distinct())
             endpoints.delete()
             for prod in product_calc:
-                dojo_dispatch_task(calculate_grade, prod.id)
+                schedule_product_grade(prod.id)
 
             if skipped_endpoint_count > 0:
                 add_error_message_to_response(f"Skipped deletion of {skipped_endpoint_count} endpoints because you are not authorized.")
@@ -383,7 +382,7 @@ def endpoint_bulk_update_all(request, pid=None):
         else:
             messages.add_message(request,
                                  messages.ERROR,
-                                 "Unable to process bulk update. Required fields were not selected.",
+                                 _("Unable to process bulk update. Required fields were not selected."),
                                  extra_tags="alert-danger")
     return HttpResponseRedirect(reverse("endpoint", args=()))
 
@@ -400,7 +399,7 @@ def endpoint_status_bulk_update(request, fid):
             messages.add_message(
                 request,
                 messages.SUCCESS,
-                "Selected endpoints have been removed from this finding.",
+                _("Selected endpoints have been removed from this finding."),
                 extra_tags="alert-success",
             )
         elif endpoints_to_update and len(enable) > 0:
@@ -421,12 +420,12 @@ def endpoint_status_bulk_update(request, fid):
                 endpoint_status.save()
             messages.add_message(request,
                                     messages.SUCCESS,
-                                    "Bulk edit of endpoints was successful. Check to make sure it is what you intended.",
+                                    _("Bulk edit of endpoints was successful. Check to make sure it is what you intended."),
                                     extra_tags="alert-success")
         else:
             messages.add_message(request,
                                     messages.ERROR,
-                                    "Unable to process bulk update. Required fields were not selected.",
+                                    _("Unable to process bulk update. Required fields were not selected."),
                                     extra_tags="alert-danger")
     return redirect(request, post["return_url"])
 
@@ -474,7 +473,7 @@ def import_endpoint_meta(request, pid):
                 messages.add_message(
                     request,
                     messages.ERROR,
-                    f"Report file is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB",
+                    f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB",
                     extra_tags="alert-danger")
 
             create_endpoints = form.cleaned_data["create_endpoints"]

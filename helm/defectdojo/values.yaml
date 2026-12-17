@@ -192,7 +192,7 @@ monitoring:
     image:
       registry: ""
       repository: nginx/nginx-prometheus-exporter
-      tag: "1.5.1"
+      tag: "1.5.3"
       digest: ""
     imagePullPolicy: IfNotPresent
     # -- Optional: container security context for nginx prometheus exporter
@@ -465,7 +465,9 @@ django:
         memory: 256Mi
       limits:
         cpu: 2000m
-        memory: 512Mi
+        # -- Four warm uwsgi processes use about 500Mi, and each concurrent password check (Argon2) adds about 100Mi.
+        # Raise this further when raising appSettings.processes or appSettings.threads.
+        memory: 1Gi
     appSettings:
       processes: 4
       threads: 4
@@ -601,7 +603,7 @@ cloudsql:
   # -- set repo and image tag of gce-proxy
   image:
     repository: gcr.io/cloudsql-docker/gce-proxy
-    tag: 1.38.1
+    tag: 1.38.3
     pullPolicy: IfNotPresent
   # -- set CloudSQL instance: 'project:zone:instancename'
   instance: ""

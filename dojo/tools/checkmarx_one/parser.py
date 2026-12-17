@@ -3,9 +3,10 @@ import json
 import re
 
 from dateutil import parser
-from django.conf import settings
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Finding, Test
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
 
@@ -79,7 +80,7 @@ class CheckmarxOneParser:
                 # Iterate over the individual issues
                 for instance in query.get("resultsList"):
                     # Set the date depending on the first seen flag
-                    if settings.USE_FIRST_SEEN:
+                    if get_behaviour_setting("USE_FIRST_SEEN"):
                         date = self._parse_date(instance.get("firstDetectionDate"))
                     else:
                         date = self._parse_date(instance.get("lastDetectionDate"))
@@ -103,7 +104,7 @@ class CheckmarxOneParser:
                     )
                     # Add at tag indicating what kind of finding this is
                     finding.unsaved_tags = ["iac"]
-                    if settings.V3_FEATURE_LOCATIONS and finding.file_path:
+                    if locations_enabled() and finding.file_path:
                         finding.unsaved_locations.append(
                             LocationData.code(file_path=finding.file_path),
                         )
@@ -176,7 +177,7 @@ class CheckmarxOneParser:
             # Iterate over the individual issues
             for instance in result.get("vulnerabilities"):
                 # Set the date depending on the first seen flag
-                if settings.USE_FIRST_SEEN:
+                if get_behaviour_setting("USE_FIRST_SEEN"):
                     date = self._parse_date(instance.get("firstFoundDate"))
                 else:
                     date = self._parse_date(instance.get("foundDate"))
@@ -195,7 +196,7 @@ class CheckmarxOneParser:
                     finding.description += f"\n---\n{node_snippet}"
                 # Add at tag indicating what kind of finding this is
                 finding.unsaved_tags = ["sast"]
-                if settings.V3_FEATURE_LOCATIONS and finding.file_path:
+                if locations_enabled() and finding.file_path:
                     finding.unsaved_locations.append(
                         LocationData.code(file_path=finding.file_path, line=finding.line),
                     )
@@ -234,7 +235,7 @@ class CheckmarxOneParser:
                 dynamic_finding=False,
                 **self.determine_state(result),
             )
-            if settings.V3_FEATURE_LOCATIONS and locations_uri:
+            if locations_enabled() and locations_uri:
                 finding.unsaved_locations.append(
                     LocationData.code(
                         file_path=locations_uri,
@@ -292,7 +293,7 @@ class CheckmarxOneParser:
             unique_id_from_tool=unique_id_from_tool,
             **self.determine_state(vulnerability),
         )
-        if settings.V3_FEATURE_LOCATIONS and file_path:
+        if locations_enabled() and file_path:
             finding.unsaved_locations.append(
                 LocationData.code(file_path=file_path),
             )
@@ -319,7 +320,7 @@ class CheckmarxOneParser:
             unique_id_from_tool=unique_id_from_tool,
             **self.determine_state(vulnerability),
         )
-        if settings.V3_FEATURE_LOCATIONS and file_path:
+        if locations_enabled() and file_path:
             finding.unsaved_locations.append(
                 LocationData.code(file_path=file_path),
             )

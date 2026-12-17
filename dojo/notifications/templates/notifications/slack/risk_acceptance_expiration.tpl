@@ -2,15 +2,21 @@
 {% load display_tags %}
 {{ description }}
 
+{% if risk_acceptances %}
+{{ title }}
+{% for row in risk_acceptance_rows %}
+- {{ row.risk_acceptance }}: {{ row.url|full_url }}{% endfor %}
+{% else %}
 {% if risk_acceptance.is_expired %}
     {% trans "Risk Acceptance Expired" %}
 {% else %}
     {% trans "Risk Acceptance Will Expire Soon" %}
 {% endif %}
 
-{% blocktranslate trimmed with risk_url=risk_acceptance_url|full_url %}
+{% blocktranslate trimmed with risk_url=url|full_url %}
 Risk Acceptance can be viewed here: {{ risk_url }}
 {% endblocktranslate %}
+{% endif %}
 {% if system_settings.disclaimer_notifications and system_settings.disclaimer_notifications.strip %}
     
     {% trans "Disclaimer" %}:

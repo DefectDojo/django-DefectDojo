@@ -3,22 +3,25 @@ import uuid
 from unittest.mock import patch
 
 from django.core.exceptions import ValidationError
+from django.test import override_settings
 from django.utils import timezone
+from parameterized import parameterized
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
+from dojo.finding.helper import save_vulnerability_ids
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.models import (
     Development_Environment,
     Engagement,
     Finding,
+    FindingVulnerabilityReference,
     Product,
     Product_Type,
     Test,
     Test_Type,
     User,
-    Vulnerability_Id,
 )
 from dojo.tools.gitlab_sast.parser import GitlabSastParser
 from dojo.tools.sarif.parser import SarifParser
@@ -91,6 +94,165 @@ class TestDojoDefaultImporter(DojoTestCase):
             new_findings = importer.process_findings(parsed_findings)
             for finding in new_findings:
                 self.assertIn(finding.numerical_severity, ["S0", "S1", "S2", "S3", "S4"])
+
+    def _generic_importer(self):
+        """Build a DefaultImporter with the minimal engagement its constructor requires."""
+        product_type, _ = Product_Type.objects.get_or_create(name="vuln-id-sanitizer-test")
+        product, _ = Product.objects.get_or_create(
+            name="vuln-id-sanitizer-test",
+            description="test product",
+            prod_type=product_type,
+        )
+        engagement, _ = Engagement.objects.get_or_create(
+            name="vuln-id-sanitizer-test",
+            product=product,
+            target_start=timezone.now(),
+            target_end=timezone.now(),
+        )
+        environment, _ = Development_Environment.objects.get_or_create(name="Development")
+        return DefaultImporter(
+            scan_type="Generic Findings Import",
+            engagement=engagement,
+            environment=environment,
+        )
+
+    def test_sanitize_vulnerability_ids_drops_non_string_entries(self):
+        """
+        A parser can hand the importer a vulnerability id that is not a string --
+        a dict, for example, when a report nests objects under "vulnerability_ids".
+        The sanitizer must drop those undesired values instead of raising
+        AttributeError: 'dict' object has no attribute 'strip'. Regression test for
+        a 500 raised from sanitize_vulnerability_ids during an async generic import.
+        """
+        importer = self._generic_importer()
+        finding = Finding(title="t", severity="High")
+        finding.unsaved_vulnerability_ids = [
+            "CVE-2021-1234",
+            {"vulnerability_id": "CVE-2021-5678"},
+            "   ",
+            None,
+            "CVE-2021-9999",
+        ]
+        importer.sanitize_vulnerability_ids(finding)
+        self.assertEqual(
+            finding.unsaved_vulnerability_ids,
+            ["CVE-2021-1234", "CVE-2021-9999"],
+        )
+
+    def test_process_cve_with_non_string_vulnerability_ids(self):
+        """
+        process_cve() runs the sanitizer first, so a leading non-string entry must
+        not become the finding's cve or crash the import; the first valid string id
+        is promoted to cve instead.
+        """
+        importer = self._generic_importer()
+        finding = Finding(title="t", severity="High")
+        finding.unsaved_vulnerability_ids = [
+            {"vulnerability_id": "CVE-2021-0001"},
+            "CVE-2021-0002",
+        ]
+        importer.process_cve(finding)
+        self.assertEqual(finding.cve, "CVE-2021-0002")
+        self.assertEqual(finding.unsaved_vulnerability_ids, ["CVE-2021-0002"])
+
+    def test_process_cve_drops_non_string_cve(self):
+        """
+        process_cve() must not re-introduce a non-string cve into
+        unsaved_vulnerability_ids (where it would crash downstream string handling and
+        the dedup hash). A malformed cve is normalized to None.
+        """
+        importer = self._generic_importer()
+        finding = Finding(title="t", severity="High")
+        finding.cve = 123
+        finding.unsaved_vulnerability_ids = [123]
+        importer.process_cve(finding)
+        self.assertIsNone(finding.cve)
+        self.assertEqual(finding.unsaved_vulnerability_ids, [])
+
+    def _import_generic_non_string_vuln_ids(self, name_suffix):
+        """Import the non-string vulnerability_ids fixture; return (test, options, scan_path)."""
+        scan_path = get_unit_tests_scans_path("generic") / "generic_non_string_vulnerability_ids.json"
+        user, _ = User.objects.get_or_create(username="admin")
+        product_type, _ = Product_Type.objects.get_or_create(name=f"test_generic_nonstr_{name_suffix}")
+        product, _ = Product.objects.get_or_create(
+            name=f"TestGenericNonStrVulnIds-{name_suffix}",
+            description="test product",
+            prod_type=product_type,
+        )
+        engagement, _ = Engagement.objects.get_or_create(
+            name=f"Test Generic Non String Vuln Ids {name_suffix}",
+            product=product,
+            target_start=timezone.now(),
+            target_end=timezone.now(),
+        )
+        environment, _ = Development_Environment.objects.get_or_create(name="Development")
+        import_options = {
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": "Generic Findings Import",
+            "engagement": engagement,
+            "close_old_findings": False,
+        }
+        with scan_path.open(encoding="utf-8") as scan:
+            test, _, len_new_findings, _, _, _, _ = DefaultImporter(**import_options).process_scan(scan)
+        self.assertEqual(1, len_new_findings)
+        return test, import_options, scan_path
+
+    def test_reimport_generic_with_non_string_vulnerability_ids_does_not_crash(self):
+        """
+        Reimporting a Generic Findings Import report whose vulnerability_ids contains a
+        non-string entry (a dict) must not crash in the reimporter (reconcile_vulnerability_ids
+        used dict.fromkeys + .strip() on raw entries) and must dedup against the imported
+        finding instead of creating a duplicate.
+        """
+        test, import_options, scan_path = self._import_generic_non_string_vuln_ids("crash")
+        reimport_options = {
+            "test": test,
+            "user": import_options["user"],
+            "lead": import_options["user"],
+            "scan_date": None,
+            "environment": import_options["environment"],
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": "Generic Findings Import",
+            "close_old_findings": False,
+        }
+        with scan_path.open(encoding="utf-8") as scan:
+            DefaultReImporter(**reimport_options).process_scan(scan)
+        self.assertEqual(1, Finding.objects.filter(test=test).count())
+
+    @override_settings(
+        HASHCODE_FIELDS_PER_SCANNER={"Generic Findings Import": ["title", "severity", "vulnerability_ids"]},
+    )
+    def test_reimport_generic_non_string_vulnerability_ids_hash_is_stable(self):
+        """
+        With vulnerability_ids in the hash fields, import and reimport must hash the same
+        sanitized list, so a non-string id does not yield a different hash on reimport and
+        therefore a duplicate finding. Import hashes after process_cve sanitizes; reimport
+        now sanitizes before computing the hash too.
+        """
+        test, import_options, scan_path = self._import_generic_non_string_vuln_ids("hash")
+        reimport_options = {
+            "test": test,
+            "user": import_options["user"],
+            "lead": import_options["user"],
+            "scan_date": None,
+            "environment": import_options["environment"],
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": "Generic Findings Import",
+            "close_old_findings": False,
+        }
+        with scan_path.open(encoding="utf-8") as scan:
+            DefaultReImporter(**reimport_options).process_scan(scan)
+        self.assertEqual(1, Finding.objects.filter(test=test).count())
 
     def test_import_scan(self):
         with (get_unit_tests_path() / "scans" / "sarif" / "spotbugs.sarif").open(encoding="utf-8") as scan:
@@ -202,6 +364,44 @@ class TestDojoDefaultImporter(DojoTestCase):
             self.assertEqual("Tool1 Scan (Generic Findings Import)", test.test_type.name)
             self.assertEqual(1, len_new_findings)
             self.assertEqual(0, len_closed_findings)
+
+    def test_import_generic_with_non_numeric_line_is_written(self):
+        """A report using a placeholder instead of a line number must not abort the import."""
+        generic_non_numeric_fields = get_unit_tests_scans_path("generic") / "generic_non_numeric_fields.json"
+        with generic_non_numeric_fields.open(encoding="utf-8") as scan:
+            user, _ = User.objects.get_or_create(username="admin")
+            product_type, _ = Product_Type.objects.get_or_create(name="test_generic_non_numeric")
+            product, _ = Product.objects.get_or_create(
+                name="TestGenericNonNumericImporter",
+                description="test product",
+                prod_type=product_type,
+            )
+            engagement, _ = Engagement.objects.get_or_create(
+                name="Test Generic Non Numeric Engagement",
+                product=product,
+                target_start=timezone.now(),
+                target_end=timezone.now(),
+            )
+            environment, _ = Development_Environment.objects.get_or_create(name="Development")
+            import_options = {
+                "user": user,
+                "lead": user,
+                "scan_date": None,
+                "environment": environment,
+                "minimum_severity": "Info",
+                "active": True,
+                "verified": True,
+                "scan_type": "Generic Findings Import",
+                "engagement": engagement,
+                "close_old_findings": False,
+            }
+            importer = DefaultImporter(**import_options)
+            test, _, len_new_findings, _, _, _, _ = importer.process_scan(scan)
+            self.assertEqual(3, len_new_findings)
+            findings = Finding.objects.filter(test=test).order_by("id")
+            self.assertIsNone(findings[0].line)
+            self.assertEqual(42, findings[1].line)
+            self.assertEqual(42, findings[2].line)
 
     def test_reimport_generic_with_matching_test_type(self):
         """Test Case 1: Reimport with matching test_type (should succeed)"""
@@ -588,6 +788,151 @@ class TestDojoDefaultImporter(DojoTestCase):
         self.assertEqual(legacy_doubled_name, test.test_type.name)
         self.assertGreater(len_new_findings, 0)
 
+    # Regression: a dynamic-test-type report carrying no tests dropped the reimport target test
+    def _setup_dynamic_no_runs_reimport(self, suffix: str):
+        """Import a SARIF report with one finding and return (test, user, environment) for a reimport."""
+        scan_type = "SARIF"
+        user, _ = User.objects.get_or_create(username="admin")
+        product_type, _ = Product_Type.objects.get_or_create(name=f"test_no_runs_{suffix}")
+        product, _ = Product.objects.get_or_create(
+            name=f"TestNoRuns{suffix}",
+            description="test product",
+            prod_type=product_type,
+        )
+        engagement, _ = Engagement.objects.get_or_create(
+            name=f"Test No Runs {suffix} Engagement",
+            product=product,
+            target_start=timezone.now(),
+            target_end=timezone.now(),
+        )
+        environment, _ = Development_Environment.objects.get_or_create(name="Development")
+        import_options = {
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": scan_type,
+            "engagement": engagement,
+            "close_old_findings": False,
+        }
+        with (get_unit_tests_scans_path("sarif") / "appendix_k2.sarif").open(encoding="utf-8") as scan:
+            test, _, len_new_findings, _, _, _, _ = DefaultImporter(**import_options).process_scan(scan)
+        self.assertGreater(len_new_findings, 0)
+        return test, user, environment
+
+    def test_reimport_dynamic_test_type_report_without_tests_keeps_test(self):
+        """A report with zero tests must not drop the reimport target: the supplied test is returned unchanged."""
+        test, user, environment = self._setup_dynamic_no_runs_reimport("Keep")
+        original_test_type_name = test.test_type.name
+        reimport_options = {
+            "test": test,
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": "SARIF",
+            "close_old_findings": False,
+        }
+        reimporter = DefaultReImporter(**reimport_options)
+        with (get_unit_tests_scans_path("sarif") / "no_runs.sarif").open(encoding="utf-8") as scan:
+            # Must NOT raise "'NoneType' object has no attribute ..." for an empty report
+            test_after_reimport, _, len_new_findings, _, _, _, _ = reimporter.process_scan(scan)
+        self.assertIsNotNone(test_after_reimport)
+        self.assertEqual(test.id, test_after_reimport.id)
+        self.assertEqual(0, len_new_findings)
+        test.refresh_from_db()
+        self.assertEqual(original_test_type_name, test.test_type.name)
+
+    def test_import_dynamic_test_type_report_without_tests_creates_empty_test(self):
+        """A first import of a report with zero tests must yield an empty test rather than failing."""
+        scan_type = "SARIF"
+        user, _ = User.objects.get_or_create(username="admin")
+        product_type, _ = Product_Type.objects.get_or_create(name="test_no_runs_import")
+        product, _ = Product.objects.get_or_create(
+            name="TestNoRunsImport",
+            description="test product",
+            prod_type=product_type,
+        )
+        engagement, _ = Engagement.objects.get_or_create(
+            name="Test No Runs Import Engagement",
+            product=product,
+            target_start=timezone.now(),
+            target_end=timezone.now(),
+        )
+        environment, _ = Development_Environment.objects.get_or_create(name="Development")
+        import_options = {
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": scan_type,
+            "engagement": engagement,
+            "close_old_findings": False,
+        }
+        importer = DefaultImporter(**import_options)
+        with (get_unit_tests_scans_path("sarif") / "no_runs.sarif").open(encoding="utf-8") as scan:
+            test, _, len_new_findings, _, _, _, _ = importer.process_scan(scan)
+        self.assertIsNotNone(test)
+        self.assertEqual(0, len_new_findings)
+        # No report content to name the test type after, so it falls back to the scan type
+        self.assertEqual(scan_type, test.test_type.name)
+
+        # A later report that does name a tool must still reimport into that test: the bare scan
+        # type is not a "Test type mismatch", or the first empty report would poison the test.
+        reimport_options = {
+            "test": test,
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": scan_type,
+            "close_old_findings": False,
+        }
+        reimporter = DefaultReImporter(**reimport_options)
+        with (get_unit_tests_scans_path("sarif") / "appendix_k2.sarif").open(encoding="utf-8") as scan:
+            test_after_reimport, _, len_new_findings, _, _, _, _ = reimporter.process_scan(scan)
+        self.assertEqual(test.id, test_after_reimport.id)
+        self.assertGreater(len_new_findings, 0)
+        test.refresh_from_db()
+        # The historical name is preserved, as it is for legacy doubled names
+        self.assertEqual(scan_type, test.test_type.name)
+
+    def test_reimport_dynamic_test_type_report_without_tests_closes_old_findings(self):
+        """Zero tests means zero findings reported, so close_old_findings must mitigate what the test still holds."""
+        test, user, environment = self._setup_dynamic_no_runs_reimport("Close")
+        reimport_options = {
+            "test": test,
+            "user": user,
+            "lead": user,
+            "scan_date": None,
+            "environment": environment,
+            "minimum_severity": "Info",
+            "active": True,
+            "verified": True,
+            "scan_type": "SARIF",
+            "close_old_findings": True,
+        }
+        reimporter = DefaultReImporter(**reimport_options)
+        with (get_unit_tests_scans_path("sarif") / "no_runs.sarif").open(encoding="utf-8") as scan:
+            _, _, _, len_closed_findings, _, _, _ = reimporter.process_scan(scan)
+        self.assertGreater(len_closed_findings, 0)
+        self.assertFalse(
+            Finding.objects.filter(test=test, is_mitigated=False).exists(),
+            msg="every finding in the test should be mitigated after reimporting a report with no results",
+        )
+
 
 class FlexibleImportTestAPI(DojoAPITestCase):
     def __init__(self, *args, **kwargs):
@@ -721,7 +1066,6 @@ class FlexibleImportTestAPI(DojoAPITestCase):
                 engagement=None, product_type_name=another_product_type_name, product_name=PRODUCT_NAME_DEFAULT, engagement_name="valentijn", expected_http_status_code=400)
             self.assertEqual(import0, [(
                     "The fetched product has a conflict with the supplied product type name: "
-                    f"existing product type name - {PRODUCT_TYPE_NAME_DEFAULT} vs "
                     f"supplied product type name - {another_product_type_name}"
             )])
 
@@ -923,7 +1267,6 @@ class FlexibleReimportTestAPI(DojoAPITestCase):
                 engagement=None, product_type_name=another_product_type_name, product_name=PRODUCT_NAME_DEFAULT, engagement_name="valentijn", expected_http_status_code=400)
             self.assertEqual(import0, [(
                     "The fetched product has a conflict with the supplied product type name: "
-                    f"existing product type name - {PRODUCT_TYPE_NAME_DEFAULT} vs "
                     f"supplied product type name - {another_product_type_name}"
             )])
 
@@ -1066,10 +1409,8 @@ class TestImporterUtils(DojoAPITestCase):
         finding.reporter = self.testuser
         finding.save()
 
-        # Add some vulnerability IDs
-        Vulnerability_Id.objects.create(finding=finding, vulnerability_id="CVE-2020-1234")
-        Vulnerability_Id.objects.create(finding=finding, vulnerability_id="CVE-2020-5678")
-        finding.cve = "CVE-2020-1234"
+        # Add some vulnerability IDs via the dual-write seam (legacy rows + entity references)
+        save_vulnerability_ids(finding, ["CVE-2020-1234", "CVE-2020-5678"])
         finding.save()
 
         # Verify initial state
@@ -1090,8 +1431,8 @@ class TestImporterUtils(DojoAPITestCase):
         # Verify IDs are cleared
         self.assertEqual(0, len(finding.vulnerability_ids))
         self.assertEqual(None, finding.cve)
-        # Verify no Vulnerability_Id objects exist for this finding
-        self.assertEqual(0, Vulnerability_Id.objects.filter(finding=finding).count())
+        # Verify no vulnerability id references exist for this finding
+        self.assertEqual(0, FindingVulnerabilityReference.objects.filter(finding=finding).count())
         finding.delete()
 
     def test_change_vulnerability_ids_on_reimport(self):
@@ -1102,10 +1443,8 @@ class TestImporterUtils(DojoAPITestCase):
         finding.reporter = self.testuser
         finding.save()
 
-        # Add initial vulnerability IDs
-        Vulnerability_Id.objects.create(finding=finding, vulnerability_id="CVE-2020-1234")
-        Vulnerability_Id.objects.create(finding=finding, vulnerability_id="CVE-2020-5678")
-        finding.cve = "CVE-2020-1234"
+        # Add initial vulnerability IDs via the dual-write seam (legacy rows + entity references)
+        save_vulnerability_ids(finding, ["CVE-2020-1234", "CVE-2020-5678"])
         finding.save()
 
         # Verify initial state
@@ -1131,8 +1470,8 @@ class TestImporterUtils(DojoAPITestCase):
         self.assertEqual("CVE-2021-9999", finding.vulnerability_ids[0])
         self.assertEqual("GHSA-xxxx-yyyy", finding.vulnerability_ids[1])
         self.assertEqual("CVE-2021-9999", finding.cve)
-        # Verify only new Vulnerability_Id objects exist
-        vuln_ids = list(Vulnerability_Id.objects.filter(finding=finding).values_list("vulnerability_id", flat=True))
+        # Verify only new vulnerability id references exist
+        vuln_ids = list(FindingVulnerabilityReference.objects.filter(finding=finding).values_list("vulnerability__vulnerability_id", flat=True))
         self.assertEqual(set(new_vulnerability_ids), set(vuln_ids))
         finding.delete()
 
@@ -1143,24 +1482,27 @@ class TestImporterUtils(DojoAPITestCase):
         # finding_a: IDs change (CVE-A → CVE-B)
         finding_a = Finding(test=self.test, reporter=self.testuser)
         finding_a.save()
-        Vulnerability_Id.objects.create(finding=finding_a, vulnerability_id="CVE-A-OLD")
-        finding_a.cve = "CVE-A-OLD"
+        save_vulnerability_ids(finding_a, ["CVE-A-OLD"])
         finding_a.save()
 
         # finding_b: IDs change (CVE-B1, CVE-B2 → CVE-B-NEW)
         finding_b = Finding(test=self.test, reporter=self.testuser)
         finding_b.save()
-        Vulnerability_Id.objects.create(finding=finding_b, vulnerability_id="CVE-B1")
-        Vulnerability_Id.objects.create(finding=finding_b, vulnerability_id="CVE-B2")
-        finding_b.cve = "CVE-B1"
+        save_vulnerability_ids(finding_b, ["CVE-B1", "CVE-B2"])
         finding_b.save()
 
         # finding_c: IDs unchanged — should not appear in delete/insert buffers
         finding_c = Finding(test=self.test, reporter=self.testuser)
         finding_c.save()
-        Vulnerability_Id.objects.create(finding=finding_c, vulnerability_id="CVE-C-SAME")
-        finding_c.cve = "CVE-C-SAME"
+        save_vulnerability_ids(finding_c, ["CVE-C-SAME"])
         finding_c.save()
+
+        # Reload from the DB so reconcile reads existing ids from committed rows. Production loads
+        # reimport candidates via a query (with vulnerability_id_prefetch); a hand-built instance
+        # can carry an empty reverse-relation cache that would make an unchanged finding look changed.
+        finding_a = Finding.objects.get(pk=finding_a.pk)
+        finding_b = Finding.objects.get(pk=finding_b.pk)
+        finding_c = Finding.objects.get(pk=finding_c.pk)
 
         finding_a.unsaved_vulnerability_ids = ["CVE-A-NEW"]
         finding_b.unsaved_vulnerability_ids = ["CVE-B-NEW"]
@@ -1171,34 +1513,35 @@ class TestImporterUtils(DojoAPITestCase):
         reimporter.reconcile_vulnerability_ids(finding_b)
         reimporter.reconcile_vulnerability_ids(finding_c)
 
-        # pending_vuln_id_deletes only contains changed findings, not finding_c
-        self.assertIn(finding_a.id, reimporter.pending_vuln_id_deletes)
-        self.assertIn(finding_b.id, reimporter.pending_vuln_id_deletes)
-        self.assertNotIn(finding_c.id, reimporter.pending_vuln_id_deletes)
-        self.assertEqual(2, len(reimporter.pending_vulnerability_ids))
+        # pending_deletes only contains changed findings, not finding_c
+        manager = reimporter.vulnerability_id_manager
+        self.assertIn(finding_a.id, manager.pending_deletes)
+        self.assertIn(finding_b.id, manager.pending_deletes)
+        self.assertNotIn(finding_c.id, manager.pending_deletes)
+        self.assertEqual(2, sum(len(ids) for _, ids in manager.pending))
 
         # Old IDs still in DB (not yet deleted)
-        self.assertEqual(1, Vulnerability_Id.objects.filter(finding=finding_a).count())
-        self.assertEqual(2, Vulnerability_Id.objects.filter(finding=finding_b).count())
+        self.assertEqual(1, FindingVulnerabilityReference.objects.filter(finding=finding_a).count())
+        self.assertEqual(2, FindingVulnerabilityReference.objects.filter(finding=finding_b).count())
 
         reimporter.flush_vulnerability_ids()
 
         # Buffers cleared
-        self.assertEqual([], reimporter.pending_vuln_id_deletes)
-        self.assertEqual([], reimporter.pending_vulnerability_ids)
+        self.assertEqual([], reimporter.vulnerability_id_manager.pending_deletes)
+        self.assertEqual([], reimporter.vulnerability_id_manager.pending)
 
         # finding_a: old deleted, new inserted
-        vuln_ids_a = list(Vulnerability_Id.objects.filter(finding=finding_a).values_list("vulnerability_id", flat=True))
+        vuln_ids_a = list(FindingVulnerabilityReference.objects.filter(finding=finding_a).values_list("vulnerability__vulnerability_id", flat=True))
         self.assertEqual(["CVE-A-NEW"], vuln_ids_a)
         self.assertEqual("CVE-A-NEW", finding_a.cve)
 
         # finding_b: both old deleted, new inserted
-        vuln_ids_b = list(Vulnerability_Id.objects.filter(finding=finding_b).values_list("vulnerability_id", flat=True))
+        vuln_ids_b = list(FindingVulnerabilityReference.objects.filter(finding=finding_b).values_list("vulnerability__vulnerability_id", flat=True))
         self.assertEqual(["CVE-B-NEW"], vuln_ids_b)
         self.assertEqual("CVE-B-NEW", finding_b.cve)
 
         # finding_c: unchanged — IDs untouched
-        vuln_ids_c = list(Vulnerability_Id.objects.filter(finding=finding_c).values_list("vulnerability_id", flat=True))
+        vuln_ids_c = list(FindingVulnerabilityReference.objects.filter(finding=finding_c).values_list("vulnerability__vulnerability_id", flat=True))
         self.assertEqual(["CVE-C-SAME"], vuln_ids_c)
 
         finding_a.delete()
@@ -1211,15 +1554,16 @@ class TestImporterUtils(DojoAPITestCase):
 
         finding = Finding(test=self.test, reporter=self.testuser)
         finding.save()
-        Vulnerability_Id.objects.create(finding=finding, vulnerability_id="CVE-2020-1234")
-        finding.cve = "CVE-2020-1234"
+        save_vulnerability_ids(finding, ["CVE-2020-1234"])
         finding.save()
 
+        # Reload so reconcile reads existing ids from committed rows (see cross-batch test).
+        finding = Finding.objects.get(pk=finding.pk)
         finding.unsaved_vulnerability_ids = ["CVE-2020-1234"]
         reimporter.reconcile_vulnerability_ids(finding)
 
-        self.assertEqual([], reimporter.pending_vuln_id_deletes)
-        self.assertEqual([], reimporter.pending_vulnerability_ids)
+        self.assertEqual([], reimporter.vulnerability_id_manager.pending_deletes)
+        self.assertEqual([], reimporter.vulnerability_id_manager.pending)
 
         finding.delete()
 
@@ -1291,6 +1635,8 @@ class ReimportDuplicateReactivationTest(DojoTestCase):
         reimporter.unchanged_items = []
 
         result_finding, _ = reimporter.process_matched_mitigated_finding(unsaved_finding, existing_duplicate)
+        # A reactivation is written with its matching batch; the reimport loop flushes it at the batch's end.
+        reimporter._flush_reactivation_writes()
 
         result_finding.refresh_from_db()
         # The mitigation is cleared (the finding reappeared in the scan)...
@@ -1328,6 +1674,8 @@ class ReimportDuplicateReactivationTest(DojoTestCase):
         reimporter.unchanged_items = []
 
         result_finding, _ = reimporter.process_matched_mitigated_finding(unsaved_finding, existing)
+        # A reactivation is written with its matching batch; the reimport loop flushes it at the batch's end.
+        reimporter._flush_reactivation_writes()
 
         result_finding.refresh_from_db()
         self.assertFalse(result_finding.is_mitigated)
@@ -1422,3 +1770,52 @@ class TestDojoImporterBatchPushToJira(DojoTestCase):
             flags[ungrouped_db.id],
             msg=f"ungrouped finding must be pushed individually, dispatched with push_to_jira={flags[ungrouped_db.id]}",
         )
+
+
+class TestSanitizeSeverity(DojoTestCase):
+
+    """Unit tests for BaseImporter.sanitize_severity severity normalization."""
+
+    # Regression: findings imported with a lowercase severity such as "medium"
+    # (e.g. via Generic Findings Import) were rejected with
+    # 'Finding severity "medium" is not supported' because only info/none
+    # variants were case-normalized. Severity matching must be case-insensitive.
+
+    def setUp(self):
+        # sanitize_severity does not use importer state, so it is exercised on a
+        # bare importer instance to keep this a pure unit test with no DB setup.
+        self.importer = DefaultImporter.__new__(DefaultImporter)
+
+    @parameterized.expand([
+        # Failing cases before the fix (wrong-case supported severities)
+        ("medium", "Medium"),
+        ("MEDIUM", "Medium"),
+        ("high", "High"),
+        ("HIGH", "High"),
+        ("critical", "Critical"),
+        ("low", "Low"),
+        # Control cases (already-correct values must be preserved)
+        ("Medium", "Medium"),
+        ("Critical", "Critical"),
+        ("Info", "Info"),
+        # Existing info/none normalization must keep working
+        ("info", "Info"),
+        ("informational", "Info"),
+        ("none", "Info"),
+    ])
+    def test_sanitize_severity_is_case_insensitive(self, submitted, expected):
+        finding = Finding(severity=submitted)
+        result = self.importer.sanitize_severity(finding)
+        self.assertEqual(
+            result.severity, expected,
+            msg=f"expected severity={expected} for input {submitted!r}, got {result.severity!r}",
+        )
+        self.assertEqual(
+            result.numerical_severity, Finding.get_numerical_severity(expected),
+            msg=f"numerical_severity not set for normalized severity {expected}",
+        )
+
+    def test_sanitize_severity_rejects_genuinely_unsupported(self):
+        finding = Finding(severity="bogus")
+        with self.assertRaises(ValidationError):
+            self.importer.sanitize_severity(finding)

@@ -8,7 +8,7 @@ Organizations	→ Assets → Engagements → Tests → **FINDINGS**
 
 ## Overview
 
-**Findings** represent the lowest level of the Product Hierarchy where individual vulnerabilities are tracked and managed, and are the main way that DefectDojo standardizes and guides the reporting and remediation process of your security tools. Regardless of whether a vulnerability was reported in SonarQube, Acunetix, or your team’s custom tool, Findings give you the ability to manage each vulnerability in the same way.
+**Findings** represent the lowest level of the Asset Hierarchy where individual vulnerabilities are tracked and managed, and are the main way that DefectDojo standardizes and guides the reporting and remediation process of your security tools. Regardless of whether a vulnerability was reported in SonarQube, Acunetix, or your team’s custom tool, Findings give you the ability to manage each vulnerability in the same way.
 
 Examples of Findings include: 
 - Cookie Not Marked as HttpOnly
@@ -22,11 +22,13 @@ In addition to storing the vulnerability data and providing a remediation framew
 - Automatically adding related EPSS scores to a Finding to describe exploitability
 - Automatically translating a security tool’s severity metric into a Severity score for each Finding, which confers an SLA onto the Finding according to your Asset’s SLA configuration. For more information on SLA configuration, click [here](/asset_modelling/os_hierarchy/os__sla_configuration/#main-content).
 
-Overall, Findings are designed to work with the Product Hierarchy to standardize your efforts, and apply a consistent method to each Asset.
+Overall, Findings are designed to work with the Asset Hierarchy to standardize your efforts, and apply a consistent method to each Asset.
 
 ## Accessing Findings
 
 Findings are accessible via the sidebar. The submenu provides access to Open and Closed Findings, All Findings (regardless of Open or Closed status), [Risk Accepted Findings](/triage_findings/findings_workflows/os__risk_acceptance/), as well as Findings Templates. Individual Findings are also accessible from within the Test that contains them. 
+
+Through the API, `/api/v2/findings/?engagement=<id>` lists the Findings of one Engagement, `?product=<id>` those of one Asset and `?prod_type=<id>` those of one Organization. Each takes a comma-separated list of ids and combines with every other filter. The longer `test__engagement`, `test__engagement__product` and `test__engagement__product__prod_type` names do the same.
 
 ![image](images/osfindings_ss1.png)
 
@@ -43,7 +45,7 @@ Finding views contain a variety of tables to help interpret a Finding’s status
     - **Severity**: The severity rating of that Finding, which is applied automatically. 
         - As mentioned above, DefectDojo automatically translates a security tool’s severity metric into a Severity score for each Finding, which confers an SLA onto the Finding according to your Asset’s SLA configuration.
     - **SLA**: The intended due date by which the Finding is intended to be resolved. 
-    - **Status**: The status of the Finding (e.g., Active, Verified, False Positive, Duplicate, Out of SCope, and Under Defect Review).
+    - **Status**: The status of the Finding (e.g., Active, Verified, False Positive, Duplicate, Out of Scope, and Under Defect Review).
     - **Finding type**: Whether the Finding is Static (SAST) or Dynamic (DAST).
     - **Date discovered**: The date on which the Finding was discovered. 
     - **CWE**: The CWE classification of the Finding. 
@@ -73,7 +75,7 @@ In addition to metadata corresponding to the tables in a Finding’s view, optio
 - **CVSS3/CVSS4 vector and score**: The CVSS3 and CVSS4 vector and score of the selected Finding. 
 - **Request and response pairs**: A copy of the message sent by the client and the server's reply to the request.
 - **Endpoints to add**: Vulnerable endpoints that may be affected by the selected Finding that are not reflected in the preceding list of systems/endpoints. 
-- **EPSS score and percentile**: ESS score and percentile for the CVE. 
+- **EPSS score and percentile**: EPSS score and percentile for the CVE. 
 - **KEV date added**: The date the Finding was added to the KEV catalog. 
 - **Fix availability and version**: Defines if there is a fix available for the vulnerability, and the version of the affected component in which the fix was implemented. 
 - **User who requested a defect review**: Records who requested a defect review for the flaw in question. 
@@ -160,7 +162,7 @@ The ⋮ kebab menu next to Findings contains the following functions:
 - **Delete**: Deletes the selected Finding. 
 
 #### Attaching Files to Findings 
-You can attach image files to any Finding to provide visual context — for example, a screenshot of a vulnerability in action or a proof-of-concept image.
+You can attach files to any Finding to provide visual context — for example, a screenshot of a vulnerability in action or a proof-of-concept image.
 
 Supported file types include: 
 
@@ -225,7 +227,7 @@ Finding Groups can be accessed via the sidebar. The submenu provides access to O
 
 Finding Groups can be created either manually or automatically. 
 
-Notably, Finding Groups can only be created from the Findings contained within a single Test. Findings from different Tests, Engagements, or Products cannot be added to the same Finding Group.
+Notably, Finding Groups can only be created from the Findings contained within a single Test. Findings from different Tests, Engagements, or Assets cannot be added to the same Finding Group.
 
 #### Manual Finding Groups 
 
@@ -233,7 +235,7 @@ To manually perform Finding Group actions:
 1. Navigate to a list of Findings within a Test. 
 2. Select the Finding(s) you wish to add to a Finding Group by clicking the corresponding checkbox. 
 3. Click the **Group** checkbox. 
-4. Click the corresponding action you wish to complete
+4. Click the corresponding action you wish to complete.
     - **Create**: Creates a Finding Group that includes the selected Findings.
     - **Add to**: Adds the selected Findings to a pre-existing Finding Group.
     - **Remove from any group**: Removes the selected Findings from any Finding Groups they were previously a part of. 
@@ -252,7 +254,11 @@ The adjoining **Create Finding Groups for all Findings** checkbox performs two f
 - **Checked**: Creates a Finding Group for every imported Finding, even if that Finding is the only member of the group.
 - **Unchecked**: Creates Finding Groups only when there are actually multiple Findings to group together.
 
+A Finding that is already in a Finding Group stays in that group: Group By never adds it to a second group, and it does not count toward the multiple Findings that an unchecked box needs to create a new group.
+
 ![image](images/osfindings_ss5.png)
+
+If an option is not selected from the Group By dropdown menu during import, no grouping will occur. 
 
 If the grouping criteria (e.g., component name, vulnerability ID, etc.) isn’t populated in the Finding, it will not have a group created or be added to a pre-existing Finding Group. 
 
@@ -294,6 +300,6 @@ More information about DefectDojo’s Report Builder can be found [here](/metric
 
 #### Export Findings 
 
-Pages that show a list of Findings or a list of engagements have a CSV and Excel export option in the top-right dropdown menu.
+Pages that show a list of Findings or a list of Engagements have a CSV and Excel export option in the top-right dropdown menu.
 
-From any Findings list page, open the dropdown menu in the top-right corner to export the visible Findings as a CSV or Excel file. The list of engagements can also be exported as CSV or Excel using the same dropdown menu on the engagements list page.
+From any Findings list page, open the dropdown menu in the top-right corner to export the visible Findings as a CSV or Excel file. The list of Engagements can also be exported as CSV or Excel using the same dropdown menu on the Engagements list page.

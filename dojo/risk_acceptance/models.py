@@ -1,5 +1,6 @@
 from pathlib import Path
 
+from django.core.files.base import ContentFile
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -57,6 +58,7 @@ class Risk_Acceptance(models.Model):
     expiration_date_handled = models.DateTimeField(default=None, null=True, blank=True, help_text=_("(readonly) When the risk acceptance expiration was handled (manually or by the daily job)."))
     reactivate_expired = models.BooleanField(null=False, blank=False, default=True, verbose_name=_("Reactivate findings on expiration"), help_text=_("Reactivate findings when risk acceptance expires?"))
     restart_sla_expired = models.BooleanField(default=False, null=False, verbose_name=_("Restart SLA on expiration"), help_text=_("When enabled, the SLA for findings is restarted when the risk acceptance expires."))
+    restore_verified_expired = models.BooleanField(default=False, null=False, verbose_name=_("Restore Verified on expiration"), help_text=_("When enabled, reactivated findings are also marked Verified when the risk acceptance expires. Only applies when 'Reactivate findings on expiration' is enabled."))
 
     notes = models.ManyToManyField("dojo.Notes", editable=False)
     created = models.DateTimeField(auto_now_add=True, null=False)
@@ -76,10 +78,14 @@ class Risk_Acceptance(models.Model):
         return str(self.name) + (" (expired " if self.is_expired else " (expires ") + (timezone.localtime(self.expiration_date).strftime("%b %d, %Y") if self.expiration_date else "Never") + ")"
 
     def get_breadcrumbs(self):
-        bc = self.engagement_set.first().get_breadcrumbs()
+        engagement = self.engagement
+        if engagement is None:
+            # a risk acceptance is not always reachable through an engagement, and both the
+            # parent crumbs and the URL below need one
+            return [{"title": str(self), "url": None}]
+        bc = engagement.get_breadcrumbs()
         bc += [{"title": str(self),
-                "url": reverse("view_risk_acceptance", args=(
-                    self.engagement_set.first().product.id, self.id))}]
+                "url": reverse("view_risk_acceptance", args=(engagement.id, self.id))}]
         return bc
 
     @property
@@ -97,7 +103,10 @@ class Risk_Acceptance(models.Model):
 
     def copy(self, engagement=None):
         from dojo.models import Finding  # noqa: PLC0415 -- lazy import, avoids circular dependency
-        copy = copy_model_util(self)
+        copy = copy_model_util(self, exclude_fields=["path"])
+        if self.path and self.path.storage.exists(self.path.name):
+            with self.path.open("rb") as proof:
+                copy.path = ContentFile(proof.read(), name=Path(self.path.name).name)
         # Save the necessary ManyToMany relationships
         old_notes = list(self.notes.all())
         old_accepted_findings_hash_codes = [finding.hash_code for finding in self.accepted_findings.all()]

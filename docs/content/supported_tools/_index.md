@@ -1,5 +1,8 @@
 ---
-title: "Index"
+title: "Supported Tools"
+description: "Every security tool and report format DefectDojo can import, with a parser page per scan type, plus the tools Pro Connectors and Smart Upload support."
+seo:
+  title: "Supported Tools and Scan Types | DefectDojo Documentation"
 date: 2021-02-02T20:46:29+01:00
 draft: false
 type: docs
@@ -14,8 +17,11 @@ cascade:
   _target:
     path: "/**"
 exclude_search: true
+aliases:
+  - "/en/connecting_your_tools"
+  - "/en/connecting_your_tools/"
 ---
-DefectDojo can parse data from 200+ security reports and counting.
+DefectDojo can parse data from 500+ security reports and counting.
 
 ## DefectDojo Pro Methods
 <span style="background-color:rgba(242, 86, 29, 0.3)">DefectDojo Pro</span> users have enhanced methods of import available for certain tools.
@@ -24,7 +30,7 @@ DefectDojo can parse data from 200+ security reports and counting.
 
 **Smart Upload** allows you to split infrastructure-wide scan files up by component or endpoint, and easily combine those results with other Findings from the same location.
 
-| [Connectors](/import_data/pro/connectors/about_connectors/): supported tools | [Smart Upload](/import_data/pro/specialized_import/smart_upload/): supported tools |
+| [Connectors](/connectors/upstream/about/): supported tools | [Smart Upload](/import_data/pro/specialized_import/smart_upload/): supported tools |
 | --- | --- |
 | Anchore, AWS Security Hub, BurpSuite, Checkmarx ONE, Dependency-Track, Probely, Semgrep, SonarQube, Snyk, Tenable | Nexpose, NMap, OpenVas, Qualys, Tenable, Wiz | 
 

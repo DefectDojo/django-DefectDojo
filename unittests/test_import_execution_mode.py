@@ -123,6 +123,41 @@ class ImporterDispatchKwargsTest(DojoTestCase):
         self.assertEqual(DEDUPLICATION_EXECUTION_MODE_SYNC, importer.deduplication_execution_mode)
 
 
+class _JoinedResult:
+
+    """A post-processing task handle as async_wait joins it: get(propagate=False) returns a failed task's exception."""
+
+    def __init__(self, *, failed):
+        self.result = RuntimeError("batch failed") if failed else None
+
+    def get(self, timeout=None, *, propagate=True):
+        return self.result
+
+
+# Regression: async_wait reported deduplication complete after one of its batches failed.
+@versioned_fixtures
+class AsyncWaitJoinTest(DojoTestCase):
+
+    fixtures = ["dojo_testdata.json"]
+
+    def _join(self, *results):
+        importer = DefaultImporter(
+            scan_type="ZAP Scan",
+            engagement=Engagement.objects.first(),
+            environment=Development_Environment.objects.first(),
+            deduplication_execution_mode=DEDUPLICATION_EXECUTION_MODE_ASYNC_WAIT,
+        )
+        importer.post_processing_results = list(results)
+        importer.wait_for_post_processing()
+        return importer.deduplication_complete
+
+    def test_every_batch_succeeded_reports_complete(self):
+        self.assertTrue(self._join(_JoinedResult(failed=False), _JoinedResult(failed=False)))
+
+    def test_a_failed_batch_reports_incomplete(self):
+        self.assertFalse(self._join(_JoinedResult(failed=False), _JoinedResult(failed=True)))
+
+
 @versioned_fixtures
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class ImportExecutionModeAPITest(DojoAPITestCase):
@@ -196,7 +231,7 @@ class NotificationDeduplicationRefreshTest(DojoTestCase):
         )
         return importer, test
 
-    @patch("dojo.importers.base_importer.create_notification")
+    @patch("dojo.importers.base_importer.dojo_dispatch_task")
     def test_deduplicated_new_findings_excluded_when_complete(self, mock_notify):
         importer, test = self._importer()
         importer.deduplication_complete = True
@@ -208,16 +243,16 @@ class NotificationDeduplicationRefreshTest(DojoTestCase):
         # Simulate background deduplication having flagged the second finding.
         Finding.objects.filter(pk=dupe.pk).update(duplicate=True)
 
-        importer.notify_scan_added(test, updated_count=2, new_findings=[real, dupe])
+        importer.notify_scan_added(test, updated_count=2, new_findings=[real.id, dupe.id])
 
         kwargs = mock_notify.call_args.kwargs
-        self.assertEqual([f.id for f in kwargs["findings_new"]], [real.id])
-        self.assertEqual([f.id for f in kwargs["findings_new_duplicate"]], [dupe.id])
+        self.assertEqual(kwargs["finding_ids"]["findings_new"], [real.id])
+        self.assertEqual(kwargs["finding_ids"]["findings_new_duplicate"], [dupe.id])
         # headline count excludes the deduplicated finding
         self.assertEqual(kwargs["finding_count"], 1)
         self.assertEqual(kwargs["event"], "scan_added")
 
-    @patch("dojo.importers.base_importer.create_notification")
+    @patch("dojo.importers.base_importer.dojo_dispatch_task")
     def test_async_mode_does_not_refresh(self, mock_notify):
         importer, test = self._importer()
         importer.deduplication_complete = False  # plain async: dedup not awaited
@@ -226,15 +261,15 @@ class NotificationDeduplicationRefreshTest(DojoTestCase):
         dupe.save()
         Finding.objects.filter(pk=dupe.pk).update(duplicate=True)
 
-        importer.notify_scan_added(test, updated_count=1, new_findings=[dupe])
+        importer.notify_scan_added(test, updated_count=1, new_findings=[dupe.id])
 
         kwargs = mock_notify.call_args.kwargs
         # historical behavior: duplicate still listed/counted as new
-        self.assertEqual([f.id for f in kwargs["findings_new"]], [dupe.id])
-        self.assertEqual(kwargs["findings_new_duplicate"], [])
+        self.assertEqual(kwargs["finding_ids"]["findings_new"], [dupe.id])
+        self.assertEqual(kwargs["finding_ids"]["findings_new_duplicate"], [])
         self.assertEqual(kwargs["finding_count"], 1)
 
-    @patch("dojo.importers.base_importer.create_notification")
+    @patch("dojo.importers.base_importer.dojo_dispatch_task")
     def test_all_new_findings_duplicate_yields_empty_event(self, mock_notify):
         importer, test = self._importer()
         importer.deduplication_complete = True
@@ -243,11 +278,11 @@ class NotificationDeduplicationRefreshTest(DojoTestCase):
         dupe.save()
         Finding.objects.filter(pk=dupe.pk).update(duplicate=True)
 
-        importer.notify_scan_added(test, updated_count=1, new_findings=[dupe])
+        importer.notify_scan_added(test, updated_count=1, new_findings=[dupe.id])
 
         kwargs = mock_notify.call_args.kwargs
-        self.assertEqual(kwargs["findings_new"], [])
-        self.assertEqual([f.id for f in kwargs["findings_new_duplicate"]], [dupe.id])
+        self.assertEqual(kwargs["finding_ids"]["findings_new"], [])
+        self.assertEqual(kwargs["finding_ids"]["findings_new_duplicate"], [dupe.id])
         self.assertEqual(kwargs["finding_count"], 0)
         # net-new is zero -> empty scan notification
         self.assertEqual(kwargs["event"], "scan_added_empty")

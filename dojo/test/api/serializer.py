@@ -3,7 +3,6 @@ from rest_framework import serializers
 
 from dojo.models import (
     Engagement,
-    Notes,
     Test,
     Test_Import,
     Test_Import_Finding_Action,
@@ -34,6 +33,10 @@ class TestSerializer(serializers.ModelSerializer):
     class Meta:
         model = Test
         exclude = ("inherited_tags",)
+        # scan_type records which parser produced the findings, and reimport finds its target test
+        # by an exact scan_type match, so an update never rewrites it (the UI edit form does not
+        # either). TestCreateSerializer keeps it writable: setting it at create is valid.
+        extra_kwargs = {"scan_type": {"read_only": True}}
 
     def get_fields(self):
         from dojo.api_v2.serializers import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
@@ -65,11 +68,11 @@ class TestCreateSerializer(serializers.ModelSerializer):
     engagement = serializers.PrimaryKeyRelatedField(
         queryset=Engagement.objects.all(),
     )
+    # notes are added through the notes endpoint, not at create time, so keep
+    # this read-only here (findings already do the same).
     notes = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        queryset=Notes.objects.all(),
         many=True,
-        required=False,
+        read_only=True,
     )
 
     class Meta:

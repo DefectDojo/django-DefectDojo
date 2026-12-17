@@ -1,12 +1,11 @@
-import csv
 import logging
 import re
 from datetime import datetime
 from tempfile import NamedTemporaryFile
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
+from django.db.models import Exists, OuterRef
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -28,8 +27,13 @@ from dojo.finding.ui.filters import (
 )
 from dojo.finding.ui.views import BaseListFindings
 from dojo.labels import get_labels
+from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
-from dojo.location.queries import get_authorized_locations
+from dojo.location.queries import (
+    annotate_location_counts_and_status,
+    authorized_finding_references,
+    get_authorized_locations,
+)
 from dojo.location.status import FindingLocationStatus
 from dojo.models import Dojo_User, Endpoint, Engagement, Finding, Product, Product_Type, Test
 from dojo.reports.queries import prefetch_related_endpoints_for_report, prefetch_related_findings_for_report
@@ -46,6 +50,7 @@ from dojo.reports.widgets import (
     WYSIWYGContent,
     report_widget_factory,
 )
+from dojo.system_settings.behaviour import team_name as behaviour_team_name
 from dojo.url.filters import URLFilter
 from dojo.utils import (
     Product_Tab,
@@ -55,6 +60,7 @@ from dojo.utils import (
     get_system_setting,
     get_words_for_field,
 )
+from dojo.utils_spreadsheet import TextCellWriter, store_cells_as_text
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +100,9 @@ class ReportBuilder(View):
         return filter_class(self.request.GET, queryset=findings)
 
     def get_endpoints(self, request: HttpRequest):
-        if settings.V3_FEATURE_LOCATIONS:
-            endpoints = Location.objects.filter(findings__status=FindingLocationStatus.Active).distinct()
+        if locations_enabled():
+            endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
+            endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
             filter_class = URLFilter
         else:
             endpoints = Endpoint.objects.filter(
@@ -212,10 +219,24 @@ def report_findings(request):
                    })
 
 
+def active_location_reference(user, product=None):
+    """
+    Condition for a Location with an active finding the user may see.
+
+    A Location is shared by every product that recorded it, so the status of findings
+    in other products must not make it show up as vulnerable here.
+    """
+    references = authorized_finding_references(user).filter(location=OuterRef("pk"), status=FindingLocationStatus.Active)
+    if product is not None:
+        references = references.filter(finding__test__engagement__product=product)
+    return Exists(references)
+
+
 def report_endpoints(request):
-    if settings.V3_FEATURE_LOCATIONS:
+    if locations_enabled():
         endpoints = get_authorized_locations(Permissions.Location_View)
-        endpoints = endpoints.filter(findings__status=FindingLocationStatus.Active).distinct()
+        endpoints = endpoints.filter(active_location_reference(request.user)).distinct()
+        endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
         endpoints = URLFilter(request.GET, queryset=endpoints)
     else:
         # TODO: Delete this after the move to Locations
@@ -281,9 +302,11 @@ def test_report(request, tid):
 
 def product_endpoint_report(request, pid):
     product = get_object_or_404(Product.objects.all().prefetch_related("engagement_set__test_set__test_type", "engagement_set__test_set__environment"), id=pid)
-    if settings.V3_FEATURE_LOCATIONS:
-        endpoints = Location.objects.filter(findings__status=FindingLocationStatus.Active)
-        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct())
+    if locations_enabled():
+        endpoints = Location.objects.filter(
+            products__product=product,
+        ).filter(active_location_reference(request.user, product=product))
+        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), user=request.user)
         endpoints = URLFilter(request.GET, queryset=endpoints)
     else:
         # TODO: Delete this after the move to Locations
@@ -294,8 +317,8 @@ def product_endpoint_report(request, pid):
                                             finding__out_of_scope=False)
         if get_system_setting("enforce_verified_status", True) or get_system_setting("enforce_verified_status_metrics", True):
             endpoints = endpoints.filter(finding__active=True)
-        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), product=product)
-        endpoints = EndpointReportFilter(request.GET, queryset=endpoints)
+        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), product=product, user=request.user)
+        endpoints = EndpointReportFilter(request.GET, queryset=endpoints, product=product)
 
     paged_endpoints = get_page_items(request, endpoints.qs, 25)
     report_format = request.GET.get("report_type", "HTML")
@@ -429,7 +452,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -444,7 +467,7 @@ def generate_report(request, obj, *, host_view=False):
         ids = findings.qs.values_list("id", flat=True)
         engagements = Engagement.objects.filter(test__finding__id__in=ids).distinct()
         tests = Test.objects.filter(finding__id__in=ids).distinct()
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             endpoints = Location.objects.prefetch_related("products__product").filter(products__product=product).distinct()
         else:
             # TODO: Delete this after the move to Locations
@@ -461,7 +484,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "endpoints": endpoints,
                    "host": report_url_resolver(request),
@@ -478,7 +501,7 @@ def generate_report(request, obj, *, host_view=False):
 
         ids = findings.qs.values_list("id", flat=True)
         tests = Test.objects.filter(finding__id__in=ids).distinct()
-        if settings.V3_FEATURE_LOCATIONS:
+        if locations_enabled():
             endpoints = Location.objects.prefetch_related("products__product").filter(products__product=engagement.product).distinct()
         else:
             # TODO: Delete this after the move to Locations
@@ -495,7 +518,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id,
@@ -519,7 +542,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -615,7 +638,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -645,7 +668,7 @@ def generate_report(request, obj, *, host_view=False):
                            "include_disclaimer": include_disclaimer,
                            "disclaimer": disclaimer,
                            "user": user,
-                           "team_name": settings.TEAM_NAME,
+                           "team_name": behaviour_team_name(),
                            "title": report_title,
                            "user_id": request.user.id,
                            "host": "",
@@ -667,7 +690,7 @@ def generate_report(request, obj, *, host_view=False):
         product_tab = Product_Tab(product, title=str(labels.ASSET_REPORT_LABEL), tab="findings")
     elif endpoints:
         # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
+        if not locations_enabled():
             if host_view:
                 product_tab = Product_Tab(endpoint.product, title="Endpoint Host Report", tab="endpoints")
             else:
@@ -812,7 +835,7 @@ class QuickReportView(View):
                         "test": test,
                         "findings": findings,
                         "user": request.user,
-                        "team_name": settings.TEAM_NAME,
+                        "team_name": behaviour_team_name(),
                         "title": "Finding Report",
                         "user_id": request.user.id,
                   })
@@ -853,7 +876,7 @@ class CSVExportView(View):
     def build_response(self, findings, filename="findings.csv"):
         response = HttpResponse(content_type="text/csv")
         response["Content-Disposition"] = f"attachment; filename={filename}"
-        writer = csv.writer(response)
+        writer = TextCellWriter(response)
         allowed_attributes = get_attributes()
         excludes_list = get_excludes()
         allowed_foreign_keys = get_foreign_keys()
@@ -922,7 +945,7 @@ class CSVExportView(View):
                 fields.append(finding.test.engagement.product.name)
 
                 endpoint_value = ""
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     for location_ref in finding.locations.all():
                         endpoint_value += f"{location_ref.location}; "
                 else:
@@ -1094,7 +1117,7 @@ class ExcelExportView(View):
                 col_num += 1
 
                 endpoint_value = ""
-                if settings.V3_FEATURE_LOCATIONS:
+                if locations_enabled():
                     for location_ref in finding.locations.all():
                         endpoint_value += f"{location_ref.location}; \n"
                 else:
@@ -1147,6 +1170,7 @@ class ExcelExportView(View):
                 self.add_extra_values()
             row_num += 1
 
+        store_cells_as_text(workbook)
         with NamedTemporaryFile() as tmp:
             workbook.save(tmp.name)
             tmp.seek(0)

@@ -11,7 +11,11 @@ from django.contrib.auth.decorators import login_required, user_passes_test
 from django.contrib.auth.forms import AuthenticationForm, PasswordResetForm
 from django.contrib.auth.views import LoginView, PasswordResetConfirmView, PasswordResetView
 from django.contrib.humanize.templatetags.humanize import naturaltime
+from django.contrib.sites.models import Site
+from django.contrib.sites.requests import RequestSite
+from django.contrib.sites.shortcuts import get_current_site
 from django.core import serializers
+from django.core.cache import cache
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import get_connection
 from django.core.mail.backends.smtp import EmailBackend
@@ -21,6 +25,7 @@ from django.db.models.deletion import RestrictedError
 from django.http import HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
+from django.utils.crypto import salted_hmac
 from django.utils.timezone import now
 from django.utils.translation import gettext as _
 from rest_framework.authtoken.models import Token
@@ -37,8 +42,11 @@ from dojo.forms import (
     ConfigurationPermissionsForm,
 )
 from dojo.labels import get_labels
+from dojo.middleware import set_language_cookie
 from dojo.models import Alerts, Dojo_User, Product, Product_Type, UserContactInfo
-from dojo.user.authentication import reset_token_for_user
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.user import email_ownership
+from dojo.user.authentication import reset_token_for_user, revoke_api_token, token_expires_at
 from dojo.user.ui.filters import UserFilter
 from dojo.user.ui.forms import (
     AddDojoUserForm,
@@ -47,7 +55,14 @@ from dojo.user.ui.forms import (
     EditDojoUserForm,
     UserContactInfoForm,
 )
-from dojo.utils import add_breadcrumb, get_page_items, get_setting, get_system_setting
+from dojo.user.utils import delete_preview_label, user_may_delete_account
+from dojo.utils import (
+    add_breadcrumb,
+    get_page_items,
+    get_setting,
+    get_system_setting,
+    restricted_delete_reason,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -57,6 +72,27 @@ labels = get_labels()
 class DojoLoginView(LoginView):
     template_name = "dojo/login.html"
     authentication_form = AuthenticationForm
+
+    def get_context_data(self, **kwargs):
+        # Django's LoginView.get_context_data() resolves the current Site via
+        # get_current_site(), which raises Site.DoesNotExist (surfacing as an
+        # HTTP 500 on the login page) when the django_site row referenced by
+        # SITE_ID is absent on an instance. Resolve the site defensively and
+        # fall back to a request-derived site -- mirroring what Django itself
+        # does when the sites framework is not installed -- so the login page
+        # always renders instead of 500ing.
+        try:
+            current_site = get_current_site(self.request)
+        except Site.DoesNotExist:
+            current_site = RequestSite(self.request)
+        context = super(LoginView, self).get_context_data(**kwargs)
+        context.update({
+            self.redirect_field_name: self.get_redirect_url(),
+            "site": current_site,
+            "site_name": current_site.name,
+            **(self.extra_context or {}),
+        })
+        return context
 
     def form_valid(self, form):
         last_login = None
@@ -79,7 +115,7 @@ class DojoLoginView(LoginView):
 
 def api_v2_key(request):
     # This check should not be necessary because url should not be in 'urlpatterns' but we never know
-    if not settings.API_TOKENS_ENABLED:
+    if not get_behaviour_setting("API_TOKENS_ENABLED"):
         raise PermissionDenied
     api_key = ""
     form = APIKeyForm(instance=request.user)
@@ -107,18 +143,28 @@ def api_v2_key(request):
             api_key = Token.objects.create(user=request.user)
     add_breadcrumb(title=_("API Key"), top_level=True, request=request)
 
+    # Show the effective expiry (explicit override, else the instance-wide default measured from
+    # the token's creation), so the page never claims a token is permanent when it is not.
+    token_expiry = token_expires_at(api_key) if isinstance(api_key, Token) else None
+
     return render(request, "dojo/api_v2_key.html",
                   {"name": _("API v2 Key"),
                    "metric": False,
                    "user": request.user,
                    "key": api_key,
+                   "token_expiry": token_expiry,
                    "form": form,
                    })
 
 
 # #  user specific
+def login_password_ratelimit_key(group, request):
+    """Group login attempts by password, keyed with an HMAC rather than the raw value."""
+    return salted_hmac("dojo.login.ratelimit", request.POST.get("password", "")).hexdigest()
+
+
 @dojo_ratelimit(key="post:username")
-@dojo_ratelimit(key="post:password")
+@dojo_ratelimit(key=login_password_ratelimit_key)
 def login_view(request):
     return DojoLoginView.as_view(template_name="dojo/login.html", authentication_form=AuthenticationForm)(request)
 
@@ -182,7 +228,7 @@ def alerts_json(request, limit=None):
 
 
 def alertcount(request):
-    if not settings.DISABLE_ALERT_COUNTER:
+    if not get_behaviour_setting("DISABLE_ALERT_COUNTER"):
         count = Alerts.objects.filter(user_id=request.user).count()
         return JsonResponse({"count": count})
     return JsonResponse({"count": 0})
@@ -190,7 +236,7 @@ def alertcount(request):
 
 def alertcount_text(request):
     """Return alert count as plain text for htmx polling."""
-    count = Alerts.objects.filter(user_id=request.user).count() if not settings.DISABLE_ALERT_COUNTER else 0
+    count = Alerts.objects.filter(user_id=request.user).count() if not get_behaviour_setting("DISABLE_ALERT_COUNTER") else 0
     return HttpResponse(str(count), content_type="text/plain")
 
 
@@ -225,17 +271,52 @@ def view_profile(request):
                                  messages.SUCCESS,
                                  _("Profile updated successfully."),
                                  extra_tags="alert-success")
-            # Redirect so the response renders against a fresh request — this
-            # ensures UIPreferenceLoader and the UI-toggle banner read the
-            # just-saved usercontactinfo (e.g. ui_use_tailwind) instead of any
-            # state cached on the POST request. Also prevents form
-            # resubmission on refresh.
-            return HttpResponseRedirect(reverse("view_profile"))
+            if form.pending_email:
+                _send_email_confirmation(request, user, form.pending_email)
+            # Redirect so the response renders against a fresh request, reading
+            # the just-saved usercontactinfo instead of any state cached on the
+            # POST request. Also prevents form resubmission on refresh.
+            response = HttpResponseRedirect(reverse("view_profile"))
+            # Reflect a language change immediately on this device by refreshing
+            # the cookie LocaleMiddleware reads; other devices pick the preference
+            # up from UserContactInfo on their next browser session.
+            return set_language_cookie(response, contact.language)
     add_breadcrumb(title=_("User Profile - %(user_full_name)s") % {"user_full_name": user.get_full_name()}, top_level=True, request=request)
     return render(request, "dojo/profile.html", {
         "user": user,
         "form": form,
         "contact_form": contact_form})
+
+
+def _send_email_confirmation(request, user, new_email):
+    """Send the link that confirms ``new_email`` for ``user``, and say on the page what happened."""
+    if email_ownership.send_confirmation(request, user, new_email):
+        messages.add_message(
+            request,
+            messages.INFO,
+            _("We sent a confirmation link to %(email)s. Your email address changes when you open it.") % {"email": new_email},
+            extra_tags="alert-info",
+        )
+    else:
+        messages.add_message(
+            request,
+            messages.ERROR,
+            _("The confirmation email could not be sent, so your email address was not changed. Try again later."),
+            extra_tags="alert-danger",
+        )
+
+
+def confirm_email_change(request, token):
+    """Open a confirmation link: the signed-in account takes the email the link was sent to."""
+    user = get_object_or_404(Dojo_User, pk=request.user.id)
+    if refusal := email_ownership.confirm(user, token):
+        logger.warning("Refused an email change confirmation for user %s: %s", user.pk, refusal)
+        messages.add_message(request, messages.ERROR, refusal, extra_tags="alert-danger")
+    else:
+        messages.add_message(
+            request, messages.SUCCESS, _("Your email address is now %(email)s.") % {"email": user.email}, extra_tags="alert-success",
+        )
+    return HttpResponseRedirect(reverse("view_profile"))
 
 
 def change_password(request):
@@ -438,35 +519,36 @@ def delete_user(request, uid):
                              extra_tags="alert-danger")
         return HttpResponseRedirect(reverse("edit_user", args=(user.id,)))
 
+    if not user_may_delete_account(request.user, user):
+        messages.add_message(request,
+                             messages.ERROR,
+                             _("Only superusers are allowed to delete superusers or staff users. User was not removed."),
+                             extra_tags="alert-danger")
+        return HttpResponseRedirect(reverse("view_user", args=(user.id,)))
+
     if request.method == "POST":
         if "id" in request.POST and str(user.id) == request.POST["id"]:
             form = DeleteUserForm(request.POST, instance=user)
             if form.is_valid():
-                if not request.user.is_superuser and user.is_superuser:
+                try:
+                    user.delete()
                     messages.add_message(request,
-                                        messages.ERROR,
-                                        _("Only superusers are allowed to delete superusers. User was not removed."),
-                                        extra_tags="alert-danger")
-                else:
-                    try:
-                        user.delete()
-                        messages.add_message(request,
-                                            messages.SUCCESS,
-                                            _("User and relationships removed."),
-                                            extra_tags="alert-success")
-                    except RestrictedError as err:
-                        messages.add_message(request,
-                                            messages.WARNING,
-                                            _("User cannot be deleted: %(error)s") % {"error": err},
-                                            extra_tags="alert-warning")
-                    return HttpResponseRedirect(reverse("users"))
+                                         messages.SUCCESS,
+                                         _("User and relationships removed."),
+                                         extra_tags="alert-success")
+                except RestrictedError as err:
+                    messages.add_message(request,
+                                         messages.WARNING,
+                                         _("User cannot be deleted: %(error)s") % {"error": restricted_delete_reason(err)},
+                                         extra_tags="alert-warning")
+                return HttpResponseRedirect(reverse("users"))
 
     rels = ["Previewing the relationships has been disabled.", ""]
     display_preview = get_setting("DELETE_PREVIEW")
     if display_preview:
         collector = NestedObjects(using=DEFAULT_DB_ALIAS)
         collector.collect([user])
-        rels = collector.nested()
+        rels = collector.nested(delete_preview_label)
 
     add_breadcrumb(title=_("Delete User"), top_level=False, request=request)
     return render(request, "dojo/delete_user.html",
@@ -577,9 +659,34 @@ def edit_permissions(request, uid):
     return HttpResponseRedirect(reverse("view_user", args=(uid,)))
 
 
+def account_email_allowed(kind, to_email):
+    """
+    Whether another account-recovery email of ``kind`` may go to ``to_email`` this hour.
+
+    The forms answer the same way whether or not a message is sent, so an address that has
+    reached the limit just stops receiving mail for the rest of the window.
+    """
+    limit = get_behaviour_setting("ACCOUNT_RECOVERY_EMAILS_PER_HOUR")
+    if limit <= 0:
+        return True
+    key = "dojo:account-email:" + salted_hmac(f"dojo.account-email.{kind}", (to_email or "").lower()).hexdigest()
+    cache.add(key, 0, timeout=3600)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=3600)
+        count = 1
+    if count > limit:
+        logger.info("Not sending another %s email this hour: limit of %d reached for the address", kind, limit)
+        return False
+    return True
+
+
 class DojoForgotUsernameForm(PasswordResetForm):
     def send_mail(self, subject_template_name, email_template_name,
                   context, from_email, to_email, html_email_template_name=None):
+        if not account_email_allowed("forgot_username", to_email):
+            return
 
         from_email = get_system_setting("email_from")
 
@@ -606,6 +713,8 @@ class DojoForgotUsernameForm(PasswordResetForm):
 class DojoPasswordResetForm(PasswordResetForm):
     def send_mail(self, subject_template_name, email_template_name,
                   context, from_email, to_email, html_email_template_name=None):
+        if not account_email_allowed("password_reset", to_email):
+            return
 
         from_email = get_system_setting("email_from")
 
@@ -648,4 +757,7 @@ class DojoPasswordResetConfirmView(PasswordResetConfirmView):
         uci, _created = UserContactInfo.objects.get_or_create(user=user)
         uci.password_last_reset = now()
         uci.save(update_fields=["password_last_reset"])
+        # A reset through the emailed link is account recovery: the API token is a second
+        # credential the old password may have been used to obtain, so it is revoked too.
+        revoke_api_token(user)
         return response

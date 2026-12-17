@@ -8,19 +8,26 @@ Covers:
 - Query efficiency
 """
 
+import hashlib
 from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.db import connection
+from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
+from dojo.finding.deduplication import (
+    are_locations_duplicates,
+    finding_locations,
+    get_finding_models_for_deduplication,
+)
 from dojo.importers.location_manager import LocationManager
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tools.locations import LocationAssociationData, LocationData
-from dojo.url.models import URL
+from dojo.url.models import URL, HyperlinkParser
 from unittests.dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3
 
 User = get_user_model()
@@ -139,6 +146,55 @@ class TestBulkGetOrCreateURL(DojoTestCase):
 
         self.assertEqual(Location.objects.count(), initial_count)
 
+    def test_recovers_when_row_committed_concurrently(self):
+        """
+        A concurrent writer that commits the same identity_hash between our
+        existence check and our INSERT must not abort the batch.
+
+        Reproduces the production failure (``duplicate key value violates unique
+        constraint "..._identity_hash_key"`` raised out of an entire scan import):
+        the pre-existing row is hidden from the FIRST existence lookup only, so
+        the code attempts to INSERT a duplicate and hits the real DB unique
+        constraint, then must re-resolve the existing row and still create the
+        genuinely-new one instead of raising.
+        """
+        existing = URL.get_or_create_from_object(_make_url("oss-race-existing.example.com"))
+        incoming = [
+            _make_url("oss-race-existing.example.com"),  # committed by a "concurrent" writer
+            _make_url("oss-race-new.example.com"),  # genuinely new
+        ]
+
+        original_lookup = URL._existing_by_identity_hash
+        state = {"calls": 0}
+
+        def racing_lookup(hashes):
+            state["calls"] += 1
+            result = original_lookup(hashes)
+            if state["calls"] == 1:
+                # Simulate the row not yet being visible when we first checked
+                result.pop(existing.identity_hash, None)
+            return result
+
+        with patch.object(URL, "_existing_by_identity_hash", side_effect=racing_lookup):
+            saved = URL.bulk_get_or_create(incoming)
+
+        by_hash = {s.identity_hash: s for s in saved}
+        # Order preserved and every input resolved to a saved instance
+        self.assertEqual(len(saved), 2)
+        self.assertTrue(all(s.pk is not None and s.location_id is not None for s in saved))
+        # The raced row resolves to the ORIGINAL, with no duplicate created
+        self.assertEqual(by_hash[existing.identity_hash].pk, existing.pk)
+        self.assertEqual(URL.objects.filter(identity_hash=existing.identity_hash).count(), 1)
+        # The genuinely-new row was still created
+        self.assertNotEqual(by_hash[incoming[1].identity_hash].pk, existing.pk)
+        # No orphaned parent Location rows left behind by the rolled-back batch
+        orphan_urls = (
+            Location.objects.filter(location_type="url")
+            .exclude(pk__in=URL.objects.values("location_id"))
+            .exists()
+        )
+        self.assertFalse(orphan_urls)
+
 
 # ---------------------------------------------------------------------------
 # LocationManager._bulk_get_or_create_locations (URL-only)
@@ -170,6 +226,18 @@ class TestBulkGetOrCreateLocations(DojoTestCase):
     def test_empty_input(self):
         self.assertEqual(LocationManager._bulk_get_or_create_locations([]), [])
 
+    def test_clean_keeps_the_last_copy_of_a_duplicate_in_last_reported_order(self):
+        # Regression: a set kept the FIRST of two equal locations, while _persist_locations keeps the last.
+        first = _make_url("oss-dup.example.com", "a")
+        other = _make_url("oss-other.example.com")
+        last = _make_url("oss-dup.example.com", "a")
+
+        cleaned = LocationManager.clean_unsaved_locations([first, other, last])
+
+        self.assertEqual(len(cleaned), 2)
+        self.assertIs(cleaned[0], other)
+        self.assertIs(cleaned[1], last, msg="the last copy of a duplicate is the one kept")
+
 
 # ---------------------------------------------------------------------------
 # LocationManager.persist — ref creation details
@@ -193,6 +261,199 @@ class TestPersistRefCreation(DojoTestCase):
         ref = LocationFindingReference.objects.get(finding=finding)
         self.assertEqual(ref.relationship, "owned_by")
         self.assertEqual(ref.relationship_data, {"file_path": "/app/main.py"})
+
+
+# ---------------------------------------------------------------------------
+# LocationManager.persist — per-finding reported host (association data)
+# ---------------------------------------------------------------------------
+def _reported_host_location(host, ips, hostname=None):
+    return LocationData.url(
+        host=host,
+        protocol="tcp",
+        port=22,
+        association=LocationAssociationData.reported_host(hostname=hostname or host, ips=ips),
+    )
+
+
+@skip_unless_v3
+class TestPersistReportedHost(DojoTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.finding = _make_finding()
+        self.product = self.finding.test.engagement.product
+
+    def _second_finding(self):
+        return Finding.objects.create(
+            test=self.finding.test, title="Reported host finding 2", severity="High", reporter=self.finding.reporter,
+        )
+
+    def _persist(self, finding, locations):
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(finding, locations)
+        mgr.persist()
+
+    def test_new_ref_carries_the_reported_host(self):
+        self._persist(self.finding, [_reported_host_location("rh-new.example.com", ["192.0.2.10", "2001:db8::1"])])
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual("", ref.relationship)
+        self.assertEqual(
+            {"reported_host": {"hostname": "rh-new.example.com", "ip": ["192.0.2.10", "2001:db8::1"]}},
+            ref.relationship_data,
+        )
+        # The location is the one the host alone gives: the IPs are not part of it.
+        self.assertEqual("rh-new.example.com", ref.location.url.host)
+
+    def test_findings_sharing_a_location_each_keep_their_own_reported_host(self):
+        second = self._second_finding()
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-shared.example.com", ["192.0.2.10"])])
+        mgr.record_locations_for_finding(second, [_reported_host_location("rh-shared.example.com", ["192.0.2.20"])])
+        mgr.persist()
+
+        first_ref = LocationFindingReference.objects.get(finding=self.finding)
+        second_ref = LocationFindingReference.objects.get(finding=second)
+        self.assertEqual(first_ref.location_id, second_ref.location_id)
+        self.assertEqual(["192.0.2.10"], first_ref.relationship_data["reported_host"]["ip"])
+        self.assertEqual(["192.0.2.20"], second_ref.relationship_data["reported_host"]["ip"])
+
+    def test_the_product_reference_does_not_carry_a_reported_host(self):
+        self._persist(self.finding, [_reported_host_location("rh-product.example.com", ["192.0.2.40"])])
+
+        product_ref = LocationProductReference.objects.get(product=self.product)
+        self.assertNotIn("reported_host", product_ref.relationship_data or {})
+        finding_ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual(["192.0.2.40"], finding_ref.relationship_data["reported_host"]["ip"])
+
+    def test_a_shared_location_never_lends_one_findings_reported_host_to_another(self):
+        """A finding whose own location carries no association gets none of another finding's reported host."""
+        second = self._second_finding()
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-lend.example.com", ["192.0.2.50"])])
+        mgr.record_locations_for_finding(second, [LocationData.url(host="rh-lend.example.com", protocol="tcp", port=22)])
+        mgr.persist()
+
+        second_ref = LocationFindingReference.objects.get(finding=second)
+        self.assertEqual(LocationFindingReference.objects.get(finding=self.finding).location_id, second_ref.location_id)
+        self.assertNotIn("reported_host", second_ref.relationship_data or {})
+
+    def test_location_reported_without_a_hostname_has_no_reported_host(self):
+        self._persist(self.finding, [LocationData.url(host="192.0.2.30", protocol="tcp", port=22)])
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertEqual({}, ref.relationship_data)
+
+    def test_reimport_refreshes_the_reported_host_and_keeps_other_keys(self):
+        self._persist(self.finding, [_reported_host_location("rh-reimport.example.com", ["192.0.2.10"])])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        other_keys = {
+            "superseded_by": 12345,
+            "superseded_at": "2026-01-01T00:00:00+00:00",
+            "drift_reason": "placeholder",
+        }
+        LocationFindingReference.objects.filter(id=ref.id).update(
+            relationship_data={**ref.relationship_data, **other_keys},
+        )
+
+        self._persist(self.finding, [_reported_host_location("rh-reimport.example.com", ["192.0.2.11", "2001:db8::1"])])
+
+        ref.refresh_from_db()
+        self.assertEqual(
+            {
+                **other_keys,
+                "reported_host": {"hostname": "rh-reimport.example.com", "ip": ["192.0.2.11", "2001:db8::1"]},
+            },
+            ref.relationship_data,
+        )
+        self.assertEqual(1, LocationFindingReference.objects.filter(finding=self.finding).count())
+
+    def test_reimport_adds_the_reported_host_to_a_ref_that_had_none(self):
+        self._persist(self.finding, [LocationData.url(host="rh-added.example.com", protocol="tcp", port=22)])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        LocationFindingReference.objects.filter(id=ref.id).update(relationship_data={"drift_reason": "placeholder"})
+
+        self._persist(self.finding, [_reported_host_location("rh-added.example.com", ["192.0.2.12"])])
+
+        ref.refresh_from_db()
+        self.assertEqual(
+            {"drift_reason": "placeholder", "reported_host": {"hostname": "rh-added.example.com", "ip": ["192.0.2.12"]}},
+            ref.relationship_data,
+        )
+
+    def test_reimport_without_a_reported_host_removes_the_stale_one_and_keeps_other_keys(self):
+        """A reported host a later report no longer carries is removed, so a stale pair does not read as current."""
+        self._persist(self.finding, [_reported_host_location("rh-stale.example.com", ["192.0.2.13"])])
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        LocationFindingReference.objects.filter(id=ref.id).update(
+            relationship_data={**ref.relationship_data, "drift_reason": "placeholder"},
+        )
+
+        self._persist(self.finding, [LocationData.url(host="rh-stale.example.com", protocol="tcp", port=22)])
+
+        ref.refresh_from_db()
+        self.assertEqual({"drift_reason": "placeholder"}, ref.relationship_data)
+        self.assertEqual(1, LocationFindingReference.objects.filter(finding=self.finding).count())
+
+    def test_reimport_without_a_reported_host_on_either_side_writes_nothing(self):
+        location = LocationData.url(host="rh-none.example.com", protocol="tcp", port=22)
+        self._persist(self.finding, [location])
+
+        with CaptureQueriesContext(connection) as ctx:
+            self._persist(self.finding, [location])
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual([], updates)
+
+    def test_last_report_of_a_ref_in_one_batch_decides_its_reported_host(self):
+        """The same ref reported with a host and then without one in one batch ends with none."""
+        self._persist(self.finding, [_reported_host_location("rh-last.example.com", ["192.0.2.16"])])
+
+        mgr = LocationManager(self.product)
+        mgr.record_locations_for_finding(self.finding, [_reported_host_location("rh-last.example.com", ["192.0.2.17"])])
+        mgr.record_locations_for_finding(self.finding, [LocationData.url(host="rh-last.example.com", protocol="tcp", port=22)])
+        mgr.persist()
+
+        ref = LocationFindingReference.objects.get(finding=self.finding)
+        self.assertNotIn("reported_host", ref.relationship_data)
+
+    def test_reimport_with_the_same_reported_host_writes_nothing(self):
+        location = _reported_host_location("rh-same.example.com", ["192.0.2.14"])
+        self._persist(self.finding, [location])
+
+        with CaptureQueriesContext(connection) as ctx:
+            self._persist(self.finding, [location])
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual([], updates)
+
+    def test_reimport_refresh_is_one_batched_update(self):
+        findings = [self.finding, self._second_finding(), self._second_finding()]
+        for index, finding in enumerate(findings):
+            self._persist(finding, [_reported_host_location(f"rh-batch-{index}.example.com", ["192.0.2.15"])])
+
+        mgr = LocationManager(self.product)
+        for index, finding in enumerate(findings):
+            mgr.record_locations_for_finding(
+                finding, [_reported_host_location(f"rh-batch-{index}.example.com", [f"192.0.2.{50 + index}"])],
+            )
+        with CaptureQueriesContext(connection) as ctx:
+            mgr.persist()
+
+        updates = [
+            query["sql"] for query in ctx.captured_queries
+            if query["sql"].lstrip().upper().startswith("UPDATE") and "locationfindingreference" in query["sql"]
+        ]
+        self.assertEqual(1, len(updates))
+        for index, finding in enumerate(findings):
+            ref = LocationFindingReference.objects.get(finding=finding)
+            self.assertEqual([f"192.0.2.{50 + index}"], ref.relationship_data["reported_host"]["ip"])
 
 
 # ---------------------------------------------------------------------------
@@ -539,3 +800,282 @@ class TestStatusUpdateQueryEfficiency(DojoTestCase):
 
         product_ref.refresh_from_db()
         self.assertEqual(product_ref.status, ProductLocationStatus.Active)
+
+
+# ---------------------------------------------------------------------------
+# URL string memoization + clean-once (locations import perf regression)
+# ---------------------------------------------------------------------------
+@skip_unless_v3
+class TestURLStringMemo(DojoTestCase):
+
+    def test_str_memoized_for_unchanged_fields(self):
+        url = _make_url("memo.example.com", "a/b")
+        first = str(url)
+        with patch.object(HyperlinkParser, "unparse", autospec=True) as mock_unparse:
+            self.assertEqual(str(url), first)
+            mock_unparse.assert_not_called()
+
+    def test_str_recomputed_after_field_change(self):
+        url = _make_url("memo-one.example.com")
+        before = str(url)
+        url.host = "memo-two.example.com"
+        after = str(url)
+        self.assertNotEqual(before, after)
+        self.assertIn("memo-two.example.com", after)
+
+    def test_identity_hash_matches_rendered_string(self):
+        url = _make_url("memo-hash.example.com", "x")
+        expected = hashlib.blake2b(str(url).encode(), digest_size=32).hexdigest()
+        self.assertEqual(url.identity_hash, expected)
+
+
+@skip_unless_v3
+class TestCleanedUnsavedLocationsMemo(DojoTestCase):
+
+    def test_cleaning_runs_once_per_unsaved_list(self):
+        finding = _make_finding()
+        finding.unsaved_locations = [LocationData.url(url="https://memo-once.example.com/a")]
+        first = LocationManager.cleaned_unsaved_locations(finding)
+        with patch.object(LocationManager, "clean_unsaved_locations") as mock_clean:
+            second = LocationManager.cleaned_unsaved_locations(finding)
+            mock_clean.assert_not_called()
+        self.assertIs(first, second)
+
+    def test_reassigned_list_is_recleaned(self):
+        finding = _make_finding()
+        finding.unsaved_locations = [LocationData.url(url="https://memo-a.example.com/")]
+        first = LocationManager.cleaned_unsaved_locations(finding)
+        finding.unsaved_locations = [LocationData.url(url="https://memo-b.example.com/")]
+        second = LocationManager.cleaned_unsaved_locations(finding)
+        self.assertNotEqual([str(u) for u in first], [str(u) for u in second])
+
+    def test_record_for_finding_reuses_prior_clean(self):
+        """The hash-code pass cleans first; record_for_finding must not clean again."""
+        finding = _make_finding()
+        finding.unsaved_locations = [LocationData.url(url="https://memo-rec.example.com/a")]
+        manager = LocationManager(finding.test.engagement.product)
+        LocationManager.cleaned_unsaved_locations(finding)
+        with patch.object(LocationManager, "clean_unsaved_locations") as mock_clean:
+            manager.record_for_finding(finding)
+            mock_clean.assert_not_called()
+        manager.persist()
+        self.assertEqual(finding.locations.count(), 1)
+
+
+@skip_unless_v3
+class TestBulkGetOrCreateSkipsReclean(DojoTestCase):
+
+    def test_cleaned_urls_are_not_recleaned(self):
+        urls = [_make_url("noreclean.example.com")]
+        with patch.object(URL, "clean", autospec=True) as mock_clean:
+            saved = URL.bulk_get_or_create(urls)
+            mock_clean.assert_not_called()
+        self.assertIsNotNone(saved[0].pk)
+
+    def test_uncleaned_urls_are_still_cleaned(self):
+        url = URL(protocol="https", host="RECLEAN.example.com")
+        saved = URL.bulk_get_or_create([url])
+        self.assertEqual(saved[0].host, "reclean.example.com")
+        self.assertTrue(saved[0].identity_hash)
+
+
+@skip_unless_v3
+class TestDedupeLocationAccess(DojoTestCase):
+
+    def _finding_with_location(self, host):
+        finding = _make_finding()
+        manager = LocationManager(finding.test.engagement.product)
+        finding.unsaved_locations = [LocationData.url(url=f"https://{host}/login")]
+        manager.record_for_finding(finding)
+        manager.persist()
+        return finding
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=["host", "path"])
+    def test_loader_prefetches_locations_for_pair_comparison(self):
+        f1 = self._finding_with_location("dedupe-prefetch.example.com")
+        f2 = self._finding_with_location("dedupe-prefetch.example.com")
+        loaded = get_finding_models_for_deduplication([f1.id, f2.id])
+        with self.assertNumQueries(0):
+            self.assertTrue(are_locations_duplicates(loaded[0], loaded[1]))
+
+    def test_finding_locations_skips_non_url_locations(self):
+        """A dependency/code Location has no `url` reverse row; it must be skipped, not crash."""
+        finding = self._finding_with_location("mixed-loc.example.com")
+        dep_location = Location.objects.create(location_type="dependency", location_value="pkg:pypi/x@1.0")
+        LocationFindingReference.objects.create(
+            location=dep_location, finding=finding, status=FindingLocationStatus.Active,
+        )
+        urls = finding_locations(finding.locations.select_related("location__url").all())
+        self.assertEqual(len(urls), 1)
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=["host", "path"])
+    def test_unsaved_finding_comparison_uses_unsaved_locations(self):
+        saved = self._finding_with_location("unsaved-cmp.example.com")
+        saved = get_finding_models_for_deduplication([saved.id])[0]
+        unsaved = Finding(test=saved.test, title="preview", severity="Medium")
+        unsaved.unsaved_locations = [LocationData.url(url="https://unsaved-cmp.example.com/login")]
+        self.assertTrue(are_locations_duplicates(unsaved, saved))
+
+    @override_settings(DEDUPE_ALGO_ENDPOINT_FIELDS=["host", "path"])
+    def test_mismatched_locations_are_not_duplicates(self):
+        f1 = self._finding_with_location("host-a.example.com")
+        f2 = self._finding_with_location("host-b.example.com")
+        loaded = get_finding_models_for_deduplication([f1.id, f2.id])
+        self.assertFalse(are_locations_duplicates(loaded[0], loaded[1]))
+
+
+# ---------------------------------------------------------------------------
+# Recording locations before the finding is written
+# ---------------------------------------------------------------------------
+@skip_unless_v3
+class TestRecordBeforeFindingIsSaved(DojoTestCase):
+
+    """
+    Locations must be recordable for a finding that has not been written yet.
+
+    An importer that buffers inserts and writes them in bulk at a batch boundary records a
+    finding's locations while it is still unsaved. That used to be impossible for a reason
+    unrelated to locations: the accumulator was a dict keyed by the finding, and Django's
+    Model.__hash__ raises on an instance with no primary key. Nothing about persisting
+    locations needs the finding hashable -- persist() runs after the findings are written --
+    so the accumulator holds pairs instead.
+    """
+
+    def _unsaved_finding_on_a_real_product(self):
+        """A Finding with a real test/product but deliberately never saved."""
+        saved = _make_finding()
+        return Finding(test=saved.test, title="Unsaved", severity="Medium", reporter=saved.reporter), saved
+
+    def test_recording_for_an_unsaved_finding_does_not_raise(self):
+        unsaved, saved = self._unsaved_finding_on_a_real_product()
+        mgr = LocationManager(saved.test.engagement.product)
+
+        self.assertIsNone(unsaved.pk, "premise: the finding under test must be unsaved")
+        mgr.record_locations_for_finding(unsaved, [_make_url("unsaved-record.example.com")])
+
+        self.assertEqual(len(mgr._locations_by_finding), 1)
+        recorded_finding, recorded_locations = mgr._locations_by_finding[0]
+        self.assertIs(recorded_finding, unsaved)
+        self.assertEqual(len(recorded_locations), 1)
+
+    def test_repeated_records_for_one_unsaved_finding_coalesce(self):
+        """record_for_finding() records twice (unsaved_locations, then extras) for one finding."""
+        unsaved, saved = self._unsaved_finding_on_a_real_product()
+        mgr = LocationManager(saved.test.engagement.product)
+
+        mgr.record_locations_for_finding(unsaved, [_make_url("coalesce-a.example.com")])
+        mgr.record_locations_for_finding(unsaved, [_make_url("coalesce-b.example.com")])
+
+        self.assertEqual(len(mgr._locations_by_finding), 1, "one finding must occupy one slot")
+        self.assertEqual(len(mgr._locations_by_finding[0][1]), 2)
+
+    def test_two_distinct_unsaved_findings_do_not_collide(self):
+        """
+        Identity keying, not equality keying.
+
+        Two unsaved findings are `==` to each other under Django's Model.__eq__ (both have
+        pk None), so an equality-keyed accumulator would merge their locations. Keying on
+        object identity keeps them apart.
+        """
+        first, saved = self._unsaved_finding_on_a_real_product()
+        second = Finding(test=saved.test, title="Unsaved two", severity="Medium", reporter=saved.reporter)
+        mgr = LocationManager(saved.test.engagement.product)
+
+        mgr.record_locations_for_finding(first, [_make_url("distinct-a.example.com")])
+        mgr.record_locations_for_finding(second, [_make_url("distinct-b.example.com")])
+
+        self.assertEqual(len(mgr._locations_by_finding), 2)
+        self.assertEqual([entry[0] for entry in mgr._locations_by_finding], [first, second])
+
+    def test_locations_recorded_before_the_write_persist_after_it(self):
+        """The end-to-end shape a batched writer needs: record unsaved, write, then persist."""
+        unsaved, saved = self._unsaved_finding_on_a_real_product()
+        product = saved.test.engagement.product
+        mgr = LocationManager(product)
+
+        mgr.record_locations_for_finding(unsaved, [_make_url("deferred-write.example.com", "/api")])
+        # The buffered write happens here, exactly as a batched writer would flush it.
+        unsaved.save()
+        mgr.persist()
+
+        refs = LocationFindingReference.objects.filter(finding=unsaved)
+        self.assertEqual(refs.count(), 1)
+        self.assertEqual(refs.first().location.url.host, "deferred-write.example.com")
+
+    def test_accumulators_are_cleared_together(self):
+        """A stale slot index would point past the end of the emptied pair list."""
+        unsaved, saved = self._unsaved_finding_on_a_real_product()
+        mgr = LocationManager(saved.test.engagement.product)
+
+        mgr.record_locations_for_finding(unsaved, [_make_url("cleared.example.com")])
+        unsaved.save()
+        mgr.persist()
+
+        self.assertEqual(mgr._locations_by_finding, [])
+        self.assertEqual(mgr._location_slot_by_finding, {})
+
+        # A second cycle on the same manager must start from a clean slate, not reuse a slot.
+        again = Finding(test=saved.test, title="Second cycle", severity="Medium", reporter=saved.reporter)
+        mgr.record_locations_for_finding(again, [_make_url("second-cycle.example.com")])
+        self.assertEqual(len(mgr._locations_by_finding), 1)
+        self.assertIs(mgr._locations_by_finding[0][0], again)
+
+
+# ---------------------------------------------------------------------------
+# A LocationFindingReference is built against a finding during the import batch, then
+# bulk-inserted in persist(). If that finding is removed between the record and the insert
+# -- a delete landing mid-import, or a finding dropped from the batch -- its finding_id
+# points at a dojo_finding row that no longer exists. Django declares foreign keys
+# DEFERRABLE INITIALLY DEFERRED on PostgreSQL, so the constraint is only validated at
+# COMMIT, surfacing there as a 500 naming dojo_locationfindingreference, past every handler
+# that knew what the import was doing. Drop such references before the insert so the
+# surviving findings still get theirs. This mirrors the EnhancedFinding companion guard.
+# ---------------------------------------------------------------------------
+@skip_unless_v3
+class TestPersistDropsOrphanFindingRefs(DojoTestCase):
+
+    """A finding reference for a finding that no longer exists is dropped, not written."""
+
+    def test_reference_for_a_deleted_finding_is_dropped(self):
+        surviving = _make_finding()
+        product = surviving.test.engagement.product
+        doomed = Finding.objects.create(
+            test=surviving.test, title="Doomed Finding", severity="High", reporter=surviving.reporter,
+        )
+
+        mgr = LocationManager(product)
+        mgr.record_locations_for_finding(
+            surviving, [LocationData(type="url", data={"url": "https://orphan-survivor.example.com"})],
+        )
+        mgr.record_locations_for_finding(
+            doomed, [LocationData(type="url", data={"url": "https://orphan-doomed.example.com"})],
+        )
+
+        # The finding is removed between the record and the persist -- the orphan-ref window.
+        doomed_pk = doomed.pk
+        Finding.objects.filter(pk=doomed_pk).delete()
+
+        # Must not raise, and must not write a reference for the finding that is gone.
+        mgr.persist()
+
+        self.assertFalse(
+            LocationFindingReference.objects.filter(finding_id=doomed_pk).exists(),
+            f"a reference for the deleted finding (id {doomed_pk}) must not be written",
+        )
+        self.assertEqual(
+            LocationFindingReference.objects.filter(finding=surviving).count(), 1,
+            "the reference for the finding that still exists must be written",
+        )
+
+    def test_all_findings_present_is_unchanged(self):
+        """Control: when every finding still exists, every reference is written."""
+        finding = _make_finding()
+        product = finding.test.engagement.product
+
+        mgr = LocationManager(product)
+        mgr.record_locations_for_finding(
+            finding, [LocationData(type="url", data={"url": "https://orphan-control.example.com"})],
+        )
+        mgr.persist()
+
+        self.assertEqual(LocationFindingReference.objects.filter(finding=finding).count(), 1)

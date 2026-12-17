@@ -27,7 +27,7 @@ The parser uses `DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE`, which tries `uni
 
 **Hashcode fields:** `title`, `component_name`, `vuln_id_from_tool`
 
-For more information, see [About Deduplication](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/).
+For more information, see [About Deduplication](/triage_findings/finding_deduplication/about_deduplication/).
 
 ### Sample Scan Data
 
@@ -127,6 +127,8 @@ The original Qualys severity is preserved in the severity_justification field as
 The parser creates Endpoint objects from IP addresses:
 - Multiple IPv4 addresses (comma-separated) create multiple endpoints
 - Falls back to IPv6 if no IPv4 address is present
+
+With Locations enabled, each IP address becomes a URL location in the same way. In DefectDojo Pro, the Asset Name also becomes a **Host** location, so findings on the same system are grouped under its system name even when its IP address changes. The Operating System column is recorded on that host. The host's name is stored exactly as Qualys reports it. Open source installs keep only the URL locations.
 
 ### CSV Format Handling
 

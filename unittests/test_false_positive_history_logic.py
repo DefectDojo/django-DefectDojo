@@ -73,7 +73,7 @@ deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 #               endpoint statuses
 #                       1: dojo.Endpoint.None dojo.Finding.None 1 2020-07-01 00:00:00+00:00 2020-07-01 17:45:39.791907+00:00 False None None False False False ftp://localhost/ High Impact Test Finding
 #       engagement 5: April monthly engagement (dedupe_inside: True)
-#               test 55: Checkmarx Scan detailed (algo=unique_id_from_tool, dynamic=False)
+#               test 55: Burp REST API (algo=unique_id_from_tool, dynamic=False)
 #               findings:
 #                       124 : "Low Impact Test Find": Low  : act: True : ver: True : mit: False: dup: False: dup_id: None: hash_code: 9aca00affd340c4da02c934e7e3106a45c6ad0911da479daae421b3b28a2c1aa: eps: 0: notes: []: uid: 12345
 #                       125 : "Low Impact Test Find": Low  : act: True : ver: True : mit: False: dup: True : dup_id: None: hash_code: 9aca00affd340c4da02c934e7e3106a45c6ad0911da479daae421b3b28a2c1aa: eps: 0: notes: []: uid: 12345
@@ -83,7 +83,7 @@ deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 #                       3: ssh:127.0.1
 #               endpoint statuses
 #                       1: dojo.Endpoint.None dojo.Finding.None 1 2020-07-01 00:00:00+00:00 2020-07-01 17:45:39.791907+00:00 False None None False False False ftp://localhost/ High Impact Test Finding
-#               test 66: Checkmarx Scan detailed (algo=unique_id_from_tool, dynamic=False)
+#               test 66: Burp REST API (algo=unique_id_from_tool, dynamic=False)
 #               no findings
 #               endpoints
 #                       2: ftp://localhost/
@@ -144,6 +144,30 @@ def _passthrough_fp_candidates(finding, candidates):
     return candidates
 
 
+# Candidates a hook supplies that the resolved list did not contain. Set by a test.
+_fp_supplied_candidates: list = []
+# Contexts the context-aware hook was handed. Set by the hook, read by a test.
+_fp_candidate_contexts: list = []
+
+
+def _supply_extra_fp_candidates(finding, candidates):
+    """
+    Hook that adds a candidate the algorithm did not resolve.
+
+    This is the shape a plugin uses to match on an identity FP history does not know about --
+    the return value replaces the resolved list rather than being intersected with it.
+    """
+    _fp_candidate_filter_calls.append((finding, list(candidates)))
+    return [*candidates, *_fp_supplied_candidates]
+
+
+def _context_aware_fp_candidates(finding, candidates, context=None):
+    """Hook that accepts the scope context, and records it so a test can assert what it got."""
+    _fp_candidate_filter_calls.append((finding, list(candidates)))
+    _fp_candidate_contexts.append(context)
+    return candidates
+
+
 @versioned_fixtures
 @override_settings(SETTINGS_CACHE_L1_TTL=30, SETTINGS_CACHE_L2_TTL=-1)
 class TestFalsePositiveHistoryLogic(DojoTestCase):
@@ -161,6 +185,13 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
             super().run(result)
 
     def setUp(self):
+        # Finding 2 is on ftp://localhost, and copy_and_reset_finding copies no location. Under
+        # hash_code, false-positive history compares locations as deduplication does, so a copy
+        # with no location is another host's finding. These tests are about scope (test,
+        # engagement, product), so finding 2 loses its location and its copies share it again;
+        # test_reimport_false_positive_location covers the location rule.
+        Endpoint_Status.objects.filter(finding_id=2).delete()
+        LocationFindingReference.objects.filter(finding_id=2).delete()
         logger.debug("disabling dedupe")
         self.disable_dedupe()
         logger.debug("enabling false positive history")
@@ -234,6 +265,48 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
         self.assert_finding(find_created_before_mark, false_p=True, not_pk=2, test_id=3, hash_code=find_2.hash_code)
         self.assert_finding(find_created_after_mark, false_p=True, not_pk=2, test_id=3, hash_code=find_2.hash_code)
         self.assertTrue(_fp_candidate_filter_calls)
+
+    @override_settings(
+        FINDING_FALSE_POSITIVE_HISTORY_CANDIDATE_FILTER_METHOD="unittests.test_false_positive_history_logic._supply_extra_fp_candidates",
+    )
+    def test_fp_history_hook_can_supply_candidates_the_algorithm_missed(self):
+        # The hook's return value replaces the resolved candidate list rather than being
+        # intersected with it, so a plugin can match on an identity this module does not know
+        # about. A finding whose hash_code matches nothing is marked because the hook supplied a
+        # false-positive candidate the algorithm never resolved.
+        _fp_candidate_filter_calls.clear()
+        _fp_supplied_candidates.clear()
+
+        marked_fp = Finding.objects.get(id=2)
+        marked_fp.false_p = True
+        marked_fp.save()
+        _fp_supplied_candidates.append(marked_fp)
+
+        unrelated, _ = self.copy_and_reset_finding(find_id=2)
+        unrelated.hash_code = "0" * 64  # matches no candidate the algorithm can resolve
+        unrelated.save()
+
+        self.assertTrue(_fp_candidate_filter_calls, "the hook must have been invoked")
+        self.assert_finding(unrelated, false_p=True, not_pk=2, test_id=3, hash_code="0" * 64)
+
+    @override_settings(
+        FINDING_FALSE_POSITIVE_HISTORY_CANDIDATE_FILTER_METHOD="unittests.test_false_positive_history_logic._context_aware_fp_candidates",
+    )
+    def test_fp_history_hook_receives_the_scope_context_when_it_accepts_one(self):
+        # A hook that adds candidates has to honor the product scope and the batch exclusion, so
+        # it is handed both rather than having to re-derive them.
+        _fp_candidate_filter_calls.clear()
+        _fp_candidate_contexts.clear()
+
+        finding, _ = self.copy_and_reset_finding(find_id=2)
+        finding.save()
+
+        self.assertTrue(_fp_candidate_contexts, "a context-accepting hook must be given a context")
+        context = _fp_candidate_contexts[0]
+        self.assertIsNotNone(context)
+        self.assertEqual(context.product, finding.test.engagement.product)
+        self.assertEqual(context.algorithm, finding.test.deduplication_algorithm)
+        self.assertIn(finding.id, context.excluded_finding_ids)
 
     # Finding 2 in Product 2, Engagement 1, Test 3
     def test_fp_history_equal_hash_code_same_test_non_retroactive(self):
@@ -1740,11 +1813,11 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
 
         with patch("dojo.finding.deduplication._fetch_fp_candidates_for_batch", wraps=__import__("dojo.finding.deduplication", fromlist=["_fetch_fp_candidates_for_batch"])._fetch_fp_candidates_for_batch) as mock_fetch:
             # 7 queries regardless of batch size:
-            #   1 System_Settings SELECT
             #   4 lazy-load chain: findings[0].test / .engagement / .product / .test_type
             #   1 candidates SELECT (with .only())
+            #   1 locations of the findings with candidates and of those candidates (one prefetch)
             #   1 bulk UPDATE
-            with self.assertNumQueries(6):
+            with self.assertNumQueries(7):
                 do_false_positive_history_batch(batch)
             # One candidate-fetch call for the whole batch — not one per finding.
             self.assertEqual(mock_fetch.call_count, 1, "Expected exactly one call to _fetch_fp_candidates_for_batch")
@@ -1752,6 +1825,24 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
         # Functional check: both findings should now be marked as FP.
         self.assert_finding(find_a, false_p=True)
         self.assert_finding(find_b, false_p=True)
+
+    def test_fp_history_batch_without_false_positives_loads_no_locations(self):
+        """Candidates share the hash but none is a false positive: no pair can change the outcome, so no locations load."""
+        for _ in range(3):
+            find, _f = self.copy_and_reset_finding(find_id=2)
+            find.save()
+        find_incoming, _f = self.copy_and_reset_finding(find_id=2)
+        find_incoming.save()
+
+        batch = [Finding.objects.get(id=find_incoming.id)]
+        # 5 queries, however many candidates share the hash:
+        #   4 lazy-load chain: findings[0].test / .engagement / .product / .test_type
+        #   1 candidates SELECT (with .only())
+        # No locations prefetch and no UPDATE.
+        with self.assertNumQueries(5):
+            do_false_positive_history_batch(batch)
+
+        self.assert_finding(find_incoming, false_p=False)
 
     def test_fp_history_batch_retroactive_marks_existing_active_fp(self):
         """do_false_positive_history_batch retroactively marks pre-existing active findings as FP."""
@@ -1769,11 +1860,11 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
 
         batch = [Finding.objects.get(id=find_incoming.id)]
         # 7 queries regardless of how many findings are retroactively marked:
-        #   1 System_Settings SELECT
         #   4 lazy-load chain: findings[0].test / .engagement / .product / .test_type
         #   1 candidates SELECT (with .only())
+        #   1 locations of the findings with candidates and of those candidates (one prefetch)
         #   1 bulk UPDATE
-        with self.assertNumQueries(6):
+        with self.assertNumQueries(7):
             do_false_positive_history_batch(batch)
 
         # The pre-existing active finding must now be retroactively marked FP.
@@ -1781,11 +1872,11 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
 
     def test_fp_history_batch_query_count_does_not_grow_with_affected_findings(self):
         """
-        Query count must stay flat (6) no matter how many findings are retroactively marked.
+        Query count must stay flat (7) no matter how many findings are retroactively marked.
 
         With the old per-finding approach this would have been 6 + N queries where N is the
         number of pre-existing findings that get marked as FP. With the batch approach it is
-        always 7: System_Settings, 4 lazy-load chain, candidates SELECT, one bulk UPDATE.
+        always 7: 4 lazy-load chain, candidates SELECT, one locations prefetch, one bulk UPDATE.
         """
         NUM_PRE_EXISTING = 5
 
@@ -1804,11 +1895,11 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
 
         batch = [Finding.objects.get(id=find_incoming.id)]
         # 7 queries regardless of NUM_PRE_EXISTING:
-        #   1 System_Settings SELECT
         #   4 lazy-load chain: findings[0].test / .engagement / .product / .test_type
         #   1 candidates SELECT (with .only())
+        #   1 locations of the findings with candidates and of those candidates (one prefetch)
         #   1 bulk UPDATE covering all retroactively marked findings
-        with self.assertNumQueries(6):
+        with self.assertNumQueries(7):
             do_false_positive_history_batch(batch)
 
         # All pre-existing findings must now be marked as FP.

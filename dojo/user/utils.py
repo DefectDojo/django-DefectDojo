@@ -14,6 +14,8 @@ class Permission_Helper:
         self.delete = kwargs.pop("delete", False)
 
     def display_name(self):
+        if self.name == "cicdinfrastructure":
+            return "CI/CD Infrastructure"
         if self.name == "bannerconf":
             return "Login Banner"
         if self.name == "github conf":
@@ -61,23 +63,28 @@ class Permission_Helper:
         return codenames
 
 
-def get_configuration_permissions_fields():
+def get_configuration_permissions_fields(*, include_disabled=False):
+    """
+    The configuration permissions a user or group can be granted.
 
-    if get_system_setting("enable_github"):
+    The GitHub, Jira and questionnaire permissions are listed only while their feature is on, unless
+    ``include_disabled`` asks for every one of them.
+    """
+    if include_disabled or get_system_setting("enable_github"):
         github_permissions = [
             Permission_Helper(name="github conf", app="dojo", view=True, add=True, delete=True),
         ]
     else:
         github_permissions = []
 
-    if get_system_setting("enable_jira"):
+    if include_disabled or get_system_setting("enable_jira"):
         jira_permissions = [
             Permission_Helper(name="jira instance", app="dojo", view=True, add=True, change=True, delete=True),
         ]
     else:
         jira_permissions = []
 
-    if get_system_setting("enable_questionnaires"):
+    if include_disabled or get_system_setting("enable_questionnaires"):
         questionnaire_permissions = [
             Permission_Helper(name="engagement survey", app="dojo", view=True, add=True, change=True, delete=True),
             Permission_Helper(name="question", app="dojo", view=True, add=True, change=True),
@@ -87,6 +94,7 @@ def get_configuration_permissions_fields():
 
     rules_permissions = []
     return [
+        Permission_Helper(name="cicdinfrastructure", app="dojo", view=True, add=True, change=True, delete=True),
         Permission_Helper(name="development environment", app="dojo", add=True, change=True, delete=True),
         Permission_Helper(name="finding template", app="dojo", view=True, add=True, change=True, delete=True),
         *github_permissions,
@@ -102,8 +110,6 @@ def get_configuration_permissions_fields():
         *rules_permissions,
         Permission_Helper(name="sla configuration", app="dojo", view=True, add=True, change=True, delete=True),
         Permission_Helper(name="test type", app="dojo", add=True, change=True),
-        Permission_Helper(name="tool configuration", app="dojo", view=True, add=True, change=True, delete=True),
-        Permission_Helper(name="tool type", app="dojo", view=True, add=True, change=True, delete=True),
         Permission_Helper(name="user", app="auth", view=True, add=True, change=True, delete=True),
     ]
 
@@ -115,3 +121,28 @@ def get_configuration_permissions_codenames():
         codenames.extend(permission_field.codenames())
 
     return codenames
+
+
+def user_may_delete_account(acting_user, target_user):
+    """
+    Whether acting_user is allowed to delete target_user.
+
+    is_superuser and is_staff are both reserved to superusers on the write path
+    (UserSerializer.validate), and in Open Source is_staff is an unconditional
+    authorization bypass, so deletion honours the same floor.
+    """
+    if acting_user.is_superuser:
+        return True
+    return not (target_user.is_superuser or target_user.is_staff)
+
+
+# Keyed by model label: single_session cannot be imported when its app is not installed.
+_HIDDEN_DELETE_PREVIEW_ROWS = {
+    "authtoken.Token": "<APITokenIsHidden>",
+    "single_session.UserSession": "<SessionIsHidden>",
+}
+
+
+def delete_preview_label(obj):
+    """The text a delete preview shows for obj. Rows whose str() is a credential are hidden."""
+    return _HIDDEN_DELETE_PREVIEW_ROWS.get(obj._meta.label) or str(obj)

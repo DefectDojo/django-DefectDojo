@@ -1,6 +1,11 @@
 ---
 title: "SonarQube"
+description: "Import SonarQube issues into DefectDojo as a file: REST API JSON (or a ZIP of it) or a soprasteria HTML or JSON report, with deduplication fields."
+seo:
+  title: "SonarQube Scan Import (Parser) | DefectDojo Documentation"
 toc_hide: true
+aliases:
+  - "/en/connecting_your_tools/parsers/file/sonarqube/"
 ---
 # SonarQube Scan
 There are two ways to retrieve findings from SonarQube. You can either use the [soprasteria package](https://github.com/soprasteria/sonar-report) or the SonarQube REST API directly. 
@@ -19,6 +24,19 @@ The REST API JSON output can be uploaded to DefectDojo with "SonarQube Scan".
 
 ### ZIP
 If you have too many findings in one project, you can implement a small script to handle pagination and put all JSON files in a .zip file. This zip file can also be parsed from DefectDojo with "SonarQube Scan". 
+
+### Deduplication
+Each issue or hotspot imported from the REST API keeps its SonarQube `key` in `unique_id_from_tool`. "SonarQube Scan" still deduplicates on the hashcode fields listed below by default. If several issues of the same severity are reported in the same file (for example vulnerabilities without a CWE in their message), they can share a hash code and be merged or closed on reimport. To match on the SonarQube key instead, set:
+
+```
+DD_DEDUPLICATION_ALGORITHM_PER_PARSER='{"SonarQube Scan": "unique_id_from_tool"}'
+```
+
+Findings imported before the key was stored don't have it, so the first reimport after switching re-creates them.
+
+"SonarQube Scan detailed" matches on the SonarQube `key` by default. Findings it imported before the key was stored have none, so their next reimport closes them and creates them again with the key. Reimports after that match them by key. (Without the key, every reimport of REST API JSON as "SonarQube Scan detailed" closed and re-created its Findings.)
+
+See [Deduplication Tuning (Open Source)](/triage_findings/finding_deduplication/os__deduplication_tuning/) for details.
 
 ## Soprasteria
 ### Soprasteria SonarQube Scan (Aggregates findings per cwe, title, description, file\_path.)
@@ -42,7 +60,7 @@ Version: \>= 1.1.0.
 Recommend version for both format \>= 3.1.2
 
 ### Default Deduplication Hashcode Fields
-By default, DefectDojo identifies duplicate Findings using these [hashcode fields](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/):
+By default, DefectDojo identifies duplicate Findings using these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
 
 - cwe
 - severity

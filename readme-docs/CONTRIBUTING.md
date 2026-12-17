@@ -24,7 +24,7 @@ We don't want to waste your time, so if you're unsure whether your hypothetical 
 `enhancement-approved` label to your issue and you can begin building it out.
 
 Below are some representative examples of what we will and won't support going forward. If you have suggestions or other
-feedback, please let us know in the `#defectdojo` channel in [OWASP's Slack](https://owasp.org/slack/invite).
+feedback, please let us know in the `#02-help` channel in the [DefectDojo Community Slack](https://defectdojocommunity.slack.com/join/shared_invite/zt-3l9028wlf-ezDB29D_MIh9ShXdesCHZA#/shared-invite/email).
 
 **Acceptable examples:**
 
@@ -47,7 +47,7 @@ feedback, please let us know in the `#defectdojo` channel in [OWASP's Slack](htt
 
 ## Writing a New Parser
 
-Please see [the parser guide](https://docs.defectdojo.com/en/open_source/contributing/how-to-write-a-parser/) for guidance on how to write a parser.
+Please see [the parser guide](https://docs.defectdojo.com/get_started/contributing/how-to-write-a-parser/) for guidance on how to write a parser.
 
 ## Modifying DefectDojo and Testing
 
@@ -101,7 +101,7 @@ If you encounter a conflict in `dojo/db_migrations/max_migration.txt` during a r
 The following are things to consider before submitting a pull request to
 DefectDojo.
 
-0. Base your PR against the `dev` or `bugfix` branch, unless discussed otherwise with the maintainers
+0. Base your PR against the `dev` branch, unless discussed otherwise with the maintainers
 
 0. Make sure that the install is working properly.
 
@@ -111,7 +111,7 @@ DefectDojo.
 
 0. See [flake8 built-in commit hooks] on how to easily check for for pep8 with flake8 before comitting.
 
-0. Pull requests should be submitted to the `dev` or `bugfix` branch.
+0. Pull requests should be submitted to the `dev` branch. Bug fixes and features both go there.
 
 0. In dev branch, the code should be python 3.13 compliant.
 

@@ -5,10 +5,11 @@ from datetime import datetime
 
 from cvss import parser as cvss_parser
 from dateutil import parser
-from django.conf import settings
 from django.utils import timezone
 
+from dojo.location.feature import locations_enabled
 from dojo.models import Finding
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
 VERACODE_TYPE_TO_PURL = {
@@ -67,7 +68,7 @@ class VeracodeScaParser:
 
             # Get the date based on the first_seen setting
             try:
-                if settings.USE_FIRST_SEEN:
+                if get_behaviour_setting("USE_FIRST_SEEN"):
                     date = parser.parse(issue.get("created_date"))
                 else:
                     date = parser.parse(issue.get("created_date"))
@@ -116,7 +117,7 @@ class VeracodeScaParser:
             if vuln_id:
                 finding.unsaved_vulnerability_ids = [vuln_id]
 
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 lib_id = library.get("id", "")
                 if ":" in lib_id:
                     lib_type, rest = lib_id.split(":", 1)
@@ -202,7 +203,7 @@ class VeracodeScaParser:
             cvss_score = float(row.get("CVSS score", 0))
             # Get the date based on the first_seen setting
             try:
-                if settings.USE_FIRST_SEEN:
+                if get_behaviour_setting("USE_FIRST_SEEN"):
                     date = datetime.strptime(
                         row.get("Issue opened: Scan date"), "%d %b %Y %H:%M%p %Z",
                     )
@@ -237,7 +238,7 @@ class VeracodeScaParser:
             if cvss_score:
                 finding.cvssv3_score = cvss_score
 
-            if settings.V3_FEATURE_LOCATIONS:
+            if locations_enabled():
                 pkg_manager = row.get("Package manager", "").lower()
                 purl_type = VERACODE_TYPE_TO_PURL.get(pkg_manager)
                 name = "/".join([row.get("Coordinate 1", ""), row.get("Coordinate 2", "")]).lower()
