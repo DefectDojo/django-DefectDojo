@@ -1519,30 +1519,21 @@ cva@1.0.0-beta.4:
   dependencies:
     clsx "^2.1.1"
 
-datatables.net-buttons@^3.2.6:
-  version "3.2.6"
-  resolved "https://registry.yarnpkg.com/datatables.net-buttons/-/datatables.net-buttons-3.2.6.tgz#dad80c8f28eb18741cec49fb33397073217ca63e"
-  integrity sha512-rLqkB3xLIAYwVLt+lUSxybo/1WqveTAxhQm6wj6yvXlJiWq+oJ8MKW6H1q90QrXbNp0fGngnfD0cmpMZnNnnNw==
+datatables.net-buttons@^4.1.4:
+  version "4.1.4"
+  resolved "https://registry.yarnpkg.com/datatables.net-buttons/-/datatables.net-buttons-4.1.4.tgz#209c4234eaebae7a3e2f9dcf9da3f92c82cc2c15"
+  integrity sha512-OvJ9q1u3OSuZP+9WXQPFrWMbeOaG2BZ5YgbtYMnAg5dQNlivZ6Xi0r/Ugvu0XFvbpiTftG+GD8tndpcTug33kA==
   dependencies:
-    datatables.net "^2"
-    jquery ">=1.7"
+    datatables.net "^3.1"
 
-datatables.net-colreorder@^2.1.2:
-  version "2.1.2"
-  resolved "https://registry.yarnpkg.com/datatables.net-colreorder/-/datatables.net-colreorder-2.1.2.tgz#cf45eae93f4afd0bbe2f34d47105b312defa8cc7"
-  integrity sha512-lIsUyOt2nBm4sD2cSzDKZcIVrGgrZkh90Z2f03s8p7DYcZSfXMHAhFBrDYf9/eAK6wJnODN8EDMsrtPHfgoSXA==
+datatables.net-colreorder@^3.1.3:
+  version "3.1.3"
+  resolved "https://registry.yarnpkg.com/datatables.net-colreorder/-/datatables.net-colreorder-3.1.3.tgz#95e42abb3408f74f79ef708efbd5cf812e86a504"
+  integrity sha512-+3UimtEkv0sfow58JlMjcGmc8fHKfsP8cPorgh950HFptx39MKLOL1ODnH5l4zqJ08OVuM9HYohex14z4OnkAQ==
   dependencies:
-    datatables.net "^2"
-    jquery ">=1.7"
+    datatables.net "^3.1"
 
-datatables.net@^2:
-  version "2.3.8"
-  resolved "https://registry.yarnpkg.com/datatables.net/-/datatables.net-2.3.8.tgz#55a8dbe3bd2196951c498ab79bf44602a2bf3229"
-  integrity sha512-uhViowhlDlheAuo5a8TrkQqADsjrtGeOyvrigvr4t0+K3MyAWqClORXWAYIcN9VLX6iIX0C8O9gwJNd01hITRg==
-  dependencies:
-    jquery ">=1.7"
-
-datatables.net@^3.1.8:
+datatables.net@^3.1, datatables.net@^3.1.8:
   version "3.1.8"
   resolved "https://registry.yarnpkg.com/datatables.net/-/datatables.net-3.1.8.tgz#a629caace4274703e79d3ed5c9e60c370b7afeed"
   integrity sha512-Om8spX39z/egllPF8LMT1nk16b5hKvh+ET3XpBZkKzqlkx9wSh1/wI5qyLR+FlOpAZEBewtBLWbWFKY0k4B+5g==
@@ -1996,7 +1987,7 @@ jquery.hotkeys@jeresig/jquery.hotkeys#master:
   version "0.2.0"
   resolved "https://codeload.github.com/jeresig/jquery.hotkeys/tar.gz/f24f1da275aab7881ab501055c256add6f690de4"
 
-"jquery@>=1.12.0 <5.0.0", jquery@>=1.7:
+"jquery@>=1.12.0 <5.0.0":
   version "4.0.0"
   resolved "https://registry.yarnpkg.com/jquery/-/jquery-4.0.0.tgz#95c33ac29005ff72ec444c5ba1cf457e61404fbb"
   integrity sha512-TXCHVR3Lb6TZdtw1l3RTLf8RBWVGexdxL6AC8/e0xZKEpBflBsjh9/8LXw+dkNFuOyW9B7iB3O1sP7hS0Kiacg==
