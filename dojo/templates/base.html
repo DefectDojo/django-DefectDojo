@@ -28,6 +28,10 @@
 
         <!-- jQuery (required by DataTables, jQuery UI, Chosen) -->
         <script src="{% static "jquery/dist/jquery.min.js" %}"></script>
+        <script>
+            // jQuery 4 removed $.trim; Chosen 1.8.7 still calls it.
+            if (!jQuery.trim) { jQuery.trim = function (s) { return s == null ? '' : String(s).trim(); }; }
+        </script>
         <!-- jQuery UI (autocomplete, accordion) -->
         <script src="{% static "jquery-ui/dist/jquery-ui.min.js" %}"></script>
         <!-- Flatpickr (modern datepicker replacement) -->
