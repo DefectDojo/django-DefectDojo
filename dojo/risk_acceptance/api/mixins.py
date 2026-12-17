@@ -13,7 +13,7 @@ from rest_framework.response import Response
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.authorization.api_permissions import UserHasRiskAcceptanceRelatedObjectPermission
 from dojo.engagement.queries import get_authorized_engagements
-from dojo.models import Engagement, Finding, Risk_Acceptance, User
+from dojo.models import Engagement, Risk_Acceptance, User
 from dojo.risk_acceptance.api.serializer import RiskAcceptanceSerializer
 from dojo.vulnerability.queries import finding_ids_with_vulnerability_ids
 
@@ -74,8 +74,8 @@ class AcceptedRisksMixin(ABC):
             return Response(data=serializer.errors, status=status.HTTP_400_BAD_REQUEST)
         base_findings = model.unaccepted_open_findings
         owner = request.user
-        accepted = _accept_risks(accepted_risks, base_findings, owner)
-        model.accept_risks(accepted)
+        engagement = model if isinstance(model, Engagement) else model.engagement
+        accepted = _accept_risks(accepted_risks, base_findings, owner, engagement=engagement)
         result = RiskAcceptanceSerializer(instance=accepted, many=True)
         return Response(status=status.HTTP_201_CREATED, data=result.data)
 
@@ -99,8 +99,7 @@ class AcceptedFindingsMixin(ABC):
             if not engagement.product.enable_full_risk_acceptance:
                 continue
             base_findings = engagement.unaccepted_open_findings
-            accepted = _accept_risks(accepted_risks, base_findings, owner)
-            engagement.accept_risks(accepted)
+            accepted = _accept_risks(accepted_risks, base_findings, owner, engagement=engagement)
             accepted_result.extend(accepted)
         result = RiskAcceptanceSerializer(instance=accepted_result, many=True)
         return Response(status=201, data=result.data)
@@ -115,7 +114,15 @@ def _expiration_date(risk: AcceptedRisk):
     return None
 
 
-def _accept_risks(accepted_risks: list[AcceptedRisk], base_findings: QuerySet, owner: User):
+def _accept_risks(accepted_risks: list[AcceptedRisk], base_findings: QuerySet, owner: User, engagement: Engagement | None = None):
+    """
+    Create one risk acceptance per vulnerability id that matches any of base_findings, and accept those findings.
+
+    The findings get what every other way of accepting risk gives them (the note, the endpoint
+    statuses, the save signals and the JIRA push and comment), through the batched
+    ra_helper.accept_findings_in_bulk(). Each risk acceptance is linked to `engagement` first,
+    so the note and the JIRA comment can link to its page.
+    """
     accepted = []
     for risk in accepted_risks:
         # Resolve to concrete ids in two flat steps and update by primary key. Composing the
@@ -136,8 +143,10 @@ def _accept_risks(accepted_risks: list[AcceptedRisk], base_findings: QuerySet, o
                                                         decision_details=risk.justification,
                                                         accepted_by=risk.accepted_by[:200],
                                                         expiration_date=_expiration_date(risk))
+            if engagement is not None:
+                engagement.risk_acceptance.add(acceptance)
             acceptance.accepted_findings.set(finding_ids)
-            Finding.objects.filter(id__in=finding_ids).update(risk_accepted=True, active=False)
+            ra_helper.accept_findings_in_bulk(owner, acceptance, finding_ids)
             acceptance.save()
             accepted.append(acceptance)
 

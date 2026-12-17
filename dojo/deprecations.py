@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from datetime import date
 
 from django.utils import translation
-from django.utils.translation import gettext_lazy as _
 
 # Copied from the release milestones. A deprecation names its removal release, and its
 # day always comes from here.
@@ -12,6 +11,8 @@ RELEASE_DATES = {
     "3.4.0": date(2026, 10, 5),
     "3.5.0": date(2026, 11, 2),
     "3.6.0": date(2026, 12, 7),
+    "3.7.0": date(2027, 1, 4),
+    "3.8.0": date(2027, 2, 1),
 }
 
 _MINOR_RELEASE = re.compile(r"\d+\.\d+\.0")
@@ -80,26 +81,3 @@ def active_deprecations() -> list[Deprecation]:
 def overdue_deprecations(version: str) -> list[Deprecation]:
     current = _release(version)
     return [entry for entry in active_deprecations() if _release(entry.removal_version) < current]
-
-
-_UPGRADING_3_2 = "https://docs.defectdojo.com/releases/os_upgrading/3.2/"
-
-register_deprecation(
-    Deprecation(key="tool_type", title=_("Tool Types"), removal_version="3.6.0", notice_url=_UPGRADING_3_2),
-)
-register_deprecation(
-    Deprecation(
-        key="tool_configuration",
-        title=_("Tool Configurations"),
-        removal_version="3.6.0",
-        notice_url=_UPGRADING_3_2,
-    ),
-)
-register_deprecation(
-    Deprecation(
-        key="api_scan_configuration",
-        title=_("API Scan Configurations"),
-        removal_version="3.6.0",
-        notice_url=_UPGRADING_3_2,
-    ),
-)

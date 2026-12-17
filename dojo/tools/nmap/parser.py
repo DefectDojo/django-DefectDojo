@@ -6,7 +6,7 @@ from defusedxml.ElementTree import parse
 
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
-from dojo.tools.locations import LocationData
+from dojo.tools.locations import LocationAssociationData, LocationData
 
 
 class NmapParser:
@@ -49,6 +49,16 @@ class NmapParser:
                 if host.find("hostnames/hostname[@type='PTR']") is not None
                 else None
             )
+            # The location's host is the PTR name when there is one; keep the host's addresses on the finding's
+            # reference instead of dropping them.
+            reported_host = LocationAssociationData.reported_host(
+                hostname=fqdn,
+                ips=[
+                    address.attrib.get("addr")
+                    for address in host.findall("address")
+                    if address.attrib.get("addrtype") in {"ipv4", "ipv6"}
+                ],
+            )
             for hosts in host.find("hostnames"):
                 host_info += "**" + hosts.attrib["type"] + ":** " + hosts.attrib["name"] + "\n"
 
@@ -74,7 +84,7 @@ class NmapParser:
                 ) else None
                 if locations_enabled():
                     location = LocationData.url(
-                        host=fqdn or ip, protocol=protocol, port=port,
+                        host=fqdn or ip, protocol=protocol, port=port, association=reported_host,
                     )
                 else:
                     # TODO: Delete this after the move to Locations
