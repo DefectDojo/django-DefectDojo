@@ -22,7 +22,8 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from rest_framework import serializers
 from rest_framework.authtoken.models import Token
-from rest_framework.test import APIClient
+from rest_framework.request import Request
+from rest_framework.test import APIClient, APIRequestFactory
 
 from dojo.api_v2.prefetch.prefetcher import _Prefetcher  # noqa: PLC2701 -- the class under test
 from dojo.finding.api.views import FindingViewSet
@@ -178,6 +179,16 @@ class ListQueryScalingTest(DojoAPITestCase):
             self.admin, "/api/v2/findings/", {"limit": 100, "test": self.test.id}, self._add_finding,
         )
         self.assertEqual(6, sum(1 for row in payload["results"] if len(row["vulnerability_ids"]) == 2))
+
+    def test_findings_viewset_pages_another_model_without_the_vulnerability_prefetch(self):
+        """A subclass action that pages users or groups through FindingViewSet.paginate_queryset() still works."""
+        view = FindingViewSet()
+        view.request = Request(APIRequestFactory().get("/api/v2/findings/", {"limit": 10}))
+        view.format_kwarg = None
+        with CaptureQueriesContext(connection) as ctx:
+            page = view.paginate_queryset(Dojo_User.objects.order_by("id"))
+        self.assertEqual(list(Dojo_User.objects.order_by("id")[:10]), page)
+        self.assertFalse(any("dojo_findingvulnerabilityreference" in q["sql"] for q in ctx.captured_queries))
 
     def test_findings_list_prefetch_test_is_flat_for_a_member(self):
         payload = self._assert_flat(
