@@ -1,9 +1,9 @@
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from rest_framework.authtoken.models import Token
 
 from dojo.models import Dojo_User
 from dojo.user.authentication import token_expires_at
-from rest_framework.authtoken.models import Token
 
 USERNAME = "api_key_prg_user"
 PASSWORD = "Unused-Pass-1234!"
@@ -12,7 +12,8 @@ PASSWORD = "Unused-Pass-1234!"
 @override_settings(API_TOKENS_ENABLED=True)
 class APIKeyPageTest(TestCase):
 
-    """The API key page must show the generated key and not re-rotate on browser refresh.
+    """
+    The API key page must show the generated key and not re-rotate on browser refresh.
 
     Regression for the API key UX reported in GH issue 14933: the POST branch rendered
     the page directly, so `key` stayed empty (the POST path never loaded the new token),

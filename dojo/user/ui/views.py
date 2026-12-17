@@ -139,13 +139,11 @@ def api_v2_key(request):
             # displays the token that was just written, and a browser refresh repeats
             # a harmless GET instead of generating yet another key (#14933).
             return HttpResponseRedirect(reverse("api_v2_key"))
-        else:
-            raise PermissionDenied
-    else:
-        try:
-            api_key = Token.objects.get(user=request.user)
-        except Token.DoesNotExist:
-            api_key = Token.objects.create(user=request.user)
+        raise PermissionDenied
+    try:
+        api_key = Token.objects.get(user=request.user)
+    except Token.DoesNotExist:
+        api_key = Token.objects.create(user=request.user)
     add_breadcrumb(title=_("API Key"), top_level=True, request=request)
 
     # Show the effective expiry (explicit override, else the instance-wide default measured from
