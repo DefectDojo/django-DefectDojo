@@ -1,5 +1,8 @@
 ---
 title: "SonarQube"
+description: "Import SonarQube issues into DefectDojo as a file: REST API JSON (or a ZIP of it) or a soprasteria HTML or JSON report, with deduplication fields."
+seo:
+  title: "SonarQube Scan Import (Parser) | DefectDojo Documentation"
 toc_hide: true
 aliases:
   - "/en/connecting_your_tools/parsers/file/sonarqube/"
@@ -30,6 +33,8 @@ DD_DEDUPLICATION_ALGORITHM_PER_PARSER='{"SonarQube Scan": "unique_id_from_tool"}
 ```
 
 Findings imported before the key was stored don't have it, so the first reimport after switching re-creates them.
+
+"SonarQube Scan detailed" matches on the SonarQube `key` by default. Findings it imported before the key was stored have none, so their next reimport closes them and creates them again with the key. Reimports after that match them by key. (Without the key, every reimport of REST API JSON as "SonarQube Scan detailed" closed and re-created its Findings.)
 
 See [Deduplication Tuning (Open Source)](/triage_findings/finding_deduplication/os__deduplication_tuning/) for details.
 

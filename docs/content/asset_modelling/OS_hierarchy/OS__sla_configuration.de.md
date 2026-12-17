@@ -9,7 +9,7 @@ aliases:
 
 Jedes Product in DefectDojo kann über eine eigene Service Level Agreement (SLA)-Konfiguration verfügen, die angibt, wie viele Tage Ihrer Organisation zur Behebung oder anderweitigen Bearbeitung eines Findings zur Verfügung stehen.
 
-Die SLA kann entweder anhand des **[Severity des Findings](/asset_modelling/os_hierarchy/product_hierarchy/#findings)** oder des **[Risikos des Findings](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro) festgelegt werden.
+Die SLA kann entweder anhand des **[Severity des Findings](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)** oder des **[Risikos des Findings](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro) festgelegt werden.
 
 ![image](images/sla_multiple.png)
 

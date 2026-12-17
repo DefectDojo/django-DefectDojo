@@ -1,6 +1,8 @@
 ---
 title: "Jira"
-description: "Work with the Jira integration"
+description: "Enable Jira in DefectDojo Open-Source, connect a Jira instance, and push Findings from Assets and Engagements to Jira Spaces, one way or bidirectionally."
+seo:
+  title: "Set Up the Jira Integration (Open Source) | DefectDojo Documentation"
 weight: 2
 audience: opensource
 aliases:
@@ -35,11 +37,9 @@ While the integration is disabled, the ⚙️ **Configuration \> JIRA** entry is
 ​
 2. Check **Enable JIRA integration**.
 ​
-3. A **Jira webhook secret** is required as soon as the integration is enabled.  Click the 🔄 icon next to the field to generate one.  If you submit the form without a secret, the form is rejected with *"This field is required when enable Jira Integration is True"*:
+3. A **Jira webhook secret** is required while **Enable Jira Web Hook** is also checked and **Disable Jira Web Hook Secret** is not.  Click the 🔄 icon next to the field to generate one.  If you save that combination without a secret, the settings are not saved and the page warns *"A Jira web hook secret is required while Jira and its web hook are enabled, unless the secret check is disabled."*  The API refuses the same combination.
 
-![image](images/jira-webhook-secret-required-os.png)
-
-The secret is part of the webhook URL that Jira posts to (`https://<YOUR DOJO DOMAIN>/jira/webhook/<SECRET>`), so treat the generated value as a credential.  You only need to hand it to Jira if you set up bidirectional sync in [Step 4](#step-4-configure-bidirectional-sync-jira-webhook); generating it now simply satisfies the form.
+The secret is part of the webhook URL that Jira posts to (`https://<YOUR DOJO DOMAIN>/jira/webhook/<SECRET>`), so treat it as a credential: the System Settings API accepts it on write but never returns it.  You only need it if you set up bidirectional sync in [Step 4](#step-4-configure-bidirectional-sync-jira-webhook).
 
 4. Click **Submit**.  ⚙️ **Configuration \> JIRA** now appears in the sidebar:
 
@@ -124,7 +124,7 @@ If you leave this field blank, it will default to **Jira\_full.**
 ​
 7. Select one or more Jira Resolution types which will change the status of a Finding to False Positive (when the Resolution is triggered on the Issue). If you don't wish to use this automation, you can leave the field blank.
 ​
-8. Decide whether you wish to send SLA Notifications as a comment on a Jira issue.
+8. Decide whether you wish to send SLA Notifications as a comment on a Jira issue. Each Asset's Jira settings can override this choice (see [Send SLA Notifications As Comments](#send-sla-notifications-as-comments)).
 ​
 9. Decide whether you wish to automatically sync Findings with Jira. If this is enabled, Jira Issues will automatically be kept in sync with the related Findings. If this is not enabled, you will need to manually push any changes made to a Finding after the Issue has been created in Jira.
 ​
@@ -261,7 +261,13 @@ If enabled, Jira comments will populate on the associated Finding in DefectDojo,
 
 #### Send SLA Notifications As Comments
 
-If enabled, any Issue which breaches DefectDojo's Service Level Agreement rules will have comments added to the Jira issue indicating this. These comments will be posted daily until the Issue is resolved.
+Decides whether Issues that approach or breach DefectDojo's Service Level Agreement rules get comments added to the Jira issue indicating this. These comments are posted daily until the Issue is resolved. The setting has three choices:
+
+* **Inherit from Jira instance** (the default): follows the Jira instance's **Globally send SLA notifications as comment?** setting.
+* **Always send**: posts the comments for this Asset, even when the Jira instance setting is off.
+* **Never send**: posts no comments for this Asset, even when the Jira instance setting is on. Email, in-app and other SLA notifications are still sent.
+
+Through the API (`/api/v2/jira_projects/`) the setting is two booleans. `product_jira_sla_notification: true` is **Always send** and `suppress_sla_notification_comments: true` is **Never send**. With both `false` the project follows the Jira instance. They cannot both be `true`. Existing projects and API clients that do not send `suppress_sla_notification_comments` keep working as before: the field defaults to `false`.
 
 Service Level Agreements can be configured under **Configuration \> SLA Configuration** in DefectDojo and assigned to each Asset.
 
@@ -443,6 +449,12 @@ Additionally, you have the option to push Finding Groups to Jira instead of indi
 ![image](images/Creating_Issues_in_Jira_2.png)
 
 4. Clicking the Arrow again will push all changes made to an issue to Jira, and update the Jira Issue accordingly. If '**Push All Issues**' setting is enabled on the Finding's associated Asset, this process will happen automatically.
+
+### Unlinking Findings from Jira
+
+To remove the link between many Findings and their Jira Issues at once, select them in a Findings list, open **Bulk Edit** and check **Unlink from Jira**. The Finding Groups the selected Findings belong to are unlinked as well. The issues are left as they are in Jira.
+
+Check **Push to Jira** in the same edit to push the Findings to the Jira project the Asset is configured with now. This is how Findings move to a new Jira project: point the Asset at the new project, then unlink and push them together. The issues in the old project are not closed or changed.
 
 ### Jira Comments
 

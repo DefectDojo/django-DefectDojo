@@ -14,6 +14,7 @@ from django.core.exceptions import FieldDoesNotExist
 from django.core.mail import EmailMessage, get_connection
 from django.db import transaction
 from django.db.models import Count, Prefetch, Q, QuerySet
+from django.db.models.functions import Upper
 from django.db.utils import InterfaceError, OperationalError
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
@@ -38,6 +39,8 @@ from dojo.models import (
 )
 from dojo.notifications.models import Alerts, Notification_Webhooks, Notifications
 from dojo.notifications.render_cache import NotificationRenderCache
+from dojo.notifications.ticket_comments import dispatch_ticket_comments, ticket_link_filter
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.user.queries import (
     get_authorized_users_for_product_and_product_type,
     get_authorized_users_for_product_type,
@@ -1083,7 +1086,7 @@ class NotificationManager(NotificationManagerHelpers):
         # Callers pass usernames or Dojo_User instances; the lookup needs usernames.
         recipients = [getattr(recipient, "username", recipient) for recipient in kwargs["recipients"]]
         for recipient_notifications in self._get_recipient_notifications(recipients):
-            if event in settings.NOTIFICATIONS_SYSTEM_LEVEL_TRUMP:
+            if event in get_behaviour_setting("NOTIFICATIONS_SYSTEM_LEVEL_TRUMP"):
                 # merge the system level notifications with the personal level
                 # this allows for system to trump the personal
                 merged_notifications = Notifications.merge_notifications_list(
@@ -1347,6 +1350,39 @@ class NotificationManager(NotificationManagerHelpers):
                     logger.exception("Failed to send Webhooks notification for event %s", event)
 
 
+def _resolve_mentioned_users(mentioned):
+    """
+    Map the names written after "@" to active users, ignoring case.
+
+    Usernames are stored case-sensitively, so "Alice" and "alice" can be two accounts. A name that
+    matches an account exactly (same case) gets that account, found through the username index in
+    one query. Only the names left over are matched case-insensitively, in one more query, and a
+    name that matches several accounts only by case notifies none of them rather than guess.
+    """
+    if not mentioned:
+        return []
+    users = {}
+    exact = {user.username: user for user in Dojo_User.objects.filter(is_active=True, username__in=mentioned)}
+    for user in exact.values():
+        users[user.pk] = user
+
+    unmatched = {name.upper(): name for name in mentioned if name not in exact}
+    if unmatched:
+        candidates = {}
+        for user in Dojo_User.objects.alias(upper_username=Upper("username")).filter(
+            is_active=True,
+            upper_username__in=list(unmatched),
+        ):
+            candidates.setdefault(user.username.upper(), []).append(user)
+        for key, name in unmatched.items():
+            matches = candidates.get(key, [])
+            if len(matches) == 1:
+                users[matches[0].pk] = matches[0]
+            elif matches:
+                logger.debug("@%s matches %d users only by case; not notifying any of them", name, len(matches))
+    return list(users.values())
+
+
 def process_tag_notifications(request, note, parent_url, parent_title, parent=None):
     # Django usernames may contain "@ . + - _" in addition to word characters (see
     # Django's username validators), so capture that whole set instead of only \w.
@@ -1355,13 +1391,9 @@ def process_tag_notifications(request, note, parent_url, parent_title, parent=No
     # ("thanks @alice.") still resolves to the username.
     regex = re.compile(r"(?:\A|\s)@([\w.@+-]+)")
 
-    usernames_to_check = {un.lower().rstrip(".") for un in regex.findall(note.entry)}
-
-    users_to_notify = [
-        Dojo_User.objects.filter(username=username).get()
-        for username in usernames_to_check
-        if Dojo_User.objects.filter(is_active=True, username=username).exists()
-    ]
+    mentioned = {un.rstrip(".") for un in regex.findall(note.entry)}
+    mentioned.discard("")
+    users_to_notify = _resolve_mentioned_users(mentioned)
     if parent is not None:
         # Only users who can see the object the note is attached to get the mention.
         from dojo.authorization.authorization import user_has_permission  # noqa: PLC0415 -- lazy import, avoids circular dependency
@@ -1479,6 +1511,8 @@ def sla_compute_and_notify(*args, **kwargs):
                     # can not supply references to local objects as
                     # create_notification() arguments
                     findings_list = []
+                    # each finding's comment for the other ticket systems, sent once per batch below
+                    ticket_comments = {}
 
                     for n in comb_notif_kind:
                         findings_list.append(n.finding)
@@ -1499,6 +1533,8 @@ def sla_compute_and_notify(*args, **kwargs):
                         except Exception:
                             logger.exception("SLA notification failed for Finding %s, continuing with the next one", n.finding.id)
                         batch.flush_alerts()
+                        if title:
+                            ticket_comments[n.finding.id] = title
 
                         # kept apart, so a JIRA failure does not undo the notification above
                         if n.do_jira_sla_comment and title:
@@ -1507,6 +1543,15 @@ def sla_compute_and_notify(*args, **kwargs):
                                 jira_services.add_simple_comment(n.jira_instance, n.jira_issue, title)
                             except Exception:
                                 logger.exception("JIRA SLA comment failed for Finding %s, continuing with the next one", n.finding.id)
+
+                    # the same comments on the findings' tickets in other systems, apart from the
+                    # notifications and the JIRA comments above (a failure there is only logged)
+                    if ticket_comments:
+                        dispatch_ticket_comments(
+                            f"sla_{kind}",
+                            [n.finding for n in comb_notif_kind if n.finding.id in ticket_comments],
+                            ticket_comments,
+                        )
 
                     # producing a "combined" SLA breach notification
                     try:
@@ -1536,7 +1581,7 @@ def sla_compute_and_notify(*args, **kwargs):
     try:
         if system_settings.enable_finding_sla:
             logger.info("About to process findings for SLA notifications.")
-            logger.debug(f"Active {system_settings.enable_notify_sla_active}, Verified {system_settings.enable_notify_sla_active_verified}, Has JIRA {system_settings.enable_notify_sla_jira_only}, pre-breach {settings.SLA_NOTIFY_PRE_BREACH}, post-breach {settings.SLA_NOTIFY_POST_BREACH}")
+            logger.debug(f"Active {system_settings.enable_notify_sla_active}, Verified {system_settings.enable_notify_sla_active_verified}, Has JIRA {system_settings.enable_notify_sla_jira_only}, pre-breach {get_behaviour_setting("SLA_NOTIFY_PRE_BREACH")}, post-breach {get_behaviour_setting("SLA_NOTIFY_POST_BREACH")}")
 
             query = None
             if system_settings.enable_notify_sla_active_verified:
@@ -1547,7 +1592,11 @@ def sla_compute_and_notify(*args, **kwargs):
 
             if system_settings.enable_notify_sla_jira_only:
                 logger.debug("Ignoring findings that are not linked to a JIRA issue")
-                query &= Q(jira_issue__isnull=False)
+                linked = Q(jira_issue__isnull=False)
+                # a finding tracked in another ticket system counts as linked too
+                if (other_tickets := ticket_link_filter()) is not None:
+                    linked |= other_tickets
+                query &= linked
 
             # Only a finding whose SLA ends between SLA_NOTIFY_POST_BREACH days ago and
             # SLA_NOTIFY_PRE_BREACH days from now can be notified, so leave the rest in the
@@ -1559,8 +1608,8 @@ def sla_compute_and_notify(*args, **kwargs):
                 Q(sla_expiration_date__isnull=True)
                 | Q(mitigated__isnull=False)
                 | Q(
-                    sla_expiration_date__gte=today - timedelta(days=settings.SLA_NOTIFY_POST_BREACH),
-                    sla_expiration_date__lte=today + timedelta(days=settings.SLA_NOTIFY_PRE_BREACH),
+                    sla_expiration_date__gte=today - timedelta(days=get_behaviour_setting("SLA_NOTIFY_POST_BREACH")),
+                    sla_expiration_date__lte=today + timedelta(days=get_behaviour_setting("SLA_NOTIFY_PRE_BREACH")),
                 )
             )
 
@@ -1625,7 +1674,7 @@ def sla_compute_and_notify(*args, **kwargs):
                             if sla_age is None:
                                 sla_age = 0
 
-                            if (sla_age < 0) and (abs(sla_age) > settings.SLA_NOTIFY_POST_BREACH):
+                            if (sla_age < 0) and (abs(sla_age) > get_behaviour_setting("SLA_NOTIFY_POST_BREACH")):
                                 post_breach_no_notify_count += 1
                                 # Skip finding notification if breached for too long
                                 logger.debug(f"Finding {finding.id} breached the SLA {abs(sla_age)} days ago. Skipping notifications.")
@@ -1644,18 +1693,24 @@ def sla_compute_and_notify(*args, **kwargs):
                                 jira_instance = jira_services.get_instance(finding)
                                 if jira_instance is not None:
                                     logger.debug("JIRA config for finding is %s", jira_instance)
-                                    # global config or product config set, product level takes precedence
+                                    # comment when the global config or the JIRA project config asks for it, unless the
+                                    # JIRA project suppresses SLA comments, which overrides both
                                     product_jira_sla_comment_enabled = False
+                                    product_jira_sla_comment_suppressed = False
                                     try:
                                         # TODO: see new property from #2649 to then replace, somehow not working with prefetching though.
-                                        product_jira_sla_comment_enabled = jira_services.get_project(finding).product_jira_sla_notification
+                                        jira_project = jira_services.get_project(finding)
+                                        product_jira_sla_comment_enabled = jira_project.product_jira_sla_notification
+                                        product_jira_sla_comment_suppressed = jira_project.suppress_sla_notification_comments
                                     except Exception as e:
                                         logger.error("The product is not linked to a JIRA configuration! Something is weird here.")
                                         logger.error("Error is: %s", e)
 
                                     jiraconfig_sla_notification_enabled = jira_instance.global_jira_sla_notification
 
-                                    if jiraconfig_sla_notification_enabled or product_jira_sla_comment_enabled:
+                                    if product_jira_sla_comment_suppressed:
+                                        logger.debug("SLA notifications as JIRA comments are suppressed for this JIRA project")
+                                    elif jiraconfig_sla_notification_enabled or product_jira_sla_comment_enabled:
                                         logger.debug("Global setting %s -- Product setting %s", jiraconfig_sla_notification_enabled, product_jira_sla_comment_enabled)
                                         do_jira_sla_comment = True
                                         logger.debug(f"JIRA issue is {jira_issue.jira_key}")
@@ -1671,7 +1726,7 @@ def sla_compute_and_notify(*args, **kwargs):
                                 else:
                                     logger.info("Skipping notification as exponential backoff is enabled and the SLA is not a power of two")
                             # The finding is within the pre-breach period
-                            elif (sla_age > 0) and (sla_age <= settings.SLA_NOTIFY_PRE_BREACH):
+                            elif (sla_age > 0) and (sla_age <= get_behaviour_setting("SLA_NOTIFY_PRE_BREACH")):
                                 pre_breach_count += 1
                                 logger.info(f"Security SLA pre-breach warning for finding ID {finding.id}. Days remaining: {sla_age}")
                                 kind = "prebreach"

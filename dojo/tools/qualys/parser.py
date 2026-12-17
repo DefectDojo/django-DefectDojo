@@ -4,11 +4,11 @@ import logging
 import html2text
 from cvss import CVSS3
 from defusedxml import ElementTree
-from django.conf import settings
 
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
-from dojo.tools.locations import LocationData
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.tools.locations import LocationAssociationData, LocationData
 from dojo.tools.qualys import csv_parser
 from dojo.utils import parse_cvss_data
 
@@ -164,7 +164,7 @@ def get_severity(severity_value_str: str | None) -> str:
     sev: str = LEGACY_SEVERITY_LOOKUP.get(severity_value, "Unknown")
 
     # Non legacy severity is a subset of legacy severity, retrieve it from lookup
-    if not settings.USE_QUALYS_LEGACY_SEVERITY_PARSING:
+    if not get_behaviour_setting("USE_QUALYS_LEGACY_SEVERITY_PARSING"):
         sev: str = NON_LEGACY_SEVERITY_LOOKUP.get(sev, "Unknown")
 
     # If we still don't have a severity, default to Informational
@@ -201,7 +201,7 @@ def split_cvss(value, _temp):
         _temp["CVSS_value"] = float(value)
 
 
-def parse_finding(host, tree):
+def parse_finding(host, glossary):
     ret_rows = []
     issue_row = {}
 
@@ -230,7 +230,7 @@ def parse_finding(host, tree):
 
         # Get the date based on the first_seen setting
         try:
-            if settings.USE_FIRST_SEEN:
+            if get_behaviour_setting("USE_FIRST_SEEN"):
                 if date := vuln_details.findtext("FIRST_FOUND"):
                     temp["date"] = datetime.datetime.strptime(date, "%Y-%m-%dT%H:%M:%SZ").date()
             elif date := vuln_details.findtext("LAST_FOUND"):
@@ -265,8 +265,12 @@ def parse_finding(host, tree):
                 # DefectDojo does not support cvssv2
                 temp["CVSS_vector"] = None
 
-        search = f".//GLOSSARY/VULN_DETAILS_LIST/VULN_DETAILS[@id='{gid}']"
-        vuln_item = tree.find(search)
+        vuln_item = glossary.get(gid)
+        if vuln_item is None:
+            # A finding whose QID has no GLOSSARY entry has neither severity nor title to
+            # import, so skip it with a warning instead of aborting the whole import.
+            logger.warning("Qualys report has no GLOSSARY entry for QID %s, skipping its finding", gid)
+            continue
         if vuln_item is not None:
             finding = Finding()
             # Vuln name
@@ -356,7 +360,13 @@ def parse_finding(host, tree):
         finding.verified = True
         # manage endpoint/location
         if locations_enabled():
-            location = LocationData.url(host=issue_row["fqdn"]) if issue_row["fqdn"] else LocationData.url(host=issue_row["ip_address"])
+            # The host is the DNS name when there is one; the IP rides the finding's reference rather than being lost.
+            reported_host = LocationAssociationData.reported_host(hostname=issue_row["fqdn"], ips=[issue_row["ip_address"]])
+            location = (
+                LocationData.url(host=issue_row["fqdn"], association=reported_host)
+                if issue_row["fqdn"]
+                else LocationData.url(host=issue_row["ip_address"])
+            )
             finding.unsaved_locations = [location]
         else:
             # TODO: Delete this after the move to Locations
@@ -373,6 +383,21 @@ def qualys_parser(qualys_xml_file):
     host_list = tree.find("HOST_LIST")
     finding_list = []
     if host_list is not None:
+        glossary = vuln_details_by_id(tree)
         for host in host_list:
-            finding_list += parse_finding(host, tree)
+            finding_list += parse_finding(host, glossary)
     return finding_list
+
+
+def vuln_details_by_id(tree):
+    """
+    The report's glossary entries by QID, read once per report.
+
+    Looking a QID up with a search from the document root walks every host before it reaches the
+    glossary, so doing that for each finding made a parse cost findings x report size. The first
+    entry for an id wins, as that search returned it.
+    """
+    glossary = {}
+    for vuln_item in tree.iterfind(".//GLOSSARY/VULN_DETAILS_LIST/VULN_DETAILS"):
+        glossary.setdefault(vuln_item.get("id"), vuln_item)
+    return glossary
