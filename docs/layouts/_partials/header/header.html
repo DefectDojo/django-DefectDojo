@@ -184,7 +184,7 @@
               {{ range .Translations -}}
                 {{ $translatedLangs = $translatedLangs | append .Lang }}
               {{- end }}
-              {{- /* Local override of @thulite/doks-core's header: site.Languages was removed in Hugo 0.156, so list the languages from hugo.Sites. */ -}}
+              {{- /* Local override of @thulite/doks-core's header: site.Languages is deprecated since Hugo 0.156 and an error from 0.158, so list the languages from hugo.Sites. */ -}}
               {{ range hugo.Sites -}}
                 {{ with .Language -}}
                 {{ if and (ne $.Lang .Lang) (not (in $.Params.skipTranslations .Lang)) -}}
