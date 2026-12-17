@@ -860,6 +860,57 @@ class TestDupeDeleteRacesInFlightWriter(_CommittedFindingsMixin, SimpleTestCase)
             msg="an excess duplicate of a test with no import running was kept because the test was reimported recently",
         )
 
+    def test_writer_locking_findings_out_of_id_order_does_not_deadlock_the_delete(self):
+        """
+        Regression: async_dupe_delete failed with "deadlock detected ... while locking tuple ... in
+        relation dojo_finding". The chunk row-locked its findings in id order and waited for one a
+        writer held; the writer then wanted a lower one the chunk already had. The delete now skips a
+        finding another transaction holds and leaves it for the next run.
+        """
+        original, lower, higher = self._create_findings(
+            "Dupe delete original", "Dupe delete lower duplicate", "Dupe delete higher duplicate",
+        )
+        self._commit_as_duplicate(lower, original)
+        self._commit_as_duplicate(higher, original)
+        self._backdate(finding_ids=[original.id, lower.id, higher.id])
+        delete_pid = _backend_pid()
+        writer_holds_higher = threading.Event()
+        delete_done = threading.Event()
+
+        def writer():
+            # Like an UPDATE of several findings: it locks them in plan order, here the higher id first.
+            with transaction.atomic():
+                Finding.objects.filter(id=higher.id).update(mitigation="written by a concurrent writer")
+                writer_holds_higher.set()
+                _wait_for(
+                    lambda: delete_done.is_set() or _is_waiting_on_a_lock(delete_pid),
+                    "the delete to finish or to wait for the writer's row",
+                )
+                Finding.objects.filter(id=lower.id).update(mitigation="written by a concurrent writer")
+
+        thread = _ConcurrentThread(writer)
+        thread.start()
+        try:
+            self.assertTrue(writer_holds_higher.wait(WAIT_TIMEOUT_SECONDS), "the writer never locked its row")
+            try:
+                self._run_dupe_delete()
+            except OperationalError as exc:
+                self.fail(f"the excess-duplicate delete failed against a concurrent writer: {exc}")
+        finally:
+            delete_done.set()
+            thread.join_or_fail(self)
+
+        self.assertFalse(Finding.objects.filter(id=lower.id).exists(), msg="the unlocked duplicate must be deleted")
+        self.assertEqual(
+            Finding.objects.get(id=higher.id).mitigation, "written by a concurrent writer",
+            msg="the duplicate the writer held must be left to it, with its write committed",
+        )
+
+        self._run_dupe_delete()  # the next cycle, with the writer gone
+
+        self.assertFalse(Finding.objects.filter(id=higher.id).exists(), msg="the next run deletes what was skipped")
+        self.assertTrue(Finding.objects.filter(id=original.id).exists())
+
     def test_settled_duplicate_is_still_deleted(self):
         """Control: a duplicate whose finding has been quiet past the grace period is deleted."""
         original, settled = self._create_findings("Dupe delete original", "Dupe delete settled duplicate")

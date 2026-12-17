@@ -61,7 +61,7 @@ RUN \
     git \
     # libpq5 is the runtime library psycopg[c] links against
     libpq5 \
-    # only required for the dbshell (used by the initializer job) and dbbackup;
+    # only required for manage.py dbshell (interactive use) and dbbackup;
     # must match the server major version (18) for pg_dump to work
     postgresql-client-18 \
     && \

@@ -2556,6 +2556,10 @@ msgstr ""
 msgid "Tags"
 msgstr "ట్యాగ్‌లు"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ట్యాగ్ చేసినవి"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "ఒక లొకేషన్‌ను వేరు చేయడానికి ఉపయోగించగల ట్యాగ్"
@@ -9966,3 +9970,11 @@ msgstr "ఫైల్‌లు విజయవంతంగా నవీకరి�
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "దయచేసి ఫారమ్ డేటాను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "ఈ పేరుతో ఒక ఎంట్రీ ఇప్పటికే ఉంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "ఈ బార్ చార్ట్ ర్యాంకింగ్‌లోని ప్రతి ఎంట్రీ కోసం తీవ్రత ఆధారంగా వర్గీకరించబడిన బగ్‌ల సంఖ్యను సూచిస్తుంది. x-అక్షం ఎంట్రీలను జాబితా చేస్తుంది, మరియు y-అక్షం ప్రతి తీవ్రత కోసం బగ్‌ల గణనను సూచిస్తుంది. కింది పట్టిక అదే డేటాను వచన రూపంలో సూచిస్తుంది."

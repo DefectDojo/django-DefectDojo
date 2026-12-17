@@ -139,7 +139,7 @@ Once a Record is Mapped, DefectDojo will be ready to import your tool’s scans 
 
 This makes it possible to send scan data from multiple Connectors to the same Asset, with each Connector's data kept in its own Engagement as long as the Connectors use different labels.
 
-To learn more about Assets, Engagements and Tests, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/product_hierarchy/).
+To learn more about Assets, Engagements and Tests, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Record States - Glossary
 

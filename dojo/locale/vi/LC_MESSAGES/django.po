@@ -2542,6 +2542,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Thẻ"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Đã gắn thẻ"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Một thẻ có thể được dùng để phân biệt một Vị trí"
@@ -9947,3 +9951,11 @@ msgstr "Đã cập nhật tệp thành công."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Vui lòng kiểm tra dữ liệu biểu mẫu và thử lại."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Đã tồn tại một mục có tên này."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Biểu đồ cột này thể hiện số lượng lỗi được phân loại theo mức độ nghiêm trọng cho từng mục trong bảng xếp hạng. Trục x liệt kê các mục, và trục y thể hiện số lượng lỗi cho mỗi mức độ nghiêm trọng. Bảng sau đây thể hiện cùng dữ liệu đó ở định dạng văn bản."

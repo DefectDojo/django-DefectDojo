@@ -2538,6 +2538,10 @@ msgstr "Belirli bir konumun dize gösterimi. Bu alan otomatik olarak yönetilir"
 msgid "Tags"
 msgstr "Etiketler"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Etiketli"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Bir Konumu ayırt etmek için kullanılabilecek bir etiket"
@@ -9945,3 +9949,11 @@ msgstr "Dosyalar başarıyla güncellendi."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Lütfen form verilerini kontrol edip tekrar deneyin."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Bu ada sahip bir kayıt zaten var."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Bu çubuk grafik, sıralamadaki her bir giriş için önem derecesine göre kategorize edilmiş hata sayısını temsil eder. X ekseni girişleri listeler, y ekseni ise her bir önem derecesi için hata sayısını temsil eder. Aşağıdaki tablo aynı verileri metin biçiminde temsil eder."

@@ -2383,6 +2383,10 @@ msgstr "特定位置的字串表示法。此欄位為自動管理"
 msgid "Tags"
 msgstr "標籤"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "已加標籤"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "可用於區分位置的標籤"
@@ -9451,3 +9455,11 @@ msgstr "檔案已成功更新。"
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "請檢查表單資料並再試一次。"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "已存在同名項目。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "此長條圖呈現排名中每一項依嚴重程度分類的錯誤數量。 x 軸列出各項，y 軸代表各嚴重程度的錯誤計數。 下表以文字格式呈現相同資料。"

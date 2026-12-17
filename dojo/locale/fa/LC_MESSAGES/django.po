@@ -2505,6 +2505,10 @@ msgstr "بازنمایی رشته‌ای یک مکان مشخص. این فیلد
 msgid "Tags"
 msgstr "برچسب‌ها"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "برچسب‌دار"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "برچسبی که می‌توان برای متمایزسازی یک مکان استفاده کرد"
@@ -9838,3 +9842,11 @@ msgstr "فایل‌ها با موفقیت به‌روزرسانی شدند."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "لطفاً داده‌های فرم را بررسی کرده و دوباره تلاش کنید."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "ورودی‌ای با این نام از قبل وجود دارد."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "این نمودار میله‌ای تعداد اشکالات دسته‌بندی‌شده بر اساس شدت را برای هر مورد در رتبه‌بندی نشان می‌دهد. محور x موارد را فهرست می‌کند و محور y نمایانگر تعداد اشکالات برای هر شدت است. جدول زیر همان داده‌ها را در قالب متنی نشان می‌دهد."

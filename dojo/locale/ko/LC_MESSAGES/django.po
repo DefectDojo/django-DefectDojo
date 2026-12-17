@@ -2401,6 +2401,10 @@ msgstr "지정된 location의 문자열 표현입니다. 이 필드는 자동으
 msgid "Tags"
 msgstr "태그"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "태그됨"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Location을 구별하는 데 사용할 수 있는 태그"
@@ -9522,3 +9526,11 @@ msgstr "파일이 성공적으로 업데이트되었습니다."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "양식 데이터를 확인하고 다시 시도하십시오."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "이 이름의 항목이 이미 있습니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "이 막대 차트는 순위의 각 항목에 대해 심각도별로 분류된 버그 수를 나타냅니다. x축은 각 항목을 나열하고, y축은 각 심각도별 버그 수를 나타냅니다. 다음 표는 동일한 데이터를 텍스트 형식으로 나타냅니다."

@@ -10,12 +10,14 @@ Early Light runs on Linux, macOS and Windows as a single static binary. It runs 
 
 ## Detectors
 
-New releases add detectors as vulnerabilities are disclosed. Run `earlylight detectors` to list the ones in the release you have. At v0.5.0 there are four:
+New releases add detectors as vulnerabilities are disclosed. Run `earlylight detectors` to list the ones in the release you have. At v0.6.0 there are six:
 
 | Detector | Finds | Scan modes |
 | --- | --- | --- |
 | `brotli` | Brotli decoders vulnerable to CVE-2026-111497 ("Node2Shell"): the system `libbrotlidec` and the copies bundled into Node.js, .NET, Bun, Electron, Envoy, Python wheels and other software, plus the Node.js, .NET and Bun versions a source tree pins | `fs`, `image`, `repo`, `fix` |
 | `emudhra` | Trust in the eMudhra intermediate CA keys compromised in October 2026: trust stores, bundles, keystores and binaries that still trust them, Go binaries built without Go's blocklist (CVE-2026-111943), and servers presenting certificates those keys signed | `fs`, `image`, `host` |
+| `java4shell` | Java runtimes vulnerable to CVE-2026-114938 ("Java4Shell"), an out-of-bounds write in HotSpot's AVX-512 Base64 decoder on x86-64, fixed in OpenJDK 17.0.21.1, 21.0.13.1, 25.0.5.1 and 27.0.1.1. It finds JDKs, JREs and the runtimes bundled into products by their VM library, and judges each by the version and code compiled into it. In a source tree it checks Java image tags, Java version and toolchain pins, and the OpenJDK packages a Dockerfile installs. A JVM option that turns the decoder off is recorded as a mitigation, and the finding stays vulnerable | `fs`, `image`, `repo`, `fix` |
+| `nginxh2` | The nginx HTTP/2 pair CVE-2026-123007 and CVE-2026-123633 in nginx, OpenResty, Tengine, Angie and NGINX Plus, fixed in nginx 1.31.9 and 1.30.7. Each CVE is judged on each binary, and a build without HTTP/2 isn't affected. It reads the configuration the binary loads and reports whether HTTP/2 is turned on. In a source tree it checks nginx image tags, the nginx packages a Dockerfile installs, and configurations | `fs`, `image`, `repo`, `fix` |
 | `php2shell` | PHP runtimes vulnerable to CVE-2026-109618 and CVE-2026-109619 ("PHP2Shell"). A PHP installed by a package manager is judged by its vendor's backport data, not by the version it reports | `fs`, `image`, `repo`, `fix` |
 | `sshole` | The OpenSSH password authentication bypass on musl libc ("\*sshole"), fixed in OpenSSH 10.6p2 and in Alpine's openssh packages of November 5, 2026. It checks each sshd's C library, release and package database, then whether its `sshd_config` and account files make the bypass reachable, and reports the accounts. It has no CVE yet | `fs`, `image`, `host`, `repo`, `fix` |
 
@@ -26,12 +28,15 @@ Each release also publishes `detectors.json` (the output of `earlylight detector
 On Linux and macOS, use one of:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/DefectDojo/earlylight/main/install.sh | sh
+v=v0.6.0   # a release from https://github.com/DefectDojo/earlylight/releases
+curl -fsSL "https://raw.githubusercontent.com/DefectDojo/earlylight/$v/install.sh" | EARLYLIGHT_VERSION=$v sh
 brew install defectdojo/tap/earlylight
-go install github.com/DefectDojo/earlylight/cmd/earlylight@latest
+go install github.com/DefectDojo/earlylight/cmd/earlylight@$v
 ```
 
-`install.sh` checks the binary against the release's `checksums.txt`, and also verifies that file's Sigstore signature when `cosign` is installed. It installs the latest release to `/usr/local/bin`, or to `~/.local/bin` when that isn't writable. Set `EARLYLIGHT_VERSION` (for example `v0.5.0`) to pin a release and `EARLYLIGHT_BIN_DIR` to choose the directory.
+The commands name a release tag rather than the `main` branch, which changes with every merge.
+
+`install.sh` checks the binary against the release's `checksums.txt`, and also verifies that file's Sigstore signature when `cosign` is installed. It installs to `/usr/local/bin`, or to `~/.local/bin` when that isn't writable. `EARLYLIGHT_VERSION` picks the release; without it, `install.sh` installs the latest release. Set `EARLYLIGHT_BIN_DIR` to choose the directory.
 
 On Windows, download `earlylight` for your architecture from the [releases page](https://github.com/DefectDojo/earlylight/releases), which has binaries for every platform, or use `go install`.
 
@@ -40,7 +45,7 @@ Check the install with `earlylight version`.
 A container image is also available, for CI systems that run each step in a container and for Kubernetes jobs. Without `--output`, the report is written to standard output, so redirect it to a file:
 
 ```bash
-docker run --rm ghcr.io/defectdojo/earlylight \
+docker run --rm ghcr.io/defectdojo/earlylight:v0.6.0 \
   scan image --format json php:8.3-fpm > earlylight.json
 ```
 
@@ -86,7 +91,7 @@ earlylight scan image docker-archive:app.tar
 
 ### Fixing a source tree
 
-For the detectors that list `fix` among their modes, `earlylight fix` moves the pins and image references a `repo` scan finds to their fixed releases. Preview the changes with `--dry-run`, which prints each change followed by its diff, and exits 1 when there is something to fix:
+For the detectors that list `fix` among their modes, `earlylight fix` moves the pins and image references a `repo` scan finds to their fixed releases. Preview the changes with `--dry-run`, which prints each change followed by its diff:
 
 ```bash
 earlylight fix --dry-run .
@@ -98,6 +103,8 @@ would fix  .nvmrc:1  Changes Node.js 24.10.0 to 24.22.1 on line 1 of .nvmrc, the
            - 24.10.0
            + 24.22.1
 ```
+
+`fix` exits 0 when it can change every vulnerable finding, 1 when some have to be fixed by hand, and 2 on an error. Some detectors print a summary line of their own, so a `nothing to change` line can follow the changes another detector proposes.
 
 ## Verdicts and exit status
 
@@ -189,7 +196,7 @@ jobs:
   earlylight:
     runs-on: ubuntu-latest
     env:
-      EARLYLIGHT_VERSION: v0.5.0
+      EARLYLIGHT_VERSION: v0.6.0
       EARLYLIGHT_BIN_DIR: ${{ runner.temp }}/earlylight
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -223,7 +230,7 @@ To import its report, use the **SARIF** scan type, and set `fail-on: never` so a
 ```yaml
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: DefectDojo/earlylight@v0
+      - uses: DefectDojo/earlylight@v0.6.0
         with:
           mode: repo            # fs, image, repo or host
           target: .
@@ -238,7 +245,7 @@ To import its report, use the **SARIF** scan type, and set `fail-on: never` so a
           fail-on: critical
 ```
 
-The Early Light action runs on Linux and macOS runners.
+Pin the action to a release tag, as above, and never to a branch. `@v0` also works but moves to each new v0 release. The action installs the release it is pinned to. The Early Light action runs on Linux and macOS runners.
 
 ## Run Early Light from an AI agent
 
@@ -250,9 +257,13 @@ Use Early Light (https://github.com/DefectDojo/earlylight) to check
 vulnerabilities.
 
 1. Run `earlylight version`. If it isn't installed, ask me before
-   installing it. On Linux or macOS, install it with:
+   installing it. On Linux or macOS, find the latest release tag at
+   https://github.com/DefectDojo/earlylight/releases/latest and install
+   it with:
+   v=<release tag>
    curl -fsSL \
-     https://raw.githubusercontent.com/DefectDojo/earlylight/main/install.sh | sh
+     "https://raw.githubusercontent.com/DefectDojo/earlylight/$v/install.sh" \
+     | EARLYLIGHT_VERSION=$v sh
    Otherwise, point me to
    https://github.com/DefectDojo/earlylight/releases and stop.
 2. Run `earlylight detectors` to see which vulnerabilities this release
@@ -292,10 +303,11 @@ vulnerabilities.
    issue can appear at several paths, such as a certificate in a bundle
    and in its source file, so group related findings.
 7. For a source tree, run `earlylight fix --dry-run <dir>` and show me
-   the proposed changes. It exits 1 when there is something to fix. A
-   finding it can't change automatically has to be fixed by hand, so
-   list those separately. Don't run `earlylight fix` without `--dry-run`
-   until I agree.
+   the proposed changes. It exits 0 when it can change every vulnerable
+   finding and 1 when some have to be fixed by hand, so list those
+   separately. A "nothing to change" line comes from one detector and
+   doesn't cancel the changes others propose. Don't run `earlylight fix`
+   without `--dry-run` until I agree.
 8. Finish with a summary: what was scanned, what is vulnerable, what is
    unknown and what to check next, and what could not be scanned.
 
@@ -313,7 +325,7 @@ Early Light connects to the network only when a scan needs it:
 
 | Command | Connects to |
 | --- | --- |
-| `install.sh` and the Early Light action | GitHub, to download the release and its checksums, and Sigstore when `cosign` is installed |
+| `install.sh` and the Early Light action | GitHub, to download the release and its checksums, and Sigstore when `cosign` is installed. An action pinned to `v0` or a commit SHA also lists the release tags |
 | `scan image` | The registry that hosts each image |
 | `scan repo` and `fix` | The registries that host the images the source tree references. `--offline` turns this off |
 | `scan host` | The hosts you name: a TLS handshake, and for `sshole` an SSH handshake that asks which login methods the server offers and never sends a password. The server logs it as a connection that didn't authenticate |

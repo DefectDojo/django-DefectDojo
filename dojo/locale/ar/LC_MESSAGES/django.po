@@ -2494,6 +2494,10 @@ msgstr "التمثيل النصي لموقع معيّن. تتم إدارة هذ�
 msgid "Tags"
 msgstr "الوسوم"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "الموسومة"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "وسم يمكن استخدامه للتمييز بين المواقع"
@@ -9807,3 +9811,11 @@ msgstr "تم تحديث الملفات بنجاح."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "يرجى التحقق من بيانات النموذج والمحاولة مرة أخرى."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "يوجد بالفعل إدخال بهذا الاسم."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "يمثل هذا المخطط الشريطي عدد العلل مصنفًا حسب الخطورة لكل عنصر في الترتيب. يسرد المحور السيني العناصر، ويمثل المحور الصادي عدد العلل لكل مستوى خطورة. يمثل الجدول التالي البيانات نفسها في صيغة نصية."

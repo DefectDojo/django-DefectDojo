@@ -2743,6 +2743,10 @@ msgstr ""
 msgid "Tags"
 msgstr "Теги"
 
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "С тегами"
+
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
 msgstr "Тег, который можно использовать для различения локации"
@@ -11249,3 +11253,11 @@ msgstr "Пожалуйста, проверьте данные формы и по
 #~ msgstr ""
 #~ "Только суперпользователи могут удалять пользователей с глобальной ролью. "
 #~ "Пользователь не был удалён."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Запись с таким именем уже существует."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Эта столбчатая диаграмма представляет количество ошибок, сгруппированных по серьёзности, для каждой позиции рейтинга. Ось X перечисляет позиции, а ось Y представляет количество ошибок для каждой серьёзности. Следующая таблица представляет те же данные в текстовом формате."
