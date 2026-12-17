@@ -40,6 +40,21 @@ jobs:
           hugo-version: '0.172.3'
           extended: true
 
+      - name: Setup Dart Sass
+        # Hugo 0.170 removed libsass, so the theme's stylesheet needs the Dart
+        # Sass binary. Stay on 1.x: Dart Sass 2 removed the color functions
+        # Bootstrap 5 calls.
+        env:
+          DART_SASS_VERSION: '1.109.0'
+          DART_SASS_SHA256: '0dfa237edc701f59aaaf2799a649ae7cf8f216b05b15fd52dc980fd2ab2910e8'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/dart-sass.tar.gz" \
+            "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+          echo "${DART_SASS_SHA256}  $RUNNER_TEMP/dart-sass.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/dart-sass.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/dart-sass" >> "$GITHUB_PATH"
+
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
