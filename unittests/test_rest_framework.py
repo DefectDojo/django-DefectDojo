@@ -1980,6 +1980,18 @@ class FindingRequestResponseTest(DojoAPITestCase):
         # print(response.data)
         self.assertEqual(200, response.status_code, response.content[:1000])
 
+    # Regression: a deeply nested JSON request body answered a 500 (RecursionError) instead of a parse error.
+    # The depth at which json raises RecursionError follows the stack size (Python 3.14 checks stack use, and
+    # parses 1000000 levels with an unlimited stack), so the decoder is made to raise it.
+    def test_deeply_nested_json_body_is_parse_error(self):
+        title = Finding.objects.get(id=7).title
+        body = '{"title": "changed", "tags": [[[]]]}'
+        with patch("rest_framework.utils.json.load", side_effect=RecursionError("maximum recursion depth exceeded")):
+            response = self.client.patch("/api/v2/findings/7/", body, content_type="application/json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertEqual({"message": "JSON request content is malformed"}, response.data)
+        self.assertEqual(title, Finding.objects.get(id=7).title)
+
 
 @versioned_fixtures
 class RequestResponsePairsAuthzTest(DojoAPITestCase):
