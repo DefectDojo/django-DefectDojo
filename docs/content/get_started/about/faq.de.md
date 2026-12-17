@@ -55,7 +55,7 @@ Die Zuweisung von Rollen und Berechtigungen erfolgt in der Regel auf Ebene von P
 
 Ob Sie ein Ein-Personen-Sicherheitsteam für eine kleine Organisation sind oder als CISO eine Vielzahl von Softwareprojekten überwachen: Sie können problemlos [Role-Based Access Control (RBAC)](/admin/user_management/about_perms_and_roles/) einrichten, um für jedes Teammitglied den passenden Kontext festzulegen und den Zugriff auf bestimmte Teile der Infrastruktur zu steuern.
 
-In der Regel erfolgt die Zuweisung von Rollen und Berechtigungen auf [Produkttyp-/Produktebene](/asset_modelling/os_hierarchy/product_hierarchy/). Jedes Teammitglied kann eine Rolle für ein oder mehrere Produkte oder Produkttypen erhalten, die regelt, wie es mit den darin enthaltenen Schwachstellendaten interagieren kann (z. B. nur Lesen, Lesen/Schreiben oder volle Kontrolle). 
+In der Regel erfolgt die Zuweisung von Rollen und Berechtigungen auf [Produkttyp-/Produktebene](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Jedes Teammitglied kann eine Rolle für ein oder mehrere Produkte oder Produkttypen erhalten, die regelt, wie es mit den darin enthaltenen Schwachstellendaten interagieren kann (z. B. nur Lesen, Lesen/Schreiben oder volle Kontrolle). 
 
 ## Import-Workflows
 

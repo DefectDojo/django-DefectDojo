@@ -69,7 +69,7 @@ Chaque fois que Sync s'exécute, il compare les dernières données de scan à l
 * Si de nouvelles Constatations sont détectées, elles sont ajoutées au Test en tant que nouvelles Constatations.
 * Si des Constatations ne sont pas détectées lors du dernier scan, elles sont marquées comme Inactive dans le Test.
 
-Pour en savoir plus sur les Produits, Engagements, Tests et Constatations, consultez notre [Vue d'ensemble de la hiérarchie des produits](/asset_modelling/os_hierarchy/product_hierarchy/).
+Pour en savoir plus sur les Produits, Engagements, Tests et Constatations, consultez notre [Vue d'ensemble de la hiérarchie des produits](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Exécuter Sync manuellement
 

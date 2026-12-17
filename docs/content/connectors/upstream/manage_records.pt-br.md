@@ -60,7 +60,7 @@ Uma vez que um Registro é Mapeado, o DefectDojo estará pronto para importar as
 
 Isso torna possível enviar dados de varredura de vários Conectores para o mesmo Produto. Todos os dados serão armazenados no mesmo Engajamento, mas cada Conector armazenará dados em um Teste separado.
 
-Para saber mais sobre Produtos, Engajamentos e Testes, consulte nosso [Product Hierarchy Overview](/asset_modelling/os_hierarchy/product_hierarchy/).
+Para saber mais sobre Produtos, Engajamentos e Testes, consulte nosso [Product Hierarchy Overview](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Glossário de Estados de Registro
 

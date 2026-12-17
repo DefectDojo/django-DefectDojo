@@ -60,7 +60,7 @@ Sobald ein Datensatz zugeordnet ist, ist DefectDojo bereit, die Scans Ihres Tool
 
 Dadurch ist es möglich, Scan-Daten von mehreren Connectors an dasselbe Produkt zu senden. Alle Daten werden im selben Engagement gespeichert, aber jeder Connector speichert seine Daten in einem separaten Test.
 
-Weitere Informationen zu Produkten, Engagements und Tests finden Sie in unserer [Übersicht der Produkthierarchie](/asset_modelling/os_hierarchy/product_hierarchy/).
+Weitere Informationen zu Produkten, Engagements und Tests finden Sie in unserer [Übersicht der Produkthierarchie](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Datensatzstatus – Glossar
 

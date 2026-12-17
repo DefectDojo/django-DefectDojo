@@ -3,12 +3,10 @@ from rest_framework import serializers
 from dojo.authorization.serializer_guards import (
     ActiveUserContactGuardMixin,
     AuthorizedUsersMemberGuardMixin,
-    ToolConfigurationUseGuardMixin,
 )
 from dojo.models import (
     DojoMeta,
     Product,
-    Product_API_Scan_Configuration,
     Product_Lifecycle,
     Product_Origin,
     Product_Platform,
@@ -19,12 +17,6 @@ class ProductMetaSerializer(serializers.ModelSerializer):
     class Meta:
         model = DojoMeta
         fields = ("name", "value")
-
-
-class ProductAPIScanConfigurationSerializer(ToolConfigurationUseGuardMixin, serializers.ModelSerializer):
-    class Meta:
-        model = Product_API_Scan_Configuration
-        fields = "__all__"
 
 
 class ProductSerializer(ActiveUserContactGuardMixin, AuthorizedUsersMemberGuardMixin, serializers.ModelSerializer):
