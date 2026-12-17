@@ -186,7 +186,7 @@ class CyberwatchGaleaxParser:
                     mitigated_date = self.parse_fixed_at(fixed_at_str)
                     mitigated_dates.append(mitigated_date)
 
-                p_data["endpoints"].add(asset)
+                p_data["locations"].add(asset)
 
             mitigated_date = None if active_status else (max(mitigated_dates) if mitigated_dates else None)
             p_data["active_mitigated_data"].append((active_status, mitigated_date))
