@@ -74,6 +74,11 @@ msgid "All list items must be of string type."
 msgstr "Все элементы списка должны быть строками."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Убедитесь, что каждый тег содержит не более {max_length} символов."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Все элементы списка должны быть словарями с ключами 'request' и 'response'."
@@ -2742,6 +2747,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "Теги"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "С тегами"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -11249,3 +11258,16 @@ msgstr "Пожалуйста, проверьте данные формы и по
 #~ msgstr ""
 #~ "Только суперпользователи могут удалять пользователей с глобальной ролью. "
 #~ "Пользователь не был удалён."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Запись с таким именем уже существует."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Эта столбчатая диаграмма представляет количество ошибок, сгруппированных по серьёзности, для каждой позиции рейтинга. Ось X перечисляет позиции, а ось Y представляет количество ошибок для каждой серьёзности. Следующая таблица представляет те же данные в текстовом формате."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "Находка %(root)s сама является дубликатом, поэтому эту находку нельзя отметить как её дубликат. Сначала снимите отметку «Дубликат» на странице редактирования находки %(root)s."

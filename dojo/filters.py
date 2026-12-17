@@ -1,4 +1,5 @@
 import collections
+import csv
 import decimal
 import logging
 from datetime import datetime, timedelta
@@ -39,6 +40,7 @@ from dojo.finding.helper import (
     VERIFIED_FINDINGS_QUERY,
     WAS_ACCEPTED_FINDINGS_QUERY,
 )
+from dojo.finding.queries import get_authorized_findings
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.models import (
@@ -71,6 +73,14 @@ def custom_filter(queryset, name, value):
     values = value.split(",")
     cust_filter = (f"{name}__in")
     return queryset.filter(Q(**{cust_filter: values}))
+
+
+def quoted_list_filter(queryset, name, value):
+    # custom_filter for values that may hold a comma (an Asset attribute option's value): such a
+    # value travels in double quotes, CSV-style (``"beta, ga",production``). A list without quotes
+    # splits on every comma exactly as custom_filter does.
+    values = next(csv.reader([value]), [])
+    return queryset.filter(Q(**{f"{name}__in": values}))
 
 
 def custom_vulnerability_id_filter(queryset, name, value):
@@ -1557,6 +1567,17 @@ class EndpointReportFilter(DojoFilter):
 
     not_tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Not tag name contains", exclude=True)
 
+    def __init__(self, *args, **kwargs):
+        # The product endpoint report covers one product, so only that product's
+        # findings are useful choices. Filtering on the product id keeps the
+        # option query to one product instead of every finding the user can view.
+        self.product = kwargs.pop("product", None)
+        super().__init__(*args, **kwargs)
+        findings = get_authorized_findings("view")
+        if self.product is not None:
+            findings = findings.filter(test__engagement__product=self.product)
+        self.form.fields["findings"].queryset = findings
+
     class Meta:
         model = Endpoint
         exclude = ["product"]
@@ -1619,7 +1640,6 @@ import importlib  # noqa: E402
 # creates circular imports. Instead expose them lazily via PEP 562 __getattr__,
 # which only resolves the target module when the name is actually accessed.
 from dojo.auditlog.filters import LogEntryFilter, PgHistoryFilter  # noqa: E402, F401 -- backward compat
-from dojo.models import Product_API_Scan_Configuration  # noqa: E402, F401 -- backward compat re-export
 
 _LAZY_FILTER_EXPORTS = {
     "ApiEndpointFilter":                        "dojo.endpoint.api.filters",

@@ -1,5 +1,14 @@
 # Guide to Writing Documentation
 
+> **Where the site is built.** docs.defectdojo.com is built from these pages together
+> with the DefectDojo Pro pages and the site's theme, which live in a separate
+> repository. This directory keeps a preview on the stock Doks theme, so you can
+> check a change before you open a pull request: links to Pro pages resolve only on
+> the published site (the docs CI checks them there), and screenshots that only the
+> published site has show as a labelled placeholder. A page for DefectDojo Pro
+> (`audience: pro`, `pro-feature: true`, a `PRO__*` file, or anything under `releases/pro/`)
+> goes in that repository, and the docs CI here refuses one.
+
 When developing documentation, there are steps to take before submitting a pull request
 
 1. Writing your documentation with [hot reloading](#development-with-hot-reloading) live in your browser
@@ -86,3 +95,7 @@ Rules:
   `content/metrics_reports/dashboards/PRO__custom_dashboards_api.md`: *"The Vue UI calls an
   internal mirror of these endpoints under `/api/vue/dashboard_v2/`. Always automate against
   the stable, customer-facing `/api/v2/dashboards/` paths documented here."*
+
+## AI assistant prompts
+
+A prompt for an AI assistant (the "... with an AI assistant" sections) lives in its own file under `content/prompts/`, never in the page that shows it. The page embeds it with `{{< prompt "<name>" >}}`, and the [Prompt Recipes](content/automation/api/prompt_recipes.md) page lists every prompt automatically. To add one, create `content/prompts/<name>.md` with a `title`, a `weight` and a `page` (the path of the page that embeds it), then add the shortcode to that page. The build fails if the shortcode names a prompt that does not exist, or if a prompt's `page` does not.
