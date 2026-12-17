@@ -28,7 +28,7 @@
   },
   "devDependencies": {
     "prettier": "3.8.1",
-    "vite": "8.1.6"
+    "vite": "8.1.7"
   },
   "engines": {
     "node": ">=20.11.0"
