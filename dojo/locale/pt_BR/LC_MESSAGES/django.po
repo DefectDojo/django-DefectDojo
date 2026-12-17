@@ -77,6 +77,11 @@ msgid "All list items must be of string type."
 msgstr "Todos os itens da lista devem ser do tipo string."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Certifique-se de que cada tag não tenha mais de {max_length} caracteres."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Todos os itens da lista devem ser do tipo dict com as chaves 'request' e "
@@ -2766,6 +2771,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "Tags"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Com tags"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -11287,6 +11296,19 @@ msgstr "Verifique os dados do formulário e tente novamente."
 #~ msgstr ""
 #~ "Somente superusuários têm permissão para excluir usuários com função global."
 #~ " O usuário não foi removido."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Já existe um registro com este nome."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Este gráfico de barras representa o número de bugs categorizados por severidade para cada item do ranking. O eixo x lista os itens, e o eixo y representa a contagem de bugs para cada severidade. A tabela a seguir representa os mesmos dados em formato de texto."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "O achado %(root)s é ele próprio uma duplicata, portanto este achado não pode ser marcado como sua duplicata. Primeiro desmarque Duplicado na página de edição do achado %(root)s."
 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"

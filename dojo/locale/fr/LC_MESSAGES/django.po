@@ -84,6 +84,11 @@ msgid "All list items must be of string type."
 msgstr "Tous les éléments de la liste doivent être de type chaîne."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Assurez-vous que chaque étiquette ne comporte pas plus de {max_length} caractères."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Tous les éléments de la liste doivent être de type dict avec les clés « "
@@ -2624,6 +2629,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "Étiquettes"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Étiquetés"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -10153,6 +10162,19 @@ msgstr "Fichiers mis à jour avec succès."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Veuillez vérifier les données du formulaire et réessayer."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Une entrée portant ce nom existe déjà."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Ce diagramme à barres représente le nombre de bogues classés par sévérité pour chaque entrée du classement. L'axe des x liste les entrées, et l'axe des y représente le nombre de bogues pour chaque sévérité. Le tableau suivant représente les mêmes données au format texte."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "La vulnérabilité %(root)s est elle-même un doublon, cette vulnérabilité ne peut donc pas être marquée comme son doublon. Décochez d'abord Doublon sur la page de modification de la vulnérabilité %(root)s."
 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"

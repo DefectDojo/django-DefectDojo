@@ -1,5 +1,6 @@
 ---
 title: "About DefectDojo"
+description: "What DefectDojo is, how these docs cover the Open-Source and Pro editions, and where to start: the online demos, installation, and first steps."
 date: 2021-02-02T20:46:29+01:00
 draft: false
 type: docs
@@ -94,7 +95,7 @@ Our [Architecture](/get_started/open_source/architecture/) guide gives you an ov
 
 Kubernetes is not fully supported at the Open-Source level, but this guide can be referenced and used as a starting point to integrate DefectDojo into Kubernetes architecture.
 
-If you run into trouble with an Open-Source install, we highly recommend asking questions on the [OWASP Slack](https://owasp.org/slack/invite). Our community members are active on the #defectdojo channel and can help you with issues you’re facing.
+If you run into trouble with an Open-Source install, we highly recommend asking questions in the [DefectDojo Community Slack](https://defectdojocommunity.slack.com/join/shared_invite/zt-3l9028wlf-ezDB29D_MIh9ShXdesCHZA#/shared-invite/email). Our community members and maintainers are active in the #02-help channel and can help you with issues you’re facing.
 
 ## 🟧 DefectDojo Pro Edition
 

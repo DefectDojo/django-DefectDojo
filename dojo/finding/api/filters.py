@@ -26,6 +26,7 @@ from dojo.filters import (
     custom_filter,
     custom_vulnerability_id_filter,
     labels,
+    quoted_list_filter,
 )
 from dojo.models import Finding, Finding_Template
 
@@ -66,7 +67,7 @@ class ApiFindingFilter(DojoFilter):
     exact_title = CharFilter(field_name="title", lookup_expr="iexact", help_text="Finding title exact match (case-insensitive)")
     product_name = CharFilter(lookup_expr="engagement__product__name__iexact", field_name="test", label=labels.ASSET_FILTERS_NAME_EXACT_LABEL)
     product_name_contains = CharFilter(lookup_expr="engagement__product__name__icontains", field_name="test", label=labels.ASSET_FILTERS_NAME_CONTAINS_LABEL)
-    product_lifecycle = CharFilter(method=custom_filter, lookup_expr="engagement__product__lifecycle__value",
+    product_lifecycle = CharFilter(method=quoted_list_filter, lookup_expr="engagement__product__lifecycle__value",
                                    field_name="test__engagement__product__lifecycle__value", label=labels.ASSET_FILTERS_CSV_LIFECYCLES_LABEL)
     # DateRangeFilter
     created = DateRangeFilter()
@@ -117,6 +118,11 @@ class ApiFindingFilter(DojoFilter):
     test__engagement = NumberInFilter(field_name="test__engagement", lookup_expr="in")
     test__engagement__product = NumberInFilter(field_name="test__engagement__product", lookup_expr="in")
     test__engagement__product__prod_type = NumberInFilter(field_name="test__engagement__product__prod_type", lookup_expr="in")
+    # Short names for the three filters above. A Finding has no engagement / product / prod_type field, so
+    # without these django-filter dropped ?engagement=<id> silently and listed every finding the caller can see.
+    engagement = NumberInFilter(field_name="test__engagement", lookup_expr="in", label="Engagement")
+    product = NumberInFilter(field_name="test__engagement__product", lookup_expr="in", label=labels.ASSET_LABEL)
+    prod_type = NumberInFilter(field_name="test__engagement__product__prod_type", lookup_expr="in", label=labels.ORG_LABEL)
     finding_group = NumberInFilter(method="filter_finding_group")
 
     # ExistsRiskAcceptanceFilter

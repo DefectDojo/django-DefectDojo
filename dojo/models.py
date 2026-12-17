@@ -9,6 +9,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.postgres.indexes import GinIndex
 from django.contrib.postgres.search import SearchVector
 from django.core.exceptions import ValidationError
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Count
 from django.db.models.expressions import Case, When
@@ -169,10 +170,10 @@ from dojo.notes.models import (  # noqa: E402, F401 -- re-export; Notes used by 
 )
 from dojo.product.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     Product,
-    Product_API_Scan_Configuration,  # noqa: F401 -- re-export
     Product_Line,  # noqa: F401 -- re-export
 )
 from dojo.product_type.models import Product_Type  # noqa: E402, F401 -- re-export
+from dojo.query_hooks import HookedManager, UnfilteredManager  # noqa: E402
 from dojo.reports.models import Report_Type  # noqa: E402, F401 -- re-export
 from dojo.test.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     IMPORT_ACTIONS,  # noqa: F401 -- re-export
@@ -218,6 +219,14 @@ class DojoMeta(models.Model):
                                  editable=False,
                                  related_name="location_meta_scope")
 
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
+
     class Meta:
         unique_together = (("product", "name"),
                            ("endpoint", "name"),
@@ -250,6 +259,11 @@ class DojoMeta(models.Model):
             raise ValidationError(msg)
 
 
+# The longest SLA period, in days (about 100 years): a sane upper bound for a remediation period, well inside the
+# date range a finding's SLA expiration can hold. 0 makes a finding due on the day its SLA starts.
+SLA_DAYS_MAX = 36500
+
+
 class SLA_Configuration(models.Model):
     name = models.CharField(max_length=128, unique=True, blank=False, verbose_name=_("Custom SLA Name"),
         help_text=_("A unique name for the set of SLAs."))
@@ -259,6 +273,7 @@ class SLA_Configuration(models.Model):
         blank=True)
     critical = models.IntegerField(
         default=7,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Critical Finding SLA Days"),
         help_text=_("The number of days to remediate a critical finding."))
     enforce_critical = models.BooleanField(
@@ -267,6 +282,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, critical findings will be assigned an SLA expiration date based on the critical finding SLA days within this SLA configuration."))
     high = models.IntegerField(
         default=30,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("High Finding SLA Days"),
         help_text=_("The number of days to remediate a high finding."))
     enforce_high = models.BooleanField(
@@ -275,6 +291,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, high findings will be assigned an SLA expiration date based on the high finding SLA days within this SLA configuration."))
     medium = models.IntegerField(
         default=90,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Medium Finding SLA Days"),
         help_text=_("The number of days to remediate a medium finding."))
     enforce_medium = models.BooleanField(
@@ -283,6 +300,7 @@ class SLA_Configuration(models.Model):
         help_text=_("When enabled, medium findings will be assigned an SLA expiration date based on the medium finding SLA days within this SLA configuration."))
     low = models.IntegerField(
         default=120,
+        validators=[MinValueValidator(0), MaxValueValidator(SLA_DAYS_MAX)],
         verbose_name=_("Low Finding SLA Days"),
         help_text=_("The number of days to remediate a low finding."))
     enforce_low = models.BooleanField(
@@ -358,14 +376,6 @@ class SLA_Configuration(models.Model):
                 # same instance does not trigger the lock-revert path at line 1058.
                 self.async_updating = False
 
-    def clean(self):
-        sla_days = [self.critical, self.high, self.medium, self.low]
-
-        for sla_day in sla_days:
-            if sla_day < 1:
-                msg = "SLA Days must be at least 1"
-                raise ValidationError(msg)
-
     def delete(self, *args, **kwargs):
         logger.debug("%d sla configuration delete", self.id)
 
@@ -377,10 +387,6 @@ class SLA_Configuration(models.Model):
 
     def get_summary(self):
         return f"{self.name} - Critical: {self.critical}, High: {self.high}, Medium: {self.medium}, Low: {self.low}"
-
-
-from dojo.tool_config.models import Tool_Configuration  # noqa: E402, F401 -- re-export
-from dojo.tool_type.models import Tool_Type  # noqa: E402, F401 -- re-export
 
 
 class Network_Locations(models.Model):
@@ -524,7 +530,6 @@ from dojo.notifications.models import (  # noqa: E402, F401  -- backward compat
     Notifications,
 )
 from dojo.risk_acceptance.models import Risk_Acceptance  # noqa: E402, F401 -- re-export
-from dojo.tool_product.models import Tool_Product_History, Tool_Product_Settings  # noqa: E402, F401 -- re-export
 
 
 class Language_Type(models.Model):
@@ -545,6 +550,14 @@ class Languages(models.Model):
     code = models.IntegerField(blank=True, null=True, verbose_name=_("Number of code lines"))
     created = models.DateTimeField(auto_now_add=True, null=False)
 
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
+
     class Meta:
         unique_together = [("language", "product")]
 
@@ -564,6 +577,14 @@ class App_Analysis(models.Model):
     created = models.DateTimeField(auto_now_add=True, null=False)
 
     tags = TagField(blank=True, force_lowercase=True)
+
+    # Read and written only by plugins; open source never sets them.
+    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
+    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
+
+    # objects is declared first, so it is the default manager; see dojo.query_hooks.
+    objects = HookedManager()
+    unfiltered = UnfilteredManager()
 
     class Meta:
         indexes = [

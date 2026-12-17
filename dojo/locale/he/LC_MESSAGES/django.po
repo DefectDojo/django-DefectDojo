@@ -74,6 +74,11 @@ msgid "All list items must be of string type."
 msgstr "כל פריטי הרשימה חייבים להיות מסוג מחרוזת."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "ודאו שאף תגית אינה ארוכה מ-{max_length} תווים."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "כל פריטי הרשימה חייבים להיות מסוג dict עם המפתחות 'request' ו-'response'"
@@ -2457,6 +2462,10 @@ msgstr "ייצוג המחרוזת של location נתון. שדה זה מנוהל
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "תגיות"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "מתויגים"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9688,6 +9697,19 @@ msgstr "הקבצים עודכנו בהצלחה."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "אנא בדוק את נתוני הטופס ונסה שוב."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "כבר קיימת רשומה בשם זה."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "תרשים עמודות זה מייצג את מספר הבאגים מסווגים לפי חומרה עבור כל פריט בדירוג. ציר ה-x מפרט את הפריטים, וציר ה-y מייצג את ספירת הבאגים לכל חומרה. הטבלה הבאה מייצגת את אותם נתונים בפורמט טקסט."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא ניתן לסמן ממצא זה ככפילות שלו. בטלו תחילה את הסימון של כפילות בדף העריכה של הממצא %(root)s."
 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"

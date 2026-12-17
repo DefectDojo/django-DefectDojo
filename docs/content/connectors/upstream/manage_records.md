@@ -62,9 +62,9 @@ step 1 (and, for other tools, step 2) answers from then on. A Record already kno
 identifier stays on its Asset even when its repository resolves elsewhere: DefectDojo shows
 that as a repository conflict on both Assets rather than moving its Findings.
 
-Steps 1 and 2 require the **Asset Identity** feature (see
-[Turning Asset Identity on and off](/asset_modelling/engagements_tests/pro__assets/#turning-asset-identity-on-and-off));
-until it is on, Auto-Mapping resolves by name alone, which is the historical behaviour. The
+Steps 1 and 2 require the **Asset Identity** feature, which is off by default (see
+[Turning Asset Identity on and off](/asset_modelling/engagements_tests/pro__assets/#turning-asset-identity-on-and-off)).
+While it is off, Auto-Mapping resolves by name alone, which is the historical behaviour. The
 tool's identifier is still recorded whenever a Mapping is created or changed, so enabling it
 changes nothing about existing Mappings: Records keep the Asset they are on, and later runs follow
 the identifier.
@@ -100,9 +100,9 @@ step 1 (and, for other tools, step 2) answers from then on. A Record already kno
 identifier stays on its Product even when its repository resolves elsewhere: DefectDojo shows
 that as a repository conflict on both Products rather than moving its Findings.
 
-Steps 1 and 2 require the **Asset Identity** feature (see
-[Turning Asset Identity on and off](/asset_modelling/engagements_tests/pro__assets/#turning-asset-identity-on-and-off));
-until it is on, Auto-Mapping resolves by name alone, which is the historical behaviour. The
+Steps 1 and 2 require the **Asset Identity** feature, which is off by default (see
+[Turning Asset Identity on and off](/asset_modelling/engagements_tests/pro__assets/#turning-asset-identity-on-and-off)).
+While it is off, Auto-Mapping resolves by name alone, which is the historical behaviour. The
 tool's identifier is still recorded whenever a Mapping is created or changed, so enabling it
 changes nothing about existing Mappings: Records keep the Product they are on, and later runs follow
 the identifier.
@@ -139,7 +139,7 @@ Once a Record is Mapped, DefectDojo will be ready to import your tool’s scans 
 
 This makes it possible to send scan data from multiple Connectors to the same Asset, with each Connector's data kept in its own Engagement as long as the Connectors use different labels.
 
-To learn more about Assets, Engagements and Tests, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/product_hierarchy/).
+To learn more about Assets, Engagements and Tests, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Record States - Glossary
 

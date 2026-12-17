@@ -1,5 +1,4 @@
 from django.urls import reverse
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -8,8 +7,10 @@ from rest_framework.permissions import DjangoModelPermissions, IsAuthenticated
 from rest_framework.response import Response
 
 from dojo.api_v2 import serializers as api_v2_serializers
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate_response
 from dojo.authorization import api_permissions as permissions
+from dojo.jira import services as jira_services
 from dojo.location.feature import locations_enabled
 from dojo.models import (
     FileUpload,
@@ -49,7 +50,7 @@ class TestsViewSet(
 ):
     serializer_class = TestSerializer
     queryset = Test.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiTestFilter
     permission_classes = (IsAuthenticated, permissions.UserHasTestPermission)
 
@@ -64,7 +65,12 @@ class TestsViewSet(
         # (with their JIRA issue) are serialized per test, and notes/files are
         # already prefetched. Without these the list view's query count grows
         # with the number of tests returned, producing 400+ queries for a single
-        # page on large instances.
+        # page on large instances. A group's JIRA issue url reads the issue's
+        # jira_project and its jira_instance, but only while JIRA is enabled, so
+        # those are batched too only then.
+        finding_group_issues = "finding_group_set__jira_issue"
+        if jira_services.is_enabled():
+            finding_group_issues += "__jira_project__jira_instance"
         return (
             get_authorized_tests("view")
             .select_related("test_type")
@@ -72,7 +78,7 @@ class TestsViewSet(
                 notes_prefetch(),
                 "files",
                 "tags",
-                "finding_group_set__jira_issue",
+                finding_group_issues,
             )
             .distinct()
         )
@@ -274,7 +280,7 @@ class TestTypesViewSet(
 ):
     serializer_class = TestTypeSerializer
     queryset = Test_Type.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = [
         "name",
     ]
@@ -296,7 +302,7 @@ class TestImportViewSet(
 ):
     serializer_class = TestImportSerializer
     queryset = Test_Import.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
 
     filterset_class = TestImportAPIFilter
 
