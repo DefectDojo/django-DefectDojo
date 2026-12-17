@@ -41,3 +41,5 @@ annotations:
       description: Default PYTHONUTF8, LANG and LC_ALL to UTF-8 in the configmap; values set in extraConfigs take precedence, and LC_ALL follows a LANG set there
     - kind: changed
       description: values.schema.json descriptions keep values.yaml comment lines that contain "--"
+    - kind: changed
+      description: chore(deps)_ update gcr.io/cloudsql-docker/gce-proxy docker tag from 1.38.3 to v1.38.8 (helm/defectdojo/values.yaml)
