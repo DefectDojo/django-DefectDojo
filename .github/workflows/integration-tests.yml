@@ -63,11 +63,11 @@ jobs:
           # group 06
           "tests/endpoint_extended_test.py tests/calendar_test.py tests/finding_group_test.py tests/engagement_presets_test.py tests/questionnaire_test.py tests/benchmark_test.py",
           # group 07
-          "tests/notification_webhook_test.py tests/threat_model_test.py tests/product_tag_metrics_test.py tests/object_test.py tests/tool_type_test.py tests/tool_product_test.py",
+          "tests/notification_webhook_test.py tests/threat_model_test.py tests/product_tag_metrics_test.py tests/object_test.py",
           # group 08
           "tests/risk_acceptance_test.py tests/product_metadata_test.py tests/test_type_test.py tests/user_profile_test.py tests/engagement_checklist_test.py tests/questionnaire_advanced_test.py",
           # group 09
-          "tests/engagement_export_test.py tests/action_history_test.py tests/reimport_scan_test.py tests/banner_test.py tests/metrics_extended_test.py tests/tool_config.py",
+          "tests/engagement_export_test.py tests/action_history_test.py tests/reimport_scan_test.py tests/banner_test.py tests/metrics_extended_test.py",
           # group 10
           "tests/base_test_class.py",
         ]

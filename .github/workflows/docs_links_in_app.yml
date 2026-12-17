@@ -1,0 +1,35 @@
+name: "Docs: links from the app"
+
+# The docs moved off /en/... URLs in 2026. Those URLs still redirect, but links
+# from the app, the README and the contributing docs are where readers and
+# search engines arrive from, so they link the current page. This is one git
+# grep, so it runs on every pull request and merge group, unlike the docs build
+# (validate_docs_build.yml), which runs only when docs-related paths change.
+# dojo/api_v3/errors.py is exempt: its /en/ URL is part of the API's error type
+# identifiers, which clients may match on.
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  no-old-docs-urls:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Refuse old /en/ docs URLs
+        run: |
+          set -euo pipefail
+          if git grep -n 'docs\.defectdojo\.com/en/' -- dojo README.md readme-docs .github/pull_request_template.md ':!dojo/api_v3/errors.py'; then
+            echo >&2
+            echo 'Link the current docs page instead of the old /en/ URL above:' >&2
+            echo 'open the /en/ URL, and use the address it redirects to.' >&2
+            exit 1
+          fi

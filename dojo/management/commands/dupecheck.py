@@ -3,7 +3,7 @@ import logging
 from django.core.management.base import BaseCommand
 from django.db.models import Count
 
-from dojo.models import JIRA_Issue, Product, Product_Type, Tool_Type
+from dojo.models import JIRA_Issue, Product, Product_Type
 
 """
 Author: Aaron Weaver
@@ -32,5 +32,4 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         self.count_the_duplicates(Product, "name")
         self.count_the_duplicates(Product_Type, "name")
-        self.count_the_duplicates(Tool_Type, "name")
         self.count_the_duplicates(JIRA_Issue, "jira_id")

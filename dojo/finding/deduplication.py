@@ -219,6 +219,15 @@ def is_duplicate_reopen(new_finding, existing_finding) -> bool:
     return finding_mitigated(existing_finding) and finding_not_human_set_status(existing_finding) and not finding_mitigated(new_finding)
 
 
+def cluster_root(finding):
+    """
+    The original a manual duplicate mark from ``finding`` lands under.
+
+    That is ``finding``'s own original when it is a duplicate that still has one, and ``finding`` itself otherwise.
+    """
+    return finding.duplicate_finding if finding.duplicate and finding.duplicate_finding else finding
+
+
 def manual_duplicate_hides_open_finding(duplicate, original) -> bool:
     """
     Whether marking ``duplicate`` as a duplicate of ``original`` by hand would hide an open finding.
@@ -229,8 +238,7 @@ def manual_duplicate_hides_open_finding(duplicate, original) -> bool:
     original) apply the same rule. ``original`` is resolved to the root of its cluster first,
     because that is the finding ``duplicate`` would end up pointing at.
     """
-    root = original.duplicate_finding if original.duplicate and original.duplicate_finding else original
-    return is_duplicate_reopen(duplicate, root)
+    return is_duplicate_reopen(duplicate, cluster_root(original))
 
 
 def finding_mitigated(finding: Finding) -> bool:
@@ -315,13 +323,13 @@ def url_match_key(url, equal, fields):
     return tuple(getattr(url, attributes[field]) for field in fields if field in attributes)
 
 
-def _location_match_keys(finding) -> frozenset:
+def location_match_keys(finding) -> frozenset:
     """
-    One key per URL location of ``finding``, for ``are_locations_duplicates``' rule.
+    One key per URL location of ``finding``, for ``are_locations_duplicates``' rule and ``locations_covered``.
 
-    Two findings share a location when neither has one or their keys intersect. Built once per
-    finding, so comparing it with many candidates costs a set test per pair, not a parse and a
-    field walk per pair.
+    Two findings share a location when neither has one or their keys intersect, and one covers
+    another's locations when its keys are a superset. Built once per finding, so comparing it with
+    many candidates costs a set test per pair, not a parse and a field walk per pair.
     """
     urls, equal = _comparable_locations(finding)
     return frozenset(url_match_key(url, equal, settings.DEDUPE_ALGO_ENDPOINT_FIELDS) for url in urls)
@@ -415,21 +423,23 @@ def _comparable_locations(finding):
     return get_endpoints_as_url(endpoints), are_urls_equal
 
 
-def locations_covered(new_finding, existing_finding) -> bool:
+def locations_covered(new_finding, existing_finding, *, match_keys=location_match_keys) -> bool:
     """
     Whether every location ``new_finding`` reports is already on ``existing_finding``.
 
     Compared on ``DEDUPE_ALGO_ENDPOINT_FIELDS``, like ``are_locations_duplicates``. A finding that
     reports no location, or deduplication with endpoint comparison switched off, counts as covered.
+
+    Two locations are equal exactly when their ``url_match_key`` values are, so the check is a
+    subset test of the two findings' keys. ``match_keys`` reads a finding's keys: a caller that
+    compares one finding with many candidates passes a memoized one (``order_reimport_candidates``).
     """
-    fields = settings.DEDUPE_ALGO_ENDPOINT_FIELDS
-    if not fields:
+    if not settings.DEDUPE_ALGO_ENDPOINT_FIELDS:
         return True
-    new_urls, equal = _comparable_locations(new_finding)
-    if not new_urls:
+    new_keys = match_keys(new_finding)
+    if not new_keys:
         return True
-    existing_urls, _ = _comparable_locations(existing_finding)
-    return all(any(equal(new, old, fields) for old in existing_urls) for new in new_urls)
+    return new_keys <= match_keys(existing_finding)
 
 
 def build_candidate_scope_queryset(test, mode="deduplication", service=None, *, candidate_qs=None):
@@ -1576,7 +1586,7 @@ def _do_false_positive_history_batch_in_scope(findings, scope_filter):
 
         def _keys(finding):
             if id(finding) not in keys:
-                keys[id(finding)] = _location_match_keys(finding)
+                keys[id(finding)] = location_match_keys(finding)
             return keys[id(finding)]
 
         def _same_location(finding, candidate):

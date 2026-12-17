@@ -860,6 +860,57 @@ class TestDupeDeleteRacesInFlightWriter(_CommittedFindingsMixin, SimpleTestCase)
             msg="an excess duplicate of a test with no import running was kept because the test was reimported recently",
         )
 
+    def test_writer_locking_findings_out_of_id_order_does_not_deadlock_the_delete(self):
+        """
+        Regression: async_dupe_delete failed with "deadlock detected ... while locking tuple ... in
+        relation dojo_finding". The chunk row-locked its findings in id order and waited for one a
+        writer held; the writer then wanted a lower one the chunk already had. The delete now skips a
+        finding another transaction holds and leaves it for the next run.
+        """
+        original, lower, higher = self._create_findings(
+            "Dupe delete original", "Dupe delete lower duplicate", "Dupe delete higher duplicate",
+        )
+        self._commit_as_duplicate(lower, original)
+        self._commit_as_duplicate(higher, original)
+        self._backdate(finding_ids=[original.id, lower.id, higher.id])
+        delete_pid = _backend_pid()
+        writer_holds_higher = threading.Event()
+        delete_done = threading.Event()
+
+        def writer():
+            # Like an UPDATE of several findings: it locks them in plan order, here the higher id first.
+            with transaction.atomic():
+                Finding.objects.filter(id=higher.id).update(mitigation="written by a concurrent writer")
+                writer_holds_higher.set()
+                _wait_for(
+                    lambda: delete_done.is_set() or _is_waiting_on_a_lock(delete_pid),
+                    "the delete to finish or to wait for the writer's row",
+                )
+                Finding.objects.filter(id=lower.id).update(mitigation="written by a concurrent writer")
+
+        thread = _ConcurrentThread(writer)
+        thread.start()
+        try:
+            self.assertTrue(writer_holds_higher.wait(WAIT_TIMEOUT_SECONDS), "the writer never locked its row")
+            try:
+                self._run_dupe_delete()
+            except OperationalError as exc:
+                self.fail(f"the excess-duplicate delete failed against a concurrent writer: {exc}")
+        finally:
+            delete_done.set()
+            thread.join_or_fail(self)
+
+        self.assertFalse(Finding.objects.filter(id=lower.id).exists(), msg="the unlocked duplicate must be deleted")
+        self.assertEqual(
+            Finding.objects.get(id=higher.id).mitigation, "written by a concurrent writer",
+            msg="the duplicate the writer held must be left to it, with its write committed",
+        )
+
+        self._run_dupe_delete()  # the next cycle, with the writer gone
+
+        self.assertFalse(Finding.objects.filter(id=higher.id).exists(), msg="the next run deletes what was skipped")
+        self.assertTrue(Finding.objects.filter(id=original.id).exists())
+
     def test_settled_duplicate_is_still_deleted(self):
         """Control: a duplicate whose finding has been quiet past the grace period is deleted."""
         original, settled = self._create_findings("Dupe delete original", "Dupe delete settled duplicate")
@@ -1872,6 +1923,92 @@ class TestDupeDeleteRacesSingleFindingDelete(_CommittedFindingsMixin, SimpleTest
         self.assertIsNone(single_delete_error, msg=f"the single-finding delete failed: {single_delete_error!r}")
         remaining = list(Finding.objects.filter(id__in=[duplicate.id, unrelated.id]).values_list("id", flat=True))
         self.assertEqual(remaining, [], msg=f"both findings must be deleted, still present: {remaining}")
+
+    # Regression: with DUPLICATE_CLUSTER_CASCADE_DELETE, deleting an original removed its cluster
+    # with a plain queryset delete, which clears the duplicates' child rows before it reaches
+    # their dojo_finding rows. Against the excess-duplicate delete, which locks those finding rows
+    # first and clears the children after, the two deadlocked (Postgres 40P01).
+    def _original_with_an_excess_and_a_fresh_duplicate(self):
+        """
+        An old original with two duplicates, each finding with a Test_Import_Finding_Action row.
+
+        The old duplicate is what the excess-duplicate delete removes. The fresh one is still
+        inside its grace period, so only the cascade of the original's delete can remove it.
+        """
+        original, old_duplicate, fresh_duplicate = self._create_findings(
+            "Cascade original", "Cascade old duplicate", "Cascade fresh duplicate",
+        )
+        past = timezone.now() - timedelta(minutes=120)
+        Finding.objects.filter(id__in=[old_duplicate.id, fresh_duplicate.id]).update(
+            duplicate=True, active=False, duplicate_finding=original,
+        )
+        Finding.objects.filter(id__in=[original.id, old_duplicate.id]).update(created=past, updated=past)
+        test_import = Test_Import.objects.create(test=self.test, type=Test_Import.IMPORT_TYPE)
+        Test_Import_Finding_Action.objects.bulk_create([
+            Test_Import_Finding_Action(test_import=test_import, finding_id=finding.id, action="N")
+            for finding in (original, old_duplicate, fresh_duplicate)
+        ])
+        return original, old_duplicate, fresh_duplicate
+
+    def _assert_deleting_the_original_of_a_cluster_being_trimmed_does_not_deadlock(self, **kwargs):
+        cluster = self._original_with_an_excess_and_a_fresh_duplicate()
+        cluster_ids = [finding.id for finding in cluster]
+
+        dupe_delete_error, single_delete_error = self._single_delete_during_dupe_delete(cluster[0].id, **kwargs)
+
+        self.assertIsNone(dupe_delete_error, msg=f"the excess-duplicate delete failed: {dupe_delete_error!r}")
+        self.assertIsNone(single_delete_error, msg=f"the single-finding delete failed: {single_delete_error!r}")
+        remaining = list(Finding.objects.filter(id__in=cluster_ids).values_list("id", flat=True))
+        self.assertEqual(remaining, [], msg=f"the original and both duplicates must be deleted, still present: {remaining}")
+        orphans = list(Test_Import_Finding_Action.objects.filter(finding_id__in=cluster_ids).values_list("finding_id", flat=True))
+        self.assertEqual(orphans, [], msg=f"no import-history row may survive for the deleted cluster: {orphans}")
+
+    @override_settings(DUPLICATE_CLUSTER_CASCADE_DELETE=True)
+    def test_cascade_deleting_the_original_while_the_dupe_delete_removes_a_duplicate_does_not_deadlock(self):
+        self._assert_deleting_the_original_of_a_cluster_being_trimmed_does_not_deadlock()
+
+    @override_settings(DUPLICATE_CLUSTER_CASCADE_DELETE=True)
+    def test_dupe_delete_is_not_the_deadlock_victim_of_a_cascade_delete(self):
+        self._assert_deleting_the_original_of_a_cluster_being_trimmed_does_not_deadlock(
+            resume_after_the_deadlock_check=True,
+        )
+
+    # Regression: the cascade deleted only the cluster members it had read before taking its
+    # lock, so a duplicate deduplication linked to the original in between was left pointing at
+    # it, and the original's delete then failed at COMMIT (23503) with the cluster half gone.
+    @override_settings(DUPLICATE_CLUSTER_CASCADE_DELETE=True)
+    def test_cascade_delete_takes_a_duplicate_linked_after_the_cluster_read(self):
+        cluster = self._original_with_an_excess_and_a_fresh_duplicate()
+        original = cluster[0]
+        (late,) = self._create_findings("Cascade late duplicate")
+        real_lock = finding_helper.lock_findings_for_delete
+        linked = []
+
+        def link_a_duplicate_then_lock(finding_ids):
+            # The cascade's lock is the first one taken; link on another connection and commit
+            # just before it, as a concurrent deduplication landing after the cluster read would.
+            if not linked:
+                linked.append(late.id)
+                writer = _ConcurrentThread(
+                    lambda: Finding.objects.filter(id=late.id).update(
+                        duplicate=True, active=False, duplicate_finding_id=original.id,
+                    ),
+                )
+                writer.start()
+                writer.join_or_fail(self)
+            return real_lock(finding_ids)
+
+        with (
+            patch.object(finding_helper, "SINGLE_DELETE_MAX_CONFLICT_RETRIES", 0),
+            patch.object(finding_helper, "lock_findings_for_delete", link_a_duplicate_then_lock),
+        ):
+            finding_helper.delete_finding_with_conflict_retry(Finding.objects.get(id=original.id))
+
+        self.assertEqual(linked, [late.id], msg="the duplicate must be linked once, before the cascade's lock")
+        doomed = [finding.id for finding in cluster] + [late.id]
+        remaining = list(Finding.objects.filter(id__in=doomed).values_list("id", flat=True))
+        self.assertEqual(remaining, [], msg=f"the original and every duplicate must be deleted, still present: {remaining}")
+        self.assertNoDanglingDuplicateLinks()
 
 
 # Regression: a background engagement delete failed, on the first run and on every retry, with
