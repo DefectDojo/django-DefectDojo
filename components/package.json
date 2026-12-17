@@ -4,9 +4,9 @@
   "license": "BSD-3-Clause",
   "private": true,
   "dependencies": {
-    "@fontsource-variable/inter": "^5.2",
+    "@fontsource-variable/inter": "^5.3",
     "@fontsource-variable/jetbrains-mono": "^5.2",
-    "@scalar/api-reference": "1.82.1",
+    "@scalar/api-reference": "1.88.0",
     "bootstrap-wysiwyg": "^2.0.0",
     "chart.js": "^4.6",
     "chartjs-adapter-moment": "^1.0",
@@ -24,7 +24,7 @@
     "jquery.hotkeys": "jeresig/jquery.hotkeys#master",
     "jszip": "^3.10.2",
     "moment": "^2.31.0",
-    "pdfmake": "^0.3.15"
+    "pdfmake": "^0.3.16"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3",

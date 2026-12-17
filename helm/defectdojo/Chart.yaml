@@ -14,7 +14,7 @@ dependencies:
     repository: "oci://us-docker.pkg.dev/os-public-container-registry/defectdojo"
     condition: postgresql.enabled
   - name: valkey
-    version: 0.25.13
+    version: 0.25.16
     repository: "oci://registry-1.docker.io/cloudpirates"
     condition: valkey.enabled
 # For correct syntax, check https://artifacthub.io/docs/topics/annotations/helm/
@@ -36,4 +36,6 @@ annotations:
   artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
     - kind: changed
-      description: values.schema.json descriptions now keep the full multi-line comment from values.yaml
+      description: chore(deps)_ update valkey docker tag from 0.25.13 to v0.25.15 (helm/defectdojo/chart.yaml)
+    - kind: changed
+      description: values.schema.json descriptions keep values.yaml comment lines that contain "--"
