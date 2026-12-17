@@ -283,6 +283,13 @@ def _delete_excess_duplicates(ids_to_delete):
     tests, so a test under import has none of its rows locked by the delete and its import never
     waits on it. A finding saved since the selection is left for a later run too.
 
+    The row lock skips a finding another transaction holds (SKIP LOCKED) and leaves it for a later run,
+    the same as one saved since the selection. Waiting for it instead, after locking the chunk's lower
+    ids, deadlocked with any writer that held that finding and then wanted one of them: an UPDATE of
+    several findings locks them in plan order, not by id. Postgres then aborted the delete ("deadlock
+    detected ... while locking tuple ... in relation dojo_finding"), and this statement is outside the
+    per-chunk retry in bulk_delete_findings, so the whole task failed.
+
     Returns the ids of the findings deleted.
     """
     deleted_ids = []
@@ -294,9 +301,9 @@ def _delete_excess_duplicates(ids_to_delete):
             candidates = Finding.objects.filter(id__in=free)
             if settings.DUPE_DELETE_GRACE_MINUTES > 0:
                 candidates = candidates.filter(_settled_duplicates())
-            still_settled = list(candidates.order_by("id").select_for_update().values_list("id", flat=True)) if free else []
+            still_settled = list(candidates.order_by("id").select_for_update(skip_locked=True).values_list("id", flat=True)) if free else []
             if skipped := len(chunk) - len(still_settled):
-                logger.info("skipping %s excess duplicates that an import is writing, or that were saved or deleted since they were selected", skipped)
+                logger.info("skipping %s excess duplicates that an import is writing, that another transaction holds, or that were saved or deleted since they were selected", skipped)
             if still_settled:
                 _remove_excess_duplicates(Finding.objects.filter(id__in=still_settled))
                 deleted_ids.extend(still_settled)

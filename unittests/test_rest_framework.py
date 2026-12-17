@@ -1953,6 +1953,25 @@ class FindingRequestResponseTest(DojoAPITestCase):
         self.assertEqual(200, response.status_code, response.content[:1000])
         self.assertEqual(BurpRawRequestResponse.objects.count(), length + 1)
 
+    # Regression: an empty req_resp string answered a 500
+    def test_request_response_post_empty_string_matches_empty_list(self):
+        url = "/api/v2/findings/7/request_response/"
+        empty_list = self.client.post(url, dumps({"req_resp": []}), content_type="application/json")
+        empty_string = self.client.post(url, dumps({"req_resp": ""}), content_type="application/json")
+        self.assertLess(empty_string.status_code, 500, empty_string.content[:1000])
+        self.assertEqual(empty_list.status_code, empty_string.status_code, empty_string.content[:1000])
+
+    # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
+    def test_request_response_post_deeply_nested_string_is_invalid_json(self):
+        length = BurpRawRequestResponse.objects.count()
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                payload = {"req_resp": "[" * depth + "]" * depth}
+                response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["req_resp"]))
+                self.assertEqual(BurpRawRequestResponse.objects.count(), length)
+
     def test_request_response_get(self):
         response = self.client.get("/api/v2/findings/7/request_response/", format="json")
         # print('response.data:')
@@ -2751,6 +2770,30 @@ class JiraProjectTest(BaseClass.BaseClassTest):
         self.permission_delete = Permissions.Product_Edit
         self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
+
+    # Regression: a deeply nested JSON string in a JSON field answered a 500 instead of a 400
+    def test_json_field_deeply_nested_string_is_invalid_json(self):
+        count = JIRA_Project.objects.count()
+        for field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
+            for depth in (10001, 100000):
+                with self.subTest(field=field, depth=depth):
+                    response = self.client.post(self.url, {**self.payload, field: "[" * depth + "]" * depth}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("Invalid JSON", str(response.data[field]))
+        self.assertEqual(count, JIRA_Project.objects.count())
+
+    # The accepted limit survives a real write: a JSON string nested exactly 10000 levels deep is
+    # stored in the jsonb column and reads back at the same depth.
+    def test_json_field_nested_at_limit_is_stored(self):
+        depth = 10000
+        response = self.client.post(self.url, {**self.payload, "custom_fields": "[" * depth + "]" * depth}, format="json")
+        self.assertEqual(201, response.status_code, response.content[:1000])
+        value = JIRA_Project.objects.get(id=response.data["id"]).custom_fields
+        levels = 0
+        while isinstance(value, list):
+            levels += 1
+            value = value[0] if value else None
+        self.assertEqual(depth, levels)
 
     # A payload written before suppress_sla_notification_comments existed keeps working, and both SLA
     # comment fields stay plain booleans in every response.

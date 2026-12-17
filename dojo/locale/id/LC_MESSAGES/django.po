@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "Semua item daftar harus bertipe string."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Pastikan setiap tag tidak lebih dari {max_length} karakter."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Semua item daftar harus bertipe dict dengan kunci 'request' dan 'response'"
@@ -9976,3 +9981,8 @@ msgstr "Entri dengan nama ini sudah ada."
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "Diagram batang ini menampilkan jumlah bug yang dikategorikan berdasarkan tingkat keparahan untuk setiap entri dalam peringkat. Sumbu-x mencantumkan entri-entri tersebut, dan sumbu-y menampilkan jumlah bug untuk setiap tingkat keparahan. Tabel berikut menampilkan data yang sama dalam format teks."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "Temuan %(root)s sendiri adalah duplikat, sehingga temuan ini tidak dapat ditandai sebagai duplikatnya. Hapus centang Duplikat di halaman Edit temuan %(root)s terlebih dahulu."

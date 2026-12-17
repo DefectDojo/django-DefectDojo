@@ -2,7 +2,7 @@ import datetime
 
 from dojo.models import Test
 from dojo.tools.nmap.parser import NmapParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
 class TestNmapParser(DojoTestCase):
@@ -160,3 +160,28 @@ class TestNmapParser(DojoTestCase):
 """
                 self.assertEqual(description, finding.description)
                 self.assertEqual("Info", finding.severity)
+
+    @skip_unless_v3
+    def test_host_with_a_name_and_an_ip_keeps_the_ip_on_the_reference(self):
+        with (get_unit_tests_scans_path("nmap") / "nmap_1port.xml").open(encoding="utf-8") as testfile:
+            findings = NmapParser().get_findings(testfile, Test())
+        location = self.get_unsaved_locations(findings[0])[0]
+        # The location is exactly what it was: the PTR name, never the IP.
+        self.assertEqual("localhost.localdomain", location.host)
+        self.assertEqual(5432, location.port)
+        self.assertEqual("tcp", location.protocol)
+        association = location.get_association_data()
+        self.assertEqual("", association.relationship_type)
+        self.assertEqual(
+            {"reported_host": {"hostname": "localhost.localdomain", "ip": ["127.0.0.1"]}},
+            association.relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_host_with_only_an_ip_has_no_association(self):
+        with (get_unit_tests_scans_path("nmap") / "nmap_script_vulners.xml").open(encoding="utf-8") as testfile:
+            findings = NmapParser().get_findings(testfile, Test())
+        for finding in findings:
+            for location in self.get_unsaved_locations(finding):
+                self.assertEqual("192.168.0.1", location.host)
+                self.assertFalse(location.get_association_data())
