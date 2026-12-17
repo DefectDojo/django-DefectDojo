@@ -373,21 +373,24 @@ class ProductSLAFilter(ChoiceFilter):
     def any(self, qs, name):
         return qs
 
-    def sla_satisifed(self, qs, name):
-        for product in qs:
-            if product.violates_sla():
-                qs = qs.exclude(id=product.id)
-        return qs
+    @staticmethod
+    def _has_overdue_finding():
+        # Match Product.violates_sla() without loading every product before pagination.
+        return Exists(Finding.objects.filter(
+            test__engagement__product_id=OuterRef("pk"),
+            active=True,
+            sla_expiration_date__lt=now().date(),
+        ))
+
+    def sla_satisfied(self, qs, name):
+        return qs.filter(~self._has_overdue_finding())
 
     def sla_violated(self, qs, name):
-        for product in qs:
-            if not product.violates_sla():
-                qs = qs.exclude(id=product.id)
-        return qs
+        return qs.filter(self._has_overdue_finding())
 
     options = {
         None: (_("Any"), any),
-        0: (_("False"), sla_satisifed),
+        0: (_("False"), sla_satisfied),
         1: (_("True"), sla_violated),
     }
 

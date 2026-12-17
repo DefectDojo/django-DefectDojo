@@ -1,8 +1,11 @@
+from datetime import timedelta
+
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils.timezone import now
 from rest_framework.test import APITestCase
 
+from dojo.filters import ProductSLAFilter
 from dojo.models import (
     Dojo_User,
     DojoMeta,
@@ -125,3 +128,23 @@ class TestProductListNPlusOne(APITestCase):
         if not self._v3_enabled():
             self.skipTest("V3_FEATURE_LOCATIONS is disabled")
         self._assert_constant_query_count("/api/v3/assets", expected_growth=0)
+
+    def test_outside_of_sla_filter_uses_one_query(self):
+        today = now().date()
+        yesterday = today - timedelta(days=1)
+        overdue = self._create_product("overdue")
+        due_today = self._create_product("today")
+        inactive = self._create_product("inactive")
+        no_deadline = self._create_product("no deadline")
+        empty = Product.objects.create(name="Empty", description="No findings", prod_type=self.prod_type)
+
+        # Set deadlines after save so SLA recalculation cannot overwrite them.
+        Finding.objects.filter(test__engagement__product=overdue).update(sla_expiration_date=yesterday)
+        Finding.objects.filter(test__engagement__product=due_today).update(sla_expiration_date=today)
+        Finding.objects.filter(test__engagement__product=inactive).update(active=False, sla_expiration_date=yesterday)
+        Finding.objects.filter(test__engagement__product=no_deadline).update(sla_expiration_date=None)
+
+        products = Product.objects.filter(prod_type=self.prod_type)
+        for value, expected in (("1", [overdue]), ("0", [due_today, inactive, no_deadline, empty])):
+            with self.subTest(value=value), self.assertNumQueries(1):
+                self.assertCountEqual(ProductSLAFilter().filter(products.all(), value), expected)
