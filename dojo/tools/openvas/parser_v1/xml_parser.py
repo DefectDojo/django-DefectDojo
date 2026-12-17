@@ -16,7 +16,10 @@ class OpenVASXMLParser:
         if "report" not in root.tag:
             msg = "This doesn't seem to be a valid Greenbone OpenVAS XML file."
             raise NamespaceErr(msg)
+        # GSA's download nests the report in a second <report>, gvmd alerts send the inner one alone.
         report = root.find("report")
+        if report is None:
+            report = root
         results = report.find("results")
         for result in results:
             script_id = None
