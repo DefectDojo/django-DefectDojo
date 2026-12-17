@@ -1,6 +1,5 @@
 
 import io
-from unittest.mock import Mock
 
 from defusedxml import ElementTree
 
@@ -81,4 +80,4 @@ class TestBurpParser(DojoTestCase):
         """Malformed XML must keep raising ParseError (not ValueError)."""
         parser = BurpDastardlyParser()
         with self.assertRaises(ElementTree.ParseError):
-            parser.get_findings(Mock(read=lambda: b"<testsuites"), Test())
+            parser.get_findings(io.BytesIO(b"<testsuites"), Test())

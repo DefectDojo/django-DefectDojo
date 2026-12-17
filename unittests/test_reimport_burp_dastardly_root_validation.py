@@ -69,6 +69,7 @@ class BurpDastardlyUnexpectedRootReimportTest(DojoTestCase):
             Finding.objects.create(
                 title=f"Pre-existing finding {i}",
                 test=self.test,
+                reporter=self.user,
                 description=f"Pre-existing finding {i}",
                 severity="High",
                 active=True,
