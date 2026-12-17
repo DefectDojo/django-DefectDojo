@@ -31,6 +31,12 @@ Each entry on the Operations Page's table is a record of an operation event, wit
 * **Trigger** describes how the event was triggered \- was it a **Scheduled** operation which ran automatically, or a **Manual** operation which was triggered by a DefectDojo user?
 * The **Start \& End Time** of each operation is recorded here, along with the **Duration**.
 
+## When the next run is scheduled
+
+The Connector's tile on the **Upstream Connectors** page and its **Manage Records and Operations** page show when the next Discover and Sync are scheduled, in your browser's time zone: **Next discovery scheduled for** and **Next sync scheduled for** on the tile, and each one under the card it updates (Sync under **Mapped Records**, Discover under **Unmapped Records**).
+
+The time comes from the Connector's schedule, so it says when the run is scheduled, not that it has started. A scheduled run can start a little later than that while other Connectors' runs finish. While the tile shows **Sync Stalled** or **Discovery Stalled**, the next run is not shown, because the schedule cannot promise it. If you would rather not wait for the next scheduled run, use [Run Discover Manually](#run-discover-manually) or run a Sync from the **Mapped Records** card.
+
 ## When a Connector runs but imports nothing
 
 An operation that succeeds is not the same as an operation that found something. If the account
@@ -75,6 +81,10 @@ The chip clears on the next Sync that imports anything. The usual causes are the
 missing records: a credential whose scope was narrowed, or a filter in the tool that now excludes
 everything.
 
+With the **Ingestion Health** feature turned on, a Connector that has a baseline shows how many
+Findings it usually returns in place of the chip, and the quiet period can be acknowledged with a
+reason. See [Ingestion Health](/connectors/upstream/ingestion_health/).
+
 ## Discover Operations
 
 The first step a DefectDojo Connector needs to take is to **Discover** your tool's environment to see how you're organizing your scan data.
@@ -112,7 +122,7 @@ Whenever Sync runs, it will compare the latest scan data against the existing li
 * If there are new Findings detected, they will be added to the Test as new Findings.
 * If there are any Findings which aren’t detected in the latest scan, they will be marked as Inactive in the Test.
 
-To learn more about Assets, Engagements, Tests and Findings, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/product_hierarchy/).
+To learn more about Assets, Engagements, Tests and Findings, see our [Asset Hierarchy Overview](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Running Sync Manually
 

@@ -5,7 +5,7 @@
 # Dockerfile.nginx to use the caching mechanism of Docker.
 
 # Ref: https://devguide.python.org/#branchstatus
-FROM python:3.14.8-slim-trixie@sha256:fbecd461fc72d21b2143c6eaba25143738079154a6d0ea3da3aec724f50eed4a AS base
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS base
 FROM base AS build
 WORKDIR /app
 RUN \
@@ -52,33 +52,34 @@ RUN \
   curl -fsSL https://www.postgresql.org/media/keys/ACCC4CF8.asc -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc && \
   echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt trixie-pgdg main" > /etc/apt/sources.list.d/pgdg.list && \
   apt-get -y update && \
+  # Runtime libraries only: compilers and -dev headers belong to the build stage,
+  # where the wheels are compiled. Each extra package here is shipped to every user
+  # and shows up in their container scans. Pillow and pycurl install as manylinux
+  # wheels that bundle their own libjpeg/openjp2/libcurl, so those are not needed.
   apt-get -y install --no-install-recommends \
-    # libopenjp2-7 libjpeg62 are required by the pillow package
-    libopenjp2-7 \
-    libjpeg62 \
-    dnsutils \
     xmlsec1 \
     git \
-    uuid-runtime \
-    libpq-dev \
-    # only required for the dbshell (used by the initializer job) and dbbackup;
+    # libpq5 is the runtime library psycopg[c] links against
+    libpq5 \
+    # only required for manage.py dbshell (interactive use) and dbbackup;
     # must match the server major version (18) for pg_dump to work
     postgresql-client-18 \
-    # libcurl4-openssl-dev is required for installing pycurl python package
-    libcurl4-openssl-dev \
     && \
+  # curl was only needed to fetch the PGDG signing key above
+  apt-get -y purge --auto-remove curl && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists && \
   true
-# Upgrade the system trust store in its own layer. Release builds reuse the layer
-# above from the build cache, so an OS security fix to ca-certificates (here the
-# eMudhra key compromise, 2026-10-20) would otherwise never reach the image.
-# Bump CA_REFRESH to force this layer to rebuild for the next trust-store fix.
-ARG CA_REFRESH=2026-10-20
+# Upgrade the system trust store and shared libraries in their own layer. Release
+# builds reuse the layer above from the build cache, so an OS update to these
+# packages (ca-certificates here after the eMudhra key compromise, 2026-10-20)
+# would otherwise never reach the image.
+# Bump OS_REFRESH to force this layer to rebuild for the next package update.
+ARG OS_REFRESH=2026-10-28
 RUN \
-  echo "trust store refresh ${CA_REFRESH}" && \
+  echo "OS package refresh ${OS_REFRESH}" && \
   apt-get -y update && \
-  apt-get -y install --no-install-recommends --only-upgrade ca-certificates && \
+  apt-get -y install --no-install-recommends --only-upgrade ca-certificates libbrotli1 libbrotli-dev && \
   apt-get clean && \
   rm -rf /var/lib/apt/lists && \
   true
@@ -90,6 +91,9 @@ RUN \
 	--no-index \
   --find-links=/tmp/wheels \
   -r ./requirements.txt && \
+  # pycryptodome (via stream-unzip) and pycryptodomex ship their own test suites, whose sample
+  # private keys container secret scanners report as leaked secrets. Nothing imports them.
+  rm -rf /usr/local/lib/python3*/site-packages/Crypto/SelfTest /usr/local/lib/python3*/site-packages/Cryptodome/SelfTest && \
   apt-get -y purge --auto-remove git
 # Fail the build if either trust store still carries the root distrusted after the
 # eMudhra key compromise (2026-10-20), so a cached or stale layer can't ship it.
@@ -135,6 +139,11 @@ RUN \
   rm -rf /var/lib/apt/lists
 USER root
 RUN \
+    # The app runs as a non-root user and never needs setuid/setgid binaries
+    # (su, passwd, mount, ...); clear the bits so they can't be used to escalate.
+    # Directories too (e.g. /var/mail): image scanners flag setgid directories,
+    # and the app never writes to them.
+    find / -xdev -perm /6000 -exec chmod a-s {} + && \
     addgroup --gid ${gid} ${appuser} && \
     adduser --system --no-create-home --disabled-password --gecos '' \
         --uid ${uid} --gid ${gid} ${appuser} && \

@@ -81,11 +81,11 @@ class DefaultImporter(BaseImporter, DefaultImporterOptions):
             target_start=self.scan_date,
             target_end=self.scan_date,
             percent_complete=50,
-            version=self.version,
-            branch_tag=self.branch_tag,
-            build_id=self.build_id,
-            commit_hash=self.commit_hash,
-            api_scan_configuration=self.api_scan_configuration,
+            # An omitted field (None) is stored as "", as before
+            version=self.version or "",
+            branch_tag=self.branch_tag or "",
+            build_id=self.build_id or "",
+            commit_hash=self.commit_hash or "",
             tags=self.tags,
         )
         return self.test
@@ -109,8 +109,6 @@ class DefaultImporter(BaseImporter, DefaultImporterOptions):
         - Update the test progress
         """
         logger.debug(f"IMPORT_SCAN: parameters: {locals()}")
-        # Validate the Tool_Configuration
-        self.verify_tool_configuration_from_engagement()
         # Fetch the parser based upon the string version of the scan type
         parser = self.get_parser()
         # Get the findings from the parser based on what methods the parser supplies
@@ -353,14 +351,13 @@ class DefaultImporter(BaseImporter, DefaultImporterOptions):
 
             # No chord: tasks are dispatched immediately above per batch
 
-        for (group_name, findings) in group_names_to_findings_dict.items():
-            finding_helper.add_findings_to_auto_group(
-                group_name,
-                findings,
-                self.group_by,
-                create_finding_groups_for_all_findings=self.create_finding_groups_for_all_findings,
-                **kwargs,
-            )
+        finding_helper.add_findings_to_auto_groups(
+            group_names_to_findings_dict,
+            self.group_by,
+            create_finding_groups_for_all_findings=self.create_finding_groups_for_all_findings,
+            **kwargs,
+        )
+        for findings in group_names_to_findings_dict.values():
             if self.push_to_jira:
                 if findings[0].finding_group is not None:
                     jira_services.push(findings[0].finding_group)

@@ -6,7 +6,6 @@ from datetime import datetime
 
 import django_tagulous as tagulous
 import six
-from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -46,7 +45,6 @@ from dojo.models import (
     Network_Locations,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     SLA_Configuration,
     Sonarqube_Issue,
     Sonarqube_Issue_Transition,
@@ -58,12 +56,12 @@ from dojo.product_announcements import (
     LargeScanSizeProductAnnouncement,
     ScanTypeProductAnnouncement,
 )
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
-    requires_tool_type,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -134,6 +132,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -152,10 +151,11 @@ class TagListSerializerField(serializers.ListField):
         if isinstance(data, list) and data == [""] and self.allow_empty:
             return []
         if isinstance(data, six.string_types):
-            if not data:
-                data = []
+            # An empty or blank string is the empty list, the same as [].
+            if not data.strip():
+                return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -174,8 +174,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)
@@ -346,11 +352,8 @@ from dojo.notes.api.serializer import (  # noqa: E402, F401 -- re-export; prefet
 
 # Product serializers live in dojo/product/api/serializer.py. ProductSerializer is
 # re-exported because ReportGenerateSerializer (below) still references it;
-# ProductMetaSerializer because dojo/asset/api/serializers.py imports it;
-# ProductAPIScanConfigurationSerializer so the prefetcher can discover it via this
-# module (enables prefetching Product_API_Scan_Configuration on the /tests/ endpoint).
+# ProductMetaSerializer because dojo/asset/api/serializers.py imports it.
 from dojo.product.api.serializer import (  # noqa: E402 -- backward compat
-    ProductAPIScanConfigurationSerializer,  # noqa: F401 -- prefetcher discovery
     ProductMetaSerializer,  # noqa: F401 -- backward compat
     ProductSerializer,
 )
@@ -383,9 +386,6 @@ from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat r
     JIRAProjectSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_product.api.serializer import ToolProductSettingsSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_type.api.serializer import ToolTypeSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
 
 
 class SonarqubeIssueSerializer(serializers.ModelSerializer):
@@ -418,6 +418,56 @@ from dojo.test.api.serializer import (  # noqa: E402, F401 -- backward compat re
     TestTypeCreateSerializer,
     TestTypeSerializer,
 )
+
+
+class DeferredChoiceField(serializers.ChoiceField):
+
+    """
+    A ChoiceField whose choices come from ``choices_source``, a callable, read the first time they are needed.
+
+    The scan type choices leave out the inactive ``Test_Type`` rows, which live in the database. Built in the
+    class body they were read once, when the module was imported, so every later request saw whatever the
+    database said then. Deferred, each serializer instance reads them when it first validates or describes the
+    field (DRF deep-copies the declared field for every instance). Setting ``choices`` directly, as a subclass
+    may in ``__init__``, replaces them without calling ``choices_source``.
+    """
+
+    def __init__(self, choices_source, **kwargs):
+        self._choices_source = choices_source
+        super().__init__(choices=(), **kwargs)
+        self._deferred = True
+
+    def _resolve(self):
+        if self._deferred:
+            self.choices = self._choices_source()
+
+    def _get_choices(self):
+        self._resolve()
+        return self._choices
+
+    def _set_choices(self, choices):
+        self._deferred = False
+        super()._set_choices(choices)
+
+    choices = property(_get_choices, _set_choices)
+
+    @property
+    def grouped_choices(self):
+        self._resolve()
+        return self._grouped_choices
+
+    @grouped_choices.setter
+    def grouped_choices(self, value):
+        self._grouped_choices = value
+
+    @property
+    def choice_strings_to_values(self):
+        self._resolve()
+        return self._choice_strings_to_values
+
+    @choice_strings_to_values.setter
+    def choice_strings_to_values(self, value):
+        self._choice_strings_to_values = value
 
 
 class CommonImportScanSerializer(serializers.Serializer):
@@ -485,19 +535,16 @@ class CommonImportScanSerializer(serializers.Serializer):
         "If omitted, falls back to the user's profile setting (deduplication_execution_mode).",
     )
     environment = serializers.CharField(required=False)
+    # allow_blank: on reimport an explicitly sent empty value clears the test's field, while
+    # a field left out keeps it (update_test_meta).
     build_id = serializers.CharField(
-        required=False, help_text=_("ID of the build that was scanned."),
+        required=False, allow_blank=True, help_text=_("ID of the build that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     branch_tag = serializers.CharField(
-        required=False, help_text=_("Branch or Tag that was scanned."),
+        required=False, allow_blank=True, help_text=_("Branch or Tag that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     commit_hash = serializers.CharField(
-        required=False, help_text=_("Commit that was scanned."),
-    )
-    api_scan_configuration = serializers.PrimaryKeyRelatedField(
-        allow_null=True,
-        default=None,
-        queryset=Product_API_Scan_Configuration.objects.all(),
+        required=False, allow_blank=True, help_text=_("Commit that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     service = serializers.CharField(
         required=False,
@@ -527,6 +574,15 @@ class CommonImportScanSerializer(serializers.Serializer):
     product_type_id = serializers.IntegerField(
         read_only=True,
         help_text=_("Also referred to as 'Organization' ID."),
+    )
+    # Deliberately not allow_null: a response that never set the key (a background
+    # import, which has no Test_Import yet) omits it instead of reporting null.
+    test_import_id = serializers.IntegerField(
+        read_only=True,
+        required=False,
+        help_text=_("ID of the Test_Import record this import or reimport created, "
+        "which lists the findings it created, closed, reactivated and left untouched "
+        "(see /api/v2/test_imports/). Null when import history tracking is disabled."),
     )
     statistics = ImportStatisticsSerializer(read_only=True, required=False)
     deduplication_complete = serializers.BooleanField(
@@ -593,16 +649,18 @@ class CommonImportScanSerializer(serializers.Serializer):
         Raises exceptions in the event of an error
         """
         try:
-            logger.debug(f"process_scan called with context: {context}")
+            # Lazy: rendering the context reads the test (and its type) even when debug is off
+            logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             importer = self.get_importer(**context)
-            context["test"], _, _, _, _, _, _ = importer.process_scan(
+            context["test"], _, _, _, _, _, test_import = importer.process_scan(
                 context.pop("scan", None),
             )
             # Update the response body with some new data
             if test := context.get("test"):
                 data["test"] = test.id
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -625,18 +683,8 @@ class CommonImportScanSerializer(serializers.Serializer):
             msg = f"Uploading a Report File is required for {scan_type}"
             raise serializers.ValidationError(msg)
         if file and is_scan_file_too_large(file):
-            msg = f"Report file is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"Report file is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
-        tool_type = requires_tool_type(scan_type)
-        if tool_type:
-            api_scan_configuration = data.get("api_scan_configuration")
-            if (
-                api_scan_configuration
-                and tool_type
-                != api_scan_configuration.tool_configuration.tool_type.name
-            ):
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise serializers.ValidationError(msg)
         return data
 
     def validate_scan_date(self, value: str) -> None:
@@ -718,7 +766,7 @@ class CommonImportScanSerializer(serializers.Serializer):
 
 
 class ImportScanSerializer(CommonImportScanSerializer):
-    scan_type = serializers.ChoiceField(choices=get_choices_sorted())
+    scan_type = DeferredChoiceField(get_choices_sorted)
     engagement = serializers.PrimaryKeyRelatedField(
         queryset=Engagement.objects.all(), required=False,
     )
@@ -772,7 +820,7 @@ class ImportScanSerializer(CommonImportScanSerializer):
         those inputs for any required info that is not present. In the event
         of an error, an exception will be raised and bubble up to the user
         """
-        auto_create = AutoCreateContextManager()
+        auto_create = AutoCreateContextManager.for_request(self.context.get("request"))
         # Process the context to make an conversions needed. Catch any exceptions
         # in this case and wrap them in a DRF exception
         try:
@@ -796,13 +844,14 @@ class ImportScanSerializer(CommonImportScanSerializer):
 
 class ReImportScanSerializer(CommonImportScanSerializer):
 
-    help_do_not_reactivate = "Select if the import should ignore active findings from the report, useful for triage-less scanners. Will keep existing findings closed, without reactivating them. For more information check the docs."
+    help_do_not_reactivate = _(
+        "Keep closed findings closed when they appear in the report again, instead of reactivating them. "
+        "New findings are still created, and open findings are processed as usual.",
+    )
     do_not_reactivate = serializers.BooleanField(
         default=False, required=False, help_text=help_do_not_reactivate,
     )
-    scan_type = serializers.ChoiceField(
-        choices=get_choices_sorted(), required=True,
-    )
+    scan_type = DeferredChoiceField(get_choices_sorted, required=True)
     test = serializers.PrimaryKeyRelatedField(
         required=False, queryset=Test.objects.all(),
     )
@@ -824,7 +873,8 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     )
     version = serializers.CharField(
         required=False,
-        help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."),
+        allow_blank=True,
+        help_text=_("Version that will be set on existing Test object. Leave it out to keep the existing value; send it empty to clear it."),
     )
     tags = TagListSerializerField(
         required=False,
@@ -885,9 +935,11 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         """
         statistics_before, statistics_delta = None, None
         try:
-            logger.debug(f"process_scan called with context: {context}")
+            # Lazy: rendering the context reads the test (and its type) even when debug is off
+            logger.debug("process_scan called with context: %s", context)
             start_time = time.perf_counter()
             processor = None
+            test_import = None
             if test := context.get("test"):
                 statistics_before = test.statistics
                 processor = self.get_reimporter(**context)
@@ -906,7 +958,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
                 processor = self.get_importer(
                     **{**context, "close_old_findings": False},
                 )
-                context["test"], _, _, _, _, _, _ = processor.process_scan(
+                context["test"], _, _, _, _, _, test_import = processor.process_scan(
                     context.pop("scan", None),
                 )
             else:
@@ -916,6 +968,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
             if test := context.get("test"):
                 data["test"] = test
                 data["test_id"] = test.id
+                data["test_import_id"] = test_import.id if test_import else None
                 data["engagement_id"] = test.engagement.id
                 data["product_id"] = test.engagement.product.id
                 data["product_type_id"] = test.engagement.product.prod_type.id
@@ -945,7 +998,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         # set the jira option again as it was overridden
         context["push_to_jira"] = push_to_jira
         # Process the auto create context inputs
-        auto_create_manager = AutoCreateContextManager()
+        auto_create_manager = AutoCreateContextManager.for_request(self.context.get("request"))
         self.process_auto_create_create_context(auto_create_manager, context)
         # Import the scan with all of the supplied data
         self.process_scan(auto_create_manager, data, context)
@@ -1033,7 +1086,7 @@ class ImportLanguagesSerializer(serializers.Serializer):
 
     def validate(self, data):
         if is_scan_file_too_large(data["file"]):
-            msg = f"File is too large. Maximum supported size is {settings.SCAN_FILE_MAX_SIZE} MB"
+            msg = f"File is too large. Maximum supported size is {get_behaviour_setting("SCAN_FILE_MAX_SIZE")} MB"
             raise serializers.ValidationError(msg)
         return data
 

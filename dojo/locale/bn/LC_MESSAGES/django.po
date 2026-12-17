@@ -76,6 +76,11 @@ msgid "All list items must be of string type."
 msgstr "সমস্ত তালিকার আইটেম অবশ্যই স্ট্রিং ধরনের হতে হবে।"
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "নিশ্চিত করুন যে প্রতিটি ট্যাগে {max_length}টির বেশি অক্ষর নেই।"
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "সমস্ত তালিকার আইটেম অবশ্যই 'request' এবং 'response' কী সহ dict ধরনের হতে হবে"
@@ -2542,6 +2547,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "ট্যাগ"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "ট্যাগযুক্ত"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9944,3 +9953,21 @@ msgstr "ফাইল সফলভাবে হালনাগাদ করা �
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "অনুগ্রহ করে ফর্ম ডেটা চেক করে আবার চেষ্টা করুন।"
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "এই নামে একটি এন্ট্রি ইতিমধ্যে বিদ্যমান।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "এই বার চার্টটি ক্রমতালিকার প্রতিটি এন্ট্রির জন্য তীব্রতা অনুসারে শ্রেণীবদ্ধ বাগের সংখ্যা উপস্থাপন করে। x-অক্ষ এন্ট্রিগুলোর তালিকা দেখায়, এবং y-অক্ষ প্রতিটি তীব্রতার জন্য বাগের সংখ্যা উপস্থাপন করে। নিম্নলিখিত টেবিলটি একই ডেটা পাঠ্য ফরম্যাটে উপস্থাপন করে।"
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "এই সরল অনুসন্ধান ফাংশনটি এমন ফাইন্ডিং ও ফাইন্ডিং টেমপ্লেট ফেরত দেয় যাদের শিরোনাম, URL, বিবরণ, এন্ডপয়েন্ট, ট্যাগ, রেফারেন্স, ভাষা বা প্রযুক্তিতে অনুসন্ধান কোয়েরি রয়েছে। যেসব %(asset_plural_label)s-এর নাম, ট্যাগ বা বিবরণে অনুসন্ধান কোয়েরি রয়েছে সেগুলোও ফেরত দেওয়া হয় (product: ফলাফল %(asset_plural_label)s-এ সীমাবদ্ধ করে)।<br> উন্নত অনুসন্ধান অপারেটর (ফলাফল নির্দিষ্ট ধরনে সীমাবদ্ধ করতে): product:, engagement:, finding:, endpoint:, tag:, language:, technology: বা vulnerability_id:। test-tag এবং test-tags প্রদত্ত ট্যাগ বা ট্যাগগুলো দিয়ে ট্যাগ করা পরীক্ষাগুলোর ফাইন্ডিং দেখায়, একইভাবে engagement-tag, engagement-tags, product-tag এবং product-tags-এর জন্যও। অনুসন্ধান কোয়েরি জমা দেওয়ার পর ট্যাবযুক্ত ফলাফল প্রদর্শিত হবে। ফাইন্ডিং ট্যাবে স্ট্যাটাস ফিল্ড, পরীক্ষার ধরন ইত্যাদিতে আরও সূক্ষ্ম ফিল্টারিং করা যায়।"
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "ফাইন্ডিং %(root)s নিজেই একটি সদৃশ, তাই এই ফাইন্ডিংটিকে এর সদৃশ হিসেবে চিহ্নিত করা যাবে না। প্রথমে ফাইন্ডিং %(root)s-এর সম্পাদনা পৃষ্ঠায় সদৃশ থেকে টিক সরান।"

@@ -77,6 +77,11 @@ msgid "All list items must be of string type."
 msgstr "सर्व सूची घटक स्ट्रिंग प्रकाराचे असणे आवश्यक आहे."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "प्रत्येक टॅगमध्ये {max_length} पेक्षा जास्त अक्षरे नाहीत याची खात्री करा."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "सर्व सूची घटक 'request' आणि 'response' की असलेल्या dict प्रकाराचे असणे "
@@ -2531,6 +2536,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "टॅग"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "टॅग केलेले"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9904,3 +9913,21 @@ msgstr "फायली यशस्वीरित्या अद्यतन�
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "कृपया फॉर्म डेटा तपासा आणि पुन्हा प्रयत्न करा."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "या नावाची नोंद आधीपासून अस्तित्वात आहे."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "हा बार चार्ट क्रमवारीतील प्रत्येक नोंदीसाठी तीव्रतेनुसार वर्गीकृत बगच्या संख्येचे प्रतिनिधित्व करतो. x-अक्ष नोंदींची यादी दाखवतो आणि y-अक्ष प्रत्येक तीव्रतेसाठी बगच्या संख्येचे प्रतिनिधित्व करतो. खालील तक्ता तोच डेटा मजकूर स्वरूपात दर्शवतो."
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "हे साधे शोध फंक्शन अशा निष्कर्ष आणि निष्कर्ष टेम्पलेट्स परत करते ज्यांच्या शीर्षक, URL, वर्णन, endpoints, टॅग, संदर्भ, भाषा किंवा तंत्रज्ञानामध्ये शोध क्वेरी असते. ज्या %(asset_plural_label)s च्या नाव, टॅग किंवा वर्णनामध्ये शोध क्वेरी असते तेही परत केले जातात (product: निकाल %(asset_plural_label)s पुरते मर्यादित करतो).<br> प्रगत शोध ऑपरेटर (निकाल विशिष्ट प्रकारापुरते मर्यादित करण्यासाठी): product:, engagement:, finding:, endpoint:, tag:, language:, technology: किंवा vulnerability_id:. test-tag आणि test-tags दिलेल्या टॅग किंवा टॅग्सने टॅग केलेल्या चाचण्यांतील निष्कर्ष दाखवतात, त्याचप्रमाणे engagement-tag, engagement-tags, product-tag आणि product-tags साठीही. शोध क्वेरी सबमिट केल्यानंतर निकाल टॅबमध्ये दिसतील. निष्कर्ष टॅब स्थिती फील्ड, चाचणी प्रकार इत्यादीवर अधिक सूक्ष्म फिल्टरिंग करू शकतो."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "फाइंडिंग %(root)s स्वतःच डुप्लिकेट आहे, त्यामुळे हे फाइंडिंग त्याचे डुप्लिकेट म्हणून चिन्हांकित करता येत नाही. आधी फाइंडिंग %(root)s च्या संपादन पृष्ठावर डुप्लिकेट अनचेक करा."

@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "يجب أن تكون جميع عناصر القائمة من النوع النصي."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "تأكد من ألا يزيد طول كل وسم عن {max_length} حرفًا."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "يجب أن تكون جميع عناصر القائمة من نوع قاموس يحتوي على المفتاحين 'request' و "
@@ -2493,6 +2498,10 @@ msgstr "التمثيل النصي لموقع معيّن. تتم إدارة هذ�
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "الوسوم"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "الموسومة"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9807,3 +9816,21 @@ msgstr "تم تحديث الملفات بنجاح."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "يرجى التحقق من بيانات النموذج والمحاولة مرة أخرى."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "يوجد بالفعل إدخال بهذا الاسم."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "يمثل هذا المخطط الشريطي عدد العلل مصنفًا حسب الخطورة لكل عنصر في الترتيب. يسرد المحور السيني العناصر، ويمثل المحور الصادي عدد العلل لكل مستوى خطورة. يمثل الجدول التالي البيانات نفسها في صيغة نصية."
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "تُعيد وظيفة البحث البسيطة هذه النتائج وقوالب النتائج التي تحتوي عناوينها أو عناوين URL أو أوصافها أو نقاط النهاية أو وسومها أو مراجعها أو لغاتها أو تقنياتها على عبارة البحث. تُعاد أيضًا %(asset_plural_label)s التي تحتوي أسماؤها أو وسومها أو أوصافها على عبارة البحث (product: يقيّد النتائج بـ %(asset_plural_label)s).<br> عوامل البحث المتقدمة (تقييد النتائج بنوع معين): product:, engagement:, finding:, endpoint:, tag:, language:, technology: أو vulnerability_id:. يعرض test-tag وtest-tags النتائج في الاختبارات الموسومة بالوسم أو الوسوم المقدمة، وبالمثل لـ engagement-tag وengagement-tags وproduct-tag وproduct-tags. بعد إرسال عبارة البحث ستُعرض النتائج في تبويبات. يمكن لتبويب النتائج إجراء تصفية أكثر دقة على حقول الحالة ونوع الاختبار وما إلى ذلك."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "النتيجة %(root)s هي نفسها مكررة، لذا لا يمكن تعليم هذه النتيجة كمكررة لها. ألغِ تحديد مكرر في صفحة تعديل النتيجة %(root)s أولاً."

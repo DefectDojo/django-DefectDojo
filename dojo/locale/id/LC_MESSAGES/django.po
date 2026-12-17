@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "Semua item daftar harus bertipe string."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Pastikan setiap tag tidak lebih dari {max_length} karakter."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Semua item daftar harus bertipe dict dengan kunci 'request' dan 'response'"
@@ -2537,6 +2542,10 @@ msgstr ""
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "Tag"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "Bertag"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9964,3 +9973,21 @@ msgstr "Berkas berhasil diperbarui."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "Silakan periksa data formulir dan coba lagi."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "Entri dengan nama ini sudah ada."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "Diagram batang ini menampilkan jumlah bug yang dikategorikan berdasarkan tingkat keparahan untuk setiap entri dalam peringkat. Sumbu-x mencantumkan entri-entri tersebut, dan sumbu-y menampilkan jumlah bug untuk setiap tingkat keparahan. Tabel berikut menampilkan data yang sama dalam format teks."
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "Fungsi pencarian sederhana ini mengembalikan temuan dan templat temuan yang judul, URL, deskripsi, endpoint, tag, referensi, bahasa, atau teknologinya memuat kueri pencarian. %(asset_plural_label)s yang nama, tag, atau deskripsinya memuat kueri pencarian juga dikembalikan (product: membatasi hasil ke %(asset_plural_label)s).<br> Operator pencarian lanjutan (membatasi hasil ke tipe tertentu): product:, engagement:, finding:, endpoint:, tag:, language:, technology: atau vulnerability_id:. test-tag dan test-tags menampilkan temuan dalam pengujian yang diberi tag atau beberapa tag yang disediakan, demikian pula engagement-tag, engagement-tags, product-tag, dan product-tags. Setelah kueri pencarian dikirim, hasil akan ditampilkan dalam tab. Tab temuan dapat melakukan pemfilteran yang lebih rinci pada field status, tipe pengujian, dan sebagainya."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "Temuan %(root)s sendiri adalah duplikat, sehingga temuan ini tidak dapat ditandai sebagai duplikatnya. Hapus centang Duplikat di halaman Edit temuan %(root)s terlebih dahulu."

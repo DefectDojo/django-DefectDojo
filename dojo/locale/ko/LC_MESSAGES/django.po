@@ -73,6 +73,11 @@ msgid "All list items must be of string type."
 msgstr "모든 목록 항목은 문자열 유형이어야 합니다."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "각 태그는 {max_length}자를 넘지 않아야 합니다."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr "모든 목록 항목은 'request' 및 'response' 키를 가진 dict 유형이어야 합니다"
 
@@ -2400,6 +2405,10 @@ msgstr "지정된 location의 문자열 표현입니다. 이 필드는 자동으
 #: dojo/templates_classic/dojo/view_test.html
 msgid "Tags"
 msgstr "태그"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Tagged"
+msgstr "태그됨"
 
 #: dojo/location/models.py
 msgid "A tag that can be used to differentiate a Location"
@@ -9522,3 +9531,21 @@ msgstr "파일이 성공적으로 업데이트되었습니다."
 #: dojo/views.py
 msgid "Please check form data and try again."
 msgstr "양식 데이터를 확인하고 다시 시도하십시오."
+
+#: dojo/product/models.py dojo/product_type/models.py
+msgid "An entry with this name already exists."
+msgstr "이 이름의 항목이 이미 있습니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
+msgstr "이 막대 차트는 순위의 각 항목에 대해 심각도별로 분류된 버그 수를 나타냅니다. x축은 각 항목을 나열하고, y축은 각 심각도별 버그 수를 나타냅니다. 다음 표는 동일한 데이터를 텍스트 형식으로 나타냅니다."
+
+#: dojo/templates/dojo/simple_search.html
+#, python-format
+msgid "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, languages or technologies contain the search query. %(asset_plural_label)s whose name, tags or description contain the search query are also returned (product: restricts results to %(asset_plural_label)s).<br> Advanced search operators (restrict results to a certain type): product:, engagement:, finding:, endpoint:, tag:, language:, technology: or vulnerability_id:. test-tag and test-tags show findings in tests tagged with the provided tag or tags, similarly for engagement-tag, engagement-tags, product-tag and product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained filtering on status fields, test type, etc."
+msgstr "이 단순 검색 기능은 제목, URL, 설명, 엔드포인트, 태그, 참조, 언어 또는 기술에 검색 쿼리가 포함된 발견 사항 및 발견 사항 템플릿을 반환합니다. 이름, 태그 또는 설명에 검색 쿼리가 포함된 %(asset_plural_label)s도 반환됩니다(product:는 결과를 %(asset_plural_label)s로 제한).<br> 고급 검색 연산자(결과를 특정 유형으로 제한): product:, engagement:, finding:, endpoint:, tag:, language:, technology: 또는 vulnerability_id:. test-tag와 test-tags는 제공된 태그로 태그된 테스트의 발견 사항을 표시하며, engagement-tag, engagement-tags, product-tag, product-tags도 마찬가지입니다. 검색 쿼리를 제출하면 탭으로 결과가 표시됩니다. 발견 사항 탭에서는 상태 필드, 테스트 유형 등을 더 세밀하게 필터링할 수 있습니다."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "결과 %(root)s 자체가 중복이므로 이 결과를 그 중복으로 표시할 수 없습니다. 먼저 결과 %(root)s의 편집 페이지에서 중복 선택을 해제하세요."
