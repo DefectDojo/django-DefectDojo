@@ -10,6 +10,17 @@ from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.tools.locations import LocationData
 
+# The cloud resource columns and the LocationData.cloud_resource keys they fill. CloudResourceId
+# is the identity; a row without it has no cloud resource and the other columns are ignored.
+CLOUD_RESOURCE_COLUMNS = {
+    "CloudProvider": "provider",
+    "CloudAccountId": "account_id",
+    "CloudRegion": "region",
+    "CloudService": "service",
+    "CloudResourceType": "resource_type",
+    "CloudResourceName": "resource_name",
+}
+
 
 class GenericCSVParser:
     ID = "Generic Findings Import"
@@ -130,10 +141,22 @@ class GenericCSVParser:
                         else Endpoint.from_uri("//" + row["Url"]),
                     ]
 
-            # manage internal de-duplication
-            key = hashlib.sha256(
-                f"{finding.severity}|{finding.title}|{finding.description}".encode(),
-            ).hexdigest()
+            # manage cloud resource
+            cloud_resource_id = self._cell(row, "CloudResourceId")
+            if cloud_resource_id and locations_enabled():
+                finding.unsaved_locations.append(
+                    LocationData.cloud_resource(
+                        resource_id=cloud_resource_id,
+                        **{key: self._cell(row, column) or "" for column, key in CLOUD_RESOURCE_COLUMNS.items()},
+                    ),
+                )
+
+            # manage internal de-duplication. A cloud resource is the finding's identity, not one
+            # more place it was seen, so the same check on two resources stays two findings.
+            key_parts = f"{finding.severity}|{finding.title}|{finding.description}"
+            if cloud_resource_id:
+                key_parts += f"|{cloud_resource_id}"
+            key = hashlib.sha256(key_parts.encode()).hexdigest()
             if key in dupes:
                 find = dupes[key]
                 if locations_enabled():

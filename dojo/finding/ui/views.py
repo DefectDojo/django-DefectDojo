@@ -13,7 +13,7 @@ from django.contrib import messages
 from django.core import serializers
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models, transaction
-from django.db.models import Case, F, IntegerField, Q, QuerySet, Value, When
+from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Length, TruncDate
 from django.db.models.query import Prefetch
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
@@ -29,7 +29,11 @@ from imagekit.processors import ResizeToFill
 
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
-from dojo.authorization.authorization import user_has_global_permission_or_403, user_has_permission_or_403
+from dojo.authorization.authorization import (
+    user_has_global_permission_or_403,
+    user_has_permission,
+    user_has_permission_or_403,
+)
 from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.deduplication import (
     _fetch_fp_candidates_for_batch,
@@ -74,6 +78,7 @@ from dojo.forms import (
     TypedNoteForm,
 )
 from dojo.jira import services as jira_services
+from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_authorized_locations
 from dojo.location.status import FindingLocationStatus
@@ -105,7 +110,6 @@ from dojo.notifications.helper import create_notification
 from dojo.tags.utils import bulk_add_tags_to_instances
 from dojo.test.queries import get_authorized_tests
 from dojo.test.ui.filters import TestImportFilter, TestImportFindingActionFilter
-from dojo.tools import tool_issue_updater
 from dojo.utils import (
     FileIterWrapper,
     Product_Tab,
@@ -133,6 +137,7 @@ from dojo.vulnerability.queries import vulnerability_id_prefetch
 JFORM_PUSH_TO_JIRA_MESSAGE = "jform.push_to_jira: %s"
 
 logger = logging.getLogger(__name__)
+labels = get_labels()
 
 
 def prefetch_for_similar_findings(findings):
@@ -159,7 +164,7 @@ def prefetch_for_similar_findings(findings):
             "risk_acceptance_set__accepted_findings",
         )
         prefetched_findings = prefetched_findings.prefetch_related("original_finding")
-        prefetched_findings = prefetched_findings.prefetch_related("duplicate_finding")
+        prefetched_findings = prefetched_findings.prefetch_related("duplicate_finding__test__engagement")
         # filter out noop reimport actions from finding status history
         prefetched_findings = prefetched_findings.prefetch_related(
             Prefetch(
@@ -534,10 +539,12 @@ class ViewFinding(View):
         finding.related_actions = calculate_possible_related_actions_for_similar_finding(
             request, finding, finding,
         )
-        if finding.duplicate_finding:
-            finding.duplicate_finding.related_actions = (
+        # An original in another product is not rendered, so it needs no actions.
+        original = finding.duplicate_finding_in_product
+        if original:
+            original.related_actions = (
                 calculate_possible_related_actions_for_similar_finding(
-                    request, finding, finding.duplicate_finding,
+                    request, finding, original,
                 )
             )
         filter_string_matching = get_system_setting("filter_string_matching", False)
@@ -1583,7 +1590,10 @@ def request_finding_review(request, fid):
             new_note.save()
             finding.notes.add(new_note)
             finding.active = True
-            finding.verified = False
+            # Clearing verified is an edit of the finding: a user who may only view it still
+            # requests the review, but leaves verified as it was.
+            if user_has_permission(request.user, finding, "edit"):
+                finding.verified = False
             finding.is_mitigated = False
             finding.under_review = True
             finding.review_requested_by = user
@@ -2868,8 +2878,6 @@ def _bulk_push_to_jira(finds, form, note):
     error_counts = defaultdict(lambda: 0)
     success_count = 0
     for finding in finds:
-        tool_issue_updater.async_tool_issue_update(finding)
-
         # Because we never call finding.save() in a bulk update, we need to actually
         # push the JIRA stuff here, rather than in finding.save()
         # can't use helper as when push_all_jira_issues is True,
@@ -3140,7 +3148,8 @@ def mark_finding_duplicate(request, original_id, duplicate_id):
     elif root.duplicate:
         refusal = _(
             "Finding %(root)s is itself a duplicate, so finding %(duplicate)s cannot be marked as its duplicate. "
-            "Use Reset Duplicate Status on finding %(root)s first.",
+            "Use Set as Original on finding %(duplicate)s instead, or uncheck Duplicate on finding %(root)s's Edit "
+            "Finding page first.",
         ) % {"root": root.id, "duplicate": duplicate.id}
     if refusal:
         messages.add_message(request, messages.ERROR, refusal, extra_tags="alert-danger")
@@ -3281,9 +3290,69 @@ def reset_finding_duplicate_status(request, duplicate_id):
     )
 
 
+def _set_as_original_moves(finding):
+    """
+    The engagements of what Set as Original moves from ``finding``'s page besides ``finding`` itself.
+
+    Returns ``(old_root, members)``: ``old_root`` is ``(id, engagement_id, deduplication_on_engagement)`` of the
+    cluster root ``finding`` points at, or None when ``finding`` is the root; ``members`` holds one
+    ``(engagement_id, deduplication_on_engagement, lowest finding id)`` per engagement of the cluster's other
+    duplicates in ``finding``'s product. One grouped query, cached on ``finding`` so a page that checks every
+    similar-finding row reads it once.
+    """
+    cached = getattr(finding, "_set_as_original_moves", None)
+    if cached is not None:
+        return cached
+    old_root = None
+    if finding.duplicate and finding.duplicate_finding is not None:
+        root = finding.duplicate_finding
+        old_root = (root.id, root.test.engagement_id, root.test.engagement.deduplication_on_engagement)
+    members = list(
+        finding.duplicate_finding_set()
+        .filter(test__engagement__product=finding.test.engagement.product)
+        .exclude(pk=finding.pk)
+        .order_by()
+        .values_list("test__engagement_id", "test__engagement__deduplication_on_engagement")
+        .annotate(first_id=Min("id")),
+    )
+    finding._set_as_original_moves = (old_root, members)
+    return finding._set_as_original_moves
+
+
+def set_as_original_crossing(finding, new_original):
+    """
+    The first finding Set as Original would move across an engagement boundary under engagement deduplication.
+
+    Setting ``new_original`` as the original from ``finding``'s page moves the whole cluster under it: ``finding``
+    (the caller compares it), its old root and the cluster's other duplicates. None of them may land under an
+    original in another engagement while either engagement has deduplication_on_engagement, the rule a manual Mark
+    as Duplicate applies to the members it moves. Returns ``(finding id, True when it is the old root)``, the old
+    root first and then the lowest crossing duplicate, or None. When ``new_original`` already is the old root
+    nothing moves, so nothing is refused.
+    """
+    old_root, members = _set_as_original_moves(finding)
+    if old_root is not None and old_root[0] == new_original.id:
+        return None
+    target = new_original.test.engagement
+    target_dedupe = target.deduplication_on_engagement
+
+    def crosses(engagement_id, dedupe):
+        return engagement_id != target.id and (dedupe or target_dedupe)
+
+    if old_root is not None and crosses(old_root[1], old_root[2]):
+        return old_root[0], True
+    # new_original's own row, when it is one of the duplicates, shares its engagement and so never crosses.
+    first = min((first_id for engagement_id, dedupe, first_id in members if crosses(engagement_id, dedupe)), default=None)
+    return (first, False) if first is not None else None
+
+
 def set_finding_as_original_internal(user, finding_id, new_original_id):
     """Make ``new_original`` the original of ``finding``'s cluster. True on success, False when refused."""
     return set_finding_as_original_with_reason(user, finding_id, new_original_id) is None
+
+
+# The open or closed status a duplicate promoted by Set as Original takes over from the head of its cluster.
+SET_AS_ORIGINAL_INHERITED_FIELDS = ("active", "verified", "is_mitigated", "mitigated", "mitigated_by_id")
 
 
 def set_finding_as_original_with_reason(user, finding_id, new_original_id):
@@ -3304,22 +3373,65 @@ def set_finding_as_original_with_reason(user, finding_id, new_original_id):
             return ENGAGEMENT_DEDUPLICATION_MISMATCH_MESSAGE
 
     # The finding itself, and the cluster root it currently points at, both end up under new_original.
-    for moved in (finding, finding.duplicate_finding if finding.duplicate else None):
+    old_root = finding.duplicate_finding if finding.duplicate else None
+    if old_root is not None and old_root.test.engagement.product_id != finding.test.engagement.product_id:
+        return labels.ASSET_FINDING_ORIGINAL_ELSEWHERE_REFUSAL_MESSAGE % {"finding": finding.id}
+    # The finding that heads the cluster until now: the old root, or the page finding when it is the root or in no
+    # cluster yet.
+    head = old_root or finding
+
+    # A duplicate in another cluster would silently leave that cluster. The rows the Similar Findings menu offers are
+    # accepted: a duplicate of the head, a duplicate of the page finding itself (a chain under a member), and an
+    # orphan duplicate whose original is gone.
+    if new_original.duplicate and new_original.duplicate_finding_id not in {None, head.id, finding.id}:
+        return _(
+            "Finding %(new_original)s is a duplicate of finding %(root)s, which is not in the cluster of finding "
+            "%(finding)s, so it cannot become its original. Use Reset Duplicate Status on finding %(new_original)s "
+            "first.",
+        ) % {"new_original": new_original.id, "root": new_original.duplicate_finding_id, "finding": finding.id}
+    for moved in (finding, old_root):
         if moved is not None and moved != new_original and manual_duplicate_hides_open_finding(moved, new_original):
             return duplicate_onto_mitigated_message(moved, new_original)
+
+    crossing = set_as_original_crossing(finding, new_original)
+    if crossing is not None and crossing[1]:
+        return _(
+            "Finding %(root)s, the original of finding %(finding)s, is not in the same engagement as finding "
+            "%(new_original)s, and deduplication on engagement is enabled for at least one of them, so finding "
+            "%(new_original)s cannot become its original. Use Reset Duplicate Status on finding %(finding)s first.",
+        ) % {"root": crossing[0], "finding": finding.id, "new_original": new_original.id}
+    if crossing is not None:
+        return _(
+            "Finding %(member)s, a duplicate of finding %(root)s, is not in the same engagement as finding "
+            "%(new_original)s, and deduplication on engagement is enabled for at least one of them, so finding "
+            "%(new_original)s cannot become its original. Use Reset Duplicate Status on finding %(member)s first.",
+        ) % {"member": crossing[0], "root": (old_root or finding).id, "new_original": new_original.id}
+
+    # Every duplicate is inactive. When one becomes the original it takes over the open or closed status of the
+    # finding it replaces at the head of the cluster, read before that finding closes below, so a cluster that had an
+    # open original still has one. A head closed by a person's call (false positive, out of scope, risk accepted)
+    # carries a reason the status fields alone cannot hand over, so then the new original keeps its own status.
+    inherited = None
+    if (new_original.duplicate and not new_original.active
+            and finding_not_human_set_status(head) and not head.risk_accepted):
+        inherited = {field: getattr(head, field) for field in SET_AS_ORIGINAL_INHERITED_FIELDS}
 
     if finding.duplicate or finding.original_finding.all():
         # existing cluster, so update all cluster members
 
-        if finding.duplicate and finding.duplicate_finding:
+        if old_root is not None and old_root != new_original:
             logger.debug(
                 "setting old original %i as duplicate of %i",
-                finding.duplicate_finding.id,
+                old_root.id,
                 new_original.id,
             )
-            finding.duplicate_finding.duplicate_finding = new_original
-            finding.duplicate_finding.duplicate = True
-            finding.duplicate_finding.save(dedupe_option=False)
+            # The old root becomes a duplicate like every other member: inactive, so it no longer shows as open
+            # beside its new original.
+            old_root.duplicate_finding = new_original
+            old_root.duplicate = True
+            old_root.active = False
+            old_root.verified = False
+            old_root.save(dedupe_option=False)
 
         for cluster_member in finding.duplicate_finding_set().filter(test__engagement__product=finding.test.engagement.product):
             if cluster_member != new_original:
@@ -3334,7 +3446,10 @@ def set_finding_as_original_with_reason(user, finding_id, new_original_id):
         logger.debug(
             "setting new original for old root %i to %i", finding.id, new_original.id,
         )
+        # From the root's own page the finding is the old root, so it closes the same way.
         finding.duplicate = True
+        finding.active = False
+        finding.verified = False
         finding.duplicate_finding = new_original
         finding.save(dedupe_option=False)
 
@@ -3343,6 +3458,7 @@ def set_finding_as_original_with_reason(user, finding_id, new_original_id):
         logger.debug("marking %i as duplicate of %i", finding.id, new_original.id)
         finding.duplicate = True
         finding.active = False
+        finding.verified = False
         finding.duplicate_finding = new_original
         finding.last_reviewed = timezone.now()
         finding.last_reviewed_by = user
@@ -3351,6 +3467,9 @@ def set_finding_as_original_with_reason(user, finding_id, new_original_id):
     logger.debug("marking new original %i as not duplicate", new_original.id)
     new_original.duplicate = False
     new_original.duplicate_finding = None
+    if inherited is not None:
+        for field, value in inherited.items():
+            setattr(new_original, field, value)
     new_original.save(dedupe_option=False)
 
     return None
@@ -3450,7 +3569,8 @@ def push_to_jira(request, fid):
 
 # precalculate because we need related_actions to be set
 def duplicate_cluster(request, finding):
-    duplicate_cluster = finding.duplicate_finding_set()
+    # Only the finding's own product: Set as Original moves only those members, and the rest are not its to show.
+    duplicate_cluster = finding.duplicate_finding_set().filter(test__engagement__product=finding.test.engagement.product)
     if duplicate_cluster:
         duplicate_cluster = get_authorized_findings_for_queryset("view", duplicate_cluster)
 
@@ -3481,19 +3601,48 @@ def calculate_possible_related_actions_for_similar_finding(
                    "for one of them."),
     }
     # Each action is offered only where its route accepts it. Set as Original compares the similar finding with
-    # the finding on the page. Mark as Duplicate lands the similar finding under the page finding's cluster root,
-    # so it compares with that root. Reset Duplicate Status compares no engagements.
+    # the finding on the page, and with every finding it moves along (the old root and the cluster's other
+    # duplicates, checked below once an action list offers it). Mark as Duplicate lands the similar finding under
+    # the page finding's cluster root, so it compares with that root. Reset Duplicate Status compares no engagements.
     root = cluster_root(finding)
     page_separated = is_deduplication_on_engagement_mismatch(similar_finding, finding)
     root_separated = page_separated if root is finding else is_deduplication_on_engagement_mismatch(similar_finding, root)
     blocked = set()
-    if page_separated:
+    # The Set as Original routes refuse a page finding whose cluster root sits in another product.
+    root_in_other_product = root is not finding and root.test.engagement.product_id != finding.test.engagement.product_id
+    if root_in_other_product:
+        # Both routes refuse it, so a row left with no action gives this reason, not the engagement one.
+        engagement_mismatch = {
+            "action": "None",
+            "reason": str(labels.ASSET_FINDING_ORIGINAL_ELSEWHERE_MESSAGE),
+        }
+    if page_separated or root_in_other_product:
         blocked.add("set_finding_as_original")
-    if root_separated:
+    # The mark route also refuses a root that is itself a duplicate (a chain, or an orphan whose original is gone),
+    # and one in another product.
+    # It refuses an open row under a mitigated root too, as that would hide a finding that is still open. The row's
+    # own duplicates, which the route also checks, never get the mark: a row with duplicates offers no linking action.
+    if (root_separated or root.duplicate or root_in_other_product
+            or manual_duplicate_hides_open_finding(similar_finding, finding)):
         blocked.add("mark_finding_duplicate")
+    # A row left with no action names a duplicate root when it alone refuses the mark, as unchecking it then frees
+    # the mark. Where the root's engagement refuses the mark too, the mark route gives the engagement reason first,
+    # and so does the row: the engagement reason then covers both actions, as the product reason always does.
+    duplicate_root = None
+    if root.duplicate and not root_separated and not root_in_other_product:
+        duplicate_root = _(
+            "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. "
+            "Uncheck Duplicate on finding %(root)s's Edit Finding page first.",
+        ) % {"root": root.id}
+
+    def no_action():
+        if duplicate_root is None:
+            return [engagement_mismatch]
+        return [{"action": "None", "reason": f"{duplicate_root} {engagement_mismatch['reason']}"}]
+
     if len(blocked) == 2 and not similar_finding.duplicate_finding:
         # Without a duplicate_finding the row can only offer those two actions, so skip the per-row checks.
-        return [engagement_mismatch]
+        return no_action()
 
     actions = []
     if finding.duplicate_finding == similar_finding:
@@ -3572,5 +3721,27 @@ def calculate_possible_related_actions_for_similar_finding(
             },
         ))
 
+    offers_set_as_original = any(action["action"] == "set_finding_as_original" for action in actions)
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
+        # The route refuses it when the page finding or its old root, both of which move under the row, is open and
+        # the row's cluster root is mitigated.
+        old_root = finding.duplicate_finding if finding.duplicate else None
+        if any(
+            moved is not None and moved != similar_finding and manual_duplicate_hides_open_finding(moved, similar_finding)
+            for moved in (finding, old_root)
+        ):
+            blocked.add("set_finding_as_original")
+    if "set_finding_as_original" not in blocked and offers_set_as_original:
+        crossing = set_as_original_crossing(finding, similar_finding)
+        if crossing is not None:
+            blocked.add("set_finding_as_original")
+            # The row itself may share the page's engagement: name the finding that would cross instead.
+            engagement_mismatch = {
+                "action": "None",
+                "reason": _(
+                    "Setting this finding as the original would move finding %(moved)s, which is in a different "
+                    "engagement, and deduplication on engagement is enabled for one of them.",
+                ) % {"moved": crossing[0]},
+            }
     allowed = [action for action in actions if action["action"] not in blocked]
-    return allowed or [engagement_mismatch]
+    return allowed or no_action()

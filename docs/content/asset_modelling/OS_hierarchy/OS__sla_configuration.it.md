@@ -9,7 +9,7 @@ aliases:
 
 Ogni Prodotto in DefectDojo può avere una propria configurazione di Service Level Agreement (SLA), che rappresenta i giorni a disposizione della tua organizzazione per correggere o comunque gestire un Riscontro.
 
-Lo SLA può essere impostato in base alla **[Gravità del Riscontro](/asset_modelling/os_hierarchy/product_hierarchy/#findings)** oppure al **[Rischio del Riscontro](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro).
+Lo SLA può essere impostato in base alla **[Gravità del Riscontro](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)** oppure al **[Rischio del Riscontro](/asset_modelling/pro_hierarchy/priority_sla/)** (in DefectDojo Pro).
 
 ![image](images/sla_multiple.png)
 

@@ -8,7 +8,6 @@ from django.db import DatabaseError, IntegrityError
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -34,6 +33,7 @@ from dojo.api_v2 import (
 from dojo.api_v2 import (
     serializers as api_v2_serializers,
 )
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
     DojoModelViewSet,
     get_request_boolean,
@@ -57,6 +57,7 @@ from dojo.finding.api.serializer import (
     FindingVerifySerializer,
 )
 from dojo.finding.queries import get_authorized_findings
+from dojo.finding.services import FINDING_DELETED_MID_UPDATE_MESSAGE
 from dojo.finding.ui.views import (
     duplicate_cluster,
     reset_finding_duplicate_status_internal,
@@ -90,12 +91,31 @@ class FindingTemplatesViewSet(
 ):
     serializer_class = FindingTemplateSerializer
     queryset = Finding_Template.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiTemplateFindingFilter
     permission_classes = (permissions.UserHasConfigurationPermissionStaff,)
 
     def get_queryset(self):
         return Finding_Template.objects.all().order_by("id")
+
+
+def related_fields_jira_prefetches(request) -> tuple[str, ...]:
+    """
+    The JIRA rows ``related_fields`` reads to render each issue's url, for a request that asks for it.
+
+    The url comes from the issue's project's instance, or, for an issue with no project (older records), from the
+    project ``get_jira_project`` falls back to: the engagement's, then the product's. Unloaded, each costs a query
+    per issue. Nothing is loaded while JIRA is disabled, because the url is then never read.
+    """
+    if request is None or request.query_params.get("related_fields", "false") != "true":
+        return ()
+    if not jira_services.is_enabled():
+        return ()
+    return (
+        "jira_issue__jira_project__jira_instance",
+        "test__engagement__jira_project__jira_instance",
+        "test__engagement__product__jira_project_set__jira_instance",
+    )
 
 
 # Authorization: object-based
@@ -162,7 +182,7 @@ class FindingViewSet(
 ):
     serializer_class = FindingSerializer
     queryset = Finding.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiFindingFilter
     permission_classes = (
         IsAuthenticated,
@@ -197,8 +217,7 @@ class FindingViewSet(
             # original error.
             vanished = is_foreign_key_conflict(exc) or is_vanished_row_error(exc)
             if vanished and not Finding.objects.filter(pk=finding_pk).exists():
-                msg = "This finding was deleted while the update was being processed."
-                raise NotFound(msg) from exc
+                raise NotFound(FINDING_DELETED_MID_UPDATE_MESSAGE) from exc
             raise
 
     def destroy(self, request, *args, **kwargs):
@@ -269,7 +288,7 @@ class FindingViewSet(
         # ordering by to-many fields aggregates via MultivaluedOrderingFilter. The tag filters are
         # Exists()-based as well (TagNameFilter and friends). A query-wide DISTINCT over the full wide-row finding
         # result set forces an expensive sort/hash-aggregate on every list request, so it's dropped.
-        return findings
+        return findings.prefetch_related(*related_fields_jira_prefetches(getattr(self, "request", None)))
 
     def filter_queryset(self, queryset):
         # The list is paged by a plain ORDER BY ... LIMIT now that tag filters add no DISTINCT: end
@@ -351,7 +370,12 @@ class FindingViewSet(
     @extend_schema(
         methods=["POST"],
         request=api_v2_serializers.TagSerializer,
-        responses={status.HTTP_201_CREATED: api_v2_serializers.TagSerializer},
+        responses={
+            status.HTTP_200_OK: api_v2_serializers.TagSerializer,
+            status.HTTP_400_BAD_REQUEST: OpenApiResponse(
+                description="Returned if the tags in the request body are not valid",
+            ),
+        },
     )
     @action(detail=True, methods=["get", "post"], permission_classes=(IsAuthenticated, permissions.UserHasFindingRelatedObjectPermission))
     def tags(self, request, pk=None):
@@ -750,6 +774,26 @@ class FindingViewSet(
 
         return report_generate_response(request, findings, options)
 
+    @staticmethod
+    def _raise_if_metadata_finding_vanished(finding, exc):
+        """
+        Answer 404 when a metadata write lost a race with a delete of its finding.
+
+        The metadata action is not wrapped in a single transaction (ATOMIC_REQUESTS is
+        False), so a concurrent delete of the finding can remove the dojo_finding row
+        between get_object() and the dojo_dojometa insert, which then fails with a
+        foreign-key violation. The finding the caller wrote to no longer exists, so this
+        is a 404, matching perform_update. An FK violation while the finding is still
+        present is a genuine defect and is re-raised unchanged. Any other IntegrityError
+        returns, so the caller keeps its own handling (the unique-name answer).
+        """
+        if not is_foreign_key_conflict(exc):
+            return
+        if not Finding.objects.filter(pk=finding.pk).exists():
+            msg = "This finding was deleted while the request was being processed."
+            raise NotFound(msg) from exc
+        raise exc
+
     def _get_metadata(self, request, finding):
         metadata = DojoMeta.objects.filter(finding=finding)
         serializer = FindingMetaSerializer(
@@ -781,7 +825,8 @@ class FindingViewSet(
             )
 
             return Response(data=metadata_data.data, status=status.HTTP_200_OK)
-        except IntegrityError:
+        except IntegrityError as exc:
+            self._raise_if_metadata_finding_vanished(finding, exc)
             return Response(
                 "Update failed because the new name already exists",
                 status=status.HTTP_400_BAD_REQUEST,
@@ -798,6 +843,9 @@ class FindingViewSet(
             try:
                 metadata.validate_unique()
                 metadata.save()
+            except IntegrityError as exc:
+                self._raise_if_metadata_finding_vanished(finding, exc)
+                raise
             except ValidationError:
                 return Response(
                     "Create failed probably because the name of the metadata already exists",
@@ -838,11 +886,10 @@ class FindingViewSet(
         parameters=[
             OpenApiParameter(
                 "name",
-                OpenApiTypes.INT,
+                OpenApiTypes.STR,
                 OpenApiParameter.QUERY,
                 required=True,
-                description="name of the metadata to retrieve. If name is empty, return all the \
-                                    metadata associated with the finding",
+                description="Name of the metadata entry to delete",
             ),
         ],
         responses={
@@ -860,6 +907,15 @@ class FindingViewSet(
     @extend_schema(
         methods=["PUT"],
         request=FindingMetaSerializer,
+        parameters=[
+            OpenApiParameter(
+                "name",
+                OpenApiTypes.STR,
+                OpenApiParameter.QUERY,
+                required=True,
+                description="Name of the metadata entry to edit. If no entry has this name, one is created.",
+            ),
+        ],
         responses={
             status.HTTP_200_OK: FindingMetaSerializer,
             status.HTTP_404_NOT_FOUND: OpenApiResponse(
@@ -912,7 +968,7 @@ class BurpRawRequestResponseViewSet(
 ):
     serializer_class = BurpRawRequestResponseMultiSerializer
     queryset = BurpRawRequestResponse.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = ["finding"]
     permission_classes = (
         IsAuthenticated,

@@ -9,7 +9,7 @@ aliases:
 
 DefectDojo 中的每个产品都可以拥有自己的服务级别协议（SLA）配置，该配置表示您的组织修复或以其他方式管理某个发现项所拥有的天数。
 
-SLA 可以基于**[发现项严重程度](/asset_modelling/os_hierarchy/product_hierarchy/#findings)**或**[发现项风险](/asset_modelling/pro_hierarchy/priority_sla/)**（在 DefectDojo Pro 中）来设置。
+SLA 可以基于**[发现项严重程度](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)**或**[发现项风险](/asset_modelling/pro_hierarchy/priority_sla/)**（在 DefectDojo Pro 中）来设置。
 
 ![image](images/sla_multiple.png)
 
