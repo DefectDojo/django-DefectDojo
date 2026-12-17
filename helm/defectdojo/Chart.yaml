@@ -34,4 +34,8 @@ dependencies:
 #     description: Critical bug
 annotations:
   artifacthub.io/prerelease: "true"
-  artifacthub.io/changes: "- kind: changed\n  description: chore(deps)_ update valkey docker tag from 0.25.13 to v0.25.15 (helm/defectdojo/chart.yaml)\n"
+  artifacthub.io/changes: |
+    - kind: changed
+      description: chore(deps)_ update valkey docker tag from 0.25.13 to v0.25.15 (helm/defectdojo/chart.yaml)
+    - kind: fixed
+      description: Default PYTHONUTF8, LANG and LC_ALL to UTF-8 in the configmap; values set in extraConfigs take precedence, and LC_ALL follows a LANG set there
