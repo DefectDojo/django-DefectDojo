@@ -75,6 +75,11 @@ msgid "All list items must be of string type."
 msgstr "Wszystkie elementy listy muszą być typu tekstowego."
 
 #: dojo/api_v2/serializers.py
+#, python-brace-format
+msgid "Ensure each tag has no more than {max_length} characters."
+msgstr "Upewnij się, że żaden tag nie ma więcej niż {max_length} znaków."
+
+#: dojo/api_v2/serializers.py
 msgid "All list items must be of dict type with keys 'request' and 'response'"
 msgstr ""
 "Wszystkie elementy listy muszą być typu słownikowego z kluczami 'request' i "
@@ -9982,3 +9987,8 @@ msgstr "Wpis o tej nazwie już istnieje."
 #: dojo/templates/dojo/dashboard-metrics.html
 msgid "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. The x-axis lists the entries, and the y-axis represents the count of bugs for each severity. The following table represents the same data in text format."
 msgstr "Ten wykres słupkowy przedstawia liczbę błędów skategoryzowanych według ważności dla każdej pozycji w rankingu. Oś x wymienia pozycje, a oś y przedstawia liczbę błędów dla każdej ważności. Poniższa tabela przedstawia te same dane w formacie tekstowym."
+
+#: dojo/finding/ui/views.py
+#, python-format
+msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
+msgstr "Ustalenie %(root)s samo jest duplikatem, więc tego ustalenia nie można oznaczyć jako jego duplikatu. Najpierw odznacz Duplikat na stronie edycji ustalenia %(root)s."

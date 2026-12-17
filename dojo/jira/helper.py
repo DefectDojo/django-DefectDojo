@@ -1159,6 +1159,15 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     return True, "JIRA issue created successfully."
 
 
+def _jira_project_readable(jira, project_key) -> bool:
+    """Whether the configured account can read the Jira project ``project_key`` (a 404 on an issue is then a deletion)."""
+    try:
+        jira.project(project_key)
+    except Exception:
+        return False
+    return True
+
+
 def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     def failure_to_update_message(message: str, exception: Exception, obj: Any) -> tuple[str, bool]:
         if exception:
@@ -1189,15 +1198,40 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         return False, remembered_failure
 
     j_issue = obj.jira_issue
+    instance_name = jira_instance.configuration_name or jira_instance.url
     try:
         JIRAError.log_to_tempfile = False
         jira = get_jira_connection(jira_instance)
         if not jira:
             message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA connection could not be established."
             return failure_to_update_message(message, None, obj)
-        issue = jira.issue(j_issue.jira_id)
     except Exception as e:
-        message = f"The following jira instance could not be connected: {jira_instance} - {e}"
+        message = f"The following jira instance could not be connected: {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    try:
+        issue = jira.issue(j_issue.jira_id)
+    except JIRAError as e:
+        if e.status_code == 404:
+            # Jira answers 404 both for an issue that was deleted and for one the configured account may not see.
+            # Only when the account can still read the issue's project is the issue taken as deleted, and the stale
+            # link dropped so the next push creates a new issue; otherwise the link stays, so a credential or
+            # permission change never turns every push into a duplicate issue.
+            if _jira_project_readable(jira, jira_project.project_key):
+                message = (
+                    f"Jira issue {j_issue.jira_key} was not found in {instance_name}: it may have been deleted in "
+                    "Jira. The link to it was removed, so the next push creates a new issue."
+                )
+                j_issue.delete()
+                return failure_to_update_message(message, e, obj)
+            message = (
+                f"Jira issue {j_issue.jira_key} was not found in {instance_name}, or the configured account may not "
+                "see it. The link to it was kept."
+            )
+            return failure_to_update_message(message, e, obj)
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    except Exception as e:
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
         return failure_to_update_message(message, e, obj)
     # Set the list of labels to set on the jira issue
     labels = get_labels(obj) + get_tags(obj)

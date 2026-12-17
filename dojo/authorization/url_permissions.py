@@ -163,28 +163,6 @@ URL_PERMISSIONS = {
     "test_report": [("object", Test, "view", "tid")],
 
     # -----------------------------------------------------------------------
-    # Tool Product (dojo/tool_product/views.py  ->  dojo/tool_product/urls.py)
-    # -----------------------------------------------------------------------
-    "new_tool_product": [("object", Product, "edit", "pid")],
-    "all_tool_product": [("object", Product, "edit", "pid")],
-    "edit_tool_product": [("object", Product, "edit", "pid")],
-    "delete_tool_product": [("object", Product, "edit", "pid")],
-
-    # -----------------------------------------------------------------------
-    # Tool Type (dojo/tool_type/views.py  ->  dojo/tool_type/urls.py)
-    # -----------------------------------------------------------------------
-    "add_tool_type": [("config", "dojo.add_tool_type")],
-    "edit_tool_type": [("config", "dojo.change_tool_type")],
-    "tool_type": [("config", "dojo.view_tool_type")],
-
-    # -----------------------------------------------------------------------
-    # Tool Config (dojo/tool_config/views.py  ->  dojo/tool_config/urls.py)
-    # -----------------------------------------------------------------------
-    "add_tool_config": [("config", "dojo.add_tool_configuration")],
-    "edit_tool_config": [("config", "dojo.change_tool_configuration")],
-    "tool_config": [("config", "dojo.view_tool_configuration")],
-
-    # -----------------------------------------------------------------------
     # Benchmark (dojo/benchmark/views.py  ->  dojo/benchmark/urls.py)
     # -----------------------------------------------------------------------
     "view_product_benchmark": [("object", Product, "edit", "pid")],

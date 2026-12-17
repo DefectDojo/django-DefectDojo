@@ -29,7 +29,7 @@ from dojo.api_v3.refs import Ref, to_ref
 from dojo.models import Engagement
 from dojo.product.api_v3.schemas import AssetSlim
 from dojo.product_type.api_v3.schemas import OrganizationSlim
-from dojo.user.api_v3.schemas import UserStub
+from dojo.user.api_v3.schemas import UserRef, UserStub, to_user_ref
 
 
 class EngagementSlim(Schema):
@@ -43,7 +43,7 @@ class EngagementSlim(Schema):
     engagement_number: str | None
     asset: Ref
     organization: Ref
-    lead: Ref | None
+    lead: UserRef | None
     status: str | None
     engagement_type: str | None
     target_start: date | None
@@ -63,7 +63,7 @@ class EngagementSlim(Schema):
 
     @staticmethod
     def resolve_lead(obj) -> dict | None:
-        return to_ref(obj.lead)
+        return to_user_ref(obj.lead)
 
     @staticmethod
     def resolve_tags(obj) -> list[str]:

@@ -1,9 +1,12 @@
+import dataclasses
+import pickle
 from unittest.mock import MagicMock
 
 from django.utils import timezone
 
+from dojo.importers.location_manager import LocationManager
 from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type
-from dojo.tools.locations import LocationData, cpe_strings
+from dojo.tools.locations import LocationAssociationData, LocationData, cpe_strings
 from dojo.url.models import URL
 from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
 
@@ -160,3 +163,100 @@ class TestGetLocationsHashSymmetry(DojoTestCase):
         value = finding.get_locations()
         self.assertIn("example.com", value)
         self.assertNotIn("lodash", value)
+
+    def test_url_association_does_not_change_the_endpoints_ingredient(self):
+        association = LocationAssociationData.reported_host(hostname="host.example.com", ips=["192.0.2.10"])
+        without = self._finding()
+        without.unsaved_locations = [LocationData.url(host="host.example.com", protocol="tcp", port=22)]
+        with_association = self._finding()
+        with_association.unsaved_locations = [
+            LocationData.url(host="host.example.com", protocol="tcp", port=22, association=association),
+        ]
+        self.assertEqual(without.get_locations(), with_association.get_locations())
+        self.assertNotIn("192.0.2.10", with_association.get_locations())
+
+
+class TestReportedHostAssociation(DojoTestCase):
+    def test_hostname_and_ips_give_the_reported_host_shape(self):
+        association = LocationAssociationData.reported_host(
+            hostname=" host.example.com ",
+            ips=["192.0.2.10", "2001:DB8:0::1", "192.0.2.10"],
+        )
+        self.assertEqual("", association.relationship_type)
+        self.assertEqual(
+            {"reported_host": {"hostname": "host.example.com", "ip": ["192.0.2.10", "2001:db8::1"]}},
+            association.relationship_data,
+        )
+
+    def test_values_that_are_not_ips_are_skipped(self):
+        association = LocationAssociationData.reported_host(
+            hostname="host.example.com", ips=["host.example.com", None, "", "192.0.2.10"],
+        )
+        self.assertEqual(["192.0.2.10"], association.relationship_data["reported_host"]["ip"])
+
+    def test_no_association_without_both_values(self):
+        self.assertIsNone(LocationAssociationData.reported_host(hostname="host.example.com", ips=[]))
+        self.assertIsNone(LocationAssociationData.reported_host(hostname="host.example.com", ips=["not-an-ip", None]))
+        self.assertIsNone(LocationAssociationData.reported_host(hostname=None, ips=["192.0.2.10"]))
+        self.assertIsNone(LocationAssociationData.reported_host(hostname="  ", ips=["192.0.2.10"]))
+
+    def test_an_ip_or_a_url_is_not_a_hostname(self):
+        self.assertIsNone(LocationAssociationData.reported_host(hostname="192.0.2.11", ips=["192.0.2.10"]))
+        self.assertIsNone(LocationAssociationData.reported_host(hostname="2001:db8::2", ips=["192.0.2.10"]))
+        self.assertIsNone(
+            LocationAssociationData.reported_host(hostname="https://host.example.com", ips=["192.0.2.10"]),
+        )
+
+
+class TestLocationDataUrlAssociation(DojoTestCase):
+    def setUp(self):
+        super().setUp()
+        self.association = LocationAssociationData.reported_host(hostname="host.example.com", ips=["192.0.2.10"])
+
+    def test_url_carries_the_association(self):
+        location = LocationData.url(host="host.example.com", association=self.association)
+        self.assertIs(self.association, location.association)
+
+    def test_url_has_no_association_by_default_or_when_empty(self):
+        self.assertIsNone(LocationData.url(host="host.example.com").association)
+        self.assertIsNone(LocationData.url(host="host.example.com", association=LocationAssociationData()).association)
+
+    def test_association_is_not_part_of_equality_or_hashing(self):
+        with_association = LocationData.url(host="host.example.com", association=self.association)
+        without = LocationData.url(host="host.example.com")
+        self.assertEqual(without, with_association)
+        self.assertEqual(without.data, with_association.data)
+        association_field = next(f for f in dataclasses.fields(LocationData) if f.name == "association")
+        self.assertFalse(association_field.compare)
+        # The generated __hash__ covers only compared fields; it raises on the unhashable data dict either way.
+        self.assertFalse(association_field.hash)
+        with self.assertRaises(TypeError):
+            hash(without)
+        with self.assertRaises(TypeError):
+            hash(with_association)
+
+    def test_association_survives_pickling(self):
+        location = LocationData.url(host="host.example.com", association=self.association)
+        restored = pickle.loads(pickle.dumps(location))
+        self.assertEqual(location, restored)
+        self.assertEqual(self.association, restored.association)
+
+    def test_make_abstract_locations_attaches_the_association(self):
+        with_association, without = LocationManager.make_abstract_locations([
+            LocationData.url(host="host.example.com", protocol="tcp", port=22, association=self.association),
+            LocationData.url(host="other.example.com", protocol="tcp", port=22),
+        ])
+        self.assertEqual("host.example.com", with_association.host)
+        self.assertEqual(self.association, with_association.get_association_data())
+        self.assertFalse(hasattr(without, "_association_data"))
+        self.assertFalse(without.get_association_data())
+
+    def test_make_abstract_locations_gives_the_same_location_with_or_without_association(self):
+        with_association, without = LocationManager.make_abstract_locations([
+            LocationData.url(host="host.example.com", protocol="tcp", port=22, association=self.association),
+            LocationData.url(host="host.example.com", protocol="tcp", port=22),
+        ])
+        with_association.clean()
+        without.clean()
+        self.assertEqual(without.identity_hash, with_association.identity_hash)
+        self.assertEqual(str(without), str(with_association))
