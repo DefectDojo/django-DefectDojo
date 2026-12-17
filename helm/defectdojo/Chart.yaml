@@ -37,3 +37,5 @@ annotations:
   artifacthub.io/changes: |
     - kind: fixed
       description: Raise the default uwsgi memory limit from 512Mi to 1Gi so the first login is not OOM-killed
+    - kind: changed
+      description: values.schema.json descriptions now keep the full multi-line comment from values.yaml
