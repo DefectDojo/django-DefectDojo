@@ -290,9 +290,10 @@ class TestTenableParser(DojoTestCase):
             self.assertEqual(99, len(findings))
             finding = findings[0]
             self.assertEqual("Blah1".lower(), self.get_unsaved_locations(finding)[0].host.lower())
-            self.assertEqual("Blah1", finding.title)
+            self.assertEqual("Network daemons not managed by the package system", finding.title)
             self.assertEqual("Low", finding.severity)
             self.assertEqual("3.1", finding.cvssv3_score)
+            self.assertEqual("SSH Weak Key Exchange Algorithms Enabled", findings[4].title)
 
     def test_parse_issue_9612(self):
         with (get_unit_tests_scans_path("tenable") / "issue_9612.csv").open(encoding="utf-8") as testfile:
