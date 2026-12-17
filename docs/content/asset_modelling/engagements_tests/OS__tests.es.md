@@ -63,7 +63,6 @@ Los Tests almacenan una variedad de metadatos que ayudan a documentar los distin
 - Fecha de inicio y finalización
 - El Entorno en el que se ejecutó el Test (por ejemplo, Development, Staging, Pre-Production, Production, etc.)
 - Versión / Branch / Build ID / Commit Hash
-- Configuración de escaneo de la API
 - Archivos adicionales que se pueden usar para auditorías o reimportaciones posteriores
 - El Compromiso, Activo y Organización principal
 - Historial de importación y reimportación

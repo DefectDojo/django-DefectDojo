@@ -1,0 +1,4 @@
+# Pages moved from docs/content to the DefectDojo Pro docs repository (they became Pro-owned),
+# one content-relative path per line, e.g. connectors/upstream/example.md.
+# scripts/docs_check_page_urls.py then only warns about the move: the old URL's alias is added
+# on the page's new home there, which this repository's check cannot see.

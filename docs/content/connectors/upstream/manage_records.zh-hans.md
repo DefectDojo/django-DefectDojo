@@ -60,7 +60,7 @@ David 刚刚为他的 BurpSuite 工具完成了连接器设置,并运行了一�
 
 这样一来,就可以将来自多个连接器的扫描数据发送到同一个产品。所有数据都会存储在同一个测试活动中,但每个连接器会将数据存放在各自单独的测试里。
 
-如需详细了解产品、测试活动和测试,请参阅我们的[产品层级概述](/asset_modelling/os_hierarchy/product_hierarchy/)。
+如需详细了解产品、测试活动和测试,请参阅我们的[产品层级概述](/asset_modelling/os_hierarchy/os__asset_hierarchy/)。
 
 ## 记录状态 - 术语表
 

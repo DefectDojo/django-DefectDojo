@@ -15,10 +15,9 @@ DefectDojo enthält eine Ratenbegrenzung für die Anmeldeseite zum Schutz vor Br
 Die Ratenbegrenzung wird über die folgenden Einstellungen konfiguriert (siehe [Konfiguration](/get_started/open_source/configuration/) für die Anwendung dieser Einstellungen):
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Ratenlimit (`DD_RATE_LIMITER_RATE`)

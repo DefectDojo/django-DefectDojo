@@ -15,7 +15,7 @@ If there is no Jira menu in the sidebar, no Jira section on the Asset / Engageme
 
 Check **Enable Jira Integration** on the System Settings page:
 
-* Open Source: ⚙️ **Configuration \> System Settings**, then check **Enable JIRA integration**.  A **Jira webhook secret** is also required before the form will save, so click the 🔄 icon to generate one.  See the [Jira Integration Guide](/connectors/os_jira/os__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
+* Open Source: ⚙️ **Configuration \> System Settings**, then check **Enable JIRA integration**.  If you also check **Enable Jira Web Hook**, a **Jira webhook secret** is required (unless **Disable Jira Web Hook Secret** is checked), so click the 🔄 icon to generate one.  See the [Jira Integration Guide](/connectors/os_jira/os__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
 * Pro: **Settings > System > System Settings**, then check **Enable Jira Integration** under **Jira Integration Settings**.  See the [Jira Integration Guide](/connectors/downstream/pro__jira_guide/#step-1-enable-the-jira-integration-in-system-settings).
 
 If the setting is already enabled and you still can't see the Jira menu, your user may be missing the **View Jira Instance** Configuration Permission, which is also required for the menu to appear.  It can be assigned directly on the User page or through a User Group.  See [About Permissions and Roles](/admin/user_management/about_perms_and_roles/#configuration-permissions).
@@ -197,6 +197,8 @@ The following environment variables control JIRA connection behavior:
 - **`DD_JIRA_CONNECT_TIMEOUT`** (default: `10` seconds): Connection timeout for establishing a connection to the JIRA server.
 
 - **`DD_JIRA_READ_TIMEOUT`** (default: `30` seconds): Read timeout for waiting for a response from the JIRA server after the connection is established.
+
+These values, along with `DD_JIRA_SSL_VERIFY`, `DD_JIRA_DESCRIPTION_MAX_LENGTH` and `DD_JIRA_EXTRA_ISSUE_TYPES`, are kept in System Settings. Each field takes the environment variable's value the first time it is read, and from then on only the saved value is used (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
 
 **Note on Rate Limiting**: The jira library has a built-in maximum wait time of 60 seconds for rate limiting retries. If JIRA's `Retry-After` header indicates a wait time longer than 60 seconds, the request will fail and not be retried. This is a limitation of the jira library version currently in use.
 

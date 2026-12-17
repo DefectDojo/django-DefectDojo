@@ -9,7 +9,7 @@ aliases:
 
 DefectDojoの各製品には、独自のサービスレベルアグリーメント(SLA)設定を持たせることができます。これは、検出事項を修復またはその他の方法で管理するために組織に与えられた日数を表します。
 
-SLAは、**[検出事項の深刻度](/asset_modelling/os_hierarchy/product_hierarchy/#findings)**、または(DefectDojo Proの場合)**[検出事項のリスク](/asset_modelling/pro_hierarchy/priority_sla/)**のいずれかに基づいて設定できます。
+SLAは、**[検出事項の深刻度](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)**、または(DefectDojo Proの場合)**[検出事項のリスク](/asset_modelling/pro_hierarchy/priority_sla/)**のいずれかに基づいて設定できます。
 
 ![image](images/sla_multiple.png)
 

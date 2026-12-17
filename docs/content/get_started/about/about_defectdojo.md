@@ -1,5 +1,6 @@
 ---
 title: "About DefectDojo"
+description: "What DefectDojo is, how these docs cover the Open-Source and Pro editions, and where to start: the online demos, installation, and first steps."
 date: 2021-02-02T20:46:29+01:00
 draft: false
 type: docs

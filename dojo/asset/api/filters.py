@@ -1,5 +1,4 @@
 from django_filters import BooleanFilter, CharFilter, NumberFilter, OrderingFilter
-from django_filters.rest_framework import FilterSet
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 
@@ -13,10 +12,7 @@ from dojo.filters import (
     ProductSLAFilter,
 )
 from dojo.labels import get_labels
-from dojo.models import (
-    Product,
-    Product_API_Scan_Configuration,
-)
+from dojo.models import Product
 from dojo.product_attributes.choices import (
     lifecycle_value_choices,
     origin_value_choices,
@@ -26,18 +22,12 @@ from dojo.product_attributes.choices import (
 labels = get_labels()
 
 
-class AssetAPIScanConfigurationFilterSet(FilterSet):
-    asset = NumberFilter(field_name="product")
-
-    class Meta:
-        model = Product_API_Scan_Configuration
-        fields = ("id", "tool_configuration", "service_key_1", "service_key_2", "service_key_3")
-
-
 class ApiAssetFilter(DojoFilter):
     # BooleanFilter
     external_audience = BooleanFilter(field_name="external_audience")
     internet_accessible = BooleanFilter(field_name="internet_accessible")
+    # true: the assets Delete Duplicates is held for (Product.dupe_delete_held_at set); false: the others.
+    dupe_delete_held = BooleanFilter(field_name="dupe_delete_held_at", lookup_expr="isnull", exclude=True)
     # CharFilter
     name = CharFilter(lookup_expr="icontains")
     name_exact = CharFilter(field_name="name", lookup_expr="iexact")

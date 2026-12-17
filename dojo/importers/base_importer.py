@@ -30,10 +30,20 @@ from django.utils.timezone import make_aware
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.celery_dispatch import dojo_dispatch_task
-from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict
+from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict, is_vanished_row_error
 from dojo.finding.cwe import finding_cwe_labels
-from dojo.importers.import_lock import lock_tests_under_import, unlock_tests_under_import
+from dojo.importers.import_lock import (
+    lock_tests_under_import,
+    release_test_import_turns,
+    unlock_tests_under_import,
+    wait_for_test_import_turn,
+)
 from dojo.importers.options import ImporterOptions
+from dojo.importers.test_type_names import (
+    accepted_test_type_names,
+    dynamic_test_type_name,
+    legacy_dynamic_test_type_name,
+)
 from dojo.jira import services as jira_services
 from dojo.jira.services import is_keep_in_sync
 from dojo.location.feature import locations_enabled
@@ -63,8 +73,8 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.notifications.helper import async_create_notification
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tags.utils import bulk_add_tags_to_instances
-from dojo.tools import tool_issue_updater
 from dojo.tools.factory import get_parser
 from dojo.tools.parser_test import ParserTest
 from dojo.tools.utils import drop_ambiguous_repeated_unique_ids
@@ -193,6 +203,11 @@ def _lock_test_tag_rows(test, tag_names):
     )
 
 
+def _finding_written_fields() -> list:
+    """Every Finding column a row write can carry: the concrete fields but the primary key."""
+    return [f for f in Finding._meta.concrete_fields if not f.primary_key]
+
+
 class BaseImporter(ImporterOptions):
 
     """
@@ -289,12 +304,19 @@ class BaseImporter(ImporterOptions):
             if result is None or not hasattr(result, "get"):
                 continue
             try:
-                result.get(timeout=timeout, propagate=False)
+                value = result.get(timeout=timeout, propagate=False)
             except Exception as e:
                 logger.warning(
                     "async_wait: error/timeout after %.2fs waiting for post-processing task: %s",
                     time.monotonic() - start, e,
                 )
+                success = False
+                continue
+            # propagate=False returns a failed task's exception instead of raising it. Reading
+            # that return value, rather than asking the result for its state again, costs no
+            # second result-backend query.
+            if isinstance(value, BaseException):
+                logger.warning("async_wait: a post-processing task failed: %s", value)
                 success = False
         elapsed = time.monotonic() - start
         logger.debug("async_wait: waited %.2fs for %d post-processing task(s) (success=%s)", elapsed, len(results), success)
@@ -470,8 +492,7 @@ class BaseImporter(ImporterOptions):
             # identity to conflict with. The historical name is kept rather than rewritten, as it
             # is for the legacy name above.
             expected_test_type_name = self.resolve_dynamic_test_type_name(test_raw.type)
-            legacy_test_type_name = self.legacy_dynamic_test_type_name(test_raw.type)
-            if self.test.test_type.name not in {expected_test_type_name, legacy_test_type_name, self.scan_type}:
+            if self.test.test_type.name not in accepted_test_type_names(test_raw.type, self.scan_type):
                 msg = (
                     f"Test type mismatch: Test {self.test.id} has test_type '{self.test.test_type.name}', "
                     f"but the report contains test_type '{expected_test_type_name}'. "
@@ -536,15 +557,13 @@ class BaseImporter(ImporterOptions):
         Update the test with some values stored in the kwargs dict. The common
         fields used today are `version`, `branch_tag`, `build_id`, and `commit_hash`
         """
-        # Add the extra fields to the test if they are specified here
-        if not self.version.isspace():
-            self.test.version = self.version
-        if not self.branch_tag.isspace():
-            self.test.branch_tag = self.branch_tag
-        if not self.build_id.isspace():
-            self.test.build_id = self.build_id
-        if not self.commit_hash.isspace():
-            self.test.commit_hash = self.commit_hash
+        # A field the caller left out (None) keeps the test's stored value, and so does a
+        # whitespace-only one. An explicitly sent empty string clears it.
+        for field_name in ("version", "branch_tag", "build_id", "commit_hash"):
+            value = getattr(self, field_name)
+            if value is None or (value and value.isspace()):
+                continue
+            setattr(self.test, field_name, value)
 
     def update_timestamps(self):
         """
@@ -697,7 +716,7 @@ class BaseImporter(ImporterOptions):
     ) -> Test_Import:
         """Creates a record of the import or reimport operation that has occurred."""
         # Quick fail check to determine if we even wanted this
-        if settings.TRACK_IMPORT_HISTORY is False:
+        if get_behaviour_setting("TRACK_IMPORT_HISTORY") is False:
             return None
 
         if untouched_findings is None:
@@ -766,10 +785,11 @@ class BaseImporter(ImporterOptions):
         test_import = Test_Import.objects.create(
             test=self.test,
             import_settings=import_settings,
-            version=self.version,
-            branch_tag=self.branch_tag,
-            build_id=self.build_id,
-            commit_hash=self.commit_hash,
+            # An omitted field (None) is stored as "", as before
+            version=self.version or "",
+            branch_tag=self.branch_tag or "",
+            build_id=self.build_id or "",
+            commit_hash=self.commit_hash or "",
             type=self.import_type,
         )
 
@@ -904,14 +924,9 @@ class BaseImporter(ImporterOptions):
         """
         Return True when `exception` is Django reporting that a forced UPDATE matched no rows.
 
-        Model.save_base raises a bare DatabaseError for this; every genuine database
-        failure arrives as a subclass (IntegrityError, OperationalError, DataError, ...),
-        so the exact class is the discriminator and the message only a second opinion.
-        Classifying on the exception rather than with a follow-up query matters: a real
-        failure can leave the connection in an aborted transaction, where the query would
-        raise in turn and bury the error that actually needs reporting.
+        Kept as a method for subclasses and callers; the predicate is dojo.db_utils.is_vanished_row_error.
         """
-        return type(exception) is DatabaseError and "did not affect any rows" in str(exception)
+        return is_vanished_row_error(exception)
 
     @contextmanager
     def import_lock_scope(self):
@@ -920,7 +935,8 @@ class BaseImporter(ImporterOptions):
 
         process_scan opens one; a caller that goes on writing this import's findings after
         process_scan returns opens its own around the call, and the lock is held until that one
-        exits. See dojo.importers.import_lock.
+        exits. The same goes for the lock that lets one import at a time into the test. See
+        dojo.importers.import_lock.
         """
         depth = getattr(self, "_import_lock_depth", 0)
         self._import_lock_depth = depth + 1
@@ -929,21 +945,40 @@ class BaseImporter(ImporterOptions):
         finally:
             self._import_lock_depth = depth
             if depth == 0:
-                unlock_tests_under_import(getattr(self, "_import_locked_tests", []))
-                self._import_locked_tests = []
+                try:
+                    unlock_tests_under_import(getattr(self, "_import_locked_tests", []))
+                finally:
+                    self._import_locked_tests = []
+                    self._import_turn_checked = []
+                    release_test_import_turns(getattr(self, "_import_turn_tests", []))
+                    self._import_turn_tests = []
 
-    def lock_test_under_import(self, test: Test) -> None:
+    def lock_test_under_import(self, test: Test, *, wait_seconds: int | None = None) -> None:
         """
         Tell the excess-duplicate delete this test is being imported, until the import ends.
 
-        Call before the first finding is created or matched. Waits if a delete is removing this
-        test's duplicates right now, so the import starts from what that delete left.
+        Call before the first finding is created or matched. Waits first for any other import into
+        this test to finish (raising TestImportInProgress, a 409, if that takes longer than
+        DD_SERIALIZE_TEST_IMPORTS_WAIT_SECONDS, or ``wait_seconds`` when given), then if a delete is
+        removing this test's duplicates right now, so the import starts from what both left.
+
+        The test's turn is asked for once per scope: a caller that took it up front (a background
+        import trying without waiting) is not made to wait again by process_scan, and neither is one
+        that was let through because the lock is off or was left behind.
         """
         if getattr(self, "_import_lock_depth", 0) == 0:
             msg = "lock_test_under_import must run inside import_lock_scope"
             raise RuntimeError(msg)
+        if test is None or test.pk is None:
+            return
+        checked = getattr(self, "_import_turn_checked", [])
+        if test.pk not in checked:
+            # Recorded for release by wait_for_test_import_turn itself, the moment the lock is taken.
+            self._import_turn_tests = getattr(self, "_import_turn_tests", [])
+            wait_for_test_import_turn(test.pk, wait_seconds=wait_seconds, on_taken=self._import_turn_tests.append)
+            self._import_turn_checked = [*checked, test.pk]
         locked = getattr(self, "_import_locked_tests", [])
-        if test is None or test.pk is None or test.pk in locked:
+        if test.pk in locked:
             return
         self._import_locked_tests = locked + lock_tests_under_import([test.pk])
 
@@ -1042,40 +1077,12 @@ class BaseImporter(ImporterOptions):
         self.save_without_resurrecting(self.test)
 
     def resolve_dynamic_test_type_name(self, raw_type: str | None) -> str:
-        """
-        Compute the Test_Type name for a dynamic-test-type report (e.g. Generic, SARIF).
-
-        - No type, or type already equals the scan type -> use the scan type as-is.
-        - Type already carries the scan-type suffix (e.g. "Prisma Cloud (Generic Findings
-          Import)") -> use it verbatim. This keeps the composition idempotent and prevents
-          doubled names like "X (scan_type) Scan (scan_type)".
-        - Type plus a " Scan" suffix already equals the scan type (e.g. type "Horusec" with
-          scan_type "Horusec Scan") -> use the scan type as-is. This preserves the behavior of
-          dynamic parsers whose scan_type already ends in " Scan" (Horusec, AWS Security Hub,
-          Rusty Hog, ...) so their Test_Type name is not doubled into "Horusec Scan (Horusec Scan)".
-        - Otherwise -> the intentional "{type} Scan ({scan_type})" format (also used by SARIF,
-          so a report labeled 'CodeScanner' becomes 'CodeScanner Scan (SARIF)').
-        """
-        if not raw_type or raw_type == self.scan_type:
-            return self.scan_type
-        if raw_type.endswith(f" ({self.scan_type})"):
-            return raw_type
-        if f"{raw_type} Scan" == self.scan_type:
-            return self.scan_type
-        return f"{raw_type} Scan ({self.scan_type})"
+        """The Test_Type name for a dynamic-test-type report (``dojo.importers.test_type_names``)."""
+        return dynamic_test_type_name(raw_type, self.scan_type)
 
     def legacy_dynamic_test_type_name(self, raw_type: str | None) -> str:
-        """
-        Reproduce the name the pre-idempotency code produced. Used only for the reimport
-        compatibility check so reimports into existing (pre-patch) tests whose test_type
-        already has a doubled suffix keep working instead of raising a mismatch error.
-        """
-        if not raw_type or raw_type == self.scan_type:
-            return self.scan_type
-        name = f"{raw_type} Scan"
-        if name != self.scan_type:
-            name = f"{name} ({self.scan_type})"
-        return name
+        """The pre-idempotency Test_Type name, accepted on reimport (``dojo.importers.test_type_names``)."""
+        return legacy_dynamic_test_type_name(raw_type, self.scan_type)
 
     def get_or_create_test_type(
         self,
@@ -1108,53 +1115,6 @@ class BaseImporter(ImporterOptions):
         if (dynamic_tool := getattr(internal_test, "dynamic_tool", None)) is not None:
             self.test.test_type.dynamic_tool = dynamic_tool
         self.test.test_type.save()
-
-    def verify_tool_configuration_from_test(self):
-        """
-        Verify that the Tool_Configuration supplied along with the
-        test is found on the product. If not, then raise a validation
-        error that will bubble up back to the user
-
-        if f there is a case where the Tool_Configuration supplied to
-        this function does not match the one saved on the test, then
-        we will user the one supplied rather than the one on the test.
-        """
-        # Do not bother with any of the verification if a Tool_Configuration is not supplied
-        if self.api_scan_configuration is None:
-            # Return early as there is no value in validating further
-            return
-        # Validate that the test has a value
-        if self.test is not None:
-            # Make sure the Tool_Configuration is connected to the product that the test is
-            if self.api_scan_configuration.product != self.test.engagement.product:
-                msg = "API Scan Configuration has to be from same product as the Test"
-                raise ValidationError(msg)
-            # If the Tool_Configuration on the test is not the same as the one supplied, then lets
-            # use the one that is supplied
-            if self.test.api_scan_configuration != self.api_scan_configuration:
-                self.test.api_scan_configuration = self.api_scan_configuration
-                self.test.save()
-
-    def verify_tool_configuration_from_engagement(self):
-        """
-        Verify that the Tool_Configuration supplied along with the
-        engagement is found on the product. If not, then raise a validation
-        error that will bubble up back to the user
-
-        if there is a case where the Tool_Configuration supplied to
-        this function does not match the one saved on the engagement, then
-        we will user the one supplied rather than the one on the engagement.
-        """
-        # Do not bother with any of the verification if a Tool_Configuration is not supplied
-        if self.api_scan_configuration is None:
-            # Return early as there is no value in validating further
-            return
-        # Validate that the engagement has a value
-        if self.engagement is not None:
-            # Make sure the Tool_Configuration is connected to the engagement that the test is
-            if self.api_scan_configuration.product != self.engagement.product:
-                msg = "API Scan Configuration has to be from same product as the Engagement"
-                raise ValidationError(msg)
 
     def sanitize_severity(
         self,
@@ -1215,18 +1175,32 @@ class BaseImporter(ImporterOptions):
         self,
         finding: Finding,
         group_names_to_findings_dict: dict,
+        *,
+        unsaved: bool = False,
+        legacy_group_names: dict | None = None,
     ) -> bool:
         """
         Determines how to handle an incoming finding with respect to grouping
         if finding groups are enabled, use the supplied grouping mechanism to
         store a reference of how the finding should be grouped.
 
+        unsaved: the finding has not been saved yet, so its group is named from the
+        values save() will store (see get_group_by_group_name).
+
+        legacy_group_names: when given, records per group name the name the group got from the
+        finding's unsaved values before groups were named from the stored ones, where the two
+        differ (see add_findings_to_auto_groups).
+
         Returns True if the finding was added to a group, False otherwise.
         """
         if self.findings_groups_enabled and self.group_by:
             # If finding groups are enabled, group all findings by group name
-            name = finding_helper.get_group_by_group_name(finding, self.group_by)
+            name = finding_helper.get_group_by_group_name(finding, self.group_by, unsaved=unsaved)
             if name is not None:
+                if legacy_group_names is not None:
+                    legacy = finding_helper.get_group_by_group_name(finding, self.group_by)
+                    if legacy is not None and legacy != name:
+                        legacy_group_names.setdefault(name, {})[legacy] = None
                 if name in group_names_to_findings_dict:
                     group_names_to_findings_dict[name].append(finding)
                 else:
@@ -1562,11 +1536,7 @@ class BaseImporter(ImporterOptions):
         if not findings:
             return
         db = router.db_for_write(Finding)
-        written = [f for f in Finding._meta.concrete_fields if not f.primary_key]
-        loaded = [
-            {f.attname: finding.__dict__[f.attname] for f in written if f.attname in finding.__dict__}
-            for finding in findings
-        ]
+        loaded = [self.loaded_finding_columns(finding) for finding in findings]
         # mitigate_finding() decides the JIRA push before it saves, so decide it here too
         push_to_jira = []
         for finding in findings:
@@ -1595,26 +1565,12 @@ class BaseImporter(ImporterOptions):
                     source="reimport", reason="the scan no longer reports this finding",
                 )
             self.location_handler.record_mitigations_for_findings(findings, self.user)
-
-            # What Finding.save() derives before writing the row
-            ids_with_locations = self._finding_ids_with_locations([f.id for f in findings if f.file_path is not None])
-            for finding in findings:
-                finding.derive_persisted_fields(dedupe_option=False, is_new_finding=False)
-                if finding.file_path is not None:
-                    finding.static_finding = True
-                    if finding.id not in ids_with_locations:
-                        finding.dynamic_finding = False
-                finding.set_sla_expiration_date()
-            for finding in findings:
-                pre_save.send(sender=Finding, instance=finding, raw=False, using=db, update_fields=None)
-            now = timezone.now()
-            changed = {"active", "is_mitigated", "mitigated", "mitigated_by", "risk_accepted", "last_status_update", "updated"}
-            for finding, before in zip(findings, loaded, strict=True):
-                finding.updated = now  # auto_now, which bulk_update does not apply
-                changed.update(f.name for f in written if f.attname in before and finding.__dict__.get(f.attname) != before[f.attname])
-            Finding.objects.bulk_update(findings, sorted(changed), batch_size=self.MITIGATE_FINDINGS_BATCH_SIZE)
-            for finding in findings:
-                post_save.send(sender=Finding, instance=finding, created=False, update_fields=None, raw=False, using=db)
+            self.write_findings_as_saved(
+                findings,
+                loaded,
+                {"active", "is_mitigated", "mitigated", "mitigated_by", "risk_accepted"},
+                db,
+            )
 
         # Finding.save()'s post-processing (post_process_finding_save with dedupe off)
         system_settings = System_Settings.objects.get()
@@ -1626,8 +1582,6 @@ class BaseImporter(ImporterOptions):
                 # batch out of each other's history, which closing one at a time does not.
                 for finding in findings:
                     finding_helper.do_false_positive_history(finding)
-        for finding in findings:
-            tool_issue_updater.async_tool_issue_update(finding)
         if product_grading_option and system_settings.enable_product_grade:
             for product_id in {finding.test.engagement.product_id for finding in findings}:
                 finding_helper.schedule_product_grade(product_id)
@@ -1641,6 +1595,43 @@ class BaseImporter(ImporterOptions):
 
     # Rows per UPDATE when mitigate_findings() writes the findings back.
     MITIGATE_FINDINGS_BATCH_SIZE = 500
+
+    @staticmethod
+    def loaded_finding_columns(finding: Finding) -> dict:
+        """The finding's column values as they stand, to tell write_findings_as_saved() which ones a caller changed."""
+        return {f.attname: finding.__dict__[f.attname] for f in _finding_written_fields() if f.attname in finding.__dict__}
+
+    def write_findings_as_saved(self, findings: list[Finding], loaded: list[dict], changed: set[str], db: str) -> None:
+        """
+        Write already-stored findings as Finding.save_no_options() writes each one, with one bulk_update.
+
+        Each finding gets what save() derives before its row is written (the persisted fields, the
+        static/dynamic flags and the SLA expiration date) and the same pre_save and post_save signals,
+        so Finding.save()'s own receivers, the status bookkeeping and any plugin's still run per finding.
+        ``loaded`` holds each finding's columns before the caller changed them
+        (loaded_finding_columns()): the row write carries ``changed``, ``updated``, and every column
+        that differs from them once the pre_save receivers have run. Call it inside a transaction, so
+        no finding is left written without its post_save.
+        """
+        ids_with_locations = self._finding_ids_with_locations([f.id for f in findings if f.file_path is not None])
+        for finding in findings:
+            finding.derive_persisted_fields(dedupe_option=False, is_new_finding=False)
+            if finding.file_path is not None:
+                finding.static_finding = True
+                if finding.id not in ids_with_locations:
+                    finding.dynamic_finding = False
+            finding.set_sla_expiration_date()
+        for finding in findings:
+            pre_save.send(sender=Finding, instance=finding, raw=False, using=db, update_fields=None)
+        now = timezone.now()
+        changed = {*changed, "last_status_update", "updated"}
+        written = _finding_written_fields()
+        for finding, before in zip(findings, loaded, strict=True):
+            finding.updated = now  # auto_now, which bulk_update does not apply
+            changed.update(f.name for f in written if f.attname in before and finding.__dict__.get(f.attname) != before[f.attname])
+        Finding.objects.bulk_update(findings, sorted(changed), batch_size=self.MITIGATE_FINDINGS_BATCH_SIZE)
+        for finding in findings:
+            post_save.send(sender=Finding, instance=finding, created=False, update_fields=None, raw=False, using=db)
 
     def _add_note_to_findings(self, findings: list[Finding], note_message: str, db: str) -> None:
         """
@@ -1734,7 +1725,7 @@ class BaseImporter(ImporterOptions):
             # duplicates of an existing finding (they are not genuinely new activity).
             updated_count = len(new_findings) + len(findings_reactivated) + len(findings_mitigated)
 
-        max_findings = settings.NOTIFICATION_SCAN_ADDED_MAX_FINDINGS
+        max_findings = get_behaviour_setting("NOTIFICATION_SCAN_ADDED_MAX_FINDINGS")
 
         def _capped(ids):
             # The capped, severity-ordered slice the notification lists, as ids: the

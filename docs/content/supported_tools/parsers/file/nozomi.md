@@ -66,7 +66,7 @@ all, and an empty reference list. Asset labels, vendors, products and zones are 
 
 ### Default Deduplication Hashcode Fields
 
-By default, DefectDojo identifies duplicate findings using these [hashcode fields](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/):
+By default, DefectDojo identifies duplicate findings using these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
 
 - title
 - severity

@@ -44,6 +44,8 @@ from dojo.forms import (
 from dojo.labels import get_labels
 from dojo.middleware import set_language_cookie
 from dojo.models import Alerts, Dojo_User, Product, Product_Type, UserContactInfo
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.user import email_ownership
 from dojo.user.authentication import reset_token_for_user, revoke_api_token, token_expires_at
 from dojo.user.ui.filters import UserFilter
 from dojo.user.ui.forms import (
@@ -53,7 +55,7 @@ from dojo.user.ui.forms import (
     EditDojoUserForm,
     UserContactInfoForm,
 )
-from dojo.user.utils import user_may_delete_account
+from dojo.user.utils import delete_preview_label, user_may_delete_account
 from dojo.utils import (
     add_breadcrumb,
     get_page_items,
@@ -113,7 +115,7 @@ class DojoLoginView(LoginView):
 
 def api_v2_key(request):
     # This check should not be necessary because url should not be in 'urlpatterns' but we never know
-    if not settings.API_TOKENS_ENABLED:
+    if not get_behaviour_setting("API_TOKENS_ENABLED"):
         raise PermissionDenied
     api_key = ""
     form = APIKeyForm(instance=request.user)
@@ -226,7 +228,7 @@ def alerts_json(request, limit=None):
 
 
 def alertcount(request):
-    if not settings.DISABLE_ALERT_COUNTER:
+    if not get_behaviour_setting("DISABLE_ALERT_COUNTER"):
         count = Alerts.objects.filter(user_id=request.user).count()
         return JsonResponse({"count": count})
     return JsonResponse({"count": 0})
@@ -234,7 +236,7 @@ def alertcount(request):
 
 def alertcount_text(request):
     """Return alert count as plain text for htmx polling."""
-    count = Alerts.objects.filter(user_id=request.user).count() if not settings.DISABLE_ALERT_COUNTER else 0
+    count = Alerts.objects.filter(user_id=request.user).count() if not get_behaviour_setting("DISABLE_ALERT_COUNTER") else 0
     return HttpResponse(str(count), content_type="text/plain")
 
 
@@ -269,6 +271,8 @@ def view_profile(request):
                                  messages.SUCCESS,
                                  _("Profile updated successfully."),
                                  extra_tags="alert-success")
+            if form.pending_email:
+                _send_email_confirmation(request, user, form.pending_email)
             # Redirect so the response renders against a fresh request, reading
             # the just-saved usercontactinfo instead of any state cached on the
             # POST request. Also prevents form resubmission on refresh.
@@ -282,6 +286,37 @@ def view_profile(request):
         "user": user,
         "form": form,
         "contact_form": contact_form})
+
+
+def _send_email_confirmation(request, user, new_email):
+    """Send the link that confirms ``new_email`` for ``user``, and say on the page what happened."""
+    if email_ownership.send_confirmation(request, user, new_email):
+        messages.add_message(
+            request,
+            messages.INFO,
+            _("We sent a confirmation link to %(email)s. Your email address changes when you open it.") % {"email": new_email},
+            extra_tags="alert-info",
+        )
+    else:
+        messages.add_message(
+            request,
+            messages.ERROR,
+            _("The confirmation email could not be sent, so your email address was not changed. Try again later."),
+            extra_tags="alert-danger",
+        )
+
+
+def confirm_email_change(request, token):
+    """Open a confirmation link: the signed-in account takes the email the link was sent to."""
+    user = get_object_or_404(Dojo_User, pk=request.user.id)
+    if refusal := email_ownership.confirm(user, token):
+        logger.warning("Refused an email change confirmation for user %s: %s", user.pk, refusal)
+        messages.add_message(request, messages.ERROR, refusal, extra_tags="alert-danger")
+    else:
+        messages.add_message(
+            request, messages.SUCCESS, _("Your email address is now %(email)s.") % {"email": user.email}, extra_tags="alert-success",
+        )
+    return HttpResponseRedirect(reverse("view_profile"))
 
 
 def change_password(request):
@@ -484,35 +519,36 @@ def delete_user(request, uid):
                              extra_tags="alert-danger")
         return HttpResponseRedirect(reverse("edit_user", args=(user.id,)))
 
+    if not user_may_delete_account(request.user, user):
+        messages.add_message(request,
+                             messages.ERROR,
+                             _("Only superusers are allowed to delete superusers or staff users. User was not removed."),
+                             extra_tags="alert-danger")
+        return HttpResponseRedirect(reverse("view_user", args=(user.id,)))
+
     if request.method == "POST":
         if "id" in request.POST and str(user.id) == request.POST["id"]:
             form = DeleteUserForm(request.POST, instance=user)
             if form.is_valid():
-                if not user_may_delete_account(request.user, user):
+                try:
+                    user.delete()
                     messages.add_message(request,
-                                        messages.ERROR,
-                                        _("Only superusers are allowed to delete superusers or staff users. User was not removed."),
-                                        extra_tags="alert-danger")
-                else:
-                    try:
-                        user.delete()
-                        messages.add_message(request,
-                                            messages.SUCCESS,
-                                            _("User and relationships removed."),
-                                            extra_tags="alert-success")
-                    except RestrictedError as err:
-                        messages.add_message(request,
-                                            messages.WARNING,
-                                            _("User cannot be deleted: %(error)s") % {"error": restricted_delete_reason(err)},
-                                            extra_tags="alert-warning")
-                    return HttpResponseRedirect(reverse("users"))
+                                         messages.SUCCESS,
+                                         _("User and relationships removed."),
+                                         extra_tags="alert-success")
+                except RestrictedError as err:
+                    messages.add_message(request,
+                                         messages.WARNING,
+                                         _("User cannot be deleted: %(error)s") % {"error": restricted_delete_reason(err)},
+                                         extra_tags="alert-warning")
+                return HttpResponseRedirect(reverse("users"))
 
     rels = ["Previewing the relationships has been disabled.", ""]
     display_preview = get_setting("DELETE_PREVIEW")
     if display_preview:
         collector = NestedObjects(using=DEFAULT_DB_ALIAS)
         collector.collect([user])
-        rels = collector.nested()
+        rels = collector.nested(delete_preview_label)
 
     add_breadcrumb(title=_("Delete User"), top_level=False, request=request)
     return render(request, "dojo/delete_user.html",
@@ -630,7 +666,7 @@ def account_email_allowed(kind, to_email):
     The forms answer the same way whether or not a message is sent, so an address that has
     reached the limit just stops receiving mail for the rest of the window.
     """
-    limit = settings.ACCOUNT_RECOVERY_EMAILS_PER_HOUR
+    limit = get_behaviour_setting("ACCOUNT_RECOVERY_EMAILS_PER_HOUR")
     if limit <= 0:
         return True
     key = "dojo:account-email:" + salted_hmac(f"dojo.account-email.{kind}", (to_email or "").lower()).hexdigest()

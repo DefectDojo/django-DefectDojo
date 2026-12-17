@@ -1,0 +1,46 @@
+{
+    "name": "Cloud posture export",
+    "findings": [
+        {
+            "title": "S3 bucket allows public read",
+            "severity": "High",
+            "description": "The bucket policy grants s3:GetObject to every principal.",
+            "unique_id_from_tool": "s3-public-read",
+            "cloud_resource": {
+                "resource_id": "arn:aws:s3:::example-public-bucket",
+                "provider": "aws",
+                "account_id": "123456789012",
+                "region": "us-east-1",
+                "service": "s3",
+                "resource_type": "bucket",
+                "resource_name": "example-public-bucket",
+                "labels": ["team:payments", "env:prod"]
+            }
+        },
+        {
+            "title": "S3 bucket allows public read",
+            "severity": "High",
+            "description": "The bucket policy grants s3:GetObject to every principal.",
+            "cloud_resource": {
+                "resource_id": "arn:aws:s3:::example-assets-bucket"
+            }
+        },
+        {
+            "title": "Storage account allows shared key access",
+            "severity": "Medium",
+            "description": "Shared key authorization is enabled.",
+            "cloud_resource": {
+                "resource_id": "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/examplestorage"
+            }
+        },
+        {
+            "title": "Compute instance has a public IP",
+            "severity": "Low",
+            "description": "The instance has an external IP address.",
+            "cloud_resource": {
+                "resource_id": "//compute.googleapis.com/projects/example-project/zones/us-central1-a/instances/example-vm",
+                "provider": "gcp"
+            }
+        }
+    ]
+}

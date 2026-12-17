@@ -6,7 +6,7 @@ Tests verify:
 2. Metadata batch operations enforce permissions on parent objects
 3. Note removal verifies note-finding relationship (regression)
 4. Benchmark IDOR: update_benchmark rejects bench_id from different product
-5. Object/tool_product parent mismatch returns 403
+5. Object parent mismatch returns 403
 6. Risk Acceptance cross-engagement IDOR (H1 #3577434 / #3569882)
 7. Engagement Presets cross-product IDOR (H1 #3577398 / #3570349)
 8. Questionnaire cross-engagement IDOR (H1 #3571957)
@@ -57,9 +57,6 @@ from dojo.models import (
     Risk_Acceptance,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
 )
 
 from .dojo_test_case import DojoTestCase
@@ -563,71 +560,6 @@ class TestObjectProductParentCheck(LegacyAuthMirrorMixin, DojoTestCase):
         self.assertIn(response.status_code, [400, 403])
 
 
-class TestToolProductParentCheck(LegacyAuthMirrorMixin, DojoTestCase):
-
-    """edit_tool_product and delete_tool_product must reject tools from different products."""
-
-    @classmethod
-    def setUpTestData(cls):
-        cls.owner_role = Role.objects.get(name="Owner")
-        cls.product_type = Product_Type.objects.create(name="Tool Parent Test PT")
-
-        cls.product_a = Product.objects.create(
-            name="Tool Parent Product A",
-            description="Test",
-            prod_type=cls.product_type,
-        )
-        cls.product_b = Product.objects.create(
-            name="Tool Parent Product B",
-            description="Test",
-            prod_type=cls.product_type,
-        )
-
-        cls.user = Dojo_User.objects.create_user(
-            username="tool_parent_owner",
-            password="testTEST1234!@#$",  # noqa: S106
-            is_active=True,
-        )
-        Product_Member.objects.create(
-            product=cls.product_a, user=cls.user, role=cls.owner_role,
-        )
-        Product_Member.objects.create(
-            product=cls.product_b, user=cls.user, role=cls.owner_role,
-        )
-
-        # Tool type, configuration, and tool setting belonging to product A
-        cls.tool_type = Tool_Type.objects.create(name="Test Tool Type Parent Check")
-        cls.tool_config = Tool_Configuration.objects.create(
-            name="Test Tool Config",
-            tool_type=cls.tool_type,
-        )
-        cls.tool_setting = Tool_Product_Settings.objects.create(
-            name="Test Tool Setting",
-            product=cls.product_a,
-            tool_configuration=cls.tool_config,
-        )
-
-    def test_edit_tool_product_cross_product_rejected(self):
-        """Editing a tool setting from product A via product B's URL must be denied."""
-        client = Client()
-        client.login(username="tool_parent_owner", password="testTEST1234!@#$")  # noqa: S106
-
-        url = reverse("edit_tool_product", args=(self.product_b.id, self.tool_setting.id))
-        response = client.get(url)
-        # PermissionDenied raised; custom handler403 returns 400 (DD bug)
-        self.assertIn(response.status_code, [400, 403])
-
-    def test_delete_tool_product_cross_product_rejected(self):
-        """Deleting a tool setting from product A via product B's URL must be denied."""
-        client = Client()
-        client.login(username="tool_parent_owner", password="testTEST1234!@#$")  # noqa: S106
-
-        url = reverse("delete_tool_product", args=(self.product_b.id, self.tool_setting.id))
-        response = client.get(url)
-        # PermissionDenied raised; custom handler403 returns 400 (DD bug)
-        self.assertIn(response.status_code, [400, 403])
-
-
 class TestRiskAcceptanceCrossEngagementIDOR(LegacyAuthMirrorMixin, DojoTestCase):
 
     """
@@ -1095,6 +1027,9 @@ class TestEngagementPresetsCrossProductIDOR(LegacyAuthMirrorMixin, DojoTestCase)
 
     def test_delete_preset_cross_product(self):
         """Deleting a preset from product A via product B's URL must return 404."""
+        # Deleting a preset needs staff, so the scoped lookup is only reached by a staff user.
+        self.user.is_staff = True
+        self.user.save()
         client = self._login()
         url = reverse("delete_engagement_presets", args=(
             self.product_b.id, self.preset.id,

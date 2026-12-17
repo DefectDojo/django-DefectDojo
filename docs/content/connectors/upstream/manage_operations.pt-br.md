@@ -69,7 +69,7 @@ Sempre que o Sync é executado, ele compara os dados de scan mais recentes com a
 * Se houver novos Findings detectados, eles serão adicionados ao Test como novos Findings.
 * Se houver Findings que não forem detectados no scan mais recente, eles serão marcados como Inactive no Test.
 
-Para saber mais sobre Products, Engagements, Tests e Findings, veja nossa [Visão Geral da Hierarquia de Produtos](/asset_modelling/os_hierarchy/product_hierarchy/).
+Para saber mais sobre Products, Engagements, Tests e Findings, veja nossa [Visão Geral da Hierarquia de Produtos](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Executando o Sync Manualmente
 

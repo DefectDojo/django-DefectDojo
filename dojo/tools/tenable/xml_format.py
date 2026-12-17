@@ -7,7 +7,7 @@ from hyperlink._url import SCHEME_PORT_MAP  # noqa: PLC2701
 
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding, Test
-from dojo.tools.locations import LocationData
+from dojo.tools.locations import LocationAssociationData, LocationData
 
 LOGGER = logging.getLogger(__name__)
 
@@ -123,6 +123,20 @@ class TenableXMLParser:
                 )
                 if fqdn_element_text is not None:
                     fqdn = fqdn_element_text
+                # The location's host is the FQDN when there is one, else the ReportHost name; keep the host's
+                # addresses on the finding's reference instead of dropping them. The ReportHost name is an IP or a
+                # name (a host scanned by name has no host-fqdn tag), so it stands in for the hostname when there is
+                # no FQDN, and among the IPs only when it is one: reported_host refuses an IP as the hostname and
+                # skips a name among the IPs.
+                reported_host = None
+                if locations_enabled():
+                    reported_host = LocationAssociationData.reported_host(
+                        hostname=fqdn or ip,
+                        ips=[
+                            self.safely_get_element_text(host.find('.//HostProperties/tag[@name="host-ip"]')),
+                            ip,
+                        ],
+                    )
 
                 for item in host.iter("ReportItem"):
                     # Set the title
@@ -309,12 +323,13 @@ class TenableXMLParser:
                         if fqdn is not None and "://" in fqdn:
                             location = LocationData.url(url=fqdn)
                         elif protocol == "general":
-                            location = LocationData.url(host=fqdn or ip)
+                            location = LocationData.url(host=fqdn or ip, association=reported_host)
                         else:
                             location = LocationData.url(
                                 protocol=protocol,
                                 host=fqdn or ip,
                                 port=port,
+                                association=reported_host,
                             )
                         find.unsaved_locations.append(location)
                     else:

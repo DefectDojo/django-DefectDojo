@@ -1635,6 +1635,8 @@ class ReimportDuplicateReactivationTest(DojoTestCase):
         reimporter.unchanged_items = []
 
         result_finding, _ = reimporter.process_matched_mitigated_finding(unsaved_finding, existing_duplicate)
+        # A reactivation is written with its matching batch; the reimport loop flushes it at the batch's end.
+        reimporter._flush_reactivation_writes()
 
         result_finding.refresh_from_db()
         # The mitigation is cleared (the finding reappeared in the scan)...
@@ -1672,6 +1674,8 @@ class ReimportDuplicateReactivationTest(DojoTestCase):
         reimporter.unchanged_items = []
 
         result_finding, _ = reimporter.process_matched_mitigated_finding(unsaved_finding, existing)
+        # A reactivation is written with its matching batch; the reimport loop flushes it at the batch's end.
+        reimporter._flush_reactivation_writes()
 
         result_finding.refresh_from_db()
         self.assertFalse(result_finding.is_mitigated)

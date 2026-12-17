@@ -7,7 +7,7 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
-from dojo.celery import app
+from dojo.celery import app, paused_by_read_only_mode, scheduled_task_names
 from dojo.context_processors import globalize_vars
 from dojo.middleware import READ_ONLY_MODE_MESSAGE, ReadOnlyModeMiddleware, get_cached_system_settings
 from dojo.models import Product_Type, System_Settings, User
@@ -222,6 +222,31 @@ class TestReadOnlyModeBeatTasks(DojoTestCase):
         set_read_only_mode(enabled=True)
         read_only_plain_probe()
         self.assertEqual(["plain"], PROBE_CALLS)
+
+    @override_settings(READ_ONLY_MODE_ALLOWED_TASKS=(read_only_beat_probe.name,))
+    def test_allowed_beat_task_runs_when_locked(self):
+        set_read_only_mode(enabled=True)
+        read_only_beat_probe()
+        self.assertEqual(["beat"], PROBE_CALLS)
+
+    def test_paused_by_read_only_mode(self):
+        set_read_only_mode(enabled=True)
+        self.assertTrue(paused_by_read_only_mode(read_only_beat_probe.name))
+        self.assertFalse(paused_by_read_only_mode(read_only_plain_probe.name))
+        with override_settings(READ_ONLY_MODE_ALLOWED_TASKS=(read_only_beat_probe.name,)):
+            self.assertFalse(paused_by_read_only_mode(read_only_beat_probe.name))
+        set_read_only_mode(enabled=False)
+        self.assertFalse(paused_by_read_only_mode(read_only_beat_probe.name))
+
+    def test_periodic_task_added_at_runtime_is_scheduled(self):
+        app.conf.beat_schedule["runtime-probe"] = {"task": read_only_plain_probe.name, "schedule": 60}
+        try:
+            self.assertIn(read_only_plain_probe.name, scheduled_task_names())
+            set_read_only_mode(enabled=True)
+            read_only_plain_probe()
+            self.assertEqual([], PROBE_CALLS)
+        finally:
+            app.conf.beat_schedule.pop("runtime-probe")
 
 
 READ_ONLY_BANNER = {"source": "read_only_mode", "message": str(READ_ONLY_MODE_MESSAGE), "style": "warning"}

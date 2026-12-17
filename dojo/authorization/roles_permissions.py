@@ -150,11 +150,6 @@ class Permissions(IntEnum):
     Technology_Edit = 2406
     Technology_Delete = 2407
 
-    Product_API_Scan_Configuration_View = 2502
-    Product_API_Scan_Configuration_Add = 2503
-    Product_API_Scan_Configuration_Edit = 2506
-    Product_API_Scan_Configuration_Delete = 2507
-
     Product_Tracking_Files_View = 2602
     Product_Tracking_Files_Add = 2603
     Product_Tracking_Files_Edit = 2606
@@ -273,14 +268,6 @@ class Permissions(IntEnum):
 
     @classmethod
     def get_technology_permissions(cls):
-        return {
-            "view",
-            "edit",
-            "delete",
-        }
-
-    @classmethod
-    def get_product_api_scan_configuration_permissions(cls):
         return {
             "view",
             "edit",

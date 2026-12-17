@@ -69,7 +69,7 @@ Ogni volta che Sync viene eseguito, confronterà gli ultimi dati di scansione co
 * Se vengono rilevati nuovi Riscontri, verranno aggiunti al Test come nuovi Riscontri.
 * Se ci sono Riscontri che non vengono rilevati nell'ultima scansione, verranno contrassegnati come Inattivi nel Test.
 
-Per saperne di più su Prodotti, Engagement, Test e Riscontri, consulta la nostra [Panoramica della gerarchia dei Prodotti](/asset_modelling/os_hierarchy/product_hierarchy/).
+Per saperne di più su Prodotti, Engagement, Test e Riscontri, consulta la nostra [Panoramica della gerarchia dei Prodotti](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ### Eseguire Sync manualmente
 

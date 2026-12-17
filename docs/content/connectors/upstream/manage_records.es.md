@@ -60,7 +60,7 @@ Una vez que un registro está asignado, DefectDojo estará listo para importar l
 
 Esto permite enviar datos de escaneo de varios conectores al mismo Producto. Todos los datos se almacenarán en el mismo Compromiso, pero cada conector almacenará sus datos en un Test independiente.
 
-Para obtener más información sobre Productos, Compromisos y Tests, consulte nuestra [descripción general de la jerarquía de productos](/asset_modelling/os_hierarchy/product_hierarchy/).
+Para obtener más información sobre Productos, Compromisos y Tests, consulte nuestra [descripción general de la jerarquía de productos](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Estados de los registros: glosario
 

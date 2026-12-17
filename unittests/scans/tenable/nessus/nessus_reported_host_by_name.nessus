@@ -1,0 +1,16 @@
+<?xml version="1.0" ?>
+<NessusClientData_v2>
+<Report name="reported host by name sample">
+<ReportHost name="host-c.example.com">
+<HostProperties>
+<tag name="host-ip">192.0.2.20</tag>
+</HostProperties>
+<ReportItem port="443" svc_name="www" protocol="tcp" severity="2" pluginID="900003" pluginName="Scanned by name check" pluginFamily="General">
+<description>A check on a host scanned by its name, with no host-fqdn tag.</description>
+<solution>n/a</solution>
+<synopsis>Name only, and its address.</synopsis>
+<risk_factor>Medium</risk_factor>
+</ReportItem>
+</ReportHost>
+</Report>
+</NessusClientData_v2>

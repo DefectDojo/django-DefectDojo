@@ -184,7 +184,7 @@ Postmanなどのツールを使用してAPIをテストできます。
 ## Import
 APIを介したインポートは、[import-scan](https://demo.defectdojo.org/api/v2/doc/)エンドポイントを介して実行されます。
 
-[製品階層](/asset_modelling/os_hierarchy/product_hierarchy/)で説明されているとおり、テストはエンゲージメント内に、エンゲージメントは製品内に、製品は製品タイプ内に作成されます。
+[製品階層](/asset_modelling/os_hierarchy/os__asset_hierarchy/)で説明されているとおり、テストはエンゲージメント内に、エンゲージメントは製品内に、製品は製品タイプ内に作成されます。
 
 これらのエンティティの名前をAPIリクエストで指定することで、インポートを実行できます:
 
@@ -274,7 +274,7 @@ DefectDojoは、API経由で**JSON**、**HTML**、**CSV**、または**Excel**�
 | `POST /api/v2/product_types/{id}/generate_report/` | 1つの製品タイプ |
 | `POST /api/v2/endpoints/{id}/generate_report/` | 1つのエンドポイント |
 
-Proオブジェクトのエイリアスも同じアクションを公開しています: `/api/v2/assets/{id}/generate_report/`、`/api/v2/organizations/{id}/generate_report/`、および`/api/v2/location/{id}/generate_report/`。
+Proオブジェクトのエイリアスも同じアクションを公開しています: `/api/v2/assets/{id}/generate_report/`および`/api/v2/organizations/{id}/generate_report/`。
 
 ### Request options
 

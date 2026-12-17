@@ -11,8 +11,10 @@ ORM paths / permission enums are not renamed (§12):
 - create (POST):   ``add`` permission on the target asset referenced in the payload
                    (404 if the asset doesn't exist, 403 if unauthorized -- mirrors
                    ``check_post_permission(request, Product, "product", "add")``)
-- update (PATCH):  object ``edit`` permission, plus ``add`` on a *reassigned* asset
-                   (mirrors ``check_update_permission(request, obj, "add", "product")``)
+- update (PATCH):  object ``edit`` permission, plus ``add`` and ``edit`` on a *reassigned* asset
+                   (mirrors ``check_update_permission(request, obj, "add", "product")`` and the
+                   destination check in ``EngagementViewSet.perform_update``); a move then re-homes
+                   the findings' endpoints/locations and regrades both assets, as v2 does
 - delete (DELETE): object ``delete`` permission (staff-only for non-staff members, legacy model)
 - read:            object ``view`` via the authorized queryset (404 for unknown-or-unauthorized)
 
@@ -62,6 +64,7 @@ from dojo.engagement.api_v3.schemas import (
     EngagementWrite,
 )
 from dojo.engagement.queries import get_authorized_engagements
+from dojo.engagement.services import reassign_engagement_product_endpoints
 from dojo.models import Dojo_User, Engagement, Product
 from dojo.utils import async_delete, get_object_or_none, get_setting
 
@@ -150,6 +153,22 @@ def _destroy(instance: Engagement) -> None:
         async_delete().delete(instance)
     else:
         instance.delete()
+
+
+def _authorize_move(request: HttpRequest, new_product_id: int) -> Product:
+    """
+    Resolve and authorize the destination asset of a move, as v2's update does: ``add`` on it (the
+    permission class's ``check_update_permission``) and ``edit`` on it (``perform_update``).
+    """
+    new_product = get_object_or_none(Product, pk=new_product_id)
+    if new_product is None:
+        msg = f"Asset {new_product_id} not found"
+        raise not_found_problem(msg)
+    if not user_has_permission(request.user, new_product, Permissions.Engagement_Add):
+        raise PermissionDenied
+    if not user_has_permission(request.user, new_product, Permissions.Product_Edit):
+        raise PermissionDenied
+    return new_product
 
 
 def _apply_scalars(instance: Engagement, data: dict) -> None:
@@ -254,17 +273,12 @@ def build_engagements_router(
 
         data = payload.dict(exclude_unset=True)
         tags = data.pop("tags", _UNSET)
+        old_product = instance.product
         if "asset" in data:
             new_product_id = data.pop("asset")
-            # Mirror check_update_permission: only re-check `add` when the FK actually changes.
+            # Mirror v2: only re-check the destination when the FK actually changes.
             if new_product_id is not None and new_product_id != instance.product_id:
-                new_product = get_object_or_none(Product, pk=new_product_id)
-                if new_product is None:
-                    msg = f"Asset {new_product_id} not found"
-                    raise not_found_problem(msg)
-                if not user_has_permission(request.user, new_product, Permissions.Engagement_Add):
-                    raise PermissionDenied
-                instance.product = new_product
+                instance.product = _authorize_move(request, new_product_id)
 
         target_start = data.get("target_start", instance.target_start)
         target_end = data.get("target_end", instance.target_end)
@@ -277,6 +291,9 @@ def build_engagements_router(
             instance.save()
         except DjangoValidationError as exc:
             raise _validation_from_django(exc) from exc
+        if instance.product_id != old_product.id:
+            # A move re-homes the findings' endpoints/locations and regrades both assets (v2 perform_update).
+            reassign_engagement_product_endpoints(instance, old_product, instance.product)
         return json_response(serialize(instance, detail_schema, {}))
 
     @router.put("/engagements/{int:engagement_id}", response=detail_schema, url_name="engagements_replace")
@@ -296,14 +313,9 @@ def build_engagements_router(
         data = payload.dict()
         tags = data.pop("tags")
         new_product_id = data.pop("asset")
+        old_product = instance.product
         if new_product_id != instance.product_id:
-            new_product = get_object_or_none(Product, pk=new_product_id)
-            if new_product is None:
-                msg = f"Asset {new_product_id} not found"
-                raise not_found_problem(msg)
-            if not user_has_permission(request.user, new_product, Permissions.Engagement_Add):
-                raise PermissionDenied
-            instance.product = new_product
+            instance.product = _authorize_move(request, new_product_id)
 
         _validate_dates(data.get("target_start"), data.get("target_end"))
         _apply_scalars(instance, data)
@@ -312,6 +324,8 @@ def build_engagements_router(
             instance.save()
         except DjangoValidationError as exc:
             raise _validation_from_django(exc) from exc
+        if instance.product_id != old_product.id:
+            reassign_engagement_product_endpoints(instance, old_product, instance.product)
         return json_response(serialize(instance, detail_schema, {}))
 
     @router.delete("/engagements/{int:engagement_id}", url_name="engagements_delete")

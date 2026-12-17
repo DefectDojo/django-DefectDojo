@@ -114,3 +114,61 @@ class TestConnectionAddressPinning(DojoTestCase):
         conn = _SSRFSafeHTTPConnection(host="rebind.invalid", port=80)
         with self.assertRaisesRegex(SSRFError, "non-public address"):
             conn._new_conn()
+
+
+def _redirect_to(location):
+    def send(adapter, request, **kwargs):
+        response = requests.Response()
+        response.status_code = 302
+        response.headers["Location"] = location
+        response.url = request.url
+        response.request = request
+        response._content = b""
+        return response
+    return send
+
+
+class TestProxiedRequests(DojoTestCase):
+
+    """A proxy bypasses the pinned connections, so every hop is checked before it is sent."""
+
+    def _proxied_session(self):
+        session = make_ssrf_safe_session()
+        session.proxies = {"http": "http://proxy.invalid:3128", "https": "http://proxy.invalid:3128"}
+        return session
+
+    def test_private_target_blocked_through_proxy(self):
+        with self.assertRaisesRegex(SSRFError, "non-public address"):
+            self._proxied_session().get("http://127.0.0.1/", timeout=1)
+
+    def test_private_https_target_blocked_through_proxy(self):
+        # An https target goes through the proxy's CONNECT tunnel: still checked before it is sent.
+        with self.assertRaisesRegex(SSRFError, "non-public address"):
+            self._proxied_session().get("https://127.0.0.1/", timeout=1)
+
+    def test_public_target_answered_through_proxy(self):
+        def ok(adapter, request, **kwargs):
+            response = requests.Response()
+            response.status_code = 200
+            response.url = request.url
+            response.request = request
+            response._content = b"ok"
+            return response
+
+        with patch("dojo.utils_ssrf.socket.getaddrinfo", return_value=_addr_info("8.8.8.8")), \
+             patch.object(requests.adapters.HTTPAdapter, "send", ok):
+            response = self._proxied_session().get("http://example.com/", timeout=1)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.content, b"ok")
+
+    def test_each_redirect_hop_checked_before_send(self):
+        """The proxy setting is incidental: HTTPAdapter.send is patched, so this checks the hop guard in send()."""
+        real_getaddrinfo = socket.getaddrinfo
+
+        def public_example_com(host, *args, **kwargs):
+            return _addr_info("8.8.8.8") if host == "example.com" else real_getaddrinfo(host, *args, **kwargs)
+
+        with patch("dojo.utils_ssrf.socket.getaddrinfo", side_effect=public_example_com), \
+             patch.object(requests.adapters.HTTPAdapter, "send", _redirect_to("http://127.0.0.1/internal")), \
+             self.assertRaisesRegex(SSRFError, "non-public address"):
+            self._proxied_session().get("http://example.com/", timeout=1)

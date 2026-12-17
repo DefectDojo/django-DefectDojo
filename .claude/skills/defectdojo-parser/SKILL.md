@@ -30,8 +30,7 @@ Canonical references in-repo:
 `new-parser-checklist.sh <parser_dir>` (in this skill directory) mirrors the CI meta-test
 locally: given a parser directory name it checks that the required files exist —
 `dojo/tools/<dir>/parser.py`, `unittests/tools/test_<dir>_parser.py`,
-`unittests/scans/<dir>/`, and the docs page (`docs/content/supported_tools/parsers/file/<dir>.md`,
-or `.../api/<name>.md` for an `api_<name>` dir) — validates the docs front-matter
+`unittests/scans/<dir>/`, and the docs page (`docs/content/supported_tools/parsers/file/<dir>.md`), validates the docs front-matter
 (`title:`, `toc_hide: true`, and for file parsers `### Sample Scan Data` + the scans link),
 and flags common code smells (`lxml` import, `.read()` without utf-8). Run
 `./run-unittest.sh --test-case unittests.test_parsers` for the real, authoritative check.
@@ -45,7 +44,6 @@ and flags common code smells (`lxml` import, `.read()` without utf-8). Run
 | Sample scans dir | `unittests/scans/<dir>/` |
 | Unit test (exact name) | `unittests/tools/test_<dir>_parser.py` |
 | Docs (file parser) | `docs/content/supported_tools/parsers/file/<dir>.md` |
-| Docs (API parser) | `docs/content/supported_tools/parsers/api/<name>.md` (dir is `api_<name>`) |
 | Dedup/hashcode config | `dojo/settings/settings.dist.py` |
 
 ## Authoring rules
@@ -164,8 +162,6 @@ What the PR (and your review) must ensure:
   Subclass `DojoTestCase`.
 - **Endpoint parsers:** call `endpoint.clean()` on every `finding.unsaved_endpoints` in a test
   to prove RFC-valid endpoints.
-- **API parsers:** also add `unittests/tools/test_api_<name>_importer.py` and mock the API with
-  `unittest.mock.patch`.
 - **Regression fixtures:** when fixing a specific bug, add a small targeted sample named
   `issue_<number>.<ext>` (the repo-wide convention) rather than bloating an existing file.
 - Run: `./run-unittest.sh --test-case unittests.tools.test_<dir>_parser.<TestClass>`.
@@ -190,6 +186,11 @@ link to `https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/s
 `parser-documentation-template.md` (file types + how to export, field mapping, dedup handling,
 default severity, sample link). **Do not put source-code line numbers in the field-mapping
 table** — they drift and get rejected in review.
+
+The meta-test does not check search fields, so also give the page a `description:` that names the
+tool and the file format ("Import Trivy JSON scan results into DefectDojo"), and link other docs
+pages by their current path (`/triage_findings/finding_deduplication/about_deduplication/`), never an
+old `/en/...` URL. `$docs-seo` has the rules and `scripts/docs_check_page_urls.py`.
 
 ## Reviewer checklist (highest-frequency issues)
 
@@ -229,8 +230,8 @@ table** — they drift and get rejected in review.
 
 - **New parsers and parser fixes both target `dev`.** Label the PR
   `Import Scans`. Defer to `AGENTS.md` for the branch/milestone policy.
-- **New API parsers from the community are currently not accepted** (supportability) — flag
-  this in review of an inbound API parser.
+- **API (pull) parsers are not accepted.** The API pull parsers were removed in 3.6.0; flag
+  an inbound API parser in review.
 - A scaffolding template exists: `https://github.com/DefectDojo/cookiecutter-scanner-parser`.
 - Common meta-test exemptions (shared/common modules) are hard-coded in
   `unittests/test_parsers.py` (e.g. `wizcli_common_parsers`, `sysdig_common`,

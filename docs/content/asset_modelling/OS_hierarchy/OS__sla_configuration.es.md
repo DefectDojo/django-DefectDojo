@@ -9,7 +9,7 @@ aliases:
 
 Cada Producto en DefectDojo puede tener su propia configuración de Acuerdo de Nivel de Servicio (SLA), que representa los días que tiene su organización para remediar o gestionar de otro modo un Hallazgo.
 
-El SLA se puede configurar según la **[Severidad del Hallazgo](/asset_modelling/os_hierarchy/product_hierarchy/#findings)** o el **[Riesgo del Hallazgo](/asset_modelling/pro_hierarchy/priority_sla/)** (en DefectDojo Pro).
+El SLA se puede configurar según la **[Severidad del Hallazgo](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)** o el **[Riesgo del Hallazgo](/asset_modelling/pro_hierarchy/priority_sla/)** (en DefectDojo Pro).
 
 ![image](images/sla_multiple.png)
 

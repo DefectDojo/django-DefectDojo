@@ -5,7 +5,7 @@
 # Dockerfile.nginx to use the caching mechanism of Docker.
 
 # Ref: https://devguide.python.org/#branchstatus
-FROM python:3.14.8-slim-trixie@sha256:fbecd461fc72d21b2143c6eaba25143738079154a6d0ea3da3aec724f50eed4a AS base
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS base
 FROM base AS build
 WORKDIR /app
 RUN \
@@ -61,7 +61,7 @@ RUN \
     git \
     # libpq5 is the runtime library psycopg[c] links against
     libpq5 \
-    # only required for the dbshell (used by the initializer job) and dbbackup;
+    # only required for manage.py dbshell (interactive use) and dbbackup;
     # must match the server major version (18) for pg_dump to work
     postgresql-client-18 \
     && \

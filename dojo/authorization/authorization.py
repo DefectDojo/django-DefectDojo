@@ -40,7 +40,6 @@ from dojo.models import (
     Finding_Group,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Test,
@@ -161,7 +160,7 @@ def _user_authorized_for(user: Dojo_User, obj: Model, action: Action) -> bool:
     if isinstance(obj, AbstractLocation):
         return _user_authorized_for(user, obj.location, action)
 
-    if isinstance(obj, Endpoint | Languages | App_Analysis | Product_API_Scan_Configuration):
+    if isinstance(obj, Endpoint | Languages | App_Analysis):
         return _user_authorized_for(user, obj.product, action)
 
     if isinstance(obj, Dojo_Group):

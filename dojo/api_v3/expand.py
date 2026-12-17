@@ -172,8 +172,9 @@ def serialize(obj: object, schema: type, expand_tree: dict) -> dict:
         elif rel.to_many:
             data[key] = [serialize(item, rel.schema, subtree) for item in related.all()]
         elif authorized_ids is not None and related.pk not in authorized_ids():
-            # Visible child, hidden parent: the caller already sees the parent's ref, nothing more.
-            data[key] = to_ref(related)
+            # Visible child, hidden parent: the caller already sees the parent's ref, nothing more. A
+            # target schema may withhold more than that (HIDDEN_REF: a user's ref drops the username).
+            data[key] = getattr(rel.schema, "HIDDEN_REF", to_ref)(related)
         else:
             data[key] = serialize(related, rel.schema, subtree)
     return data

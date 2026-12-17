@@ -55,7 +55,7 @@ L'attribution des rôles et des permissions se fait généralement au niveau Typ
 
 Que vous soyez une équipe de sécurité d'une seule personne pour une petite organisation ou un RSSI supervisant une multitude de projets logiciels, vous pouvez facilement organiser le [contrôle d'accès basé sur les rôles (RBAC)](/admin/user_management/about_perms_and_roles/) afin de bien établir le contexte de chaque membre de l'équipe et de contrôler l'accès à certaines parties de l'infrastructure.
 
-En général, l'attribution des rôles et des permissions se fait au niveau du [Type de produit/Produit](/asset_modelling/os_hierarchy/product_hierarchy/). Chaque membre de l'équipe peut se voir attribuer un rôle relatif à un ou plusieurs Produits ou Types de produit, qui régit la façon dont il peut interagir avec les données de vulnérabilité qui s'y trouvent (par ex., lecture seule, lecture-écriture ou contrôle total).
+En général, l'attribution des rôles et des permissions se fait au niveau du [Type de produit/Produit](/asset_modelling/os_hierarchy/os__asset_hierarchy/). Chaque membre de l'équipe peut se voir attribuer un rôle relatif à un ou plusieurs Produits ou Types de produit, qui régit la façon dont il peut interagir avec les données de vulnérabilité qui s'y trouvent (par ex., lecture seule, lecture-écriture ou contrôle total).
 
 ## Flux de travail d'import
 

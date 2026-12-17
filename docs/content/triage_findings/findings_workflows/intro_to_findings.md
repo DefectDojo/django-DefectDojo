@@ -140,9 +140,12 @@ A few details worth knowing:
 
 * The `@` must be at the **start of the note or come right after a space**. This is deliberate — it stops email addresses written mid-sentence (like `alice@example.com`) from firing accidental mentions.
 * The name after `@` must match an **existing, active** DefectDojo username. Mentions of unknown or deactivated users are ignored.
+* Case does not matter: `@alice`, `@Alice` and `@ALICE` all reach the user `Alice`. If two usernames differ only in case (`Alice` and `alice`), type the one you mean exactly; a mention that matches both only by case notifies neither.
 * A trailing period is ignored, so a mention that ends a sentence (`thanks @alice.`) still resolves.
 * You can mention more than one user in a single note.
 
 You can @mention users from the UI in notes on **Findings**, **Tests**, **Engagements** and **Risk Acceptances**. Typing `@` opens a list of matching users; picking one from that list is the reliable way to mention someone, because it inserts the username exactly as the notification lookup expects it.
+
+In DefectDojo Pro, every mention shows the person's first and last name with their username, as `@Jane Doe (jdoe)`, in the saved note and in the note editor, including when you reopen a note to edit it. The note itself still stores `@jdoe`. A person who has been deactivated since they were mentioned is still shown by name. The user-mentioned notification names the author and the mentioned users the same way in alerts, email, Slack and Teams, and the `title` of its webhook payload reads `Jane Doe (jdoe) jotted a note`. A user with no first or last name on file, or a name that matches no account, shows as typed.
 
 The mention is delivered through the `user_mentioned` notification event. See [Notifications](/admin/notifications/about_notifications/) for how notifications are delivered and configured — in particular, `user_mentioned` is one of the events a system-level setting can still deliver even when a user has otherwise quieted their notifications (see [Specific overrides](/admin/notifications/about_notifications/#specific-overrides)).

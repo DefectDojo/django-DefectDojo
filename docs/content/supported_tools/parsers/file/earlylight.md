@@ -54,7 +54,7 @@ A report with no vulnerable or unknown findings imports no findings.
 3. A kind the parser does not know yet (from a detector released after it) is High when vulnerable and Medium when unknown.
 
 ### Deduplication
-The "Early Light Scan" scan type uses the `unique_id_from_tool` [deduplication algorithm](https://docs.defectdojo.com/en/working_with_findings/finding_deduplication/about_deduplication/). The parser sets `unique_id_from_tool` to a SHA-256 of the detector, the kind, the target type, the target, the path, and the certificate (`spki_sha256`, `cert_sha256`) or image reference (`image`) facts when present. It does not include line numbers or wording, so the same finding keeps its ID across scans. Findings that would still be identical in one report are told apart by their order.
+The "Early Light Scan" scan type uses the `unique_id_from_tool` [deduplication algorithm](/triage_findings/finding_deduplication/about_deduplication/). The parser sets `unique_id_from_tool` to a SHA-256 of the detector, the kind, the target type, the target, the path, and the certificate (`spki_sha256`, `cert_sha256`) or image reference (`image`) facts when present. It does not include line numbers or wording, so the same finding keeps its ID across scans. Findings that would still be identical in one report are told apart by their order.
 
 ### Sample Scan Data
 Sample scan data for testing purposes can be found [here](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/earlylight).

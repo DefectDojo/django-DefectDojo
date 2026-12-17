@@ -15,10 +15,9 @@ DefectDojo include la limitazione della frequenza nella pagina di accesso per pr
 La limitazione della frequenza viene configurata tramite le seguenti impostazioni (vedi [Configurazione](/get_started/open_source/configuration/) per come applicarle):
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Frequenza limite (`DD_RATE_LIMITER_RATE`)

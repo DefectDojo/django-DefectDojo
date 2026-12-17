@@ -1,0 +1,6 @@
+Date,Title,Severity,Description,CloudResourceId,CloudProvider,CloudAccountId,CloudRegion,CloudService,CloudResourceType,CloudResourceName
+2026-12-01,S3 bucket allows public read,High,The bucket policy grants s3:GetObject to every principal.,arn:aws:s3:::example-public-bucket,aws,123456789012,us-east-1,s3,bucket,example-public-bucket
+2026-12-01,S3 bucket allows public read,High,The bucket policy grants s3:GetObject to every principal.,arn:aws:s3:::example-assets-bucket,,,,,,
+2026-12-01,S3 bucket allows public read,High,The bucket policy grants s3:GetObject to every principal.,arn:aws:s3:::example-assets-bucket,,,,,,
+2026-12-01,Storage account allows shared key access,Medium,Shared key authorization is enabled.,/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/example-rg/providers/Microsoft.Storage/storageAccounts/examplestorage,,,,,,
+2026-12-01,Compute instance has a public IP,Low,The instance has an external IP address.,,,,,,,

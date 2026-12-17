@@ -22,7 +22,6 @@ from dojo.product.queries import (
     get_authorized_app_analysis,
     get_authorized_engagement_presets,
     get_authorized_languages,
-    get_authorized_product_api_scan_configurations,
     get_authorized_products,
 )
 from dojo.product_type.queries import get_authorized_product_types
@@ -69,8 +68,6 @@ class TestAuthorizationQuerysetCoverage(DojoTestCase):
             ("app_analysis", lambda: get_authorized_app_analysis("view"), "product__id"),
             ("languages", lambda: get_authorized_languages("view"), "product__id"),
             ("engagement_presets", lambda: get_authorized_engagement_presets("view"), "product__id"),
-            ("product_api_scan_configurations",
-             lambda: get_authorized_product_api_scan_configurations("view"), "product__id"),
             ("products", lambda: get_authorized_products("view"), "id"),
         ]
 

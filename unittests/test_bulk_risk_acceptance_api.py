@@ -1,10 +1,13 @@
 import datetime
+from unittest.mock import patch
 
 from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.authtoken.models import Token
 from rest_framework.reverse import reverse
 from rest_framework.test import APIClient, APITestCase
 
+import dojo.risk_acceptance.helper as ra_helper
 from dojo.authorization.models import (
     Product_Type_Member,
     Role,
@@ -13,15 +16,20 @@ from dojo.authorization.roles_permissions import Roles
 from dojo.finding.helper import save_vulnerability_ids
 from dojo.models import (
     Dojo_User,
+    Endpoint,
+    Endpoint_Status,
     Engagement,
     Finding,
+    JIRA_Issue,
     Product,
     Product_Member,
     Product_Type,
+    Risk_Acceptance,
     Test,
     Test_Type,
     User,
 )
+from unittests.dojo_test_case import skip_unless_v2
 
 
 class TestBulkRiskAcceptanceApi(APITestCase):
@@ -345,3 +353,129 @@ class TestBulkRiskAcceptanceRbac(APITestCase):
         self.assertEqual(len(result.json()), 0)
         # Findings on disabled product remain unaccepted
         self.assertEqual(self.engagement_disabled.unaccepted_open_findings.count(), 5)
+
+
+class TestBulkRiskAcceptanceSideEffects(APITestCase):
+
+    """accept_risks gives the findings what every other way of accepting risk gives them, in a bounded number of queries."""
+
+    @classmethod
+    def setUpTestData(cls):
+        cls.user = User.objects.create(username="side_effects", first_name="Side", last_name="Effects", is_staff=True)
+        cls.token = Token.objects.create(user=cls.user)
+        cls.product_type = Product_Type.objects.create(name="Side Effects Type")
+        Product_Type_Member.objects.create(product_type=cls.product_type, user=cls.user, role=Role.objects.get(id=Roles.Owner))
+        cls.product = Product.objects.create(prod_type=cls.product_type, name="Side Effects", description="Test product")
+        cls.engagement = Engagement.objects.create(product=cls.product, target_start=datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC),
+                                                   target_end=datetime.datetime(2000, 2, 1, tzinfo=datetime.UTC))
+        cls.test_type = Test_Type.objects.create(name="Side Effects Mock Scan", static_tool=True)
+
+    def setUp(self) -> None:
+        self.client = APIClient()
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + self.token.key)
+
+    def _test_with_findings(self, count: int, cve: str = "CVE-2030-1") -> tuple[Test, list[Finding]]:
+        test = Test.objects.create(engagement=self.engagement, test_type=self.test_type,
+                                   target_start=datetime.datetime(2000, 1, 1, tzinfo=datetime.UTC),
+                                   target_end=datetime.datetime(2000, 2, 1, tzinfo=datetime.UTC))
+        findings = []
+        for i in range(count):
+            finding = Finding.objects.create(test=test, title=f"Side effects {cve} {i}", cve=cve, severity="High",
+                                             verified=True, active=True, description="x", reporter=self.user,
+                                             numerical_severity="S1", static_finding=True, dynamic_finding=False)
+            save_vulnerability_ids(finding, [cve])
+            findings.append(finding)
+        return test, findings
+
+    def _accept(self, test: Test, cve: str = "CVE-2030-1"):
+        response = self.client.post(
+            reverse("test-accept-risks", kwargs={"pk": test.id}),
+            data=[{"vulnerability_id": cve, "justification": "Side effects", "accepted_by": "Tester"}],
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201, response.content[:1000])
+        return response
+
+    def test_accept_risks_adds_the_note_and_links_the_engagement(self):
+        test, findings = self._test_with_findings(2)
+        response = self._accept(test)
+        self.assertEqual(len(response.json()), 1)
+        risk_acceptance = self.engagement.risk_acceptance.get(id=response.json()[0]["id"])
+        for finding in findings:
+            finding.refresh_from_db()
+            self.assertTrue(finding.risk_accepted)
+            self.assertFalse(finding.active)
+            notes = list(finding.notes.all())
+            self.assertEqual(len(notes), 1)
+            self.assertEqual(notes[0].author, self.user)
+            self.assertIn("added this finding to the risk acceptance", notes[0].entry)
+            self.assertIn(risk_acceptance.name, notes[0].entry)
+            self.assertIn(f"/engagement/{self.engagement.id}/risk_acceptance/{risk_acceptance.id}", notes[0].entry)
+
+    def test_accept_risks_runs_the_status_bookkeeping(self):
+        test, findings = self._test_with_findings(2)
+        old = datetime.datetime(2001, 1, 1, tzinfo=datetime.UTC)
+        Finding.objects.filter(id__in=[f.id for f in findings]).update(last_status_update=old)
+        self._accept(test)
+        for finding in findings:
+            finding.refresh_from_db()
+            self.assertGreater(finding.last_status_update, old)
+
+    @skip_unless_v2
+    def test_accept_risks_marks_endpoint_statuses(self):
+        test, findings = self._test_with_findings(2)
+        endpoint = Endpoint.objects.create(product=self.product, protocol="https", host="side-effects.example.com")
+        statuses = [Endpoint_Status.objects.create(finding=finding, endpoint=endpoint) for finding in findings]
+        self._accept(test)
+        for status in statuses:
+            status.refresh_from_db()
+            self.assertTrue(status.mitigated)
+            self.assertTrue(status.risk_accepted)
+
+    def test_accept_risks_pushes_findings_with_a_jira_issue(self):
+        test, findings = self._test_with_findings(3)
+        JIRA_Issue.objects.create(finding=findings[0], jira_id="10001", jira_key="SIDE-1")
+        with (
+            patch("dojo.jira.services.is_enabled", return_value=True),
+            patch("dojo.jira.services.is_push_all_issues", return_value=True),
+            patch("dojo.jira.services.is_keep_in_sync", return_value=False),
+            patch("dojo.jira.services.push") as push,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            self._accept(test)
+        self.assertEqual([call.args[0].id for call in push.call_args_list], [findings[0].id])
+
+    def test_accept_risks_posts_the_jira_comment(self):
+        test, findings = self._test_with_findings(2)
+        with (
+            patch("dojo.risk_acceptance.helper.post_jira_comments") as post_jira_comments,
+            self.captureOnCommitCallbacks(execute=True),
+        ):
+            self._accept(test)
+        post_jira_comments.assert_called_once()
+        self.assertEqual({f.id for f in post_jira_comments.call_args.args[1]}, {f.id for f in findings})
+
+    def _accept_cost(self, count: int) -> int:
+        test, _ = self._test_with_findings(count)
+        with CaptureQueriesContext(connection) as ctx:
+            self._accept(test)
+        return len(ctx.captured_queries)
+
+    def test_accept_risks_query_count_does_not_grow_with_findings(self):
+        self._accept_cost(1)  # warm-up: fills ContentType and other first-request caches
+        cost_small = self._accept_cost(2)
+        cost_large = self._accept_cost(10)
+        # Allow a small constant (a cache warming differently), never a per-finding cost.
+        self.assertLessEqual(
+            cost_large - cost_small,
+            3,
+            msg=f"accepting 2 findings took {cost_small} queries, accepting 10 took {cost_large}",
+        )
+
+    def test_accepted_comment_for_an_acceptance_that_never_expires(self):
+        # accept_risks can create one with no expiration date (an explicit null); its comment must still build.
+        risk_acceptance = Risk_Acceptance.objects.create(name="Never expires", owner=self.user, expiration_date=None)
+        self.engagement.risk_acceptance.add(risk_acceptance)
+        text = ra_helper.accepted_message_creator(risk_acceptance)
+        self.assertIn("Never expires", text)
+        self.assertNotIn("expires on", text)

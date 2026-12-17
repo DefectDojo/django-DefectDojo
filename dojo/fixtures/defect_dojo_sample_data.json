@@ -2489,7 +2489,7 @@
     "fields": {
       "async_updating": false,
       "critical": 7,
-      "description": "The Default SLA Configuration. Products not using an explicit SLA Configuration will use this one.",
+      "description": "The Default SLA Configuration, used wherever no other SLA Configuration is assigned.",
       "enforce_critical": true,
       "enforce_high": true,
       "enforce_low": true,
@@ -2771,97 +2771,6 @@
       "user_records": 5000
     },
     "model": "dojo.product",
-    "pk": 3
-  },
-  {
-    "fields": {
-      "description": "Dynamic Application Security Testing",
-      "name": "DAST"
-    },
-    "model": "dojo.tool_type",
-    "pk": 1
-  },
-  {
-    "fields": {
-      "description": "Static Application Security Testing",
-      "name": "SAST"
-    },
-    "model": "dojo.tool_type",
-    "pk": 2
-  },
-  {
-    "fields": {
-      "description": "Interactive Application Security Testing",
-      "name": "IAST"
-    },
-    "model": "dojo.tool_type",
-    "pk": 3
-  },
-  {
-    "fields": {
-      "description": "Source Code Management",
-      "name": "Source Code"
-    },
-    "model": "dojo.tool_type",
-    "pk": 4
-  },
-  {
-    "fields": {
-      "description": "Build Server",
-      "name": "Build Sever"
-    },
-    "model": "dojo.tool_type",
-    "pk": 5
-  },
-  {
-    "fields": {
-      "api_key": "",
-      "auth_title": "",
-      "authentication_type": "Password",
-      "description": "test configuration",
-      "extras": null,
-      "name": "Tool Configuration 1",
-      "password": "user1",
-      "ssh": "",
-      "tool_type": 1,
-      "url": "http://www.example.com",
-      "username": "user1"
-    },
-    "model": "dojo.tool_configuration",
-    "pk": 1
-  },
-  {
-    "fields": {
-      "api_key": "test string",
-      "auth_title": "test key",
-      "authentication_type": "API",
-      "description": "test configuration",
-      "extras": null,
-      "name": "Tool Configuration 2",
-      "password": "",
-      "ssh": "",
-      "tool_type": 2,
-      "url": "http://www.example.com",
-      "username": ""
-    },
-    "model": "dojo.tool_configuration",
-    "pk": 2
-  },
-  {
-    "fields": {
-      "api_key": "",
-      "auth_title": "test ssh",
-      "authentication_type": "SSH",
-      "description": "test configuration",
-      "extras": null,
-      "name": "Tool Configuration 3",
-      "password": "",
-      "ssh": "test string",
-      "tool_type": 3,
-      "url": "http://www.example.com",
-      "username": ""
-    },
-    "model": "dojo.tool_configuration",
     "pk": 3
   },
   {
@@ -3765,7 +3674,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3792,7 +3700,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3821,7 +3728,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3848,7 +3754,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3877,7 +3782,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3906,7 +3810,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3935,7 +3838,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3962,7 +3864,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -3991,7 +3892,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4020,7 +3920,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4049,7 +3948,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4078,7 +3976,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4107,7 +4004,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4136,7 +4032,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4165,7 +4060,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4194,7 +4088,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4223,7 +4116,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -4252,7 +4144,6 @@
   },
   {
     "fields": {
-      "api_scan_configuration": null,
       "branch_tag": null,
       "build_id": null,
       "commit_hash": null,
@@ -33607,45 +33498,6 @@
       "user_mentioned": "alert,alert"
     },
     "model": "dojo.notifications",
-    "pk": 3
-  },
-  {
-    "fields": {
-      "description": "test product setting",
-      "name": "Product Setting 1",
-      "notes": [],
-      "product": 1,
-      "tool_configuration": 1,
-      "tool_project_id": "1",
-      "url": "http://www.example.com"
-    },
-    "model": "dojo.tool_product_settings",
-    "pk": 1
-  },
-  {
-    "fields": {
-      "description": "test product setting",
-      "name": "Product Setting 2",
-      "notes": [],
-      "product": 1,
-      "tool_configuration": 2,
-      "tool_project_id": "2",
-      "url": "http://www.example.com"
-    },
-    "model": "dojo.tool_product_settings",
-    "pk": 2
-  },
-  {
-    "fields": {
-      "description": "test product setting",
-      "name": "Product Setting 3",
-      "notes": [],
-      "product": 1,
-      "tool_configuration": 3,
-      "tool_project_id": "3",
-      "url": "http://www.example.com"
-    },
-    "model": "dojo.tool_product_settings",
     "pk": 3
   },
   {

@@ -129,6 +129,10 @@ def build_organizations_router(
     detail_schema: type = OrganizationDetail,
     filter_spec: FilterSpec = ORGANIZATION_FILTER_SPEC,
     queryset_hook: Callable | None = None,
+    # Called with the organization and the request once the 404/403 checks pass and before the delete is
+    # run or queued. A downstream distribution refuses a delete here by raising (its exception handler
+    # renders the response); the default runs nothing.
+    pre_delete: Callable | None = None,
     auth=NOT_SET,
 ) -> Router:
     """Build the organizations router (I5)."""
@@ -238,6 +242,8 @@ def build_organizations_router(
             raise not_found_problem(msg)
         if not user_has_permission(request.user, instance, Permissions.Product_Type_Delete):
             raise PermissionDenied
+        if pre_delete is not None:
+            pre_delete(instance, request)
         _destroy(instance)
         # 204 No Content: an empty body (not "null"); still carry the alpha status header (§4.1).
         response = HttpResponse(status=204)

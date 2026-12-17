@@ -15,10 +15,9 @@ DefectDojo incluye limitación de tasa en la página de inicio de sesión para p
 La limitación de tasa se configura mediante los siguientes ajustes (consulte [Configuración](/get_started/open_source/configuration/) para saber cómo aplicarlos):
 
 ```python
-DD_RATE_LIMITER_ENABLED=(bool, True),
 DD_RATE_LIMITER_RATE=(str, '5/m'),
-DD_RATE_LIMITER_BLOCK=(bool, True),
-DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, True),
+DD_RATE_LIMITER_BLOCK=(bool, False),
+DD_RATE_LIMITER_ACCOUNT_LOCKOUT=(bool, False),
 ```
 
 ### Rate Limit (`DD_RATE_LIMITER_RATE`)

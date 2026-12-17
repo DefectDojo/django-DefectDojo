@@ -1,4 +1,6 @@
 import hashlib
+import time
+from unittest.mock import patch
 
 from django.core.cache import cache
 from django.test import RequestFactory, override_settings
@@ -31,8 +33,13 @@ class LoginRateLimitTest(DojoTestCase):
         return user
 
     def _fail_logins(self, username, attempts=4):
-        for i in range(attempts):
-            self.client.post(reverse("login"), {"username": username, "password": f"wrong-{i}"})
+        # django-ratelimit counts in fixed wall-clock windows, and each failed login hashes a
+        # password, so the attempts can straddle a window boundary and reset the count before the
+        # limit trips. Pin the window so every attempt lands in the same one.
+        pinned_window = int(time.time()) + 3600
+        with patch("django_ratelimit.core._get_window", return_value=pinned_window):
+            for i in range(attempts):
+                self.client.post(reverse("login"), {"username": username, "password": f"wrong-{i}"})
 
     def test_lockout_forces_password_reset(self):
         user = self._make_user("ratelimit-password-user", usable_password=True)

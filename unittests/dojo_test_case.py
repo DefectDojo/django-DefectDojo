@@ -56,6 +56,22 @@ def refresh_system_settings_cache():
     get_cached_system_settings()
 
 
+def store_settings_from_environment():
+    """
+    Store the settings in force now in the System Settings fields that take the environment on their first read.
+
+    Each test then starts as a running instance does, with its settings already stored, so a query count
+    measures the steady state rather than the one first read that stores them, and a value stored by an
+    earlier test on a committed connection (a thread in a race test) does not outlive it. A test that
+    overrides one of these settings empties its field (dojo.system_settings.behaviour), so its next read
+    takes the override. Runs inside the test's transaction, so the rollback restores the row.
+    """
+    from dojo.system_settings.behaviour import SEEDED_FIELDS, SETTING_FIELDS, seed_from_environment  # noqa: PLC0415
+
+    System_Settings.objects.update(**dict.fromkeys([*SETTING_FIELDS.values(), *SEEDED_FIELDS], None))
+    seed_from_environment(System_Settings.objects.get(no_cache=True))
+
+
 def get_unit_tests_path():
     return Path(__file__).parent
 
@@ -284,7 +300,7 @@ class DojoTestUtilsMixin:
             "jira-project-form-epic_issue_type_name": "Epic",
             "jira-project-form-enabled": "True",
             "jira-project-form-push_notes": "on",
-            "jira-project-form-product_jira_sla_notification": "on",
+            "jira-project-form-sla_notification_comments": "always",
             "jira-project-form-custom_fields": "null",
             "sla_configuration": 1,
 
@@ -317,7 +333,7 @@ class DojoTestUtilsMixin:
             "jira-project-form-epic_issue_type_name": "Epic",
             "jira-project-form-enabled": "True",
             "jira-project-form-push_notes": "on",
-            "jira-project-form-product_jira_sla_notification": "on",
+            "jira-project-form-sla_notification_comments": "always",
             "jira-project-form-custom_fields": "null",
             "sla_configuration": 1,
 
@@ -334,7 +350,7 @@ class DojoTestUtilsMixin:
             "jira-project-form-epic_issue_type_name": "Epic",
             "jira-project-form-enabled": "True",
             "jira-project-form-push_notes": "on",
-            "jira-project-form-product_jira_sla_notification": "on",
+            "jira-project-form-sla_notification_comments": "always",
             "jira-project-form-custom_fields": "null",
             "sla_configuration": 1,
 
@@ -577,6 +593,7 @@ class DojoTestCase(TestCase, DojoTestUtilsMixin):
 
     def setUp(self):
         super().setUp()
+        store_settings_from_environment()
         # Initialize middleware with fresh settings from db
         refresh_system_settings_cache()
 
@@ -589,6 +606,11 @@ class DojoAPITestCase(APITestCase, DojoTestUtilsMixin):
 
     def __init__(self, *args, **kwargs):
         APITestCase.__init__(self, *args, **kwargs)
+
+    def setUp(self):
+        super().setUp()
+        store_settings_from_environment()
+        refresh_system_settings_cache()
 
     def login_as_admin(self):
         testuser = self.get_test_admin()

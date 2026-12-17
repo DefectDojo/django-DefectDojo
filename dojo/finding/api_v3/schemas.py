@@ -42,7 +42,7 @@ from dojo.models import Finding
 from dojo.product.api_v3.schemas import AssetSlim
 from dojo.product_type.api_v3.schemas import OrganizationSlim
 from dojo.test.api_v3.schemas import EnvironmentSlim, TestSlim, TestTypeSlim
-from dojo.user.api_v3.schemas import UserSlim, UserStub
+from dojo.user.api_v3.schemas import UserRef, UserSlim, UserStub, to_user_ref
 from dojo.vulnerability.queries import finding_vulnerability_id_strings, vulnerability_id_prefetch
 
 __all__ = [
@@ -90,7 +90,7 @@ class FindingSlim(Schema):
     engagement: Ref
     asset: Ref
     organization: Ref
-    reporter: Ref | None
+    reporter: UserRef | None
     locations_count: int
     tags: list[str]
     created: datetime.datetime | None
@@ -114,7 +114,7 @@ class FindingSlim(Schema):
 
     @staticmethod
     def resolve_reporter(obj) -> dict | None:
-        return to_ref(obj.reporter)
+        return to_user_ref(obj.reporter)
 
     @staticmethod
     def resolve_locations_count(obj) -> int:
@@ -199,11 +199,11 @@ class FindingDetail(FindingSlim):
     file_path: str | None
     line: int | None
     mitigated: datetime.datetime | None
-    mitigated_by: Ref | None
+    mitigated_by: UserRef | None
 
     @staticmethod
     def resolve_mitigated_by(obj) -> dict | None:
-        return to_ref(obj.mitigated_by)
+        return to_user_ref(obj.mitigated_by)
 
 
 # --- Write schemas (§4.11, §6 OS3 write-schema rule) ------------------------------------------
