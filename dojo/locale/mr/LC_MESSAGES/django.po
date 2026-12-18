@@ -9935,3 +9935,7 @@ msgstr "फाइंडिंग %(root)s स्वतःच डुप्लि�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub एकत्रीकरणे"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "अनुप्रयोग तंत्रज्ञान"

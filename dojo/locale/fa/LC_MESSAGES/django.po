@@ -9869,3 +9869,7 @@ msgstr "یافته %(root)s خودش تکراری است، بنابراین ای
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "یکپارچه‌سازی‌های GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "فناوری‌های برنامه"

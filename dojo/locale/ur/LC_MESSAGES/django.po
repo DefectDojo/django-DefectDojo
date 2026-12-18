@@ -9914,3 +9914,7 @@ msgstr "فائنڈنگ %(root)s خود ایک نقل ہے، اس لیے اس ف�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub انٹیگریشنز"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "ایپلیکیشن ٹیکنالوجیز"

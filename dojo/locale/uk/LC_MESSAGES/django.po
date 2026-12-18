@@ -9979,3 +9979,7 @@ msgstr "Знахідка %(root)s сама є дублікатом, тому ц�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Інтеграції з GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Технології застосунку"

@@ -10159,3 +10159,7 @@ msgstr "Ang finding %(root)s ay isa mismong duplicate, kaya hindi maaaring marka
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Mga Integrasyon ng GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Mga Teknolohiya ng Application"
