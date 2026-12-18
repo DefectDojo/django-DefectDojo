@@ -22,8 +22,8 @@ if [ "$NUM_FILES" -gt 0 ]; then
     rm -f /app/dojo/settings/README.md
 fi
 
-# Celery application logs default to the Celery level; DD_LOG_LEVEL remains an explicit override.
-export DD_LOG_LEVEL="${DD_LOG_LEVEL:-${DD_CELERY_LOG_LEVEL}}"
+# Keep Django startup logging in celery containers at the configured Celery level.
+export DD_LOG_LEVEL="${DD_CELERY_LOG_LEVEL}"
 
 wait_for_database_to_be_reachable
 wait_for_broker_to_be_reachable

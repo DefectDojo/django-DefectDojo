@@ -190,13 +190,22 @@ def debug_task(self):
     logger.info(f"Request: {self.request!r}")
 
 
+def _logging_level_value(level):
+    if isinstance(level, int):
+        return level
+    return logging.getLevelNamesMapping().get(str(level).upper())
+
+
 @setup_logging.connect
 def config_loggers(*args, **kwargs):
     logging_config = settings.LOGGING.copy()
     loglevel = kwargs.get("loglevel")
     if loglevel is not None:
+        default_level = _logging_level_value(settings.LOG_LEVEL)
         logging_config["loggers"] = {
             name: {**logger_config, "level": loglevel}
+            if _logging_level_value(logger_config.get("level")) == default_level
+            else logger_config
             for name, logger_config in logging_config.get("loggers", {}).items()
         }
     dictConfig(logging_config)
