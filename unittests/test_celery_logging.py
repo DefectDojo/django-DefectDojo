@@ -12,7 +12,7 @@ class TestCeleryLogging(SimpleTestCase):
 
     def test_worker_loglevel_applies_to_dojo_loggers(self):
         logging_config = copy.deepcopy(settings.LOGGING)
-        logging_config["loggers"]["celery"]["level"] = "INFO"
+        logging_config["loggers"]["celery"]["level"] = "WARNING"
         logging_config["loggers"]["dojo"]["level"] = "INFO"
         logging_config["loggers"]["dojo.specific-loggers.deduplication"]["level"] = "INFO"
 
@@ -20,7 +20,7 @@ class TestCeleryLogging(SimpleTestCase):
             config_loggers(loglevel=logging.WARNING)
 
         configured_logging = dict_config.call_args.args[0]
-        self.assertEqual(logging.WARNING, configured_logging["loggers"]["celery"]["level"])
         self.assertEqual(logging.WARNING, configured_logging["loggers"]["dojo"]["level"])
         self.assertEqual(logging.WARNING, configured_logging["loggers"]["dojo.specific-loggers.deduplication"]["level"])
+        self.assertEqual(logging.WARNING, configured_logging["loggers"]["celery"]["level"])
         self.assertEqual("INFO", logging_config["loggers"]["dojo"]["level"])

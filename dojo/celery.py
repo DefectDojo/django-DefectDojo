@@ -191,8 +191,15 @@ def debug_task(self):
 
 
 @setup_logging.connect
-def config_loggers(*args, **kwags):
-    dictConfig(settings.LOGGING)
+def config_loggers(*args, **kwargs):
+    logging_config = settings.LOGGING.copy()
+    loglevel = kwargs.get("loglevel")
+    if loglevel is not None:
+        logging_config["loggers"] = {
+            name: {**logger_config, "level": loglevel}
+            for name, logger_config in logging_config.get("loggers", {}).items()
+        }
+    dictConfig(logging_config)
 
 
 # from celery import current_app
