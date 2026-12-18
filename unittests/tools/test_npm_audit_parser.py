@@ -59,6 +59,7 @@ class TestNpmAuditParser(DojoTestCase):
         for value, expected in (
             ("CWE-400, CWE-1333", [400, 1333]),
             ("CWE-77, CWE-94", [77, 94]),
+            ("CWE-94,CWE-77", [94, 77]),
         ):
             with self.subTest(value=value):
                 self.assertEqual(expected, get_npm_cwes({"cwe": value}))
