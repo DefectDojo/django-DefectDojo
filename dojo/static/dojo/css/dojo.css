@@ -3305,7 +3305,7 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 }
 .dd-list-toolbar {
     position: sticky;
-    top: var(--dd-topbar-height, 3.5rem);
+    top: calc(var(--dd-topbar-height, 3.5rem) + var(--dd-title-h, 0px));
     z-index: 20;
     display: flex;
     flex-wrap: wrap;
@@ -3360,4 +3360,30 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 .dd-sticky-head > table {
     table-layout: fixed;
     margin: 0;
+}
+
+/* A list's title bar sticks above its toolbar, and a separate title card
+   joins the table card below it with no gap (index.js marks both). */
+.dd-sticky-title {
+    position: sticky;
+    top: var(--dd-topbar-height, 3.5rem);
+    z-index: 22;
+}
+.panel-heading.dd-sticky-title {
+    background-clip: padding-box;
+}
+.dd-sticky-title.dd-no-stick {
+    position: relative;
+}
+.panel.dd-title-card {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+}
+.panel.dd-joined {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
 }

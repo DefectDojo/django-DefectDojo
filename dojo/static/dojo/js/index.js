@@ -1297,10 +1297,64 @@ document.addEventListener('click', function (e) {
         place();
     }
 
+    /* A list's title bar (the card heading with its title, Export and
+       Filters) sticks above the toolbar. It is either the table card's own
+       heading or the separate card just above it, which then joins the table
+       card with no gap between them. A title card taller than a third of the
+       screen (filters open) stays put, so it never hides the list. */
+    function visiblePrev(el) {
+        var prev = el.previousElementSibling;
+        while (prev && (prev.tagName === 'SCRIPT' || prev.tagName === 'STYLE' || !prev.offsetHeight)) {
+            prev = prev.previousElementSibling;
+        }
+        return prev;
+    }
+
+    var titled = [];
+
+    function adoptTitle(table) {
+        if (table.closest('.modal, .dd-sticky-head')) return;
+        var card = table.closest('.panel');
+        if (!card || card.dataset.ddTitled) return;
+        var title = null;
+        var own = card.firstElementChild;
+        if (own && own.classList.contains('panel-heading')) {
+            title = own;
+        } else {
+            var prev = visiblePrev(card);
+            if (prev && prev.classList.contains('panel') && prev.parentElement === card.parentElement &&
+                    prev.querySelector(':scope > .panel-heading') && !prev.querySelector('table')) {
+                title = prev;
+                prev.classList.add('dd-title-card');
+                card.classList.add('dd-joined');
+            }
+        }
+        if (!title) return;
+        card.dataset.ddTitled = '1';
+        title.classList.add('dd-sticky-title');
+        titled.push({ card: card, title: title });
+        sizeTitle(card, title);
+        // Filters and other sections in a title card open and close.
+        if (window.ResizeObserver) new ResizeObserver(function () { sizeTitle(card, title); }).observe(title);
+    }
+
+    function sizeTitle(card, title) {
+        var tooTall = title.offsetHeight > window.innerHeight / 3;
+        title.classList.toggle('dd-no-stick', tooTall);
+        card.style.setProperty('--dd-title-h', (tooTall ? 0 : title.offsetHeight) + 'px');
+    }
+
+    function sizeTitles() {
+        titled.forEach(function (t) { sizeTitle(t.card, t.title); });
+    }
+
     function adoptAll() {
         document.querySelectorAll('.dt-container table.dataTable:not(.dd-sticky-head-table)').forEach(adoptDataTable);
         document.querySelectorAll('nav.dd-paging-top').forEach(adoptPaging);
+        document.querySelectorAll('table').forEach(function (t) { if (t.tHead) adoptTitle(t); });
     }
+
+    window.addEventListener('resize', sizeTitles);
 
     // Row menus inside a scrolled table must not be clipped while open.
     if (window.jQuery) {
@@ -1311,7 +1365,10 @@ document.addEventListener('click', function (e) {
         });
         // DataTables builds its controls in the page's ready handlers, after ours.
         jQuery(document).on('init.dt', function (e, settings) {
-            if (settings && settings.nTable) adoptDataTable(settings.nTable);
+            if (settings && settings.nTable) {
+                adoptDataTable(settings.nTable);
+                adoptTitle(settings.nTable);
+            }
             document.querySelectorAll('nav.dd-paging-top').forEach(function (nav) {
                 if (nav.closest('.dd-list-toolbar')) return;
                 if (nextTable(nav) === (settings && settings.nTable)) adoptPaging(nav);
