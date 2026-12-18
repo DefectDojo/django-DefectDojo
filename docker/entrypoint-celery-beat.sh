@@ -32,5 +32,6 @@ python3 manage.py check
 
 exec celery --app=dojo \
     beat \
+  --loglevel="${DD_CELERY_LOG_LEVEL}" \
   --pidfile=/var/run/defectdojo/celery-beat.pid \
   --schedule=/var/run/defectdojo/celerybeat-schedule
