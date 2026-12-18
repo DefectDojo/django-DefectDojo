@@ -10392,3 +10392,7 @@ msgstr "Mga natuklasan: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Mga aktibong natuklasan: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "I-filter ang pahinang ito"

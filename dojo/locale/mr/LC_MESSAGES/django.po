@@ -10168,3 +10168,7 @@ msgstr "निष्कर्ष: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "सक्रिय निष्कर्ष: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "हे पृष्ठ फिल्टर करा"

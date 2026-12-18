@@ -31,7 +31,9 @@
         <script>
             // Apply the saved sidebar state before the first paint, so it does not jump.
             try {
-                if (localStorage.getItem('dd-sidebar-collapsed') === '1') {
+                // With no saved choice, narrow screens start with the rail so the page keeps its width.
+                var saved = localStorage.getItem('dd-sidebar-collapsed');
+                if (saved === '1' || (saved === null && window.innerWidth < 1024)) {
                     document.documentElement.classList.add('dd-sidebar-collapsed');
                 }
             } catch (e) {}
@@ -179,7 +181,7 @@
         </style>
     </head>
 
-    <body x-data="{ mobileMenu: false }"
+    <body x-data="{ mobileMenu: false }" data-dd-filter-label="{% trans 'Filter this page' %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-ground text-text antialiased">
 

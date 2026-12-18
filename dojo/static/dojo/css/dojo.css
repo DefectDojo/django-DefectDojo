@@ -3300,9 +3300,6 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 .dd-table-scroll {
     overflow-x: auto;
 }
-.dd-table-scroll.dd-menu-open {
-    overflow: visible;
-}
 .dd-list-toolbar {
     position: sticky;
     top: calc(var(--dd-topbar-height, 3.5rem) + var(--dd-title-h, 0px));
@@ -3537,4 +3534,33 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
     #bulk_edit_menu.dd-bulk-in-toolbar .bulk-count {
         display: none;
     }
+}
+
+/* A menu opened from a sticky bar lies over the sidebar and the top bar. */
+.dd-list-toolbar:has(.dt-button-collection, .open > .dropdown-menu),
+.dd-sticky-title:has(.open > .dropdown-menu) {
+    z-index: 60;
+}
+/* The list filter reads as a filter, not as a second site search. */
+.dd-list-toolbar div.dt-search.dd-list-filter {
+    position: relative;
+}
+.dd-list-toolbar div.dt-search.dd-list-filter::before {
+    content: "\f0b0"; /* fa-filter */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 0.75rem;
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted, #6b7280);
+    pointer-events: none;
+}
+.dd-list-toolbar div.dt-search.dd-list-filter input.dt-input {
+    padding-inline-start: 1.75rem;
+    background: var(--color-surface-2, #fffaf4);
+}
+html {
+    scroll-padding-top: var(--dd-sticky-stack, var(--dd-topbar-height, 3.5rem));
 }

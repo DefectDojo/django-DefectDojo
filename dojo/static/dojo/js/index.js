@@ -1135,15 +1135,17 @@ document.addEventListener('click', function (e) {
     }
 
     function toolbarFor(table) {
-        var host = table.closest('.dt-container') || table.closest('.dd-table-scroll') || table;
-        if (host === table) host = table.parentElement;
+        // With DataTables the bar leads its container (its CSS is scoped to it);
+        // otherwise it sits just before the table, or before the table's scroll wrapper.
+        var dt = table.closest('.dt-container');
+        var anchor = dt ? dt.firstChild : (table.closest('.dd-table-scroll') || table);
+        var host = dt || anchor.parentElement;
         var bar = host.querySelector(':scope > .dd-list-toolbar');
         if (!bar) {
             bar = document.createElement('div');
             bar.className = 'dd-list-toolbar';
             bar.innerHTML = '<div class="dd-list-tools"></div><div class="dd-list-paging"></div>';
-            var first = table.closest('.dt-container') ? host.firstChild : (table.closest('.dd-table-scroll') || table);
-            host.insertBefore(bar, first);
+            host.insertBefore(bar, anchor);
         }
         return bar;
     }
@@ -1184,8 +1186,13 @@ document.addEventListener('click', function (e) {
         var label = el.querySelector('label');
         var input = el.querySelector('input');
         if (!label || !input) return;
-        if (!input.placeholder) input.placeholder = label.textContent.replace(/[:\s]+$/, '');
+        // "Filter this page": it narrows the rows already shown, which is not
+        // what the search box in the top bar does, so it must not read the same.
+        var name = document.body.getAttribute('data-dd-filter-label') || label.textContent.replace(/[:\s]+$/, '');
+        input.placeholder = name;
+        label.textContent = name;
         label.classList.add('sr-only');
+        el.classList.add('dd-list-filter');
     }
 
     // Each page number learns how far it is from the current page, so a
@@ -1252,6 +1259,7 @@ document.addEventListener('click', function (e) {
         if (!thead || !wrap || table.dataset.ddStickyHead) return;
         table.dataset.ddStickyHead = '1';
 
+        var menuOpen = false;
         var holder = document.createElement('div');
         holder.className = 'dd-sticky-head';
         holder.hidden = true;
@@ -1296,8 +1304,13 @@ document.addEventListener('click', function (e) {
         function place() {
             var barBottom = bar.getBoundingClientRect().bottom;
             var headBox = thead.getBoundingClientRect();
+            // Whatever the page scrolls into view (a focused row, a link to an
+            // anchor) lands below the stuck bars, not under them.
+            var stack = parseFloat(getComputedStyle(bar).top) + bar.offsetHeight + headBox.height;
+            document.documentElement.style.setProperty('--dd-sticky-stack', Math.round(stack) + 'px');
             var tableBottom = table.getBoundingClientRect().bottom;
-            var show = headBox.top < barBottom && tableBottom > barBottom + headBox.height;
+            // While a menu of the real header is open, the copy steps aside so it never covers it.
+            var show = !menuOpen && headBox.top < barBottom && tableBottom > barBottom + headBox.height;
             if (show && holder.hidden) {
                 holder.hidden = false;
                 measure();
@@ -1338,6 +1351,8 @@ document.addEventListener('click', function (e) {
             });
             // Select all and other header controls change state in place.
             jQuery(thead).on('change', function () { rebuild(); });
+            jQuery(thead).on('shown.bs.dropdown', function () { menuOpen = true; place(); })
+                .on('hidden.bs.dropdown', function () { menuOpen = false; place(); });
         }
         rebuild();
         place();
@@ -1421,13 +1436,7 @@ document.addEventListener('click', function (e) {
 
     window.addEventListener('resize', sizeTitles);
 
-    // Row menus inside a scrolled table must not be clipped while open.
     if (window.jQuery) {
-        jQuery(document).on('show.bs.dropdown', '.dd-table-scroll', function () {
-            this.classList.add('dd-menu-open');
-        }).on('hide.bs.dropdown', '.dd-table-scroll', function () {
-            this.classList.remove('dd-menu-open');
-        });
         // DataTables builds its controls in the page's ready handlers, after ours.
         jQuery(document).on('init.dt', function (e, settings) {
             if (settings && settings.nTable) {
@@ -1443,4 +1452,77 @@ document.addEventListener('click', function (e) {
     // After the page's own ready handlers have built their tables.
     if (window.jQuery) jQuery(function () { setTimeout(adoptAll, 0); });
     window.addEventListener('load', adoptAll);
+})();
+
+
+/* Every dropdown stays on screen: one that would run past an edge of the
+   window slides back inside it, and one wider than the window is narrowed.
+   A menu inside a table that scrolls sideways would be clipped by it, so it
+   is pinned to the window under its button instead, and follows the button
+   while the page or the table scrolls. Positions come from layout boxes, not
+   from the menu's own box, which is mid-animation (scaled) when it opens. */
+(function () {
+    var MARGIN = 8;
+    var pinned = [];
+
+    function clear(menu) {
+        ['position', 'top', 'left', 'right', 'bottom', 'max-width'].forEach(function (p) { menu.style.removeProperty(p); });
+    }
+
+    function fit(menu) {
+        if (!menu || !menu.offsetWidth) return;
+        var holder = menu.parentElement;
+        var toggle = holder.querySelector('[data-toggle="dropdown"]') || holder;
+        var vw = document.documentElement.clientWidth;
+        clear(menu);
+        if (menu.offsetWidth > vw - 2 * MARGIN) menu.style.maxWidth = (vw - 2 * MARGIN) + 'px';
+        var width = menu.offsetWidth;
+        if (holder.closest('.dd-table-scroll')) {
+            var t = toggle.getBoundingClientRect();
+            var left = menu.classList.contains('dropdown-menu-right') ? t.right - width : t.left;
+            left = Math.max(MARGIN, Math.min(left, vw - MARGIN - width));
+            var top = t.bottom + 2;
+            if (top + menu.offsetHeight > window.innerHeight - MARGIN && t.top - menu.offsetHeight - 2 > MARGIN) {
+                top = t.top - menu.offsetHeight - 2;
+            }
+            menu.style.position = 'fixed';
+            menu.style.top = top + 'px';
+            menu.style.left = left + 'px';
+            menu.style.right = 'auto';
+            if (pinned.indexOf(menu) < 0) pinned.push(menu);
+            return;
+        }
+        var base = (menu.offsetParent || holder).getBoundingClientRect().left;
+        var leftNow = base + menu.offsetLeft;
+        var shift = 0;
+        if (leftNow + width > vw - MARGIN) shift = vw - MARGIN - (leftNow + width);
+        if (leftNow + shift < MARGIN) shift = MARGIN - leftNow;
+        if (shift) {
+            menu.style.left = (menu.offsetLeft + shift) + 'px';
+            menu.style.right = 'auto';
+        }
+    }
+
+    var frame = 0;
+    function refit() {
+        if (frame) return;
+        frame = requestAnimationFrame(function () {
+            frame = 0;
+            pinned = pinned.filter(function (m) { return m.parentElement && m.parentElement.classList.contains('open'); });
+            pinned.forEach(fit);
+        });
+    }
+
+    if (window.jQuery) {
+        jQuery(document).on('shown.bs.dropdown', function (e) {
+            fit(e.target && e.target.querySelector(':scope > .dropdown-menu'));
+        }).on('hidden.bs.dropdown', function (e) {
+            var menu = e.target && e.target.querySelector(':scope > .dropdown-menu');
+            if (menu) clear(menu);
+        });
+    }
+    window.addEventListener('scroll', refit, true);
+    window.addEventListener('resize', function () {
+        document.querySelectorAll('.open > .dropdown-menu').forEach(fit);
+    });
 })();

@@ -10345,3 +10345,7 @@ msgstr "Riscontri: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Riscontri attivi: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Filtra questa pagina"

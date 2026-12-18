@@ -10228,3 +10228,7 @@ msgstr "Temuan: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Temuan aktif: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Saring halaman ini"

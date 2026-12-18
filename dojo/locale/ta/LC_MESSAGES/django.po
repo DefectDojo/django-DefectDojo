@@ -10344,3 +10344,7 @@ msgstr "கண்டறிதல்கள்: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "செயலில் உள்ள கண்டறிதல்கள்: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "இந்தப் பக்கத்தை வடிகட்டு"

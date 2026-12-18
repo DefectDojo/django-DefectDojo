@@ -9750,3 +9750,7 @@ msgstr "検出事項: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "アクティブな検出事項: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "このページを絞り込む"

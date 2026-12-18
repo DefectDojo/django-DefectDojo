@@ -9785,3 +9785,7 @@ msgstr "발견 항목: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "활성 발견 항목: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "이 페이지 필터링"

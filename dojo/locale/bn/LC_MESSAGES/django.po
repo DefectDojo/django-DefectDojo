@@ -10209,3 +10209,7 @@ msgstr "অনুসন্ধান: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "সক্রিয় অনুসন্ধান: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "এই পৃষ্ঠা ফিল্টার করুন"

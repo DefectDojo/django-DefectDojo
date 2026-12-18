@@ -11513,3 +11513,7 @@ msgstr "Обнаружения: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Активные обнаружения: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Фильтр по этой странице"

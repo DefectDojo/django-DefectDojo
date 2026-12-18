@@ -9631,3 +9631,7 @@ msgstr ""
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr ""
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr ""

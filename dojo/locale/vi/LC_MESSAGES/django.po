@@ -10211,3 +10211,7 @@ msgstr "Phát hiện: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Phát hiện đang hoạt động: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Lọc trang này"

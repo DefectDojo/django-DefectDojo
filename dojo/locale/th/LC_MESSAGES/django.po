@@ -10105,3 +10105,7 @@ msgstr "สิ่งที่ตรวจพบ: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "สิ่งที่ตรวจพบที่ใช้งานอยู่: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "กรองหน้านี้"

@@ -11551,3 +11551,7 @@ msgstr "Achados: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Achados ativos: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Filtrar esta página"

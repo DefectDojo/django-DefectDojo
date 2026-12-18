@@ -10147,3 +10147,7 @@ msgstr "نتائج: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "فعال نتائج: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "اس صفحے کو فلٹر کریں"

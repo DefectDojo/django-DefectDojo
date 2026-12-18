@@ -10229,3 +10229,7 @@ msgstr "కనుగొన్నవి: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "సక్రియ కనుగొన్నవి: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "ఈ పేజీని ఫిల్టర్ చేయండి"

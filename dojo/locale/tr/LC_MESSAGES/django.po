@@ -10209,3 +10209,7 @@ msgstr "Bulgular: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Etkin bulgular: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Bu sayfayı filtrele"

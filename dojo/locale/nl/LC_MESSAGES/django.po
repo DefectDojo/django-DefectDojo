@@ -10306,3 +10306,7 @@ msgstr "Bevindingen: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "Actieve bevindingen: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Deze pagina filteren"

@@ -10102,3 +10102,7 @@ msgstr "یافته‌ها: %(count)s"
 #, python-format
 msgid "Active findings: %(count)s"
 msgstr "یافته‌های فعال: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "فیلتر کردن این صفحه"
