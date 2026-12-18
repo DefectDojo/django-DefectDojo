@@ -10,6 +10,7 @@ all see one spelling.
 from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent
 from django.http import QueryDict
 from rest_framework.exceptions import ValidationError
+from rest_framework.fields import BooleanField
 
 # alias -> canonical field
 IMPORT_NAME_ALIASES = {
@@ -17,6 +18,8 @@ IMPORT_NAME_ALIASES = {
     "organization_name": "product_type_name",
     "close_old_findings_asset_scope": "close_old_findings_product_scope",
 }
+
+BOOLEAN_FIELDS = {"close_old_findings_product_scope"}
 
 # endpoint_meta_import names only the Asset
 ENDPOINT_META_IMPORT_NAME_ALIASES = {"asset_name": "product_name"}
@@ -37,13 +40,33 @@ def _values(data, key: str) -> list:
     return value if isinstance(value, list) else [value]
 
 
+def _as_bool(value):
+    # As BooleanField.to_internal_value reads it
+    if isinstance(value, str):
+        value = value.strip().lower()
+    if isinstance(value, (str, int, bool)):
+        if value in BooleanField.TRUE_VALUES:
+            return True
+        if value in BooleanField.FALSE_VALUES:
+            return False
+    return value
+
+
+def _as_read(canonical: str, values: list) -> list:
+    # Compare the two spellings as the serializer field reads them: booleans parsed, strings trimmed
+    if canonical in BOOLEAN_FIELDS:
+        return [_as_bool(value) for value in values]
+    return [value.strip() if isinstance(value, str) else value for value in values]
+
+
 def normalize_import_name_aliases(data, aliases: dict[str, str] = IMPORT_NAME_ALIASES):
     """
     Return ``data`` with each alias field renamed to its canonical field.
 
     ``data`` is a ``QueryDict`` (form or multipart body) or a ``dict`` (JSON body). It is returned unchanged when
-    no alias is present; otherwise a copy is returned and ``data`` itself is left alone. Sending both spellings
-    of a field is accepted when they carry the same value, and is a ``ValidationError`` naming both otherwise.
+    no alias is present; otherwise a copy is returned and ``data`` itself is left alone. Both spellings of a field
+    are accepted when the field reads them as the same value (strings trimmed, booleans parsed), and the canonical
+    value is kept. Different values are a ``ValidationError`` naming both fields.
     """
     present = [alias for alias in aliases if alias in data]
     if not present:
@@ -54,12 +77,13 @@ def normalize_import_name_aliases(data, aliases: dict[str, str] = IMPORT_NAME_AL
     for alias in present:
         canonical = aliases[alias]
         alias_values = _values(data, alias)
-        if canonical in data and _values(data, canonical) != alias_values:
-            errors[alias] = [
-                f"{alias} and {canonical} name the same field and were sent with different values. Send one of them.",
-            ]
-            continue
-        if isinstance(data, QueryDict):
+        if canonical in data:
+            if _as_read(canonical, _values(data, canonical)) != _as_read(canonical, alias_values):
+                errors[alias] = [
+                    f"{alias} and {canonical} name the same field and were sent with different values. Send one of them.",
+                ]
+                continue
+        elif isinstance(data, QueryDict):
             data.setlist(canonical, alias_values)
         else:
             data[canonical] = data[alias]

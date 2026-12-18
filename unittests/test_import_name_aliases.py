@@ -18,6 +18,8 @@ from rest_framework.test import APIClient
 
 from dojo.endpoint.models import Endpoint
 from dojo.importers.name_aliases import normalize_import_name_aliases
+from dojo.location.feature import locations_enabled
+from dojo.location.models import LocationProductReference
 from dojo.models import Development_Environment, Dojo_User, Engagement, Product, Product_Type, Test, Test_Type
 
 from .dojo_test_case import DojoTestCase
@@ -69,6 +71,17 @@ class TestNormalizeImportNameAliases(SimpleTestCase):
     def test_both_spellings_with_the_same_value_are_accepted(self):
         normalized = normalize_import_name_aliases(QueryDict("asset_name=A&product_name=A"))
         self.assertEqual(normalized.dict(), {"product_name": "A"})
+
+    def test_both_spellings_that_the_field_reads_the_same_are_accepted(self):
+        normalized = normalize_import_name_aliases(QueryDict("asset_name=%20A&product_name=A"))
+        self.assertEqual(normalized.getlist("product_name"), ["A"])
+        normalized = normalize_import_name_aliases(
+            QueryDict("close_old_findings_asset_scope=true&close_old_findings_product_scope=True"),
+        )
+        self.assertEqual(normalized.getlist("close_old_findings_product_scope"), ["True"])
+        self.assertNotIn("close_old_findings_asset_scope", normalized)
+        with self.assertRaises(ValidationError):
+            normalize_import_name_aliases({"close_old_findings_asset_scope": "true", "close_old_findings_product_scope": "false"})
 
     def test_both_spellings_with_different_values_name_both_fields(self):
         with self.assertRaises(ValidationError) as raised:
@@ -208,7 +221,10 @@ class TestImportNameAliasesApi(DojoTestCase):
             format="multipart",
         )
         self.assertEqual(response.status_code, 201, response.content[:500])
-        self.assertTrue(Endpoint.objects.filter(product=self.own_product, host="alias.example.com").exists())
+        if locations_enabled():
+            self.assertTrue(LocationProductReference.objects.filter(product=self.own_product).exists())
+        else:
+            self.assertTrue(Endpoint.objects.filter(product=self.own_product, host="alias.example.com").exists())
 
     def test_endpoint_meta_import_refuses_another_asset_by_asset_name(self):
         client = APIClient()
