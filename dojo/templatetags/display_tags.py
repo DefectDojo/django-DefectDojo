@@ -21,7 +21,7 @@ from django.db.models import Case, IntegerField, Sum, Value, When
 from django.template.defaultfilters import stringfilter
 from django.urls import reverse
 from django.utils import timezone
-from django.utils.html import escape, format_html
+from django.utils.html import escape, format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
@@ -767,22 +767,27 @@ def get_severity_count(elem_id, table_type):
         critical = counts["critical"]
 
     total = critical + high + medium + low + info
-    display_counts = []
-
-    display_counts.extend((
-        "Critical: " + str(critical),
-        "High: " + str(high),
-        "Medium: " + str(medium),
-        "Low: " + str(low),
-        "Info: " + str(info),
-    ))
-
+    # One chip per severity, in the severity colours; a zero count is muted so
+    # the counts that matter stand out.
+    chips = format_html_join(
+        "",
+        '<span class="sev-chip severity-{}{}">{} <b>{}</b></span>',
+        (
+            (key, " is-zero" if count == 0 else "", label, count)
+            for key, label, count in (
+                ("Critical", _("Critical"), critical),
+                ("High", _("High"), high),
+                ("Medium", _("Medium"), medium),
+                ("Low", _("Low"), low),
+                ("Info", _("Info"), info),
+            )
+        ),
+    )
     if table_type == "test":
-        display_counts.append("Total: " + str(total) + " Findings")
-    elif table_type in {"engagement", "product"}:
-        display_counts.append("Total: " + str(total) + " Active Findings")
-
-    return ", ".join([str(item) for item in display_counts])
+        total_text = _("Findings: %(count)s") % {"count": total}
+    else:
+        total_text = _("Active findings: %(count)s") % {"count": total}
+    return format_html('<span class="sev-chips">{}<span class="sev-chip-total">{}</span></span>', chips, total_text)
 
 
 @register.filter

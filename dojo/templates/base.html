@@ -388,6 +388,9 @@
                             <i :class="open && 'rotate-90'" class="fa-solid fa-chevron-right text-xs transition-transform duration-200"></i>
                         </a>
                         <div x-show="open" x-transition.duration.200ms x-cloak class="overflow-hidden">
+                            {% if request.user.is_superuser %}
+                                <a href="{% url 'system_settings' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "System Settings" %}</a>
+                            {% endif %}
                             {% if "dojo.change_announcement"|has_configuration_permission:request %}
                                 <a href="{% url 'configure_announcement' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Announcement" %}</a>
                             {% endif %}
@@ -412,11 +415,10 @@
                                 <a href="{% url 'sla_config' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "SLA Configuration" %}</a>
                             {% endif %}
                             {% if request.user.is_superuser %}
-                                <a href="{% url 'system_settings' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "System Settings" %}</a>
                                 <a href="{% url 'celery_status' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Celery Status" %}</a>
                             {% endif %}
                             {% if "dojo.view_cicdinfrastructure"|has_configuration_permission:request %}
-                                <a href="{% url 'cicd_infrastructure' %}" class="block py-1.5 pl-12 pr-4 text-sm">{% trans "CI/CD Infrastructure" %}</a>
+                                <a href="{% url 'cicd_infrastructure' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "CI/CD Infrastructure" %}</a>
                             {% endif %}
                         </div>
                     </div>

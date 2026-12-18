@@ -10174,3 +10174,58 @@ msgstr "Jira నుండి లింక్ తొలగించండి"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "DefectDojoలో లింక్‌ను మాత్రమే తొలగిస్తుంది. Jira ఇష్యూ అలాగే ఉంటుంది. ప్రస్తుత Jira ప్రాజెక్ట్‌లో కొత్త ఇష్యూలు సృష్టించడానికి Jiraకు పుష్‌తో కలిపి ఉపయోగించండి."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "పరీక్షలను జోడించండి"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "మీ స్కానర్ నివేదికను అప్‌లోడ్ చేయండి, దాని కనుగొన్నవి స్వయంచాలకంగా దిగుమతి అవుతాయి."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "సరిపోలే స్కానర్ లేదు"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "స్కానర్‌లను వెతకడానికి టైప్ చేయండి"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "మద్దతు ఉన్న అన్ని ఫార్మాట్‌లను చూడండి (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "దిగుమతి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "మళ్లీ తెరవండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "ధృవీకరించండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "నింపలేదు:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "పునరుత్పత్తి దశలు"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "వివరాలను జోడించండి"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "కనుగొన్నవి: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "సక్రియ కనుగొన్నవి: %(count)s"

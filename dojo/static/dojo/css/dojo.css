@@ -3156,3 +3156,136 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
         transition: none;
     }
 }
+
+/* -- Import scan page ---------------------------------------------------------- */
+.import-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.import-head a {
+    font-size: 0.875rem;
+}
+.import-lede {
+    color: var(--color-text-muted, #55666a);
+    margin-bottom: 1rem;
+}
+.scan-type-desc {
+    margin-top: 0.4rem;
+    color: var(--color-text-muted, #55666a);
+    font-size: 0.875rem;
+    max-width: 48rem;
+}
+.scan-type-desc-fixed {
+    margin-bottom: 1rem;
+}
+.scan-type-all {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-border, #ecdecc);
+    padding-top: 0.75rem;
+}
+.scan-type-all > summary {
+    cursor: pointer;
+    color: var(--color-dd-interactive-700, #005f73);
+    font-weight: 500;
+}
+.scan-type-all dl {
+    margin-top: 0.75rem;
+    columns: 2 28rem;
+    column-gap: 2rem;
+    font-size: 0.875rem;
+}
+.scan-type-all dt {
+    break-after: avoid;
+}
+.scan-type-all dd {
+    margin: 0 0 0.6rem;
+    color: var(--color-text-muted, #55666a);
+    break-inside: avoid;
+}
+
+/* -- Finding page: main actions beside the title ------------------------------- */
+.finding-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.finding-action-form {
+    display: inline;
+    margin: 0;
+}
+
+/* Finding page: empty detail sections fold into one line under the cards. */
+.finding-empty-sections {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin: 0.25rem 0 1.25rem;
+    color: var(--color-text-muted, #55666a);
+    font-size: 0.875rem;
+}
+.finding-empty-label {
+    font-weight: 500;
+}
+.finding-empty-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+.finding-empty-list > span + span::before {
+    content: "\00B7";
+    margin-inline: 0.4rem;
+}
+
+/* Severity count chips beside a Tests or Findings heading. */
+.sev-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-inline-start: 0.6rem;
+    vertical-align: middle;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+}
+.sev-chip {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+    white-space: nowrap;
+}
+.sev-chip b {
+    font-weight: 700;
+}
+.sev-chip.is-zero {
+    background: transparent;
+    color: var(--color-text-muted, #55666a);
+    box-shadow: inset 0 0 0 1px var(--color-border, #ecdecc);
+}
+.sev-chip-total {
+    margin-inline-start: 0.2rem;
+    color: var(--color-text-muted, #55666a);
+    white-space: nowrap;
+}
+/* Test date ranges in the engagement's Tests table: each date stays whole. */
+.test-dates {
+    min-width: 7rem;
+}
+/* Scan type search box above the scan type list. */
+.scan-type-filter {
+    margin-bottom: 0.4rem;
+}
+#id_scan_type[size]:not([size="0"]) {
+    height: auto;
+    background-image: none;
+    padding-block: 0.25rem;
+}
+.scan-type-empty {
+    color: var(--color-text-muted, #55666a);
+}

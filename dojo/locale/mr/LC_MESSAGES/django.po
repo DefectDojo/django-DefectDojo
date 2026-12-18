@@ -10113,3 +10113,58 @@ msgstr "Jira पासून दुवा काढा"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "फक्त DefectDojo मधील दुवा काढतो. Jira इश्यू आहे तसाच राहतो. सध्याच्या Jira प्रकल्पात नवीन इश्यू तयार करण्यासाठी Jira वर पुशसह वापरा."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "चाचण्या जोडा"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "तुमच्या स्कॅनरचा अहवाल अपलोड करा, त्याचे निष्कर्ष आपोआप आयात होतील."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "कोणताही स्कॅनर जुळत नाही"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "स्कॅनर शोधण्यासाठी टाइप करा"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "सर्व समर्थित स्वरूप पहा (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "आयात करा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "पुन्हा उघडा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "पडताळा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "भरलेले नाही:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "पुनरुत्पादनाच्या पायऱ्या"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "तपशील जोडा"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "निष्कर्ष: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "सक्रिय निष्कर्ष: %(count)s"

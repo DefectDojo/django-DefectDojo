@@ -9695,3 +9695,58 @@ msgstr "Jira とのリンクを解除"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "DefectDojo 側のリンクだけを削除します。Jira の課題はそのまま残ります。Jira へのプッシュと組み合わせると、現在の Jira プロジェクトに新しい課題を作成します。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "テストを追加"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "スキャナーのレポートをアップロードすると、検出事項が自動的にインポートされます。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "一致するスキャナーはありません"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "入力してスキャナーを検索"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "対応形式をすべて表示（%(count)s）"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "インポート"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "再オープン"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "検証"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "未入力:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "再現手順"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "詳細を追加"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "検出事項: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "アクティブな検出事項: %(count)s"

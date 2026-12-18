@@ -10173,3 +10173,58 @@ msgstr "Putuskan tautan dari Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Hanya menghapus tautan di DefectDojo. Isu Jira tetap seperti apa adanya. Gabungkan dengan Dorong ke Jira untuk membuat isu baru di proyek Jira saat ini."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Tambah pengujian"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Unggah laporan dari pemindai Anda dan temuannya diimpor secara otomatis."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Tidak ada pemindai yang cocok"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Ketik untuk mencari pemindai"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Lihat semua format yang didukung (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Impor"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Buka kembali"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Verifikasi"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Belum diisi:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Langkah reproduksi"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Tambah detail"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Temuan: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Temuan aktif: %(count)s"

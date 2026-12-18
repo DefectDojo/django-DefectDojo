@@ -38,7 +38,30 @@
                     {% endif %}
                     </span>
                 </h3>
-                    <div class="dropdown pull-right">
+                    <div class="pull-right finding-actions">
+                    {% if finding|has_object_permission:"edit" %}
+                        <a class="btn btn-default" href="{% url 'edit_finding' finding.id %}" aria-keyshortcuts="e">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit" %}
+                        </a>
+                        {% if finding.mitigated %}
+                            <form method="post" action="{% url 'reopen_finding' finding.id %}" class="finding-action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-default">
+                                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {% trans "Reopen" %}
+                                </button>
+                            </form>
+                        {% else %}
+                            {% if not finding.verified %}
+                                <a class="btn btn-default" href="{% url 'verify_finding' finding.id %}" aria-keyshortcuts="v">
+                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% trans "Verify" %}
+                                </a>
+                            {% endif %}
+                            <a class="btn btn-default" href="{% url 'close_finding' finding.id %}" aria-keyshortcuts="c">
+                                <i class="fa-solid fa-fire-extinguisher" aria-hidden="true"></i> {% trans "Close" %}
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    <div class="dropdown">
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
                                 data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Findings options' %}">
                             <span class="fa-solid fa-bars"></span>
@@ -190,6 +213,7 @@
                                 </li>
                             {% endif %}
                         </ul>
+                    </div>
                     </div>
             </div>
         </div>
@@ -1016,6 +1040,7 @@
             </div>
         {% endif %}
 
+        {% if finding.mitigation %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-shield-halved dd-card-icon" aria-hidden="true"></i>Mitigation <span class="pull-right"><a data-toggle="collapse" href="#vuln_mitigation"><i
@@ -1025,6 +1050,7 @@
                 <div class="finding-markdown">{{ finding.mitigation|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
         {% if finding.burprawrequestresponse_set.all %}
             <div class="panel panel-default">
                 <div class="panel-heading">
@@ -1058,6 +1084,7 @@
                 </div>
             </div>
         {% endif %}
+        {% if finding.impact %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-burst dd-card-icon" aria-hidden="true"></i>Impact <span class="pull-right"><a data-toggle="collapse" href="#vuln_impact"><i
@@ -1067,7 +1094,9 @@
                 <div class="finding-markdown">{{ finding.impact|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.steps_to_reproduce %}
         <div class="panel panel-default" id="steps">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-list-ol dd-card-icon" aria-hidden="true"></i>Steps To Reproduce <span class="pull-right"><a data-toggle="collapse" href="#vuln_reproduce"><i
@@ -1077,7 +1106,9 @@
                 <div class="finding-markdown">{{ finding.steps_to_reproduce|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.severity_justification %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-gauge-high dd-card-icon" aria-hidden="true"></i>Severity Justification <span class="pull-right"><a data-toggle="collapse" href="#sev_just"><i
@@ -1087,7 +1118,9 @@
                 <div class="finding-markdown">{{ finding.severity_justification|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.references %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-link dd-card-icon" aria-hidden="true"></i>References <span class="pull-right"><a data-toggle="collapse" href="#vuln_refs"><i
@@ -1097,6 +1130,23 @@
                 <div class="finding-markdown">{{ finding.get_references_with_links|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
+
+        {% if not finding.mitigation or not finding.impact or not finding.steps_to_reproduce or not finding.severity_justification or not finding.references %}
+            <p class="finding-empty-sections">
+                <span class="finding-empty-label">{% trans "Not filled in:" %}</span>
+                <span class="finding-empty-list">
+                    {% if not finding.mitigation %}<span>{% trans "Mitigation" %}</span>{% endif %}
+                    {% if not finding.impact %}<span>{% trans "Impact" %}</span>{% endif %}
+                    {% if not finding.steps_to_reproduce %}<span>{% trans "Steps To Reproduce" %}</span>{% endif %}
+                    {% if not finding.severity_justification %}<span>{% trans "Severity Justification" %}</span>{% endif %}
+                    {% if not finding.references %}<span>{% trans "References" %}</span>{% endif %}
+                </span>
+                {% if finding|has_object_permission:"edit" %}
+                    <a href="{% url 'edit_finding' finding.id %}">{% trans "Add details" %}</a>
+                {% endif %}
+            </p>
+        {% endif %}
 
     </div>
 

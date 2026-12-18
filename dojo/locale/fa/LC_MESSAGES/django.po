@@ -10047,3 +10047,58 @@ msgstr "لغو پیوند با Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "فقط پیوند را در DefectDojo حذف می‌کند. مسئله Jira همان‌طور باقی می‌ماند. همراه با ارسال به Jira، مسئله‌های جدید در پروژه فعلی Jira ایجاد می‌کند."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "افزودن آزمون‌ها"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "گزارشی از اسکنر خود بارگذاری کنید تا یافته‌های آن به‌طور خودکار وارد شوند."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "هیچ اسکنری مطابقت ندارد"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "برای جستجوی اسکنرها تایپ کنید"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "مشاهده همه قالب‌های پشتیبانی‌شده (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "وارد کردن"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "بازگشایی"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "تأیید"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "تکمیل‌نشده:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "مراحل بازتولید"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "افزودن جزئیات"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "یافته‌ها: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "یافته‌های فعال: %(count)s"

@@ -10157,3 +10157,58 @@ msgstr "Відв'язати від Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Видаляє лише зв'язок у DefectDojo. Задача в Jira залишається як є. Разом із «Надіслати в Jira» створює нові задачі в поточному проєкті Jira."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Додати тести"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Завантажте звіт сканера, і його виявлення буде імпортовано автоматично."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Немає відповідного сканера"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Введіть для пошуку сканера"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Переглянути всі підтримувані формати (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Імпортувати"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Відкрити знову"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Підтвердити"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Не заповнено:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Кроки відтворення"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Додати подробиці"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Виявлення: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Активні виявлення: %(count)s"

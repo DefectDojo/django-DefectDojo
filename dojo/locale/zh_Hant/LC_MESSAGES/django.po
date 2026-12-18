@@ -9659,3 +9659,58 @@ msgstr "取消與 Jira 的連結"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "僅移除 DefectDojo 中的連結，Jira 議題維持不變。與「推送到 Jira」一起使用可在目前的 Jira 專案中建立新議題。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "新增測試"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "上傳掃描器的報告，其中的發現項會自動匯入。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "沒有符合的掃描器"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "輸入以搜尋掃描器"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "檢視所有支援的格式（%(count)s）"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "匯入"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "重新開啟"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "驗證"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "未填寫："
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "重現步驟"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "新增詳細資料"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "發現項：%(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "作用中發現項：%(count)s"

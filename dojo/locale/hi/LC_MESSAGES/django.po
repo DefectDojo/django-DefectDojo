@@ -10164,3 +10164,58 @@ msgstr "Jira से लिंक हटाएँ"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "केवल DefectDojo में लिंक हटाता है। Jira इश्यू जैसा है वैसा ही रहता है। मौजूदा Jira प्रोजेक्ट में नए इश्यू बनाने के लिए Jira पर पुश के साथ उपयोग करें।"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "परीक्षण जोड़ें"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "अपने स्कैनर की रिपोर्ट अपलोड करें, उसके निष्कर्ष अपने आप आयात हो जाएंगे।"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "कोई स्कैनर मेल नहीं खाता"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "स्कैनर खोजने के लिए लिखें"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "सभी समर्थित फ़ॉर्मैट देखें (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "आयात करें"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "फिर से खोलें"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "सत्यापित करें"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "भरा नहीं गया:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "पुनः उत्पन्न करने के चरण"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "विवरण जोड़ें"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "निष्कर्ष: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "सक्रिय निष्कर्ष: %(count)s"

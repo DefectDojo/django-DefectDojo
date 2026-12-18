@@ -10156,3 +10156,58 @@ msgstr "Hủy liên kết với Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Chỉ xóa liên kết trong DefectDojo. Vấn đề trên Jira vẫn giữ nguyên. Kết hợp với Đẩy lên Jira để tạo vấn đề mới trong dự án Jira hiện tại."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Thêm kiểm thử"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Tải lên báo cáo từ trình quét của bạn và các phát hiện sẽ được nhập tự động."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Không có trình quét phù hợp"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Nhập để tìm trình quét"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Xem tất cả định dạng được hỗ trợ (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Nhập"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Mở lại"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Xác minh"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Chưa điền:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Các bước tái hiện"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Thêm chi tiết"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Phát hiện: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Phát hiện đang hoạt động: %(count)s"

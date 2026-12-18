@@ -809,9 +809,10 @@ document.addEventListener('click', function (e) {
 }, true); // capture: the findings list stops clicks inside .dropdown-menu from bubbling
 
 /* Collapsible sidebar: a narrow icon rail. The rail keeps its width; each
-   icon names itself in a tooltip, and an icon with a submenu opens it in a
-   flyout beside the rail, on hover, click, tap or Enter. The choice is kept in
-   localStorage; base.html applies it before paint. */
+   icon names itself in a tooltip. An icon with a submenu shows it in a flyout
+   beside the rail on hover (ArrowRight or ArrowDown from the keyboard, a first
+   tap on touch), and clicking the icon opens the submenu's first page. The
+   choice is kept in localStorage; base.html applies it before paint. */
 (function () {
     var KEY = 'dd-sidebar-collapsed';
     var root = document.documentElement;
@@ -857,6 +858,12 @@ document.addEventListener('click', function (e) {
         var span = link.querySelector('span');
         var text = span ? span.textContent : link.getAttribute('aria-label');
         return (text || '').trim();
+    }
+
+    function firstPage(link) {
+        var menu = submenuOf(link);
+        var first = menu && menu.querySelector('a[href]');
+        return first ? first.getAttribute('href') : null;
     }
 
     function railItems() {
@@ -1002,18 +1009,29 @@ document.addEventListener('click', function (e) {
         });
         sidebar.addEventListener('focusout', hideTip);
 
-        // Click (or Enter) on a submenu icon toggles its flyout instead of the
-        // inline submenu. Capture phase, so Alpine's own toggle never runs.
+        // Touch has no hover, so the first tap on a submenu icon shows its flyout.
+        var lastPointer = 'mouse';
+        document.addEventListener('pointerdown', function (e) { lastPointer = e.pointerType; }, true);
+
+        // Clicking (or Enter on) a submenu icon opens the submenu's first page
+        // instead of toggling the hidden inline submenu. Capture phase, so
+        // Alpine's own toggle never runs.
         document.addEventListener('click', function (e) {
             if (!isCollapsed()) return;
             var link = railLink(e.target);
             if (link && submenuOf(link)) {
                 e.preventDefault();
                 e.stopPropagation();
-                // A click opens it (a hover may already have): the flyout closes on
-                // a click elsewhere, Escape, or the pointer leaving it.
                 clearTimeout(openTimer);
-                openFlyout(link, e.detail === 0); // detail 0: keyboard activation
+                var touchFirstTap = lastPointer === 'touch' && e.detail !== 0 && flyoutFor !== link;
+                var href = firstPage(link);
+                if (touchFirstTap || !href) {
+                    openFlyout(link, false);
+                } else if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) {
+                    window.open(href, '_blank', 'noopener');
+                } else {
+                    window.location.assign(href);
+                }
                 return;
             }
             if (flyoutFor && !flyout.contains(e.target)) closeFlyout(false);
@@ -1047,13 +1065,15 @@ document.addEventListener('click', function (e) {
             }
         });
         sidebar.addEventListener('keydown', function (e) {
-            if (!isCollapsed() || !flyoutFor) return;
-            if (e.key === 'Escape') {
+            if (!isCollapsed()) return;
+            var link = railLink(e.target);
+            if (e.key === 'Escape' && flyoutFor) {
                 e.preventDefault();
                 closeFlyout(true);
-            } else if (e.key === 'ArrowDown' && railLink(e.target) === flyoutFor) {
+            } else if ((e.key === 'ArrowRight' || e.key === 'ArrowDown') && link && submenuOf(link)) {
+                // From the keyboard, the arrow keys open the submenu.
                 e.preventDefault();
-                focusIn(0);
+                openFlyout(link, true);
             }
         });
 

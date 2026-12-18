@@ -329,7 +329,7 @@
                                                 {% endif %}
                                                 {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
                                             </td>
-                                            <td>{{ test.target_start|date }} - {{ test.target_end|date }}</td>
+                                            <td class="test-dates">{% if test.target_start|date == test.target_end|date %}{{ test.target_start|date }}{% else %}<span class="nowrap">{{ test.target_start|date }}</span> &ndash; <span class="nowrap">{{ test.target_end|date }}</span>{% endif %}</td>
                                             <td>
                                                 {% if test.lead.get_full_name and test.lead.get_full_name.strip %}
                                                     {{ test.lead.get_full_name }}

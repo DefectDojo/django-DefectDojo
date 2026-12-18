@@ -10050,3 +10050,58 @@ msgstr "ยกเลิกการลิงก์กับ Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "ลบเฉพาะลิงก์ใน DefectDojo ปัญหาใน Jira ยังคงเหมือนเดิม ใช้ร่วมกับ ส่งไปยัง Jira เพื่อสร้างปัญหาใหม่ในโปรเจกต์ Jira ปัจจุบัน"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "เพิ่มการทดสอบ"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "อัปโหลดรายงานจากเครื่องสแกนของคุณ แล้วสิ่งที่ตรวจพบจะถูกนำเข้าโดยอัตโนมัติ"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "ไม่มีเครื่องสแกนที่ตรงกัน"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "พิมพ์เพื่อค้นหาเครื่องสแกน"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "ดูรูปแบบที่รองรับทั้งหมด (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "นำเข้า"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "เปิดอีกครั้ง"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "ยืนยัน"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "ยังไม่ได้กรอก:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "ขั้นตอนการทำซ้ำ"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "เพิ่มรายละเอียด"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "สิ่งที่ตรวจพบ: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "สิ่งที่ตรวจพบที่ใช้งานอยู่: %(count)s"

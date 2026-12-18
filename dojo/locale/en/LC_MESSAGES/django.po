@@ -9576,3 +9576,58 @@ msgstr ""
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr ""
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr ""
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr ""
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr ""

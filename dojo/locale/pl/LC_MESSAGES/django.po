@@ -10179,3 +10179,58 @@ msgstr "Odłącz od Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Usuwa tylko powiązanie w DefectDojo. Zgłoszenie w Jira pozostaje bez zmian. W połączeniu z Wyślij do Jira tworzy nowe zgłoszenia w bieżącym projekcie Jira."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Dodaj testy"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Prześlij raport ze skanera, a jego wykrycia zostaną zaimportowane automatycznie."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Brak pasującego skanera"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Wpisz, aby wyszukać skaner"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Zobacz wszystkie obsługiwane formaty (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Importuj"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Otwórz ponownie"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Zweryfikuj"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Nie wypełniono:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Kroki odtworzenia"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Dodaj szczegóły"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Wykrycia: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Aktywne wykrycia: %(count)s"

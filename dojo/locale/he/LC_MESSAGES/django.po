@@ -9896,3 +9896,58 @@ msgstr "ניתוק מ-Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "מסיר את הקישור ב-DefectDojo בלבד. הבעיה ב-Jira נשארת כפי שהיא. שלב עם דחיפה ל-Jira כדי ליצור בעיות חדשות בפרויקט ה-Jira הנוכחי."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "הוספת בדיקות"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "העלו דוח מהסורק שלכם והממצאים שבו ייובאו אוטומטית."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "אין סורק תואם"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "הקלידו כדי לחפש סורקים"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "הצגת כל הפורמטים הנתמכים (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "ייבוא"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "פתיחה מחדש"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "אימות"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "לא מולא:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "שלבים לשחזור"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "הוספת פרטים"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "ממצאים: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "ממצאים פעילים: %(count)s"

@@ -10251,3 +10251,58 @@ msgstr "Ontkoppelen van Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Verwijdert alleen de koppeling in DefectDojo. Het Jira-issue blijft zoals het is. Combineer met Naar Jira pushen om nieuwe issues in het huidige Jira-project te maken."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Tests toevoegen"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Upload een rapport van je scanner en de bevindingen worden automatisch geïmporteerd."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Geen scanner gevonden"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Typ om scanners te zoeken"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Alle ondersteunde formaten bekijken (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Importeren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Heropenen"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Verifiëren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Niet ingevuld:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Stappen om te reproduceren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Details toevoegen"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Bevindingen: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Actieve bevindingen: %(count)s"

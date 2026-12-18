@@ -10337,3 +10337,58 @@ msgstr "Alisin ang link sa Jira"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "Inaalis lang ang link sa DefectDojo. Mananatili ang Jira issue gaya ng dati. Isama sa I-push sa Jira para gumawa ng mga bagong issue sa kasalukuyang Jira project."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Magdagdag ng mga test"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Mag-upload ng ulat mula sa iyong scanner at awtomatikong ii-import ang mga natuklasan nito."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Walang tugmang scanner"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Mag-type para maghanap ng scanner"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Tingnan ang lahat ng suportadong format (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "I-import"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Buksan muli"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "I-verify"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Hindi napunan:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Mga hakbang para maulit"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Magdagdag ng detalye"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Mga natuklasan: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Mga aktibong natuklasan: %(count)s"

@@ -10289,3 +10289,58 @@ msgstr "Jira இணைப்பை நீக்கு"
 #: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
 msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
 msgstr "DefectDojo இல் உள்ள இணைப்பை மட்டும் நீக்குகிறது. Jira சிக்கல் அப்படியே இருக்கும். தற்போதைய Jira திட்டத்தில் புதிய சிக்கல்களை உருவாக்க Jira க்கு அனுப்புடன் சேர்த்துப் பயன்படுத்தவும்."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "சோதனைகளைச் சேர்"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "உங்கள் ஸ்கேனரின் அறிக்கையைப் பதிவேற்றுங்கள், அதன் கண்டறிதல்கள் தானாக இறக்குமதியாகும்."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "பொருந்தும் ஸ்கேனர் இல்லை"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "ஸ்கேனர்களைத் தேட தட்டச்சு செய்யவும்"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "ஆதரிக்கப்படும் எல்லா வடிவங்களையும் காண்க (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "இறக்குமதி"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "மீண்டும் திற"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "சரிபார்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "நிரப்பப்படவில்லை:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "மீண்டும் உருவாக்கும் படிகள்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "விவரங்களைச் சேர்"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "கண்டறிதல்கள்: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "செயலில் உள்ள கண்டறிதல்கள்: %(count)s"
