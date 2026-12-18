@@ -10100,3 +10100,7 @@ msgstr "Esta función de búsqueda simple devuelve hallazgos y plantillas de hal
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "El hallazgo %(root)s es en sí mismo un duplicado, por lo que este hallazgo no se puede marcar como su duplicado. Primero desmarque Duplicado en la página de edición del hallazgo %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Integraciones de GitHub"

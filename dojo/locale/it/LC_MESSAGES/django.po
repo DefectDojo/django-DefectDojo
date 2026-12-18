@@ -10108,3 +10108,7 @@ msgstr "Questa funzione di ricerca semplice restituisce riscontri e modelli di r
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Il finding %(root)s è esso stesso un duplicato, quindi questo finding non può essere contrassegnato come suo duplicato. Deseleziona prima Duplicato nella pagina di modifica del finding %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Integrazioni GitHub"

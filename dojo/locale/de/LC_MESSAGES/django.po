@@ -10125,3 +10125,7 @@ msgstr "Diese einfache Suchfunktion gibt Befunde und Befundvorlagen zurück, der
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Finding %(root)s ist selbst ein Duplikat, daher kann dieses Finding nicht als sein Duplikat markiert werden. Deaktivieren Sie zuerst Duplikat auf der Bearbeitungsseite von Finding %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub-Integrationen"

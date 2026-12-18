@@ -9991,3 +9991,7 @@ msgstr "Fungsi pencarian sederhana ini mengembalikan temuan dan templat temuan y
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Temuan %(root)s sendiri adalah duplikat, sehingga temuan ini tidak dapat ditandai sebagai duplikatnya. Hapus centang Duplikat di halaman Edit temuan %(root)s terlebih dahulu."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Integrasi GitHub"

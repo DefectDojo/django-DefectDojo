@@ -9910,3 +9910,7 @@ msgstr "یہ سادہ تلاش فنکشن ایسے نتائج اور نتیجہ 
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "فائنڈنگ %(root)s خود ایک نقل ہے، اس لیے اس فائنڈنگ کو اس کی نقل کے طور پر نشان زد نہیں کیا جا سکتا۔ پہلے فائنڈنگ %(root)s کے ترمیمی صفحے پر نقل کا نشان ہٹائیں۔"
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub انٹیگریشنز"

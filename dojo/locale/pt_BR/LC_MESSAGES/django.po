@@ -11314,3 +11314,7 @@ msgstr "Esta função de pesquisa simples retorna achados e modelos de achados c
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "O achado %(root)s é ele próprio uma duplicata, portanto este achado não pode ser marcado como sua duplicata. Primeiro desmarque Duplicado na página de edição do achado %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Integrações com o GitHub"

@@ -9972,3 +9972,7 @@ msgstr "Bu basit arama işlevi; başlığı, URL'si, açıklaması, uç noktalar
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Bulgu %(root)s kendisi bir yinelenen olduğundan bu bulgu onun yineleneni olarak işaretlenemez. Önce bulgu %(root)s düzenleme sayfasında Yinelenen işaretini kaldırın."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub Entegrasyonları"

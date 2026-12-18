@@ -10180,3 +10180,7 @@ msgstr "Cette fonction de recherche simple renvoie les constatations et les mod�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "La vulnérabilité %(root)s est elle-même un doublon, cette vulnérabilité ne peut donc pas être marquée comme son doublon. Décochez d'abord Doublon sur la page de modification de la vulnérabilité %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Intégrations GitHub"

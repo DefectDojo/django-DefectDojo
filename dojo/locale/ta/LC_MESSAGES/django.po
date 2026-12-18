@@ -10107,3 +10107,7 @@ msgstr "இந்த எளிய தேடல் செயல்பாடு, �
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "கண்டுபிடிப்பு %(root)s தானே ஒரு நகல், எனவே இந்தக் கண்டுபிடிப்பை அதன் நகலாகக் குறிக்க முடியாது. முதலில் கண்டுபிடிப்பு %(root)s இன் திருத்தப் பக்கத்தில் நகல் தேர்வை நீக்கவும்."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub ஒருங்கிணைப்புகள்"

@@ -9972,3 +9972,7 @@ msgstr "এই সরল অনুসন্ধান ফাংশনটি এ�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "ফাইন্ডিং %(root)s নিজেই একটি সদৃশ, তাই এই ফাইন্ডিংটিকে এর সদৃশ হিসেবে চিহ্নিত করা যাবে না। প্রথমে ফাইন্ডিং %(root)s-এর সম্পাদনা পৃষ্ঠায় সদৃশ থেকে টিক সরান।"
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub ইন্টিগ্রেশন"

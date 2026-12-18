@@ -10155,3 +10155,7 @@ msgstr "Ang simpleng function na ito sa paghahanap ay nagbabalik ng mga finding 
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Ang finding %(root)s ay isa mismong duplicate, kaya hindi maaaring markahan ang finding na ito bilang duplicate nito. I-uncheck muna ang Duplicate sa Edit page ng finding %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Mga Integrasyon ng GitHub"

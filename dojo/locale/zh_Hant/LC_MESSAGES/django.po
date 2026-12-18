@@ -9477,3 +9477,7 @@ msgstr "此簡易搜尋功能會傳回標題、URL、描述、端點、標籤、
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "發現 %(root)s 本身就是重複項，因此無法將此發現標記為它的重複項。請先在發現 %(root)s 的編輯頁面上取消勾選「重複」。"
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub 整合"

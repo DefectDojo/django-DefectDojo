@@ -9394,3 +9394,7 @@ msgstr ""
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr ""
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr ""

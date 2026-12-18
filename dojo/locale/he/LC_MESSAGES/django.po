@@ -9714,3 +9714,7 @@ msgstr "פונקציית החיפוש הפשוטה הזו מחזירה ממצא�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא ניתן לסמן ממצא זה ככפילות שלו. בטלו תחילה את הסימון של כפילות בדף העריכה של הממצא %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "שילובי GitHub"

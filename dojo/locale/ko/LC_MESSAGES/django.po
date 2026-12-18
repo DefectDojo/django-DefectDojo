@@ -9548,3 +9548,7 @@ msgstr "이 단순 검색 기능은 제목, URL, 설명, 엔드포인트, 태그
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "결과 %(root)s 자체가 중복이므로 이 결과를 그 중복으로 표시할 수 없습니다. 먼저 결과 %(root)s의 편집 페이지에서 중복 선택을 해제하세요."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub 통합"

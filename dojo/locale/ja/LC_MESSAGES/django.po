@@ -9513,3 +9513,7 @@ msgstr "このシンプル検索機能は、タイトル、URL、説明、エン
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "検出結果 %(root)s 自体が重複であるため、この検出結果をその重複としてマークすることはできません。先に検出結果 %(root)s の編集ページで「重複」のチェックを外してください。"
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub 連携"

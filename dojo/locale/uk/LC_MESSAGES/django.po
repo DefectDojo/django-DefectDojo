@@ -9975,3 +9975,7 @@ msgstr "Ця функція простого пошуку повертає ви�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Знахідка %(root)s сама є дублікатом, тому цю знахідку не можна позначити як її дублікат. Спочатку зніміть позначку «Дублікат» на сторінці редагування знахідки %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Інтеграції з GitHub"

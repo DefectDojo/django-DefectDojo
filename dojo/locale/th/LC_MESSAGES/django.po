@@ -9868,3 +9868,7 @@ msgstr "ฟังก์ชันค้นหาแบบง่ายนี้จ
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "ผลการตรวจพบ %(root)s เป็นรายการซ้ำอยู่แล้ว จึงไม่สามารถทำเครื่องหมายผลการตรวจพบนี้เป็นรายการซ้ำของมันได้ ให้ยกเลิกการเลือก ซ้ำ ในหน้าแก้ไขของผลการตรวจพบ %(root)s ก่อน"
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "การผสานรวม GitHub"

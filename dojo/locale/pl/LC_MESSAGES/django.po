@@ -9997,3 +9997,7 @@ msgstr "Ta funkcja prostego wyszukiwania zwraca wykrycia i szablony wykryć, kt�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Ustalenie %(root)s samo jest duplikatem, więc tego ustalenia nie można oznaczyć jako jego duplikatu. Najpierw odznacz Duplikat na stronie edycji ustalenia %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Integracje z GitHub"

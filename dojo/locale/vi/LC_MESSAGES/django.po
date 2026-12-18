@@ -9974,3 +9974,7 @@ msgstr "Chức năng tìm kiếm đơn giản này trả về các phát hiện 
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Phát hiện %(root)s bản thân đã là bản trùng lặp, vì vậy không thể đánh dấu phát hiện này là bản trùng lặp của nó. Trước tiên hãy bỏ chọn Trùng lặp trên trang chỉnh sửa của phát hiện %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "Tích hợp GitHub"

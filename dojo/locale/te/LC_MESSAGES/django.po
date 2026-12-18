@@ -9992,3 +9992,7 @@ msgstr "ఈ సాధారణ శోధన ఫంక్షన్ శీర్�
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "ఫైండింగ్ %(root)s స్వయంగా నకిలీ, కాబట్టి ఈ ఫైండింగ్‌ను దాని నకిలీగా గుర్తించలేము. ముందుగా ఫైండింగ్ %(root)s సవరణ పేజీలో నకిలీ ఎంపికను తీసివేయండి."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub ఇంటిగ్రేషన్‌లు"

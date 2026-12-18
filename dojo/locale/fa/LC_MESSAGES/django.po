@@ -9865,3 +9865,7 @@ msgstr "این تابع جستجوی ساده، یافته‌ها و قالب‌
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "یافته %(root)s خودش تکراری است، بنابراین این یافته را نمی‌توان به‌عنوان تکراری آن علامت زد. ابتدا تیک تکراری را در صفحه ویرایش یافته %(root)s بردارید."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "یکپارچه‌سازی‌های GitHub"

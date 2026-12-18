@@ -10069,3 +10069,7 @@ msgstr "Deze eenvoudige zoekfunctie retourneert bevindingen en bevindingssjablon
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "Bevinding %(root)s is zelf een duplicaat, dus deze bevinding kan niet als duplicaat ervan worden gemarkeerd. Schakel eerst Duplicaat uit op de bewerkpagina van bevinding %(root)s."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "GitHub-integraties"

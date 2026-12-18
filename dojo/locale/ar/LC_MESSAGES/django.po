@@ -9834,3 +9834,7 @@ msgstr "تُعيد وظيفة البحث البسيطة هذه النتائج و
 #, python-format
 msgid "Finding %(root)s is itself a duplicate, so this finding cannot be marked as its duplicate. Uncheck Duplicate on finding %(root)s's Edit Finding page first."
 msgstr "النتيجة %(root)s هي نفسها مكررة، لذا لا يمكن تعليم هذه النتيجة كمكررة لها. ألغِ تحديد مكرر في صفحة تعديل النتيجة %(root)s أولاً."
+
+#: dojo/deprecations.py
+msgid "GitHub Integrations"
+msgstr "تكاملات GitHub"
