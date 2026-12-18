@@ -78,7 +78,7 @@ Each path below is relative to a member of `Vulnerabilities[]` within a result. 
 | Status | `impact`, `active`, `verified`, `is_mitigated` | The raw value goes to impact. See [status handling](#status-handling). |
 | FixedVersion | `mitigation`, `description`, `fix_available` | Retain the entire value, including comma-separated versions. A nonempty value sets fix_available to true. The parser leaves fix_version unset. |
 | PkgPath | `file_path` | For os-pkgs or lang-pkgs use PkgPath, falling back to Target only when missing or null. Empty string survives. For config use Target. Other classes leave the path unset. |
-| PkgIdentifier.PURL | Dependency location | With Locations enabled, the parser stages a dependency using the PURL if it parses. If the PURL is absent or invalid, both package name and version are required. Both paths include file_path. |
+| PkgIdentifier.PURL | Dependency location | With Locations enabled, the parser uses the [Package URL](#package-url) or falls back to name and version. Both paths include `file_path`. |
 | CweIDs[] | `cwe`, related CWEs | The number in the first CWE becomes primary, or 0 for absent or empty lists. All listed CWEs, including the first, become related CWEs. Malformed entries can raise a parsing error. |
 | References[] | `references` | Join with newlines. Absent gives an empty string. PrimaryURL is ignored here. |
 | Severity | `severity` | Recognized explicit labels take precedence. An unsupported nonempty label skips the record. Missing or empty permits CVSS fallback. |
@@ -155,7 +155,13 @@ For vulnerabilities, the OS or package vendor supplies `Status`. The table shows
 | will_not_fix, fix_deferred, end_of_life | True | True | False |
 | Missing or unrecognized | Model default, True | Model default, False | Model default, False |
 
-A nonempty `FixedVersion` independently controls fix availability for vulnerabilities. In `all_statuses.json`, CVE-2018-1000876 has status `fixed` and no fixed version. It remains active and verified with no fix available. For `not_affected`, both the false positive and out-of-scope flags remain false.
+DefectDojo keeps the vendor status in the finding’s impact. For `under_investigation`, the finding stays active but unverified. For `not_affected`, the finding is mitigated with both the false positive and out-of-scope flags clear.
+
+A vendor decision to defer or decline a fix does not automatically accept risk for your asset. For `will_not_fix`, `fix_deferred` and `end_of_life`, assess the affected asset and decide whether to mitigate the issue or record a risk acceptance. To exclude particular statuses, [filter the Trivy export](https://trivy.dev/docs/latest/configuration/filtering/). Check the [reimport scope](#reimporting-a-report) before changing filters.
+
+### Field fix_available
+
+A vendor status of `fixed` can mean an update exists while the installed package remains vulnerable. DefectDojo sets `fix_available` for vulnerabilities only when `FixedVersion` is nonempty. In `all_statuses.json`, CVE-2018-1000876 has status `fixed` and no fixed version. It remains active and verified with `fix_available` set to false.
 
 ### Severity and CVSS
 
@@ -168,6 +174,12 @@ For numeric fallback, zero or no usable score gives Info. Positive scores below 
 ### Location support
 
 The parser can prepare dependency, code and image locations when Locations is enabled. The [OSS location manager](https://github.com/DefectDojo/django-DefectDojo/blob/9511666c29209f23f4219e388e172a024e8451bf/dojo/importers/location_manager.py) supports only URL locations in the referenced revision. It discards these three types during conversion. Check the finding's component, path and line fields even when its Locations list is empty.
+
+### Package URL
+
+With Locations enabled, the parser uses a valid `PkgIdentifier.PURL` to identify the dependency. The full Package URL preserves the ecosystem, namespace and qualifiers such as architecture and distribution. If an older report omits the PURL or the value cannot be parsed, the parser needs both the package name and installed version to identify the dependency.
+
+On installations that [save dependency locations](#location-support), check the first reimport after upgrading from name-and-version matching to PURL matching. A package with a valid PURL can appear as a new dependency location. Its finding may now reference that location instead of the earlier name-and-version location.
 
 ### Reimporting a report
 
