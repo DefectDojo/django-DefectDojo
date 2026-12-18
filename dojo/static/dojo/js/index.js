@@ -808,30 +808,276 @@ document.addEventListener('click', function (e) {
     }
 }, true); // capture: the findings list stops clicks inside .dropdown-menu from bubbling
 
-/* Collapsible sidebar: a narrow icon rail that opens over the page on hover or
-   focus. The choice is kept in localStorage; base.html applies it before paint. */
+/* Collapsible sidebar: a narrow icon rail. The rail keeps its width; each
+   icon names itself in a tooltip, and an icon with a submenu opens it in a
+   flyout beside the rail, on hover, click, tap or Enter. The choice is kept in
+   localStorage; base.html applies it before paint. */
 (function () {
     var KEY = 'dd-sidebar-collapsed';
     var root = document.documentElement;
+    var OPEN_DELAY = 80;
+    var CLOSE_DELAY = 250;
+
+    var sidebar, tip, flyout;
+    var flyoutFor = null; // the rail link whose submenu is in the flyout
+    var openTimer = null;
+    var closeTimer = null;
+
+    function isCollapsed() {
+        return root.classList.contains(KEY);
+    }
 
     function sync(button) {
-        var collapsed = root.classList.contains(KEY);
+        var collapsed = isCollapsed();
         var label = collapsed ? button.dataset.labelExpand : button.dataset.labelCollapse;
         button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
         button.setAttribute('aria-label', label);
-        button.setAttribute('title', label);
+        button.removeAttribute('title'); // the rail tooltip names it; a title would show a second one
         var text = button.querySelector('span');
         if (text) text.textContent = label;
     }
 
+    // A top-level rail link: a direct nav link, a submenu's parent link, or the toggle.
+    function railLink(el) {
+        if (!sidebar || !el || !el.closest) return null;
+        var link = el.closest('#dd-sidebar nav a, #dd-sidebar-toggle');
+        if (!link || !sidebar.contains(link)) return null;
+        if (link.closest('div[x-data] > div')) return null; // an inline submenu entry
+        return link;
+    }
+
+    function submenuOf(link) {
+        var group = link.parentElement;
+        if (!group || !group.matches('div[x-data]')) return null;
+        var menu = link.nextElementSibling;
+        return menu && menu.tagName === 'DIV' ? menu : null;
+    }
+
+    function labelOf(link) {
+        var span = link.querySelector('span');
+        var text = span ? span.textContent : link.getAttribute('aria-label');
+        return (text || '').trim();
+    }
+
+    function railItems() {
+        return Array.prototype.filter.call(
+            sidebar.querySelectorAll('nav a, #dd-sidebar-toggle'),
+            function (a) { return railLink(a) === a; }
+        );
+    }
+
+    function besideRail(el, link, alignTop) {
+        var rail = sidebar.getBoundingClientRect();
+        var rect = link.getBoundingClientRect();
+        var top = alignTop ? rect.top - 6 : rect.top + rect.height / 2 - el.offsetHeight / 2;
+        top = Math.max(8, Math.min(top, window.innerHeight - el.offsetHeight - 8));
+        var rtl = getComputedStyle(sidebar).direction === 'rtl'; // the rail sits on the right
+        el.style.left = (rtl ? rail.left - 8 - el.offsetWidth : rail.right + 8) + 'px';
+        el.style.top = top + 'px';
+    }
+
+    function showTip(link) {
+        var label = labelOf(link);
+        if (!label || flyoutFor === link) return;
+        tip.textContent = label;
+        besideRail(tip, link, false);
+        tip.classList.add('is-shown');
+    }
+
+    function hideTip() {
+        tip.classList.remove('is-shown');
+    }
+
+    function closeFlyout(refocus) {
+        clearTimeout(openTimer);
+        clearTimeout(closeTimer);
+        if (!flyoutFor) return;
+        var link = flyoutFor;
+        flyoutFor = null;
+        link.classList.remove('dd-rail-open');
+        link.setAttribute('aria-expanded', 'false');
+        flyout.classList.remove('is-shown');
+        flyout.hidden = true;
+        if (refocus) link.focus();
+    }
+
+    function openFlyout(link, focusFirst) {
+        var menu = submenuOf(link);
+        if (!menu) return;
+        clearTimeout(closeTimer);
+        if (flyoutFor === link) {
+            if (focusFirst) focusIn(0);
+            return;
+        }
+        closeFlyout(false);
+        hideTip();
+        flyout.textContent = '';
+        var title = document.createElement('div');
+        title.className = 'dd-rail-flyout-title';
+        title.textContent = labelOf(link);
+        flyout.appendChild(title);
+        flyout.setAttribute('aria-label', labelOf(link));
+        Array.prototype.forEach.call(menu.children, function (child) {
+            if (child.tagName === 'A') {
+                var a = document.createElement('a');
+                a.href = child.getAttribute('href');
+                a.textContent = child.textContent.trim();
+                flyout.appendChild(a);
+            } else if (child.tagName === 'DIV') {
+                flyout.appendChild(document.createElement('hr'));
+            }
+        });
+        flyoutFor = link;
+        link.classList.add('dd-rail-open');
+        link.setAttribute('aria-expanded', 'true');
+        flyout.hidden = false;
+        besideRail(flyout, link, true);
+        flyout.classList.add('is-shown');
+        if (focusFirst) focusIn(0);
+    }
+
+    function flyoutLinks() {
+        return flyout.querySelectorAll('a');
+    }
+
+    function focusIn(index) {
+        var links = flyoutLinks();
+        if (links.length) links[(index + links.length) % links.length].focus();
+    }
+
+    function scheduleClose() {
+        clearTimeout(openTimer);
+        clearTimeout(closeTimer);
+        closeTimer = setTimeout(function () { closeFlyout(false); }, CLOSE_DELAY);
+    }
+
+    function build() {
+        tip = document.createElement('div');
+        tip.className = 'dd-rail-tip';
+        tip.setAttribute('aria-hidden', 'true');
+        document.body.appendChild(tip);
+
+        flyout = document.createElement('div');
+        flyout.className = 'dd-rail-flyout';
+        flyout.setAttribute('role', 'group');
+        flyout.hidden = true;
+        document.body.appendChild(flyout);
+
+        railItems().forEach(function (link) {
+            if (submenuOf(link)) {
+                link.setAttribute('aria-haspopup', 'true');
+                link.setAttribute('aria-expanded', 'false');
+            }
+        });
+
+        // Hover: a submenu icon opens its flyout, any other icon shows its tooltip.
+        sidebar.addEventListener('mouseover', function (e) {
+            if (!isCollapsed()) return;
+            var link = railLink(e.target);
+            if (!link) return;
+            if (submenuOf(link)) {
+                clearTimeout(closeTimer);
+                clearTimeout(openTimer);
+                openTimer = setTimeout(function () { openFlyout(link, false); }, flyoutFor ? 0 : OPEN_DELAY);
+            } else {
+                if (flyoutFor) scheduleClose();
+                showTip(link);
+            }
+        });
+        sidebar.addEventListener('mouseout', function (e) {
+            if (!isCollapsed()) return;
+            var link = railLink(e.target);
+            if (!link || link.contains(e.relatedTarget)) return;
+            hideTip();
+            if (submenuOf(link)) scheduleClose();
+        });
+        flyout.addEventListener('mouseenter', function () { clearTimeout(closeTimer); });
+        flyout.addEventListener('mouseleave', scheduleClose);
+
+        // Keyboard focus names the icon too.
+        sidebar.addEventListener('focusin', function (e) {
+            if (!isCollapsed()) return;
+            var link = railLink(e.target);
+            if (link && link !== flyoutFor) showTip(link);
+        });
+        sidebar.addEventListener('focusout', hideTip);
+
+        // Click (or Enter) on a submenu icon toggles its flyout instead of the
+        // inline submenu. Capture phase, so Alpine's own toggle never runs.
+        document.addEventListener('click', function (e) {
+            if (!isCollapsed()) return;
+            var link = railLink(e.target);
+            if (link && submenuOf(link)) {
+                e.preventDefault();
+                e.stopPropagation();
+                // A click opens it (a hover may already have): the flyout closes on
+                // a click elsewhere, Escape, or the pointer leaving it.
+                clearTimeout(openTimer);
+                openFlyout(link, e.detail === 0); // detail 0: keyboard activation
+                return;
+            }
+            if (flyoutFor && !flyout.contains(e.target)) closeFlyout(false);
+        }, true);
+
+        flyout.addEventListener('keydown', function (e) {
+            var links = Array.prototype.slice.call(flyoutLinks());
+            var at = links.indexOf(document.activeElement);
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeFlyout(true);
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                focusIn(at + 1);
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                focusIn(at - 1);
+            } else if (e.key === 'Tab') {
+                // The flyout sits at the end of <body>: hand focus back to the rail.
+                var owner = flyoutFor;
+                if (e.shiftKey && at === 0) {
+                    e.preventDefault();
+                    closeFlyout(true);
+                } else if (!e.shiftKey && at === links.length - 1) {
+                    e.preventDefault();
+                    var items = railItems();
+                    var next = items[items.indexOf(owner) + 1];
+                    closeFlyout(false);
+                    (next || owner).focus();
+                }
+            }
+        });
+        sidebar.addEventListener('keydown', function (e) {
+            if (!isCollapsed() || !flyoutFor) return;
+            if (e.key === 'Escape') {
+                e.preventDefault();
+                closeFlyout(true);
+            } else if (e.key === 'ArrowDown' && railLink(e.target) === flyoutFor) {
+                e.preventDefault();
+                focusIn(0);
+            }
+        });
+
+        sidebar.addEventListener('scroll', function () { hideTip(); closeFlyout(false); }, { passive: true });
+        window.addEventListener('resize', function (e) {
+            if (!e.isTrusted) return; // the toggle's own re-measure nudge
+            hideTip();
+            closeFlyout(false);
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', function () {
+        sidebar = document.getElementById('dd-sidebar');
         var button = document.getElementById('dd-sidebar-toggle');
-        if (!button) return;
+        if (!sidebar || !button) return;
+        build();
         sync(button);
         button.addEventListener('click', function () {
             var collapsed = root.classList.toggle(KEY);
             try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+            hideTip();
+            closeFlyout(false);
             sync(button);
+            if (collapsed) showTip(button);
             // Let the page's tables and charts re-measure the wider content area.
             setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 220);
         });
