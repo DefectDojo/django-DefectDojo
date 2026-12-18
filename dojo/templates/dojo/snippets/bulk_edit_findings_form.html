@@ -1,0 +1,172 @@
+{% load i18n %}
+{% load display_tags %}
+{% comment %}
+    The bulk edit form for findings, shared by the findings list and the test page.
+    Every id and name below is read by the page's own bulk edit script, so keep them.
+      form_action   where the form posts
+      full_groups   the test page's group options (create, add to, group by)
+      include_media emit the tag widget's assets here (the test page has no other copy)
+      submit_class  the Apply button's colour class
+{% endcomment %}
+<li class="bulk-edit-panel">
+    <form action="{{ form_action }}" method="post" id="bulk_change_form">
+        {% csrf_token %}
+        <input type="hidden" name="return_url" value="{{ request.get_full_path }}" />
+        <div class="bulk-edit-head">
+            <strong>{% trans "Edit selected findings" %}</strong>
+            <span class="bulk-edit-hint">{% trans "Fields you leave blank keep their current value." %}</span>
+        </div>
+        <div class="bulk-edit-body">
+            <fieldset class="bulk-edit-section">
+                <legend>{% trans "Details" %}</legend>
+                <div class="bulk-edit-grid">
+                    <label for="severity">{% trans "Severity" %}
+                        <select name="severity" id="severity" class="form-control input-sm">
+                            <option value="">{% trans "Choose..." %}</option>
+                            <option value="Info">{% trans "Info" %}</option>
+                            <option value="Low">{% trans "Low" %}</option>
+                            <option value="Medium">{% trans "Medium" %}</option>
+                            <option value="High">{% trans "High" %}</option>
+                            <option value="Critical">{% trans "Critical" %}</option>
+                        </select>
+                    </label>
+                    <label for="id_bulk_date">{% trans "Date" %}
+                        <input id="id_bulk_date" name="date" type="date" class="form-control input-sm"
+                               title="{% trans 'Select the date the Findings were discovered' %}"/>
+                    </label>
+                    <label for="id_bulk_planned_remediation_date">{% trans "Planned Remediation Date" %}
+                        <input id="id_bulk_planned_remediation_date" name="planned_remediation_date" type="date" class="form-control input-sm"
+                               title="{% trans 'Select the date the Finding will be remediated' %}"/>
+                    </label>
+                    <label for="id_bulk_planned_remediation_version">{% trans "Planned remediation version" %}
+                        <input id="id_bulk_planned_remediation_version" name="planned_remediation_version" class="form-control input-sm"/>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="bulk-edit-section">
+                <legend>
+                    <label class="bulk-edit-switch">
+                        <input id="id_bulk_status" name="status" type="checkbox"/>
+                        {% trans "Change status" %}
+                    </label>
+                </legend>
+                <div class="bulk-edit-options">
+                    <label><input id="id_bulk_active" name="active" type="checkbox" disabled/> {% trans "Active" %}</label>
+                    <label><input id="id_bulk_verified" name="verified" type="checkbox" disabled/> {% trans "Verified" %}</label>
+                    <label><input id="id_bulk_false_p" name="false_p" type="checkbox" disabled/> {% trans "False Positive" %}</label>
+                    <label><input id="id_bulk_out_of_scope" name="out_of_scope" type="checkbox" disabled/> {% trans "Out of scope" %}</label>
+                    <label><input id="id_bulk_is_mitigated" name="is_mitigated" type="checkbox" disabled/> {% trans "Mitigated" %}</label>
+                    <label><input id="id_bulk_under_review" name="under_review" type="checkbox" disabled/> {% trans "Under Review" %}</label>
+                </div>
+            </fieldset>
+
+            <fieldset class="bulk-edit-section">
+                <legend>
+                    <label class="bulk-edit-switch">
+                        <input id="id_bulk_risk_acceptance" name="risk_acceptance" type="checkbox"/>
+                        {% trans "Change risk acceptance" %}
+                    </label>
+                </legend>
+                <div class="bulk-edit-options">
+                    <label><input id="id_bulk_risk_accept" name="risk_accept" type="checkbox" disabled/> {% trans "Accept" %}</label>
+                    <label><input id="id_bulk_risk_unaccept" name="risk_unaccept" type="checkbox" disabled/> {% trans "Unaccept" %}</label>
+                </div>
+            </fieldset>
+
+            {% if 'is_finding_groups_enabled'|system_setting_enabled %}
+                <fieldset class="bulk-edit-section">
+                    {% if full_groups %}
+                        <legend>
+                            <label class="bulk-edit-switch">
+                                <input id="id_bulk_finding_group" name="finding_group" type="checkbox"/>
+                                {% trans "Change group" %}
+                            </label>
+                        </legend>
+                        <div class="bulk-edit-options bulk-edit-options-wide">
+                            <label class="bulk-edit-inline">
+                                <input id="id_bulk_finding_group_create" name="finding_group_create" class="finding_group_option" type="checkbox" disabled/>
+                                <span>{% trans "Create" %}</span>
+                                <input id="id_bulk_finding_group_create_name" name="finding_group_create_name" class="bulk-edit-group-input form-control input-sm"
+                                       aria-label="{% trans 'Group name' %}"/>
+                            </label>
+                            <label class="bulk-edit-inline">
+                                <input id="id_bulk_finding_group_add" name="finding_group_add" class="finding_group_option" type="checkbox" disabled/>
+                                <span>{% trans "Add to..." %}</span>
+                                <select id="id_add_to_finding_group_id" name="add_to_finding_group_id" class="form-control input-sm">
+                                    <option value="">{% trans "Choose..." %}</option>
+                                    {% for group in finding_groups %}
+                                        <option value="{{ group.id }}">{{ group.name|truncatechars_html:40 }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label class="bulk-edit-inline">
+                                <input id="id_bulk_finding_group_by" name="finding_group_by" class="finding_group_option" type="checkbox" disabled/>
+                                <span>{% trans "Group by" %}</span>
+                                <select id="id_finding_group_by_option" name="finding_group_by_option" class="form-control input-sm">
+                                    <option value="">{% trans "Choose..." %}</option>
+                                    {% for finding_group_by_option in finding_group_by_options %}
+                                        <option value="{{ finding_group_by_option.0 }}">{{ finding_group_by_option.1|truncatechars_html:40 }}</option>
+                                    {% endfor %}
+                                </select>
+                            </label>
+                            <label>
+                                <input id="id_bulk_finding_group_remove" name="finding_group_remove" class="finding_group_option" type="checkbox" disabled/>
+                                {% trans "Remove from any group" %}
+                            </label>
+                        </div>
+                    {% else %}
+                        <legend>{% trans "Group" %}</legend>
+                        <div class="bulk-edit-options">
+                            <label>
+                                <input id="id_bulk_finding_group_remove" name="finding_group_remove" class="finding_group_option" type="checkbox"/>
+                                {% trans "Remove from any group" %}
+                            </label>
+                        </div>
+                    {% endif %}
+                </fieldset>
+            {% endif %}
+
+            {% if system_settings.enable_jira or system_settings.enable_github %}
+                <fieldset class="bulk-edit-section">
+                    <legend>{% trans "Integrations" %}</legend>
+                    <div class="bulk-edit-options">
+                        {% if system_settings.enable_jira %}
+                            <label><input id="id_push_tojira" name="push_to_jira" type="checkbox"/> {% trans "Push to Jira" %}</label>
+                            <label title="{% trans 'Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project.' %}">
+                                <input id="id_unlink_from_jira" name="unlink_from_jira" type="checkbox"/> {% trans "Unlink from Jira" %}
+                            </label>
+                        {% endif %}
+                        {% if system_settings.enable_github %}
+                            <label><input id="id_push_togithub" name="push_to_github" type="checkbox"/> {% trans "Push to GitHub" %}</label>
+                        {% endif %}
+                    </div>
+                </fieldset>
+            {% endif %}
+
+            <fieldset class="bulk-edit-section">
+                <legend>{% trans "Notes and tags" %}</legend>
+                <label class="bulk-edit-block">{% trans "Notes" %}
+                    {{ bulk_edit_form.notes }}
+                </label>
+                <label class="bulk-edit-block">{% trans "Tags" %}
+                    {% if include_media %}
+                        {{ bulk_edit_form.media.css }}
+                        {{ bulk_edit_form.media.js }}
+                    {% endif %}
+                    {{ bulk_edit_form.tags }}
+                </label>
+                {% if bulk_edit_form.disclaimer %}
+                    <div class="alert alert-warning bulk-edit-disclaimer" role="note">
+                        <strong>{% trans "Disclaimer" %}</strong>
+                        <div>{{ bulk_edit_form.disclaimer }}</div>
+                    </div>
+                {% endif %}
+            </fieldset>
+        </div>
+        <div class="bulk-edit-foot">
+            <button type="button" class="btn btn-sm btn-default" data-bulk-cancel>{% trans "Cancel" %}</button>
+            <button type="submit" class="btn btn-sm {{ submit_class|default:'btn-primary' }}">{% trans "Apply to selected" %}</button>
+        </div>
+    </form>
+</li>

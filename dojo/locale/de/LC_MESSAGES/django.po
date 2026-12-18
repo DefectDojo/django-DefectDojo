@@ -10182,3 +10182,128 @@ msgstr "Keine Komponenten gefunden."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "Exportieren"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s T"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s T überfällig"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s T zu spät"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s T zu früh"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "noch %(days)s T"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Spalten"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Diese Seite exportieren"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Noch keine Daten für ein Diagramm."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Erste Schritte mit DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Die Anwendung, der Dienst oder das System, das Sie verfolgen möchten."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Einen Scan importieren"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Laden Sie einen Bericht aus einem der über 200 unterstützten Scanner hoch."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Befunde sichten"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Bestätigen, akzeptieren oder schließen Sie, was der Scan gefunden hat, und verfolgen Sie Behebungen anhand Ihrer SLAs."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} ausgewählt"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Ausgewählte Befunde bearbeiten"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Leer gelassene Felder behalten ihren aktuellen Wert."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Status ändern"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Risikoakzeptanz ändern"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Gruppe ändern"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Gruppenname"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Integrationen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Notizen und Tags"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Auf Auswahl anwenden"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Status für ausgewählte Endpunkte festlegen"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Seitenleiste einklappen"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Seitenleiste ausklappen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Verknüpfung mit Jira aufheben"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Entfernt nur die Verknüpfung in DefectDojo. Das Jira-Ticket bleibt unverändert. Zusammen mit „Push to Jira“ werden neue Tickets im aktuellen Jira-Projekt angelegt."

@@ -39,7 +39,7 @@
             {% if jira_instances %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=jira_instances page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=jira_instances page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="products"

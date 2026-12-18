@@ -10029,3 +10029,128 @@ msgstr "কোনো উপাদান পাওয়া যায়নি।
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "রপ্তানি"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s দিন"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s দিন বিলম্বিত"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s দিন দেরিতে"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s দিন আগে"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s দিন বাকি"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "কলাম"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "এই পৃষ্ঠা রপ্তানি করুন"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "চার্টে দেখানোর মতো ডেটা এখনও নেই।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo দিয়ে শুরু করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "যে অ্যাপ্লিকেশন, পরিষেবা বা সিস্টেম আপনি ট্র্যাক করতে চান।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "একটি স্ক্যান আমদানি করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "২০০+ সমর্থিত স্ক্যানারের যেকোনো একটির রিপোর্ট আপলোড করুন।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "অনুসন্ধানগুলি যাচাই করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "স্ক্যানে যা পাওয়া গেছে তা নিশ্চিত, গ্রহণ বা বন্ধ করুন এবং SLA অনুযায়ী সমাধান ট্র্যাক করুন।"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count}টি নির্বাচিত"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "নির্বাচিত অনুসন্ধানগুলি সম্পাদনা করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "যে ঘরগুলি ফাঁকা রাখবেন সেগুলির বর্তমান মান থাকবে।"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "অবস্থা পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "ঝুঁকি গ্রহণ পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "গ্রুপ পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "গ্রুপের নাম"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ইন্টিগ্রেশন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "নোট ও ট্যাগ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "নির্বাচিতগুলিতে প্রয়োগ করুন"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "নির্বাচিত এন্ডপয়েন্টের অবস্থা নির্ধারণ করুন"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "সাইডবার সংকুচিত করুন"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "সাইডবার প্রসারিত করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "বাতিল"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira থেকে লিঙ্ক সরান"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "শুধু DefectDojo-তে লিঙ্কটি সরায়। Jira ইস্যুটি যেমন আছে তেমনই থাকে। বর্তমান Jira প্রকল্পে নতুন ইস্যু তৈরি করতে Jira-তে পুশের সাথে ব্যবহার করুন।"

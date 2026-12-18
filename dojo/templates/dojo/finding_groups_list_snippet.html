@@ -27,7 +27,7 @@
                 </div>
             </div>
             {% if finding_groups %}
-                <div class="clearfix">{% include "dojo/paging_snippet.html" with page=finding_groups page_size=True %}</div>
+                <div class="clearfix">{% include "dojo/paging_snippet.html" with page=finding_groups page_size=True compact=True %}</div>
                 <div class="panel panel-default table-responsive">
                     <table id="open_finding_groups" class="tablesorter-bootstrap table table-condensed table-striped table-hover" data-sort-order="asc">
                         <thead>
@@ -130,7 +130,7 @@
                     if(type === 'sort') {
                         var api = new $.fn.dataTable.Api(meta.settings);
                         var td = api.cell({row: meta.row, column: meta.col}).node();
-                        var data = $(td).find("a").text();
+                        var data = $(td).find("[data-days]").data("days");
                     }
                     return data;
                 }},
@@ -158,12 +158,6 @@
                 if (serverSortDataKeys.has(datatables_columns[i]["data"])) { serverSortTargets.push(i); }
             }
             $('#open_finding_groups').DataTable({
-                drawCallback: function(){
-                    $('#open_finding_groups .has-popover').hover(
-                        function() { $(this).popover('show'); },
-                        function() { $(this).popover('hide'); } 
-                    );
-                },
                 colReorder: true,
                 columns: datatables_columns,
                 order: [],
@@ -179,46 +173,53 @@
                 buttons: [
                     {
                         extend: 'colvis',
-                        columns: ':not(.noVis)'
+                        columns: ':not(.noVis)',
+                        text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                     },
                     {
-                        extend: 'copy',
-                        exportOptions: {
-                            columns: [0, 1, 2, 3, 4, 5, 6, 7],
-                            stripHtml: true,
-                            stripNewlines: true,
-                            trim: true,
-                            orthogonal: 'export'
+                        extend: 'collection',
+                        text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                        buttons: [
+                        {
+                            extend: 'copy',
+                            exportOptions: {
+                                columns: [0, 1, 2, 3, 4, 5, 6, 7],
+                                stripHtml: true,
+                                stripNewlines: true,
+                                trim: true,
+                                orthogonal: 'export'
+                            },
+                            filename: 'Finding_Group_List',
+                            title: 'Finding Group List'
                         },
-                        filename: 'Finding_Group_List',
-                        title: 'Finding Group List'
+                        {
+                            extend: 'pdf',
+                            orientation: 'landscape',
+                            pageSize: 'LETTER',
+                            exportOptions: {
+                                columns: [0, 1, 2, 3, 4, 5, 6, 7],
+                                stripHtml: true,
+                                stripNewlines: true,
+                                trim: true,
+                                orthogonal: 'export'
+                            },
+                            filename: 'Finding_Group_List',
+                            title: 'Finding Group List'
+                        },
+                        {
+                            extend: 'print',
+                            exportOptions: {
+                                columns: [0, 1, 2, 3, 4, 5, 6, 7],
+                                stripHtml: true,
+                                stripNewlines: true,
+                                trim: true,
+                                orthogonal: 'export'
+                            },
+                            filename: 'Finding_Group_List',
+                            title: 'Finding Group List'
+                        }
+                        ]
                     },
-                    {
-                        extend: 'pdf',
-                        orientation: 'landscape',
-                        pageSize: 'LETTER',
-                        exportOptions: {
-                            columns: [0, 1, 2, 3, 4, 5, 6, 7],
-                            stripHtml: true,
-                            stripNewlines: true,
-                            trim: true,
-                            orthogonal: 'export'
-                        },
-                        filename: 'Finding_Group_List',
-                        title: 'Finding Group List'
-                    },
-                    {
-                        extend: 'print',
-                        exportOptions: {
-                            columns: [0, 1, 2, 3, 4, 5, 6, 7],
-                            stripHtml: true,
-                            stripNewlines: true,
-                            trim: true,
-                            orthogonal: 'export'
-                        },
-                        filename: 'Finding_Group_List',
-                        title: 'Finding Group List'
-                    }
                 ]
             });
         });

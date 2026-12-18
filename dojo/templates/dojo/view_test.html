@@ -29,7 +29,7 @@
                 <h3 class="pull-left">
                     <i class="fa-solid fa-flask dd-card-icon" aria-hidden="true"></i>{{ test }}
                     {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
-                    <small>{% trans "Updated" %} {{ test.updated|naturaltime|default_if_none:"" }}, {% trans "Created" %} {{ test.created|naturaltime|default_if_none:"" }}</small>
+                    <small class="heading-meta">{% trans "Updated" %} {{ test.updated|naturaltime|default_if_none:"" }}, {% trans "Created" %} {{ test.created|naturaltime|default_if_none:"" }}</small>
                 </h3>
                 <div id="test-pulldown" class="dropdown pull-right">
                     <button class="btn btn-primary dropdown-toggle"
@@ -433,8 +433,8 @@
                                 <td class="nowrap">
                                     {{ group.created }}
                                 </td>
-                                <td>
-                                    {{ group.age }}
+                                <td class="nowrap" data-order="{{ group.age }}">
+                                    {% blocktrans with days=group.age %}{{ days }} d{% endblocktrans %}
                                 </td>
                                 {% if system_settings.enable_finding_sla %}
                                     <td>
@@ -592,12 +592,12 @@
         </div>
         {% if findings %}
             <div class="clearfix pagination-in-panel">
-                {% include "dojo/paging_snippet.html" with page=findings prefix='findings' page_size=True %}
+                {% include "dojo/paging_snippet.html" with page=findings prefix='findings' page_size=True compact=True %}
             </div>
             {% if test|has_object_permission:"edit" or test|has_object_permission:"delete" %}
                 <div class="dropdown hidden"
                     style="padding-bottom: 5px;"
-                    id="bulk_edit_menu">
+                    id="bulk_edit_menu" data-count-label="{% trans '{count} selected' %}">
                     {% if test|has_object_permission:"edit" %}
                         <button class="btn btn-info btn-sm btn-secondary dropdown-toggle"
                                 type="button"
@@ -634,244 +634,9 @@
                             </button>
                         {% endif %}
                     </div>
-                    <ul class="dropdown-menu" aria-labelledby="dropdownMenu1" id="bulk_edit">
-                        <li class="dropdown-header">
-                            {% trans "Choose wisely..." %}
-                        </li>
-                        <li style="padding-left: 8px;padding-right: 8px;">
-                            <form action="{% url 'finding_bulk_update_all_product' product_tab.product.id %}"
-                                method="post"
-                                id="bulk_change_form">
-                                {% csrf_token %}
-                                <input type="hidden" name="return_url" value="{{ request.get_full_path }}" />
-                                <label style="display: block" for="severity">
-                                    Severity
-                                </label>
-                                <select name="severity" id="severity" style="font-size: 80%">
-                                    <option value="">
-                                        {% trans "Choose..." %}
-                                    </option>
-                                    <option value="Info">
-                                        {% trans "Info" %}
-                                    </option>
-                                    <option value="Low">
-                                        {% trans "Low" %}
-                                    </option>
-                                    <option value="Medium">
-                                        {% trans "Medium" %}
-                                    </option>
-                                    <option value="High">
-                                        {% trans "High" %}
-                                    </option>
-                                    <option value="Critical">
-                                        {% trans "Critical" %}
-                                    </option>
-                                </select>
-                                <br />
-                                <br />
-                                <label>{% trans "Date" %}</label>
-                                <br />
-                                <input id="id_bulk_date"
-                                       class="datepicker form-control hasDatepicker"
-                                       name="date"
-                                       type="date"
-                                       alt="{% trans 'Select the date the Findings were discovered' %}"/>
-                                <br />
-                                <label>
-                                    <b>{% trans "Planned Remediation Date" %}</b>
-                                </label>
-                                <br />
-                                <input id="id_bulk_planned_remediation_date"
-                                    class="datepicker form-control hasDatepicker"
-                                    name="planned_remediation_date"
-                                    type="date"
-                                    alt="{% trans 'Select the date the Finding will be remediated' %}"/>
-                                <br />
-                                <label style="display: block">
-                                    {% trans "Planned Remediation version" %}
-                                </label>
-                                <input id="id_bulk_planned_remediation_version"
-                                    name="planned_remediation_version"
-                                    style="font-size: 100%; border: 1px solid #ccc;"/>
-                                <br/>
-                                <label>
-                                    <b>{% trans "Status" %}</b>
-                                    <input id="id_bulk_status"
-                                        name="status"
-                                        type="checkbox"
-                                        alt="{% trans 'Select to enable' %}"
-                                        title="{% trans 'Update status' %}"/>
-                                </label>
-                                <br />
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_active" name="active" type="checkbox" disabled/>
-                                    <span>{% trans "Active" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_verified" name="verified" type="checkbox" disabled/>
-                                    <span>{% trans "Verified" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_false_p" name="false_p" type="checkbox" disabled/>
-                                    <span>{% trans "False Positive" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_out_of_scope"
-                                        name="out_of_scope"
-                                        type="checkbox"
-                                        disabled/>
-                                    <span>{% trans "Out of scope" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_is_mitigated"
-                                        name="is_mitigated"
-                                        type="checkbox"
-                                        disabled/>
-                                    <span>{% trans "Mitigated" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_under_review"
-                                        name="under_review"
-                                        type="checkbox"
-                                        disabled/>
-                                    <span>{% trans "Under Review" %}</span>
-                                </label>
-                                <label>
-                                    <b>{% trans "Risk Acceptance" %}</b>
-                                    <input id="id_bulk_risk_acceptance"
-                                        name="risk_acceptance"
-                                        type="checkbox"
-                                        alt="{% trans 'Select to enable' %}"/>
-                                </label>
-                                <br />
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_risk_accept" name="risk_accept" type="checkbox" disabled/>
-                                    <span>{% trans "Accept" %}</span>
-                                </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
-                                    <input id="id_bulk_risk_unaccept"
-                                        name="risk_unaccept"
-                                        type="checkbox"
-                                        disabled/>
-                                    <span>{% trans "Unaccept" %}</span>
-                                </label>
-                                {% if 'is_finding_groups_enabled'|system_setting_enabled %}
-                                    <label>
-                                        <b>{% trans "Group" %}</b>
-                                        <input id="id_bulk_finding_group"
-                                            name="finding_group"
-                                            type="checkbox"
-                                            alt="{% trans 'Select to enable' %}"/>
-                                    </label>
-                                    <br />
-                                    <label style="font-size: 80%; font-weight: normal; display: block">
-                                        <input id="id_bulk_finding_group_create"
-                                            name="finding_group_create"
-                                            class="finding_group_option"
-                                            type="checkbox"
-                                            disabled/>
-                                        <span>{% trans "Create" %}</span>
-                                        <input id="id_bulk_finding_group_create_name"
-                                            class="bulk-edit-group-input"
-                                            name="finding_group_create_name"
-                                            style="font-size: 100%;
-                                                    /* border-color: #ccc;
-                                                    *//* border-width: 1px;
-                                                    */border: 1px solid #ccc;"/>
-                                    </label>
-                                    <span>
-                                        <label style="font-size: 80%; font-weight: normal;">
-                                            <input id="id_bulk_finding_group_add"
-                                                name="finding_group_add"
-                                                class="finding_group_option"
-                                                type="checkbox"
-                                                disabled/>
-                                            <span>{% trans "Add to..." %}</span>
-                                        </label>
-                                        <select id="id_add_to_finding_group_id"
-                                                name="add_to_finding_group_id"
-                                                style="font-size: 80%">
-                                            <option value="">
-                                                Choose...
-                                            </option>
-                                            {% for group in finding_groups %}
-                                                <option value="{{ group.id }}">
-                                                    {{ group.name|truncatechars_html:40 }}
-                                                </option>
-                                            {% endfor %}
-                                        </select>
-                                    </span>
-                                    <label style="font-size: 80%; font-weight: normal; display: block">
-                                        <input id="id_bulk_finding_group_remove"
-                                            name="finding_group_remove"
-                                            class="finding_group_option"
-                                            type="checkbox"
-                                            disabled/>
-                                        <span>{% trans "Remove from any group" %}</span>
-                                    </label>
-                                    <span>
-                                        <label style="font-size: 80%; font-weight: normal; display: block">
-                                            <input id="id_bulk_finding_group_by"
-                                                name="finding_group_by"
-                                                class="finding_group_option"
-                                                type="checkbox"
-                                                disabled/>
-                                            <span>{% trans "Group by" %}</span>
-                                            <select id="id_finding_group_by_option"
-                                                    name="finding_group_by_option"
-                                                    style="font-size: 80%">
-                                                <option value="">
-                                                    {% trans "Choose..." %}
-                                                </option>
-                                                {% for finding_group_by_option in finding_group_by_options %}
-                                                    <option value="{{ finding_group_by_option.0 }}">
-                                                        {{ finding_group_by_option.1|truncatechars_html:40 }}
-                                                    </option>
-                                                {% endfor %}
-                                            </select>
-                                        </label>
-                                    </span>
-                                {% endif %}
-                                {% if system_settings.enable_jira %}
-                                    <b>{% trans "Push to JIRA" %}</b>
-                                    <input id="id_push_tojira"
-                                        name="push_to_jira"
-                                        type="checkbox"
-                                        alt="{% trans 'Select to push to JIRA' %}"
-                                        title="{% trans 'Push_To_Jira' %}"/>
-                                    <br />
-                                    <b>{% trans "Unlink from JIRA" %}</b>
-                                    <input id="id_unlink_from_jira"
-                                        name="unlink_from_jira"
-                                        type="checkbox"
-                                        alt="{% trans 'Select to unlink JIRA issues from DefectDojo findings' %}"
-                                        title="{% trans 'Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to JIRA to create new issues in the current Jira project.' %}"/>
-                                    <br />
-                                {% endif %}
-                                <label style="display: block">
-                                    {% trans "Notes" %}
-                                </label>
-                                {{ bulk_edit_form.notes }}
-                                <label style="display: block">
-                                    {% trans "Tags" %}
-                                </label>
-                                {% comment %}
-                                    Quick hack to make bulk edit work without refactoring the whole bulk edit form
-                                {% endcomment %}
-                                {{ bulk_edit_form.media.css }}
-                                {{ bulk_edit_form.media.js }}
-                                {{ bulk_edit_form.tags }}
-                                {% if bulk_edit_form.disclaimer %}
-                                    <div style="background-color:#DADCE2; border:1px solid #003333; padding:.3em; margin:.1em; ">
-                                        <div style="color:#ff0000;">Disclaimer</div>
-                                        <div>{{ bulk_edit_form.disclaimer }}</div>
-                                    </div>
-                                {% endif %}
-                                <input type="submit"
-                                    class="btn btn-sm btn-secondary"
-                                    value="{% trans 'Submit' %}"/>
-                            </form>
-                        </li>
+                    <ul class="dropdown-menu bulk-edit-menu" aria-labelledby="dropdownMenu2" id="bulk_edit">
+                        {% url 'finding_bulk_update_all_product' product_tab.product.id as bulk_action %}
+                        {% include "dojo/snippets/bulk_edit_findings_form.html" with form_action=bulk_action full_groups=True include_media=True %}
                     </ul>
                 </div>
             {% endif %}
@@ -1151,9 +916,9 @@
                                             {{ finding.severity_display }}
                                         </span>
                                     </td>
-                                    <td>
+                                    <td class="finding-title">
                                         {% if finding.title %}
-                                            <a title="{{ finding.title }}" href="{% url 'view_finding' finding.id %}">{{ finding.title|truncatechars:60 }}</a>
+                                            <a title="{{ finding.title }}" href="{% url 'view_finding' finding.id %}">{{ finding.title|truncatechars:120 }}</a>
                                         {% else %}
                                             <a title="{{ finding.id }}" href="{% url 'view_finding' finding.id %}">{{ finding.id }}</a>
                                         {% endif %}
@@ -1239,8 +1004,8 @@
                                     <td class="nowrap" data-order="{{ finding.date|date:"U" }}">
                                         {{ finding.date }}
                                     </td>
-                                    <td>
-                                        {{ finding.age }}
+                                    <td class="nowrap" data-order="{{ finding.age }}">
+                                        {% blocktrans with days=finding.age %}{{ days }} d{% endblocktrans %}
                                     </td>
                                     {% if system_settings.enable_finding_sla %}
                                         <td>
@@ -1476,12 +1241,6 @@
             // Mapping of table columns to objects for proper cleanup and data formatting
             {% if enable_table_filtering %}
                 var dojoTable = $('#test_findings').DataTable({
-                    drawCallback: function(){
-                        $('#test_findings .has-popover').hover(
-                            function() { $(this).popover('show'); }, // hover
-                            function() { $(this).popover('hide'); } // unhover
-                        );
-                    },
                     colReorder: true,
                     "columns": columns,
                     columnDefs: [
@@ -1504,27 +1263,34 @@
                     buttons: [
                         {
                             extend: 'colvis',
-                            columns: ':not(.noVis)'
+                            columns: ':not(.noVis)',
+                            text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                         },
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'copy'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'excel',
-                            autoFilter: true,
-                            sheetName: 'Exported data',
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'csv'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'pdf',
-                            orientation: 'landscape',
-                            pageSize: 'LETTER'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'print'
-                        }),
+                        {
+                            extend: 'collection',
+                            text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                            buttons: [
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'copy'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'excel',
+                                autoFilter: true,
+                                sheetName: 'Exported data',
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'csv'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'pdf',
+                                orientation: 'landscape',
+                                pageSize: 'LETTER'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'print'
+                            }),
+                            ]
+                        },
                     ],
                 });
             {% endif %}

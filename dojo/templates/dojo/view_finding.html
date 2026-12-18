@@ -24,6 +24,7 @@
                 <h3 class="pull-left finding-title">
                     <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{{ finding.title }}
                     {% include "dojo/snippets/tags.html" with tags=finding.tags.all %}
+                    <span class="heading-meta">
                     {% if finding.last_reviewed %}
                         <small>Last Reviewed {{ finding.last_reviewed | naturalday }}
                             by {{ finding.last_reviewed_by }}, </small>
@@ -35,6 +36,7 @@
                     {% if latest_test_import_finding_action %}
                         <small>Last Mentioned in (Re)Import: {{ latest_test_import_finding_action.created | naturalday }} as {{ latest_test_import_finding_action.get_action_display }}</small>
                     {% endif %}
+                    </span>
                 </h3>
                     <div class="dropdown pull-right">
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
@@ -887,65 +889,70 @@
     {% endif %}
     <!--Import activity end -->
 
-    <div class="hidden" style="padding-bottom: 5px;" id="bulk_edit_menu">
+    <div class="hidden" style="padding-bottom: 5px;" id="bulk_edit_menu" data-count-label="{% trans '{count} selected' %}">
         <div class="btn-toolbar" role="toolbar" aria-label="{% trans 'Toolbar with button groups' %}">
             <div class="btn-group me-2" role="group" aria-label="{% trans 'Second group' %}">
                 <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="dropdownMenu2"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" aria-label="{% trans 'Bulk Edit' %}">
-                    Bulk Edit
+                    {% trans "Bulk Edit" %}
                     <span class="caret"></span>
                 </button>
-                <ul class="dropdown-menu" aria-labelledby="dropdownMenu1" id="bulk_edit">
-                    <li style="padding-left: 8px;">
+                <ul class="dropdown-menu bulk-edit-menu" aria-labelledby="dropdownMenu2" id="bulk_edit">
+                    <li class="bulk-edit-panel">
                         <form action="{% url 'endpoints_status_bulk' finding.id %}" method="post" id="bulk_change_form">
                             {% csrf_token %}
                             <input type="hidden" name="return_url" value="{{ request.get_full_path }}" />
+                            <div class="bulk-edit-head"><strong>{% trans "Set status on selected endpoints" %}</strong></div>
+                            <div class="bulk-edit-body"><div class="bulk-edit-options">
                             {% if V3_FEATURE_LOCATIONS %}
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_active_location" name="bulk_status" type="radio" value="Active"/>
-                                    <span>Active</span>
+                                    <span>{% trans "Active" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_false_p_location" name="bulk_status" type="radio" value="FalsePositive"/>
-                                    <span>False Positive</span>
+                                    <span>{% trans "False Positive" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_out_of_scope_location" name="bulk_status" type="radio" value="OutOfScope"/>
-                                    <span>Out of scope</span>
+                                    <span>{% trans "Out of scope" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_mitigated_location" name="bulk_status" type="radio" value="Mitigated"/>
-                                    <span>Mitigated</span>
+                                    <span>{% trans "Mitigated" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_risk_accepted_location" name="bulk_status" type="radio" value="RiskAccepted"/>
-                                    <span>Risk Accepted</span>
+                                    <span>{% trans "Risk Accepted" %}</span>
                                 </label>
                             {% else %}
                                 {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_active" label="active" name="active" type="checkbox"/>
-                                    <span>Active</span>
+                                    <span>{% trans "Active" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_false_p" label="false_positive" name="false_positive" type="checkbox"/>
-                                    <span>False Positive</span>
+                                    <span>{% trans "False Positive" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_out_of_scope" label="out_of_scope" name="out_of_scope" type="checkbox"/>
-                                    <span>Out of scope</span>
+                                    <span>{% trans "Out of scope" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_mitigated" label="mitigated" name="mitigated" type="checkbox"/>
-                                    <span>Mitigated</span>
+                                    <span>{% trans "Mitigated" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_risk_accepted" label="risk_accepted" name="risk_accepted" type="checkbox"/>
-                                    <span>Risk Accepted</span>
+                                    <span>{% trans "Risk Accepted" %}</span>
                                 </label>
                             {% endif %}
-                            <br/>
-                            <input type="submit" class="btn btn-sm btn-primary" label="Submit" name="Submit" value="Submit"/>
+                            </div></div>
+                            <div class="bulk-edit-foot">
+                                <button type="button" class="btn btn-sm btn-default" data-bulk-cancel>{% trans "Cancel" %}</button>
+                                <button type="submit" class="btn btn-sm btn-primary" name="Submit" value="Submit">{% trans "Apply to selected" %}</button>
+                            </div>
                         </form>
                     </li>
                 </ul>
@@ -1491,12 +1498,6 @@
             // Mapping of table columns to objects for proper cleanup and data formatting
             {% if enable_table_filtering %}
                 var dojoTable = $('#similar_findings_table').DataTable({
-                    drawCallback: function(){
-                        $('#similar_findings_table .has-popover').hover(
-                            function() { $(this).popover('show'); }, // hover
-                            function() { $(this).popover('hide'); } // unhover
-                        );
-                    },
                     colReorder: true,
                     "columns": columns,
                     order: [],
@@ -1516,27 +1517,34 @@
                     buttons: [
                         {
                             extend: 'colvis',
-                            columns: ':not(.noVis)'
+                            columns: ':not(.noVis)',
+                            text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                         },
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'copy'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'excel',
-                            autoFilter: true,
-                            sheetName: 'Exported data',
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'csv'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'pdf',
-                            orientation: 'landscape',
-                            pageSize: 'LETTER'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'print'
-                        }),
+                        {
+                            extend: 'collection',
+                            text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                            buttons: [
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'copy'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'excel',
+                                autoFilter: true,
+                                sheetName: 'Exported data',
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'csv'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'pdf',
+                                orientation: 'landscape',
+                                pageSize: 'LETTER'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'print'
+                            }),
+                            ]
+                        },
                     ],
                 });
             {% endif %}

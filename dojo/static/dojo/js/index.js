@@ -357,6 +357,10 @@ document.addEventListener('click', function (e) {
                 var el = this;
                 var content = el.getAttribute('data-content');
                 if (!content) return;
+                // CSS already shows data-content on a hovered or focused .has-popover
+                // (see .has-popover[data-content]:hover::after). Drawing this box too
+                // put two copies of the same text on screen.
+                if (el.classList.contains('has-popover')) return;
 
                 if (action === 'show') {
                     // Create or show the popover element
@@ -423,6 +427,22 @@ document.addEventListener('DOMContentLoaded', function () {
     // text. Turn the <br> of these popovers into line breaks and drop their
     // <b> tags; anything else, such as markup in an endpoint or a title,
     // stays literal text.
+    // A popover's title was its Bootstrap heading. Left as a native title it
+    // opened a second, browser-drawn tooltip (with raw markup in it) beside the
+    // CSS one, so it becomes the CSS tooltip's first line instead.
+    document.querySelectorAll('.has-popover[data-content][title], .has-popover[data-content][data-original-title]').forEach(function (el) {
+        var heading = (el.getAttribute('title') || el.getAttribute('data-original-title') || '');
+        var holder = document.createElement('div');
+        holder.innerHTML = heading;
+        heading = holder.textContent.replace(/\s+/g, ' ').trim();
+        el.removeAttribute('title');
+        el.removeAttribute('data-original-title');
+        if (!heading) return;
+        var content = el.getAttribute('data-content');
+        if (content.indexOf(heading) === 0) return;
+        var sep = el.getAttribute('data-html') === 'true' ? '<br>' : ': ';
+        el.setAttribute('data-content', heading + sep + content);
+    });
     document.querySelectorAll('.has-popover[data-html="true"][data-content]').forEach(function (el) {
         var text = el.getAttribute('data-content')
             .replace(/<\/?b>/gi, '')
@@ -742,3 +762,78 @@ function clear_form(form){
         }
     });
 }
+
+
+/* Bulk edit: show how many findings are selected next to the Bulk Edit button.
+   The pages' own handlers show and hide the bar; this only keeps the count. */
+(function () {
+    function updateBulkCount() {
+        var bar = document.getElementById('bulk_edit_menu');
+        if (!bar || !bar.dataset.countLabel) return;
+        var count = document.querySelectorAll('input.select_one:checked').length;
+        var badge = bar.querySelector('.bulk-count');
+        if (!badge) {
+            badge = document.createElement('span');
+            badge.className = 'bulk-count';
+            badge.setAttribute('aria-live', 'polite');
+            // Right after the Bulk Edit button when it sits directly in the bar.
+            var anchor = bar.querySelector(':scope > .btn-toolbar, :scope > .dropdown-toggle');
+            if (anchor) {
+                anchor.after(badge);
+            } else {
+                bar.append(badge);
+            }
+        }
+        badge.textContent = count ? bar.dataset.countLabel.replace('{count}', count) : '';
+    }
+    document.addEventListener('change', function (e) {
+        if (e.target.matches && e.target.matches('input.select_one, #select_all')) setTimeout(updateBulkCount, 0);
+    });
+    document.addEventListener('click', function (e) {
+        if (e.target.matches && e.target.matches('input.select_one, #select_all')) setTimeout(updateBulkCount, 0);
+    });
+    document.addEventListener('DOMContentLoaded', updateBulkCount);
+})();
+
+/* Bulk edit: Cancel closes the menu and leaves the form as it was. */
+document.addEventListener('click', function (e) {
+    var cancel = e.target.closest && e.target.closest('[data-bulk-cancel]');
+    if (!cancel) return;
+    var holder = cancel.closest('.dropdown, .btn-group, .dropup, #bulk_edit_menu');
+    if (holder) holder.classList.remove('open');
+    var toggle = holder && holder.querySelector('.dropdown-toggle');
+    if (toggle) {
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.focus();
+    }
+}, true); // capture: the findings list stops clicks inside .dropdown-menu from bubbling
+
+/* Collapsible sidebar: a narrow icon rail that opens over the page on hover or
+   focus. The choice is kept in localStorage; base.html applies it before paint. */
+(function () {
+    var KEY = 'dd-sidebar-collapsed';
+    var root = document.documentElement;
+
+    function sync(button) {
+        var collapsed = root.classList.contains(KEY);
+        var label = collapsed ? button.dataset.labelExpand : button.dataset.labelCollapse;
+        button.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+        button.setAttribute('aria-label', label);
+        button.setAttribute('title', label);
+        var text = button.querySelector('span');
+        if (text) text.textContent = label;
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        var button = document.getElementById('dd-sidebar-toggle');
+        if (!button) return;
+        sync(button);
+        button.addEventListener('click', function () {
+            var collapsed = root.classList.toggle(KEY);
+            try { localStorage.setItem(KEY, collapsed ? '1' : '0'); } catch (e) {}
+            sync(button);
+            // Let the page's tables and charts re-measure the wider content area.
+            setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 220);
+        });
+    });
+})();

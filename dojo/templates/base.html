@@ -8,6 +8,7 @@
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
     <head>
+        <meta name="dd-chart-empty" content="{% trans "No data to chart yet." %}">
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +28,14 @@
         {% endblock %}
 
         <!-- jQuery (required by DataTables, jQuery UI, Chosen) -->
+        <script>
+            // Apply the saved sidebar state before the first paint, so it does not jump.
+            try {
+                if (localStorage.getItem('dd-sidebar-collapsed') === '1') {
+                    document.documentElement.classList.add('dd-sidebar-collapsed');
+                }
+            } catch (e) {}
+        </script>
         <script src="{% static "jquery/dist/jquery.min.js" %}"></script>
         <script>
             // jQuery 4 removed $.trim; Chosen 1.8.7 still calls it.
@@ -187,7 +196,8 @@
                 <div class="dd-logo-bar flex items-center h-[var(--dd-topbar-height)] px-4 flex-shrink-0">
                     {% block header_logo %}
                         <a href="{% url 'home' %}" class="flex items-center min-w-0">
-                            <img src="{% static "dojo/img/logo.svg" %}" alt="{% trans 'DefectDojo' %}" class="h-5 w-auto max-w-full">
+                            <img src="{% static "dojo/img/logo.svg" %}" alt="{% trans 'DefectDojo' %}" class="dd-logo-full h-5 w-auto max-w-full">
+                            <img src="{% static "dojo/img/symbol.svg" %}" alt="" aria-hidden="true" class="dd-logo-mark">
                         </a>
                     {% endblock %}
                 </div>
@@ -424,6 +434,13 @@
                     </a>
                     {% endblock %}
                 </nav>
+                <button type="button" id="dd-sidebar-toggle"
+                        class="flex items-center gap-3 px-4 py-3 w-full flex-shrink-0 border-t border-border text-sm"
+                        aria-controls="dd-sidebar" aria-expanded="true"
+                        data-label-collapse="{% trans 'Collapse sidebar' %}" data-label-expand="{% trans 'Expand sidebar' %}">
+                    <i class="fa-solid fa-angles-left w-5 text-center flex-shrink-0" aria-hidden="true"></i>
+                    <span class="truncate">{% trans "Collapse sidebar" %}</span>
+                </button>
             </aside>
         {% endif %}
         {% endblock navigation %}

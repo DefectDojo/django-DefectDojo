@@ -11333,3 +11333,128 @@ msgstr "Компоненты не найдены."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "Экспорт"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s дн."
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "просрочено на %(days)s дн."
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "на %(days)s дн. позже"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "на %(days)s дн. раньше"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "осталось %(days)s дн."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Столбцы"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Экспортировать эту страницу"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Пока нет данных для графика."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Начало работы с DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Приложение, сервис или система, которые вы хотите отслеживать."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Импортировать сканирование"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Загрузите отчёт одного из более чем 200 поддерживаемых сканеров."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Разобрать обнаружения"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Подтвердите, примите или закройте то, что нашло сканирование, и отслеживайте исправления по своим SLA."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "Выбрано: {count}"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Изменить выбранные обнаружения"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Пустые поля сохранят текущее значение."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Изменить статус"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Изменить принятие риска"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Изменить группу"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Название группы"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Интеграции"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Заметки и теги"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Применить к выбранным"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Задать статус выбранных конечных точек"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Свернуть боковую панель"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Развернуть боковую панель"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Отмена"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Отвязать от Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Удаляет только связь в DefectDojo. Задача в Jira остаётся как есть. Вместе с «Отправить в Jira» создаёт новые задачи в текущем проекте Jira."

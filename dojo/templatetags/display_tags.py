@@ -369,9 +369,21 @@ def finding_sla(finding):
                 sla_period) + " days or less since " + finding.get_sla_start_date().strftime("%b %d, %Y")
 
     if days_remaining is not None:
+        # The badge says how far over or under the SLA the finding is in words, since a
+        # bare "-2089" reads as a typo. The signed number stays in data-days for sorting.
+        signed_days = finding.sla_days_remaining()
+        if finding.mitigated:
+            if signed_days is not None and signed_days < 0:
+                label = _("%(days)s d late") % {"days": abs(signed_days)}
+            else:
+                label = _("%(days)s d early") % {"days": days_remaining}
+        elif signed_days is not None and signed_days < 0:
+            label = _("%(days)s d overdue") % {"days": abs(signed_days)}
+        else:
+            label = _("%(days)s d left") % {"days": days_remaining}
         title = (
             f'<a class="has-popover" data-toggle="tooltip" data-placement="bottom" title="" href="#" data-content="{status_text}">'
-            f'<span class="label severity age-{status}">{days_remaining}</span></a>'
+            f'<span class="label severity age-{status}" data-days="{signed_days}">{label}</span></a>'
         )
 
     return mark_safe(title)

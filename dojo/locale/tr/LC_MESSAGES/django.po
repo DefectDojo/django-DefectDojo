@@ -10029,3 +10029,128 @@ msgstr "Bileşen bulunamadı."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "Dışa aktar"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s g"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s g gecikmiş"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s g geç"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s g erken"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s g kaldı"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Sütunlar"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Bu sayfayı dışa aktar"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Henüz grafik için veri yok."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo ile başlayın"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "İzlemek istediğiniz uygulama, hizmet veya sistem."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Bir tarama içe aktarın"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Desteklenen 200'den fazla tarayıcıdan birinin raporunu yükleyin."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Bulguları önceliklendirin"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Taramanın bulduklarını onaylayın, kabul edin veya kapatın ve düzeltmeleri SLA'larınıza göre izleyin."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} seçildi"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Seçili bulguları düzenle"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Boş bıraktığınız alanlar mevcut değerlerini korur."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Durumu değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Risk kabulünü değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Grubu değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Grup adı"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Entegrasyonlar"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Notlar ve etiketler"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Seçilenlere uygula"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Seçili uç noktaların durumunu ayarla"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Kenar çubuğunu daralt"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Kenar çubuğunu genişlet"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "İptal"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira bağlantısını kaldır"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Yalnızca DefectDojo'daki bağlantıyı kaldırır. Jira kaydı olduğu gibi kalır. Geçerli Jira projesinde yeni kayıtlar oluşturmak için Jira'ya Gönder ile birlikte kullanın."

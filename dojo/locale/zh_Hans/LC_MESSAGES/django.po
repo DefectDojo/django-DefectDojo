@@ -9533,3 +9533,128 @@ msgstr "未找到组件。"
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "导出"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "逾期 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "晚了 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "提前 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "剩余 %(days)s 天"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "列"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "导出本页"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "暂无可绘制的数据。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "开始使用 DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "您要跟踪的应用程序、服务或系统。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "导入扫描"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "上传 200 多种受支持扫描器中任意一种的报告。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "分诊发现项"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "确认、接受或关闭扫描发现的问题，并按 SLA 跟踪修复。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "已选择 {count} 项"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "编辑所选发现项"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "留空的字段将保留当前值。"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "更改状态"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "更改风险接受"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "更改分组"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "分组名称"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "集成"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "备注和标签"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "应用到所选项"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "设置所选端点的状态"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "收起侧边栏"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "展开侧边栏"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "取消"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "取消与 Jira 的关联"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "仅删除 DefectDojo 中的关联，Jira 问题保持不变。与“推送到 Jira”一起使用可在当前 Jira 项目中创建新问题。"

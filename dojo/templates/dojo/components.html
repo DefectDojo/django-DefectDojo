@@ -23,7 +23,7 @@
             </div>
         </div>
         <div class="clearfix">
-            {% include "dojo/paging_snippet.html" with page=result page_size=True %}
+            {% include "dojo/paging_snippet.html" with page=result page_size=True compact=True %}
         </div>
         <div class="panel panel-default table-responsive">
             <table id="components" class="tablesorter-bootstrap table table-condensed table-striped">
@@ -127,12 +127,6 @@
         // Mapping of table columns to objects for proper cleanup and data formatting
         {% if enable_table_filtering %}
             var dojoTable = $('#components').DataTable({
-                drawCallback: function(){
-                    $('#components .has-popover').hover(
-                        function() { $(this).popover('show'); }, // hover
-                        function() { $(this).popover('hide'); } // unhover
-                    );
-                },
                 "columns": [
                         { "data": "Component_name" },
                         { "data": "Version" },
@@ -152,27 +146,34 @@
                 buttons: [
                     {
                         extend: 'colvis',
-                        columns: ':not(.noVis)'
+                        columns: ':not(.noVis)',
+                        text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                     },
-                    $.extend( true, {}, buttonCommon, {
-                        extend: 'copy'
-                    }),
-                    $.extend( true, {}, buttonCommon, {
-                        extend: 'excel',
-                        autoFilter: true,
-                        sheetName: 'Exported data',
-                    }),
-                    $.extend( true, {}, buttonCommon, {
-                        extend: 'csv'
-                    }),
-                    $.extend( true, {}, buttonCommon, {
-                        extend: 'pdf',
-                        orientation: 'landscape',
-                        pageSize: 'LETTER'
-                    }),
-                    $.extend( true, {}, buttonCommon, {
-                        extend: 'print'
-                    }),
+                    {
+                        extend: 'collection',
+                        text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                        buttons: [
+                        $.extend( true, {}, buttonCommon, {
+                            extend: 'copy'
+                        }),
+                        $.extend( true, {}, buttonCommon, {
+                            extend: 'excel',
+                            autoFilter: true,
+                            sheetName: 'Exported data',
+                        }),
+                        $.extend( true, {}, buttonCommon, {
+                            extend: 'csv'
+                        }),
+                        $.extend( true, {}, buttonCommon, {
+                            extend: 'pdf',
+                            orientation: 'landscape',
+                            pageSize: 'LETTER'
+                        }),
+                        $.extend( true, {}, buttonCommon, {
+                            extend: 'print'
+                        }),
+                        ]
+                    },
                 ],
             });
         {% endif %}

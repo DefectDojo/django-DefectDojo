@@ -14,7 +14,7 @@
             </div>
             {% if questions %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=questions page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=questions page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="groups" class="tablesorter-bootstrap table table-condensed table-striped">

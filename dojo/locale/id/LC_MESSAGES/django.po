@@ -10048,3 +10048,128 @@ msgstr "Tidak ada komponen ditemukan."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "Ekspor"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s hr"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "terlambat %(days)s hr"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s hr terlambat"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s hr lebih awal"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "sisa %(days)s hr"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Kolom"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Ekspor halaman ini"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Belum ada data untuk grafik."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Mulai dengan DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Aplikasi, layanan, atau sistem yang ingin Anda lacak."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Impor pemindaian"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Unggah laporan dari salah satu dari 200+ pemindai yang didukung."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Triase temuan"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Konfirmasi, terima, atau tutup apa yang ditemukan pemindaian, dan lacak perbaikan sesuai SLA Anda."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} dipilih"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Edit temuan terpilih"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Kolom yang Anda biarkan kosong mempertahankan nilainya saat ini."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Ubah status"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Ubah penerimaan risiko"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Ubah grup"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Nama grup"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Integrasi"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Catatan dan tag"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Terapkan ke yang dipilih"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Atur status untuk endpoint terpilih"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Ciutkan bilah sisi"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Bentangkan bilah sisi"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Batal"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Putuskan tautan dari Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Hanya menghapus tautan di DefectDojo. Isu Jira tetap seperti apa adanya. Gabungkan dengan Dorong ke Jira untuk membuat isu baru di proyek Jira saat ini."

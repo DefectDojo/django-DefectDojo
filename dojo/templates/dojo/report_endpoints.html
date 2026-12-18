@@ -24,7 +24,7 @@
 
         {% if endpoints %}
             <div class="clearfix endpoint-pagination">
-                {% include "dojo/paging_snippet.html" with page=endpoints page_size=False %}
+                {% include "dojo/paging_snippet.html" with page=endpoints page_size=False compact=True %}
             </div>
             <div class="table-responsive">
                 <table id="open_findings"

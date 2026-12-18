@@ -10212,3 +10212,128 @@ msgstr "Walang nakitang bahagi."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "I-export"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s araw"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s araw na lampas"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s araw na huli"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s araw na maaga"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s araw ang natitira"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Mga column"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "I-export ang pahinang ito"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Wala pang datos para sa tsart."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Magsimula sa DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Ang application, serbisyo o sistemang gusto mong subaybayan."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Mag-import ng scan"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Mag-upload ng ulat mula sa isa sa 200+ suportadong scanner."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Suriin ang mga natuklasan"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Kumpirmahin, tanggapin o isara ang nakita ng scan, at subaybayan ang mga ayos ayon sa iyong mga SLA."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} ang napili"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "I-edit ang mga napiling natuklasan"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Ang mga field na iiwan mong blangko ay mananatili sa kasalukuyang halaga."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Baguhin ang status"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Baguhin ang pagtanggap sa panganib"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Baguhin ang grupo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Pangalan ng grupo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Mga integrasyon"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Mga tala at tag"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Ilapat sa napili"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Itakda ang status ng mga napiling endpoint"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "I-collapse ang sidebar"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "I-expand ang sidebar"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Kanselahin"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Alisin ang link sa Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Inaalis lang ang link sa DefectDojo. Mananatili ang Jira issue gaya ng dati. Isama sa I-push sa Jira para gumawa ng mga bagong issue sa kasalukuyang Jira project."

@@ -45,7 +45,7 @@
             </div>
             {% if users %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=users page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=users page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     {% block users_table %}
@@ -63,16 +63,16 @@
                                     {% comment %} The display field is translated in the function. No need to translate here as well{% endcomment %}
                                     <th class="nowrap">{% dojo_sort request email 'email' %}</th>
                                     <th class="nowrap">{% trans "Title" %}</th>
-                                    <th class="nowrap">{% trans "Phone Number(s)" %}</th>
+                                    <th>{% trans "Phone Number(s)" %}</th>
                                     {% comment %} The display field is translated in the function. No need to translate here as well{% endcomment %}
-                                    <th class="nowrap, text-center">{% dojo_sort request active 'is_active' %}</th>
+                                    <th class="nowrap text-center">{% dojo_sort request active 'is_active' %}</th>
                                     {% comment %} The display field is translated in the function. No need to translate here as well{% endcomment %}
-                                    <th class="nowrap, text-center">{% dojo_sort request superuser 'is_superuser' %}</th>
-                                    <th class="nowrap, text-center">{% dojo_sort request staff 'is_staff' %}</th>
-                                    <th class="nowrap">{% trans "Date Joined" %}</th>
-                                    <th class="nowrap">{% trans "Last Login" %}</th>
-                                    <th class="nowrap">{% trans "Token Last Reset" %}</th>
-                                    <th class="nowrap">{% trans "Password Last Reset" %}</th>
+                                    <th class="nowrap text-center">{% dojo_sort request superuser 'is_superuser' %}</th>
+                                    <th class="nowrap text-center">{% dojo_sort request staff 'is_staff' %}</th>
+                                    <th>{% trans "Date Joined" %}</th>
+                                    <th>{% trans "Last Login" %}</th>
+                                    <th>{% trans "Token Last Reset" %}</th>
+                                    <th>{% trans "Password Last Reset" %}</th>
                                     {% block users_table_extra_header_rows %}
                                     {% endblock users_table_extra_header_rows %}
                                 </tr>

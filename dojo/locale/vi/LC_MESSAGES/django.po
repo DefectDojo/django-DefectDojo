@@ -10031,3 +10031,128 @@ msgstr "Không tìm thấy thành phần nào."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "Xuất"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "quá hạn %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "trễ %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "sớm %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "còn %(days)s ngày"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Cột"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Xuất trang này"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Chưa có dữ liệu để vẽ biểu đồ."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Bắt đầu với DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Ứng dụng, dịch vụ hoặc hệ thống bạn muốn theo dõi."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Nhập một bản quét"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Tải lên báo cáo từ một trong hơn 200 trình quét được hỗ trợ."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Phân loại phát hiện"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Xác nhận, chấp nhận hoặc đóng những gì bản quét tìm thấy, và theo dõi việc khắc phục theo SLA của bạn."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "Đã chọn {count}"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Chỉnh sửa các phát hiện đã chọn"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Các trường để trống sẽ giữ giá trị hiện tại."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Thay đổi trạng thái"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Thay đổi chấp nhận rủi ro"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Thay đổi nhóm"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Tên nhóm"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Tích hợp"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Ghi chú và thẻ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Áp dụng cho mục đã chọn"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Đặt trạng thái cho các endpoint đã chọn"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Thu gọn thanh bên"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Mở rộng thanh bên"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Hủy"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Hủy liên kết với Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Chỉ xóa liên kết trong DefectDojo. Vấn đề trên Jira vẫn giữ nguyên. Kết hợp với Đẩy lên Jira để tạo vấn đề mới trong dự án Jira hiện tại."

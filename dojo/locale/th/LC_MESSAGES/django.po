@@ -9925,3 +9925,128 @@ msgstr "ไม่พบส่วนประกอบ"
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "ส่งออก"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s วัน"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "เกินกำหนด %(days)s วัน"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "ช้า %(days)s วัน"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "เร็วกว่า %(days)s วัน"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "เหลือ %(days)s วัน"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "คอลัมน์"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "ส่งออกหน้านี้"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "ยังไม่มีข้อมูลสำหรับแผนภูมิ"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "เริ่มต้นใช้งาน DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "แอปพลิเคชัน บริการ หรือระบบที่คุณต้องการติดตาม"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "นำเข้าผลการสแกน"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "อัปโหลดรายงานจากหนึ่งในสแกนเนอร์ที่รองรับกว่า 200 รายการ"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "คัดแยกสิ่งที่ตรวจพบ"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "ยืนยัน ยอมรับ หรือปิดสิ่งที่การสแกนพบ และติดตามการแก้ไขตาม SLA ของคุณ"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "เลือก {count} รายการ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "แก้ไขสิ่งที่ตรวจพบที่เลือก"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "ช่องที่เว้นว่างไว้จะคงค่าปัจจุบัน"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "เปลี่ยนสถานะ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "เปลี่ยนการยอมรับความเสี่ยง"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "เปลี่ยนกลุ่ม"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "ชื่อกลุ่ม"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "การผสานรวม"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "บันทึกและแท็ก"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "ใช้กับรายการที่เลือก"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "ตั้งสถานะของปลายทางที่เลือก"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "ยุบแถบด้านข้าง"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "ขยายแถบด้านข้าง"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "ยกเลิก"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "ยกเลิกการลิงก์กับ Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "ลบเฉพาะลิงก์ใน DefectDojo ปัญหาใน Jira ยังคงเหมือนเดิม ใช้ร่วมกับ ส่งไปยัง Jira เพื่อสร้างปัญหาใหม่ในโปรเจกต์ Jira ปัจจุบัน"

@@ -9891,3 +9891,128 @@ msgstr "لم يتم العثور على مكوّنات."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "تصدير"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s يوم"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "متأخر %(days)s يوم"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "متأخر %(days)s يوم"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "مبكر %(days)s يوم"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "متبقٍ %(days)s يوم"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "الأعمدة"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "تصدير هذه الصفحة"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "لا توجد بيانات لعرضها بعد."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "ابدأ مع DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "التطبيق أو الخدمة أو النظام الذي تريد تتبعه."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "استيراد فحص"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "ارفع تقريرًا من أحد أكثر من 200 ماسح مدعوم."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "فرز النتائج"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "أكّد ما وجده الفحص أو اقبله أو أغلقه، وتابع الإصلاحات وفق اتفاقيات مستوى الخدمة."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} محدد"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "تعديل النتائج المحددة"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "الحقول التي تتركها فارغة تحتفظ بقيمتها الحالية."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "تغيير الحالة"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "تغيير قبول المخاطر"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "تغيير المجموعة"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "اسم المجموعة"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "التكاملات"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "الملاحظات والوسوم"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "تطبيق على المحدد"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "تعيين الحالة لنقاط النهاية المحددة"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "طي الشريط الجانبي"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "توسيع الشريط الجانبي"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "إلغاء"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "إلغاء الربط مع Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "يزيل الربط في DefectDojo فقط. تبقى مشكلة Jira كما هي. اجمعه مع الدفع إلى Jira لإنشاء مشكلات جديدة في مشروع Jira الحالي."

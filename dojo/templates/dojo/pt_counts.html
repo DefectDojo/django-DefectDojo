@@ -263,7 +263,7 @@
                             /
                             {{ finding.epss_percentile|format_epss }}
                         </td>
-                        <td class="text-end">{{ finding.age }}</td>
+                        <td class="text-end nowrap" data-order="{{ finding.age }}">{% blocktrans with days=finding.age %}{{ days }} d{% endblocktrans %}</td>
                         <td><a
                                 href="{% url 'view_product' finding.test.engagement.product.id %}"
                                 title="{{ finding.test.engagement.product }}">{{ finding.test.engagement.product }}</a>

@@ -9570,3 +9570,128 @@ msgstr "コンポーネントが見つかりません。"
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "エクスポート"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s日"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s日超過"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s日遅れ"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s日前倒し"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "残り%(days)s日"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "列"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "このページをエクスポート"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "グラフにするデータはまだありません。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo を始める"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "追跡したいアプリケーション、サービス、またはシステム。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "スキャンをインポート"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "200 以上の対応スキャナーのいずれかのレポートをアップロードします。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "検出事項をトリアージ"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "スキャンで見つかったものを確認、受容、またはクローズし、SLA に沿って修正を追跡します。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} 件選択"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "選択した検出事項を編集"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "空欄のままのフィールドは現在の値が保持されます。"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "ステータスを変更"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "リスク受容を変更"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "グループを変更"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "グループ名"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "連携"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "メモとタグ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "選択項目に適用"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "選択したエンドポイントのステータスを設定"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "サイドバーを折りたたむ"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "サイドバーを展開"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira とのリンクを解除"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojo 側のリンクだけを削除します。Jira の課題はそのまま残ります。Jira へのプッシュと組み合わせると、現在の Jira プロジェクトに新しい課題を作成します。"

@@ -10164,3 +10164,128 @@ msgstr "கூறுகள் எதுவும் கிடைக்கவி�
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "ஏற்றுமதி"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s நா"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s நா தாமதம்"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s நா தாமதமாக"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s நா முன்னதாக"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s நா மீதம்"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "நெடுவரிசைகள்"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "இந்தப் பக்கத்தை ஏற்றுமதி செய்"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "வரைபடத்திற்கு இன்னும் தரவு இல்லை."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo உடன் தொடங்குங்கள்"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "நீங்கள் கண்காணிக்க விரும்பும் பயன்பாடு, சேவை அல்லது அமைப்பு."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "ஒரு ஸ்கேனை இறக்குமதி செய்"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "ஆதரிக்கப்படும் 200+ ஸ்கேனர்களில் ஒன்றின் அறிக்கையைப் பதிவேற்றவும்."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "கண்டறிதல்களை வகைப்படுத்து"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "ஸ்கேன் கண்டறிந்ததை உறுதிசெய், ஏற்றுக்கொள் அல்லது மூடு, உங்கள் SLA-களின்படி திருத்தங்களைக் கண்காணி."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} தேர்ந்தெடுக்கப்பட்டது"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "தேர்ந்தெடுத்த கண்டறிதல்களைத் திருத்து"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "காலியாக விடும் புலங்கள் தற்போதைய மதிப்பைத் தக்கவைக்கும்."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "நிலையை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "இடர் ஏற்பை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "குழுவை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "குழுவின் பெயர்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ஒருங்கிணைப்புகள்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "குறிப்புகளும் குறிச்சொற்களும்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "தேர்ந்தெடுத்தவற்றுக்குப் பயன்படுத்து"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "தேர்ந்தெடுத்த முனைப்புள்ளிகளின் நிலையை அமை"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "பக்கப்பட்டியைச் சுருக்கு"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "பக்கப்பட்டியை விரி"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "ரத்துசெய்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira இணைப்பை நீக்கு"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojo இல் உள்ள இணைப்பை மட்டும் நீக்குகிறது. Jira சிக்கல் அப்படியே இருக்கும். தற்போதைய Jira திட்டத்தில் புதிய சிக்கல்களை உருவாக்க Jira க்கு அனுப்புடன் சேர்த்துப் பயன்படுத்தவும்."

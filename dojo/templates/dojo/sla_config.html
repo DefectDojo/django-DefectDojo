@@ -33,7 +33,7 @@
             </div>
             {% if confs %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=confs page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=confs page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="sla_groups"

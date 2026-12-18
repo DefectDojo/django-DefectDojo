@@ -63,12 +63,57 @@ function _destroyChart(id) {
     }
 }
 
+/** Every plotted value in a chart config, whatever shape the dataset uses. */
+function _plottedValues(config) {
+    const out = [];
+    ((config.data && config.data.datasets) || []).forEach(function (ds) {
+        (ds.data || []).forEach(function (v) {
+            const n = (v !== null && typeof v === 'object') ? v.y : v;
+            if (typeof n === 'number' && isFinite(n)) out.push(n);
+        });
+    });
+    return out;
+}
+
+/** Replace a chart container with a short "nothing to chart" note. */
+function _showChartEmpty(containerId) {
+    let el = containerId;
+    if (typeof containerId === 'string') {
+        el = document.querySelector(containerId) || document.getElementById(containerId.replace(/^#/, ''));
+    }
+    if (!el) return;
+    const meta = document.querySelector('meta[name="dd-chart-empty"]');
+    const note = document.createElement('div');
+    note.className = 'chart-empty';
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-chart-simple';
+    icon.setAttribute('aria-hidden', 'true');
+    const text = document.createElement('p');
+    text.textContent = meta ? meta.content : 'No data to chart yet.';
+    note.append(icon, text);
+    el.replaceChildren(note);
+}
+
 /** Create a Chart.js instance, register it in the registry. */
 function _createChart(containerId, config) {
+    const key = (typeof containerId === 'string' ? containerId : (containerId.id || '')).replace(/^#/, '');
+    const values = _plottedValues(config);
+
+    // An all-zero chart draws empty axes or a legend with no pie: say so instead.
+    if (!values.some(function (n) { return n !== 0; })) {
+        _destroyChart(key);
+        _showChartEmpty(containerId);
+        return null;
+    }
+
+    // Counts are whole numbers: keep the y axis from stepping in tenths.
+    if (values.every(Number.isInteger) && config.options && config.options.scales && config.options.scales.y) {
+        config.options.scales.y.ticks = Object.assign({ precision: 0 }, config.options.scales.y.ticks);
+    }
+
     const canvas = _ensureCanvas(containerId);
     if (!canvas) return null;
 
-    const key = containerId.replace(/^#/, '');
     _destroyChart(key);
 
     const chart = new Chart(canvas.getContext('2d'), config);

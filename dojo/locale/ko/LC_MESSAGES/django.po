@@ -9605,3 +9605,128 @@ msgstr "구성 요소를 찾을 수 없습니다."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "내보내기"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s일"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s일 초과"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s일 늦음"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s일 일찍"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s일 남음"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "열"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "이 페이지 내보내기"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "아직 차트에 표시할 데이터가 없습니다."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo 시작하기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "추적하려는 애플리케이션, 서비스 또는 시스템입니다."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "스캔 가져오기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "지원되는 200개 이상의 스캐너 중 하나의 보고서를 업로드하세요."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "발견 항목 분류"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "스캔에서 찾은 항목을 확인, 수용 또는 종료하고 SLA에 따라 수정을 추적하세요."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count}개 선택됨"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "선택한 발견 항목 편집"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "비워 둔 필드는 현재 값을 유지합니다."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "상태 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "위험 수용 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "그룹 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "그룹 이름"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "통합"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "메모 및 태그"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "선택 항목에 적용"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "선택한 엔드포인트 상태 설정"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "사이드바 접기"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "사이드바 펼치기"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "취소"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira 연결 해제"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojo의 연결만 제거합니다. Jira 이슈는 그대로 남습니다. Jira로 푸시와 함께 사용하면 현재 Jira 프로젝트에 새 이슈를 만듭니다."

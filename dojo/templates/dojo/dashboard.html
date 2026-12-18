@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load authorization_tags %}
+{% load navigation_tags %}
 {% load i18n %}
 {% load static %}
 
@@ -10,6 +11,42 @@
 {% endblock %}
 
 {% block content %}
+    {% if first_run %}
+        <section class="first-run panel panel-default" aria-labelledby="first-run-title">
+            <div class="panel-body">
+                <h2 id="first-run-title">{% trans "Get started with DefectDojo" %}</h2>
+                <ol>
+                    <li class="{% if first_run.first_asset_id %}done{% endif %}">
+                        <span class="step-n" aria-hidden="true">{% if first_run.first_asset_id %}<i class="fa-solid fa-check"></i>{% else %}1{% endif %}</span>
+                        <div>
+                            <strong>{{ labels.ASSET_CREATE_LABEL }}</strong>
+                            <p>{% trans "The application, service or system you want to track." %}</p>
+                            {% if not first_run.first_asset_id and request.user|can_add_product %}
+                                <a class="btn btn-primary btn-sm" href="{% url 'new_product' %}">{{ labels.ASSET_CREATE_LABEL }}</a>
+                            {% endif %}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n" aria-hidden="true">2</span>
+                        <div>
+                            <strong>{% trans "Import a scan" %}</strong>
+                            <p>{% trans "Upload a report from one of the 200+ supported scanners." %}</p>
+                            {% if first_run.first_asset_id %}
+                                <a class="btn btn-primary btn-sm" href="{% url 'import_scan_results_prod' first_run.first_asset_id %}">{% trans "Import Scan Results" %}</a>
+                            {% endif %}
+                        </div>
+                    </li>
+                    <li>
+                        <span class="step-n" aria-hidden="true">3</span>
+                        <div>
+                            <strong>{% trans "Triage the findings" %}</strong>
+                            <p>{% trans "Confirm, accept or close what the scan found, and track fixes against your SLAs." %}</p>
+                        </div>
+                    </li>
+                </ol>
+            </div>
+        </section>
+    {% endif %}
     {{ block.super }}
     {% block finding_stats_tiles %}
         <div class="row">

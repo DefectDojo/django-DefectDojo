@@ -10049,3 +10049,128 @@ msgstr "భాగాలు ఏవీ కనుగొనబడలేదు."
 #: dojo/templates/dojo/findings_list_snippet.html
 msgid "Export"
 msgstr "ఎగుమతి"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s రో"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s రో గడువు మీరింది"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s రో ఆలస్యంగా"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s రో ముందుగా"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s రో మిగిలి ఉంది"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "నిలువు వరుసలు"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "ఈ పేజీని ఎగుమతి చేయండి"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "చార్ట్‌కు ఇంకా డేటా లేదు."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojoతో ప్రారంభించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "మీరు ట్రాక్ చేయాలనుకుంటున్న అప్లికేషన్, సేవ లేదా సిస్టమ్."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "స్కాన్‌ను దిగుమతి చేయండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "మద్దతు ఉన్న 200+ స్కానర్‌లలో ఒకదాని నివేదికను అప్‌లోడ్ చేయండి."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "కనుగొన్నవాటిని వర్గీకరించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "స్కాన్ కనుగొన్నదాన్ని నిర్ధారించండి, అంగీకరించండి లేదా మూసివేయండి, మీ SLAల ప్రకారం పరిష్కారాలను ట్రాక్ చేయండి."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} ఎంచుకోబడ్డాయి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "ఎంచుకున్న కనుగొన్నవాటిని సవరించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "మీరు ఖాళీగా వదిలిన ఫీల్డ్‌లు ప్రస్తుత విలువను ఉంచుకుంటాయి."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "స్థితిని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "రిస్క్ అంగీకారాన్ని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "సమూహాన్ని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "సమూహం పేరు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ఇంటిగ్రేషన్‌లు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "గమనికలు మరియు ట్యాగ్‌లు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "ఎంచుకున్నవాటికి వర్తింపజేయండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "ఎంచుకున్న ఎండ్‌పాయింట్‌ల స్థితిని సెట్ చేయండి"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "సైడ్‌బార్‌ను కుదించండి"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "సైడ్‌బార్‌ను విస్తరించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "రద్దు చేయండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira నుండి లింక్ తొలగించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojoలో లింక్‌ను మాత్రమే తొలగిస్తుంది. Jira ఇష్యూ అలాగే ఉంటుంది. ప్రస్తుత Jira ప్రాజెక్ట్‌లో కొత్త ఇష్యూలు సృష్టించడానికి Jiraకు పుష్‌తో కలిపి ఉపయోగించండి."
