@@ -1115,6 +1115,7 @@ document.addEventListener('click', function (e) {
     function nextTable(node) {
         var tables = document.querySelectorAll('table');
         for (var i = 0; i < tables.length; i++) {
+            if (tables[i].closest('.dd-sticky-head')) continue; // a header copy, not a list
             if (node.compareDocumentPosition(tables[i]) & Node.DOCUMENT_POSITION_FOLLOWING) return tables[i];
         }
         return null;
@@ -1162,19 +1163,64 @@ document.addEventListener('click', function (e) {
         controls.forEach(function (el) {
             var cell = el.parentElement;
             tools.appendChild(el);
+            compactSearch(el);
             // Newer DataTables layouts leave an empty row behind.
             var row = cell && cell.closest('.dt-layout-row');
             if (row && !row.querySelector('.dt-layout-cell *')) row.remove();
         });
     }
 
+    // The search label becomes the box's placeholder (the label stays for
+    // screen readers), so the box sits on the same row as the buttons.
+    function compactSearch(el) {
+        if (el.classList.contains('dt-buttons')) {
+            // Narrow toolbars show these buttons as icons, so each keeps its name as a tooltip.
+            el.querySelectorAll('.dt-button').forEach(function (b) {
+                if (!b.title) b.title = b.textContent.replace(/[▼\s]+$/, '').trim();
+            });
+            return;
+        }
+        if (!el.classList.contains('dt-search')) return;
+        var label = el.querySelector('label');
+        var input = el.querySelector('input');
+        if (!label || !input) return;
+        if (!input.placeholder) input.placeholder = label.textContent.replace(/[:\s]+$/, '');
+        label.classList.add('sr-only');
+    }
+
+    // Each page number learns how far it is from the current page, so a
+    // narrow toolbar can drop the far ones (CSS) instead of wrapping.
+    function markPageDistance(nav) {
+        var items = nav.querySelectorAll('.pagination > li');
+        var current = nav.querySelector('.pagination > li.active');
+        var cur = current ? parseInt(current.textContent, 10) : NaN;
+        items.forEach(function (li) {
+            var n = parseInt(li.textContent.trim(), 10);
+            if (li.querySelector('.btn-group')) return;
+            if (!isNaN(n) && /^\d+$/.test(li.textContent.trim())) {
+                li.dataset.ddDist = isNaN(cur) ? 0 : Math.min(Math.abs(n - cur), 9);
+            } else if (li.textContent.trim() === '...') {
+                li.dataset.ddDist = 9;
+            }
+        });
+    }
+
     function adoptPaging(nav) {
         var table = nextTable(nav);
         if (!table || table.closest('.modal')) return;
+        if (!nav.querySelector('li')) {
+            // One page: no links to show, and no empty toolbar for them.
+            var lone = nav.parentElement;
+            nav.remove();
+            if (lone && !lone.children.length && !lone.textContent.trim()) lone.remove();
+            if (!table.closest('.dt-container')) scrollTableAlone(table);
+            return;
+        }
         var bar = toolbarFor(table);
         var holder = nav.parentElement;
         nav.classList.remove('pull-right');
         bar.querySelector('.dd-list-paging').appendChild(nav);
+        markPageDistance(nav);
         if (holder && !holder.children.length && !holder.textContent.trim()) holder.remove();
         if (!table.closest('.dt-container')) scrollTableAlone(table);
         stickyHead(table, bar);
@@ -1351,7 +1397,10 @@ document.addEventListener('click', function (e) {
     function adoptAll() {
         document.querySelectorAll('.dt-container table.dataTable:not(.dd-sticky-head-table)').forEach(adoptDataTable);
         document.querySelectorAll('nav.dd-paging-top').forEach(adoptPaging);
-        document.querySelectorAll('table').forEach(function (t) { if (t.tHead) adoptTitle(t); });
+        // A list is a table with a header row (some lists keep theirs in the body) or a toolbar.
+        document.querySelectorAll('table').forEach(function (t) {
+            if (t.tHead || t.closest('.dd-sticky-host') || (t.rows[0] && t.rows[0].querySelector('th'))) adoptTitle(t);
+        });
         adoptBulkBar();
     }
 

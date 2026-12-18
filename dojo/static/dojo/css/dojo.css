@@ -3374,6 +3374,7 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 }
 .dd-sticky-title.dd-no-stick {
     position: relative;
+    top: auto;
 }
 .panel.dd-title-card {
     margin-bottom: 0;
@@ -3419,4 +3420,121 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
     background: var(--color-red-700, #b3261e);
     border-color: var(--color-red-700, #b3261e);
     color: #fff;
+}
+
+/* List toolbar layout: one row wherever it fits, rows that fill up when it
+   does not. The tools' items flow straight into the toolbar's row, the
+   search box takes the space that is left, page numbers far from the current
+   page drop out on narrow toolbars, and the DataTables buttons go icon only
+   on phones (their text stays their accessible name). */
+.dd-list-toolbar {
+    container-type: inline-size;
+    container-name: dd-list-toolbar;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+.dd-list-tools {
+    display: contents;
+}
+.dd-list-toolbar div.dt-buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+}
+.dd-list-toolbar div.dt-buttons .dt-button {
+    margin: 0;
+    white-space: nowrap;
+}
+.dd-list-toolbar div.dt-search {
+    flex: 1 1 6rem;
+    max-width: 18rem;
+    min-width: 6rem;
+}
+.dd-list-toolbar div.dt-search input.dt-input {
+    width: 100%;
+    margin: 0;
+}
+.dd-list-toolbar .pagination {
+    display: flex;
+    flex-wrap: nowrap;
+}
+.dd-list-toolbar .pagination > li {
+    float: none;
+}
+#bulk_edit_menu.dd-bulk-in-toolbar {
+    margin-inline-end: 0;
+    padding-inline-end: 0.5rem;
+    white-space: nowrap;
+}
+@container dd-list-toolbar (max-width: 1100px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist="3"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="4"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="5"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="6"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="7"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="8"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="9"] {
+        display: none;
+    }
+}
+@container dd-list-toolbar (max-width: 760px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist]:not([data-dd-dist="0"]):not([data-dd-dist="1"]) {
+        display: none;
+    }
+}
+@container dd-list-toolbar (max-width: 960px) {
+    .dd-list-toolbar div.dt-buttons .dt-button > span:first-child {
+        font-size: 0;
+    }
+    .dd-list-toolbar div.dt-buttons .dt-button > span:first-child i {
+        font-size: 0.875rem;
+    }
+}
+@container dd-list-toolbar (max-width: 560px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist]:not([data-dd-dist="0"]) {
+        display: none;
+    }
+    #bulk_edit_menu.dd-bulk-in-toolbar {
+        border-inline-end: 0;
+        padding-inline-end: 0;
+    }
+}
+/* On a phone the title bar scrolls away and only the toolbar sticks, so the
+   pinned area never takes most of the screen. */
+@media (max-width: 767px) {
+    .dd-sticky-title {
+        position: relative;
+        top: auto;
+    }
+    .dd-list-toolbar {
+        top: var(--dd-topbar-height, 3.5rem);
+    }
+}
+@media (max-width: 600px) {
+    /* A title bar's actions drop under the title instead of running off the screen. */
+    .dd-sticky-title h3 {
+        flex-wrap: wrap;
+    }
+    .dd-sticky-title .pull-right {
+        float: none !important;
+        display: flex;
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+}
+/* On a phone-width toolbar the bulk bar and the buttons share the first row,
+   and the search box and the page links share the second. */
+@container dd-list-toolbar (max-width: 420px) {
+    .dd-list-toolbar #bulk_edit_menu { order: 1; }
+    .dd-list-toolbar div.dt-buttons { order: 2; }
+    .dd-list-toolbar div.dt-search { order: 3; max-width: none; }
+    .dd-list-toolbar .dd-list-paging { order: 4; }
+}
+@container dd-list-toolbar (max-width: 420px) {
+    /* The checked rows already show the selection; the count makes room. */
+    #bulk_edit_menu.dd-bulk-in-toolbar .bulk-count {
+        display: none;
+    }
 }
