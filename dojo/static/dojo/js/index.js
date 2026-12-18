@@ -1352,6 +1352,22 @@ document.addEventListener('click', function (e) {
         document.querySelectorAll('.dt-container table.dataTable:not(.dd-sticky-head-table)').forEach(adoptDataTable);
         document.querySelectorAll('nav.dd-paging-top').forEach(adoptPaging);
         document.querySelectorAll('table').forEach(function (t) { if (t.tHead) adoptTitle(t); });
+        adoptBulkBar();
+    }
+
+    // The bulk edit bar (Bulk Edit, the selected count, merge and delete)
+    // leads the toolbar of the list it acts on, so it sticks with it.
+    function adoptBulkBar() {
+        var bulk = document.getElementById('bulk_edit_menu');
+        if (!bulk || bulk.closest('.dd-list-toolbar')) return;
+        // The first list after it whose rows can be selected.
+        var table = Array.prototype.find.call(document.querySelectorAll('.dd-table-scroll > table'), function (t) {
+            return (bulk.compareDocumentPosition(t) & Node.DOCUMENT_POSITION_FOLLOWING) && t.querySelector('tbody input.select_one');
+        });
+        if (!table) return;
+        var tools = toolbarFor(table).querySelector('.dd-list-tools');
+        bulk.classList.add('dd-bulk-in-toolbar');
+        tools.insertBefore(bulk, tools.firstChild);
     }
 
     window.addEventListener('resize', sizeTitles);

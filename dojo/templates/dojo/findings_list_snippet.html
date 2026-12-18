@@ -85,7 +85,7 @@
                             {% endif %}
                             {% if not product_tab or product_tab and product_tab.product|has_object_permission:"delete" %}
                                 <button type="button"
-                                        class="btn btn-sm  btn-primary"
+                                        class="btn btn-sm bulk-delete"
                                         data-toggle="tooltip"
                                        
                                         title="{% trans 'Delete Findings' %}"

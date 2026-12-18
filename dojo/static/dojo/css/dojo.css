@@ -3387,3 +3387,36 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
     border-top-left-radius: 0;
     border-top-right-radius: 0;
 }
+
+/* Bulk edit bar inside the sticky list toolbar. */
+#bulk_edit_menu.dd-bulk-in-toolbar {
+    padding-bottom: 0 !important;
+    margin-inline-end: 0.5rem;
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px solid var(--color-border, #ecdecc);
+}
+#bulk_edit_menu.dd-bulk-in-toolbar:not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+#bulk_edit_menu.dd-bulk-in-toolbar .btn-group {
+    margin: 0;
+}
+/* Bulk delete: a quiet danger button (red outline and icon), filled red on hover. */
+.btn.bulk-delete {
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-red-300, #f08e8e);
+    color: var(--color-red-700, #b3261e);
+}
+.btn.bulk-delete a,
+.btn.bulk-delete a.white-color,
+.btn.bulk-delete i {
+    color: inherit;
+}
+.btn.bulk-delete:hover,
+.btn.bulk-delete:focus-visible {
+    background: var(--color-red-700, #b3261e);
+    border-color: var(--color-red-700, #b3261e);
+    color: #fff;
+}
