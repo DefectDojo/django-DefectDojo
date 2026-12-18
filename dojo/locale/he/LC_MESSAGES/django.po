@@ -9718,3 +9718,56 @@ msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא נית
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "שילובי GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "עדכון סטטוס"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "בחירת כל הממצאים"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "בחירת ממצא"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "שינוי תצוגה"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "התיעוד של DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "ברוך הבא ל-DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "אין התקשרויות פעילות."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "לא נמצאו התקשרויות."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "לא נמצאו מארחים."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "לא נמצאו נקודות קצה."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "לא נמצאו משתמשים."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "לא נמצאו רכיבים."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ייצוא"

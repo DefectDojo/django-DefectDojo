@@ -14,13 +14,12 @@
                         <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{% blocktrans %}{{ filter_name }} Findings{% endblocktrans %}
                         <div class="dropdown pull-right">
                             &nbsp;
-                            <button class="btn btn-primary dropdown-toggle"
+                            <button class="btn btn-default dropdown-toggle"
                                     type="button"
                                     id="downloadMenu"
                                     data-toggle="dropdown"
-                                    aria-expanded="true"
-                                    aria-label="{% trans 'dropdown-menu' %}">
-                                <span class="fa-solid fa-download"></span>
+                                    aria-expanded="true">
+                                <span class="fa-solid fa-download" aria-hidden="true"></span> {% trans "Export" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="downloadMenu">
@@ -43,9 +42,8 @@
                             <button id="show-filters"
                                     data-toggle="collapse"
                                     data-target="#the-filters"
-                                    class="btn btn-primary toggle-filters"
-                                    aria-label="{% trans 'show-filters' %}">
-                                <i class="fa-solid fa-filter"></i> <i class="caret"></i>
+                                    class="btn btn-default toggle-filters">
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                             </button>
                         </div>
                     </h3>
@@ -281,7 +279,7 @@
                                                         aria-expanded="true"
                                                         aria-label="{% trans 'Select findings by severity dropdown' %}">
                                                     <form class="inline-form" action="#">
-                                                        <input type="checkbox" name="select_all" id="select_all" aria-label="{% trans 'select all findings checkbox' %}"/>
+                                                        <input type="checkbox" name="select_all" id="select_all" aria-label="{% trans 'Select all findings' %}"/>
                                                     </form>
                                                     <span class="caret"></span>
                                                 </button>
@@ -417,7 +415,7 @@
                                         {% if not product_tab or product_tab and product_tab.product|has_object_permission:"edit" %}
                                             <td class="centered">
                                                 <form action="#">
-                                                    <input type="checkbox" name="select_{{ finding.id }}" id="{{ finding.id }}" class="select_one {{ finding.severity }}" aria-label="{% trans 'select-finding' %}"/>
+                                                    <input type="checkbox" name="select_{{ finding.id }}" id="{{ finding.id }}" class="select_one {{ finding.severity }}" aria-label="{% trans 'Select finding' %}"/>
                                                 </form>
                                             </td>
                                         {% endif %}
@@ -769,9 +767,8 @@
                 </div>
             {% else %}
                 <div id="no_findings">
-                    <p class="text-center">
-                        {% trans "No findings found." %}
-                    </p>
+                    {% trans "No findings found." as empty_title %}
+                    {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title %}
                 </div>
             {% endif %}
 

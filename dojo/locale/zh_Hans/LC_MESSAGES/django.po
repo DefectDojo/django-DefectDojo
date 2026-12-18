@@ -9480,3 +9480,56 @@ msgstr "发现 %(root)s 本身就是重复项，因此无法将此发现标记�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 集成"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "更新状态"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "选择所有发现项"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "选择发现项"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "切换视图"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo 文档"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "欢迎使用 DefectDojo，%s！"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "没有进行中的测试活动。"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "未找到测试活动。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "未找到主机。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "未找到端点。"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "未找到用户。"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "未找到组件。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "导出"

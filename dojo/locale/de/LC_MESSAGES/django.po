@@ -10129,3 +10129,56 @@ msgstr "Finding %(root)s ist selbst ein Duplikat, daher kann dieses Finding nich
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub-Integrationen"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Status aktualisieren"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Alle Befunde auswählen"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Befund auswählen"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Ansicht wechseln"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo-Dokumentation"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Willkommen bei DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Keine aktiven Engagements."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Keine Engagements gefunden."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Keine Hosts gefunden."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Keine Endpunkte gefunden."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Keine Benutzer gefunden."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Keine Komponenten gefunden."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Exportieren"

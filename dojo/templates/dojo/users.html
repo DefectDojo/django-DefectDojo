@@ -20,11 +20,11 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-users dd-card-icon" aria-hidden="true"></i>{{ name }}
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                             {% if "auth.add_user"|has_configuration_permission:request %}
                             <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
                                     data-toggle="dropdown" aria-expanded="true">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
+                                <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu"
@@ -147,7 +147,14 @@
                     {% include "dojo/paging_snippet.html" with page=users page_size=True %}
                 </div>
             {% else %}
-                <h5>{% trans "No Users" %}</h5>
+                {% trans "No users found." as empty_title %}
+                {% if "auth.add_user"|has_configuration_permission:request %}
+                    {% url 'add_user' as empty_url %}
+                    {% trans "New User" as empty_action %}
+                    {% include "dojo/snippets/empty_state.html" with icon="users" title=empty_title action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="users" title=empty_title %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

@@ -9979,3 +9979,56 @@ msgstr "Знахідка %(root)s сама є дублікатом, тому ц�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Інтеграції з GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Оновити статус"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Вибрати всі виявлення"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Вибрати виявлення"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Змінити подання"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Документація DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Ласкаво просимо до DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Немає активних залучень."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Залучень не знайдено."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Хостів не знайдено."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Кінцевих точок не знайдено."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Користувачів не знайдено."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Компонентів не знайдено."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Експорт"

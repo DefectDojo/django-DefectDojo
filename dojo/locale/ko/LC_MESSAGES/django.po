@@ -9552,3 +9552,56 @@ msgstr "결과 %(root)s 자체가 중복이므로 이 결과를 그 중복으로
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 통합"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "상태 업데이트"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "모든 발견 항목 선택"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "발견 항목 선택"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "보기 변경"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo 문서"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo에 오신 것을 환영합니다, %s님!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "활성 평가가 없습니다."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "평가를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "호스트를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "엔드포인트를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "사용자를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "구성 요소를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "내보내기"

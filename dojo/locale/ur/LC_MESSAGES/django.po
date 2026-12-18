@@ -9914,3 +9914,56 @@ msgstr "فائنڈنگ %(root)s خود ایک نقل ہے، اس لیے اس ف�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub انٹیگریشنز"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "اسٹیٹس اپ ڈیٹ کریں"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "تمام نتائج منتخب کریں"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "نتیجہ منتخب کریں"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "منظر تبدیل کریں"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo دستاویزات"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo میں خوش آمدید، %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "کوئی فعال مصروفیت نہیں۔"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "کوئی مصروفیت نہیں ملی۔"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "کوئی ہوسٹ نہیں ملا۔"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "کوئی اینڈ پوائنٹ نہیں ملا۔"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "کوئی صارف نہیں ملا۔"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "کوئی اجزاء نہیں ملے۔"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "برآمد کریں"

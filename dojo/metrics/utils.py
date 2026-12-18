@@ -69,9 +69,9 @@ def finding_queries(
     if not filtered_findings.exists():
         messages.add_message(
             request,
-            messages.WARNING,
+            messages.INFO,
             _("No findings match the current filters."),
-            extra_tags="alert-danger")
+            extra_tags="alert-info")
 
     start_date, end_date = get_date_range(filtered_findings)
 

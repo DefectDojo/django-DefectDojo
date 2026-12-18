@@ -466,7 +466,7 @@
                                   {% else %}
                                   hx-get="{% url 'alertcount_text' %}" hx-trigger="load" hx-swap="innerHTML"
                                   {% endif %}
-                                  class="absolute -top-0.5 -end-0.5 inline-flex items-center justify-center rounded-full text-xs font-bold w-5 h-5 {% if alert_count %}bg-red-700 text-white{% else %}bg-green-700 text-white{% endif %}">{{ alert_count }}</span>
+                                  class="absolute -top-0.5 -end-0.5 inline-flex items-center justify-center rounded-full text-xs font-bold w-5 h-5 bg-red-700 text-white">{% if alert_count %}{{ alert_count }}{% endif %}</span>
                         </button>
                         <div id="alerts-dropdown"
                              x-show="alertsOpen" x-transition
@@ -967,13 +967,13 @@
                         </p>
                         <p class="mt-2">{% dojo_version %} ({% dojo_current_hash %})</p>
                         <p>
-                            Detailed DefectDojo documentation can be found in our <a href="{% dojo_docs_url %}" class="text-dd-interactive-700 hover:underline">GitHub Pages</a>.
+                            <a href="{% dojo_docs_url %}" class="text-dd-interactive-700 hover:underline">{% trans "DefectDojo documentation" %}</a>
                         </p>
                         <p>
                             DefectDojo is licensed under the <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/LICENSE.md" class="text-dd-interactive-700 hover:underline">3-Clause BSD License</a>.
-                            | <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/NOTICE" class="text-dd-interactive-700 hover:underline">Dependencies Notice.</a>
+                            | <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/NOTICE" class="text-dd-interactive-700 hover:underline">Dependencies Notice</a>
                         </p>
-                        <p>&copy; 2015-{% now "Y" %} DefectDojo, Inc. All rights reserved. DefectDojo is trademark of DefectDojo, Inc.</p>
+                        <p>&copy; 2015-{% now "Y" %} DefectDojo, Inc. All rights reserved. DefectDojo is a trademark of DefectDojo, Inc.</p>
                     </div>
                 </footer>
             {% endblock %}

@@ -9996,3 +9996,56 @@ msgstr "ఫైండింగ్ %(root)s స్వయంగా నకిలీ,
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ఇంటిగ్రేషన్‌లు"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "స్థితిని నవీకరించు"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "అన్ని కనుగొన్నవాటిని ఎంచుకోండి"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "కనుగొన్నదాన్ని ఎంచుకోండి"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "వీక్షణను మార్చు"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo పత్రీకరణ"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojoకి స్వాగతం, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "సక్రియ ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "ఎంగేజ్‌మెంట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "హోస్ట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "ఎండ్‌పాయింట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "వినియోగదారులు ఎవరూ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "భాగాలు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ఎగుమతి"

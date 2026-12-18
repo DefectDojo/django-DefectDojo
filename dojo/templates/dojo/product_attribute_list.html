@@ -14,7 +14,7 @@
                             {% if add_perm|has_configuration_permission:request %}
                             <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
                                     data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Actions' %}">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
+                                <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">

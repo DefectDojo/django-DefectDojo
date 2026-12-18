@@ -57,7 +57,7 @@
                         <h4 class="pull-left"><i class="fa-solid fa-list-ul dd-card-icon" aria-hidden="true"></i>{{ labels.ASSET_PLURAL_LABEL }}</h4>
                         <div class="dropdown pull-right">
                             <div class="btn-group">
-                                <button name="Show Filters" id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                                <button name="Show Filters" id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                                 {% if pt|has_object_permission:"add" %}
                                     <button name="Add Product" aria-label="{{ labels.ASSET_CREATE_LABEL }}" class="btn btn-primary dropdown-toggle" type="button" label="Actions" id="dropdownMenu1" data-toggle="dropdown" aria-expanded="true">
                                                 <span class="fa-solid fa-bars"></span>

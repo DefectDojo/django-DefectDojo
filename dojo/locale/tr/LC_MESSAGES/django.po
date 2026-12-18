@@ -9976,3 +9976,56 @@ msgstr "Bulgu %(root)s kendisi bir yinelenen olduğundan bu bulgu onun yinelenen
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub Entegrasyonları"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Durumu güncelle"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Tüm bulguları seç"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Bulguyu seç"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Görünümü değiştir"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo belgeleri"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo'ya hoş geldiniz, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Etkin etkileşim yok."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Etkileşim bulunamadı."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Ana bilgisayar bulunamadı."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Uç nokta bulunamadı."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Kullanıcı bulunamadı."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Bileşen bulunamadı."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Dışa aktar"

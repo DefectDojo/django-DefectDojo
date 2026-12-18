@@ -194,8 +194,8 @@
                                     aria-label="{% trans 'Filters' %}"
                                     data-toggle="collapse"
                                     data-target="#import-history-filters"
-                                    class="btn btn-primary toggle-filters">
-                                <i class="fa-solid fa-filter"></i> <i class="caret"></i>
+                                    class="btn btn-default toggle-filters">
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                             </button>
                             &nbsp;
                             <span class="pull-right">
@@ -525,8 +525,8 @@
                                 aria-label="{% trans 'Filters' %}"
                                 data-toggle="collapse"
                                 data-target="#the-filters"
-                                class="btn btn-primary toggle-filters">
-                            <i class="fa-solid fa-filter"></i> <i class="caret"></i>
+                                class="btn btn-default toggle-filters">
+                            <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                         </button>
                         {% if test|has_object_permission:"add" %}
                             <button class="btn btn-primary dropdown-toggle"
@@ -535,7 +535,7 @@
                                     data-toggle="dropdown"
                                     aria-expanded="true"
                                     aria-label="{% trans 'Add finding' %}">
-                                <span class="fa-solid fa-plus"></span>
+                                <span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans "Add" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right"
@@ -556,13 +556,12 @@
                     </div>
                     &nbsp;
                     <div id="test-pulldown" class="dropdown pull-right">
-                        <button class="btn btn-primary dropdown-toggle"
+                        <button class="btn btn-default dropdown-toggle"
                                 type="button"
                                 id="dropdownMenu1"
                                 data-toggle="dropdown"
-                                aria-expanded="true"
-                                aria-label="{% trans 'Report options' %}">
-                            <span class="fa-solid fa-download"></span>
+                                aria-expanded="true">
+                            <span class="fa-solid fa-download" aria-hidden="true"></span> {% trans "Export" %}
                             <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-right"
@@ -701,7 +700,7 @@
                                         name="status"
                                         type="checkbox"
                                         alt="{% trans 'Select to enable' %}"
-                                        title="{% trans 'status_checkbox' %}"/>
+                                        title="{% trans 'Update status' %}"/>
                                 </label>
                                 <br />
                                 <label style="font-size: 80%; font-weight: normal; display: block">
@@ -870,8 +869,7 @@
                                 {% endif %}
                                 <input type="submit"
                                     class="btn btn-sm btn-secondary"
-                                    value="Submit"
-                                    title="{% trans 'sub-button' %}"/>
+                                    value="{% trans 'Submit' %}"/>
                             </form>
                         </li>
                     </ul>
@@ -897,7 +895,7 @@
                                                     <input type="checkbox"
                                                         name="select_all"
                                                         label="select_all"
-                                                        aria-label="{% trans 'select_all' %}"
+                                                        aria-label="{% trans 'Select all findings' %}"
                                                         id="select_all"/>
                                                 </form>
                                                 <span class="caret"></span>
@@ -1003,7 +1001,7 @@
                                                     name="select_{{ finding.id }}"
                                                     id="{{ finding.id }}"
                                                     label="select_one"
-                                                    aria-label="{% trans 'select_one' %}"
+                                                    aria-label="{% trans 'Select finding' %}"
                                                     class="select_one {{ finding.severity }}"/>
                                             </form>
                                         </td>
@@ -1315,9 +1313,14 @@
             </div>
         {% else %}
             <div class="panel-body">
-                <p class="text-center">
-                    {% trans "No findings found." %}
-                </p>
+                {% trans "No findings found." as empty_title %}
+                {% if test|has_object_permission:"add" %}
+                    {% url 'add_findings' test.id as empty_url %}
+                    {% trans "Add Finding" as empty_action %}
+                    {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title %}
+                {% endif %}
             </div>
         {% endif %}
     </div>

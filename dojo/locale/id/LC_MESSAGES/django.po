@@ -9995,3 +9995,56 @@ msgstr "Temuan %(root)s sendiri adalah duplikat, sehingga temuan ini tidak dapat
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integrasi GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Perbarui status"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Pilih semua temuan"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Pilih temuan"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Ubah tampilan"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Dokumentasi DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Selamat datang di DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Tidak ada penugasan aktif."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Tidak ada penugasan ditemukan."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Tidak ada host ditemukan."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Tidak ada endpoint ditemukan."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Tidak ada pengguna ditemukan."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Tidak ada komponen ditemukan."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Ekspor"

@@ -16,8 +16,8 @@
                                     aria-label="{% trans 'Filters' %}"
                                     data-toggle="collapse"
                                     data-target="#the-filters"
-                                    class="btn btn-primary toggle-filters">
-                                <i class="fa-solid fa-filter"></i> <i class="caret"></i>
+                                    class="btn btn-default toggle-filters">
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                             </button>
                             {% if product_tab and product_tab.product|has_object_permission:"add" %}
                                 <button class="btn btn-primary dropdown-toggle"
@@ -26,7 +26,7 @@
                                         data-toggle="dropdown"
                                         aria-expanded="true"
                                         aria-label="{% trans 'Endpoint actions' %}">
-                                    <span class="fa-solid fa-screwdriver-wrench"></span>
+                                    <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
                                     <span class="caret"></span>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-right"

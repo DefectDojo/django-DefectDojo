@@ -9517,3 +9517,56 @@ msgstr "検出結果 %(root)s 自体が重複であるため、この検出結�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 連携"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "ステータスを更新"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "すべての検出事項を選択"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "検出事項を選択"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "表示を切り替え"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo ドキュメント"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo へようこそ、%s さん!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "アクティブなエンゲージメントはありません。"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "エンゲージメントが見つかりません。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "ホストが見つかりません。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "エンドポイントが見つかりません。"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "ユーザーが見つかりません。"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "コンポーネントが見つかりません。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "エクスポート"

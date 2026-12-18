@@ -9986,3 +9986,56 @@ msgstr "फ़ाइंडिंग %(root)s स्वयं एक डुप्
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub इंटीग्रेशन"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "स्थिति अपडेट करें"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "सभी निष्कर्ष चुनें"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "निष्कर्ष चुनें"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "दृश्य बदलें"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo दस्तावेज़ीकरण"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo में आपका स्वागत है, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "कोई सक्रिय एंगेजमेंट नहीं है।"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "कोई एंगेजमेंट नहीं मिला।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "कोई होस्ट नहीं मिला।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "कोई एंडपॉइंट नहीं मिला।"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "कोई उपयोगकर्ता नहीं मिला।"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "कोई घटक नहीं मिला।"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "निर्यात करें"

@@ -102,11 +102,15 @@ class DojoLoginView(LoginView):
             last_login = user.last_login
         response = super().form_valid(form)
         name = self.request.user.first_name or self.request.user.username
-        last_login = last_login or self.request.user.last_login
+        if last_login:
+            greeting = _("Hello %s! Your last login was %s (%s)") % (name, naturaltime(last_login), last_login.strftime("%Y-%m-%d %I:%M:%S %p"))
+        else:
+            # First sign-in: there is no earlier login to report.
+            greeting = _("Welcome to DefectDojo, %s!") % name
         messages.add_message(
             self.request,
             messages.SUCCESS,
-            _("Hello %s! Your last login was %s (%s)") % (name, naturaltime(last_login), last_login.strftime("%Y-%m-%d %I:%M:%S %p")),
+            greeting,
             extra_tags="alert-success")
         return response
 
@@ -240,7 +244,8 @@ def alertcount(request):
 def alertcount_text(request):
     """Return alert count as plain text for htmx polling."""
     count = Alerts.objects.filter(user_id=request.user).count() if not get_behaviour_setting("DISABLE_ALERT_COUNTER") else 0
-    return HttpResponse(str(count), content_type="text/plain")
+    # An empty body hides the badge (#alert_count:empty in dojo.css), so no alerts shows no "0".
+    return HttpResponse(str(count) if count else "", content_type="text/plain")
 
 
 @login_required

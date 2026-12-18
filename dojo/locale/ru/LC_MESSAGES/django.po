@@ -11280,3 +11280,56 @@ msgstr "Находка %(root)s сама является дубликатом, 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Интеграции с GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Обновить статус"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Выбрать все обнаружения"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Выбрать обнаружение"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Сменить представление"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Документация DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Добро пожаловать в DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Нет активных вовлечений."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Вовлечения не найдены."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Хосты не найдены."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Конечные точки не найдены."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Пользователи не найдены."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Компоненты не найдены."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Экспорт"

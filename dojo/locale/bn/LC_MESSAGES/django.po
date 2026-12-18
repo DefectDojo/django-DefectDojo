@@ -9976,3 +9976,56 @@ msgstr "ফাইন্ডিং %(root)s নিজেই একটি সদৃ
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ইন্টিগ্রেশন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "স্থিতি হালনাগাদ করুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "সব অনুসন্ধান নির্বাচন করুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "অনুসন্ধান নির্বাচন করুন"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "দৃশ্য পরিবর্তন করুন"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo ডকুমেন্টেশন"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo-তে স্বাগতম, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "কোনো সক্রিয় এনগেজমেন্ট নেই।"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "কোনো এনগেজমেন্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "কোনো হোস্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "কোনো এন্ডপয়েন্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "কোনো ব্যবহারকারী পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "কোনো উপাদান পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "রপ্তানি"

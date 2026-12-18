@@ -13,7 +13,7 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>Engagements
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         </div>
                     </h3>
                 </div>
@@ -172,7 +172,8 @@
                     {% include "dojo/paging_snippet.html" with page=products page_size=True %}
                 </div>
             {% else %}
-            <div id="no_engagements"><h5 class="text-center"> No engagements found </h5></div>
+            {% trans "No engagements found." as empty_title %}
+            <div id="no_engagements">{% include "dojo/snippets/empty_state.html" with icon="inbox" title=empty_title %}</div>
             {% endif %}
         </div>
     </div>

@@ -9935,3 +9935,56 @@ msgstr "फाइंडिंग %(root)s स्वतःच डुप्लि�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub एकत्रीकरणे"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "स्थिती अद्यतनित करा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "सर्व निष्कर्ष निवडा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "निष्कर्ष निवडा"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "दृश्य बदला"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo दस्तऐवजीकरण"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo मध्ये आपले स्वागत आहे, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "कोणतेही सक्रिय एंगेजमेंट नाहीत."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "कोणतेही एंगेजमेंट आढळले नाहीत."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "कोणतेही होस्ट आढळले नाहीत."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "कोणतेही एंडपॉइंट आढळले नाहीत."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "कोणतेही वापरकर्ते आढळले नाहीत."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "कोणतेही घटक आढळले नाहीत."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "निर्यात करा"

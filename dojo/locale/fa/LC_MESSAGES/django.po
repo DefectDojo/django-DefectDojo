@@ -9869,3 +9869,56 @@ msgstr "یافته %(root)s خودش تکراری است، بنابراین ای
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "یکپارچه‌سازی‌های GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "به‌روزرسانی وضعیت"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "انتخاب همه یافته‌ها"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "انتخاب یافته"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "تغییر نما"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "مستندات DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "به DefectDojo خوش آمدید، %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "هیچ تعامل فعالی وجود ندارد."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "هیچ تعاملی یافت نشد."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "هیچ میزبانی یافت نشد."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "هیچ نقطه پایانی یافت نشد."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "هیچ کاربری یافت نشد."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "هیچ جزئی یافت نشد."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "خروجی گرفتن"

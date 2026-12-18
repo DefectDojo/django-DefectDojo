@@ -10184,3 +10184,56 @@ msgstr "La vulnérabilité %(root)s est elle-même un doublon, cette vulnérabil
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Intégrations GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Mettre à jour le statut"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Sélectionner toutes les constatations"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Sélectionner la constatation"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Changer de vue"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Documentation DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Bienvenue dans DefectDojo, %s !"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Aucun engagement actif."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Aucun engagement trouvé."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Aucun hôte trouvé."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Aucun point de terminaison trouvé."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Aucun utilisateur trouvé."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Aucun composant trouvé."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Exporter"

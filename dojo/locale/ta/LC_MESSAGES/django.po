@@ -10111,3 +10111,56 @@ msgstr "கண்டுபிடிப்பு %(root)s தானே ஒரு 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ஒருங்கிணைப்புகள்"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "நிலையைப் புதுப்பி"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "அனைத்து கண்டறிதல்களையும் தேர்ந்தெடு"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "கண்டறிதலைத் தேர்ந்தெடு"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "காட்சியை மாற்று"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo ஆவணப்படுத்தல்"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo-க்கு வரவேற்கிறோம், %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "செயலில் உள்ள ஈடுபாடுகள் இல்லை."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "ஈடுபாடுகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "ஹோஸ்ட்கள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "இறுதிப்புள்ளிகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "பயனர்கள் எவரும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "கூறுகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ஏற்றுமதி"

@@ -9978,3 +9978,56 @@ msgstr "Phát hiện %(root)s bản thân đã là bản trùng lặp, vì vậy
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Tích hợp GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Cập nhật trạng thái"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Chọn tất cả phát hiện"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Chọn phát hiện"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Đổi chế độ xem"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Tài liệu DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Chào mừng bạn đến với DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Không có đợt đánh giá nào đang hoạt động."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Không tìm thấy đợt đánh giá nào."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Không tìm thấy máy chủ nào."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Không tìm thấy điểm cuối nào."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Không tìm thấy người dùng nào."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Không tìm thấy thành phần nào."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Xuất"
