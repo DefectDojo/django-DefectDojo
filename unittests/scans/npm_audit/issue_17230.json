@@ -1,0 +1,26 @@
+{
+  "advisories": {
+    "1102326": {
+      "id": 1102326,
+      "title": "axios Inefficient Regular Expression Complexity vulnerability",
+      "module_name": "axios",
+      "vulnerable_versions": "<0.21.2",
+      "patched_versions": ">=0.21.2",
+      "severity": "high",
+      "cwe": "CWE-400, CWE-1333",
+      "cves": [],
+      "findings": [
+        {
+          "version": "0.21.1",
+          "paths": [
+            "axios"
+          ]
+        }
+      ],
+      "overview": "axios is vulnerable to inefficient regular expression complexity.",
+      "recommendation": "Upgrade to version 0.21.2 or later.",
+      "access": "public",
+      "url": "https://github.com/advisories/GHSA-cph5-m8f7-6c5x"
+    }
+  }
+}
