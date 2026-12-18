@@ -43,7 +43,10 @@ The [23 sample files](https://github.com/DefectDojo/django-DefectDojo/tree/95116
 
 ### JSON Field Mapping Details
 
-#### Report layouts and shared fields
+For each target, the parser processes `Vulnerabilities[]`, `Misconfigurations[]`, `Secrets[]` and `Licenses[]` in that order. The following tables use paths relative to each record. Parent fields belong to the enclosing result.
+
+<details>
+<summary>Report layouts and shared fields</summary>
 
 | Source | Destination | Processing |
 |---|---|---|
@@ -59,9 +62,10 @@ The [23 sample files](https://github.com/DefectDojo/django-DefectDojo/tree/95116
 | CreatedAt, ReportID, Trivy.Version, OS, ImageID, DiffIDs, ImageConfig, workload Metadata | Ignored | No report timestamp or image identity is inferred from these fields. |
 | Packages, MisconfSummary | Ignored | Inventory rows and summary counts do not create findings. |
 
-For each target, the parser processes `Vulnerabilities[]`, `Misconfigurations[]`, `Secrets[]` and `Licenses[]` in that order. The following tables use paths relative to each record. Parent fields belong to the enclosing result.
+</details>
 
-#### Vulnerabilities
+<details>
+<summary>Vulnerabilities</summary>
 
 Each path below is relative to a member of `Vulnerabilities[]` within a result. The parser skips non-object entries. A null vulnerability list behaves like an empty list.
 
@@ -85,7 +89,10 @@ Each path below is relative to a member of `Vulnerabilities[]` within a result. 
 
 **Ignored vulnerability fields (16)** — PkgID, PkgIdentifier.UID, Layer.DiffID, Layer.Digest, PrimaryURL, DataSource.ID, DataSource.Name, DataSource.URL, `VendorSeverity.*`, `CVSS.*.V2Vector`, `CVSS.*.V40Score`, PublishedDate, LastModifiedDate, Ref, VendorIDs[] and Fingerprint.
 
-#### Misconfigurations
+</details>
+
+<details>
+<summary>Misconfigurations</summary>
 
 | Source | DefectDojo field | Mapping |
 |---|---|---|
@@ -100,7 +107,10 @@ Each path below is relative to a member of `Vulnerabilities[]` within a result. 
 
 **Ignored misconfiguration fields (18)** — Namespace, Query and Status. Under CauseMetadata, the parser ignores Provider, Service, StartLine, EndLine, Resource, Occurrences[].Resource, Occurrences[].Filename, Occurrences[].Location.StartLine and Occurrences[].Location.EndLine. Within each code line it ignores IsCause, Annotation, Truncated, Highlighted, FirstCause and LastCause.
 
-#### Secrets and licenses
+</details>
+
+<details>
+<summary>Secrets and licenses</summary>
 
 | Record and source | DefectDojo field | Mapping |
 |---|---|---|
@@ -112,9 +122,23 @@ Each path below is relative to a member of `Vulnerabilities[]` within a result. 
 | License FilePath, Confidence, Link | `file_path`, `scanner_confidence`, `url` | Copy directly, including empty strings. No separate code or dependency location is created. |
 | Both types, Severity | `severity` | Direct uppercase lookup. A missing or unsupported label can abort parsing with KeyError. Both types always set fix_available true. |
 
+</details>
+
 ### Additional Finding Field Settings
 
-All four types set `static_finding` to true and `dynamic_finding` to false. DefectDojo normalizes title capitalization and spacing and truncates long titles. For example, the package field can retain `freetype` even when the title shows `Freetype`. Misconfigurations, secrets and licenses always set `fix_available` to true, even if the report has no remediation instructions.
+<details>
+<summary>Click to expand Additional Settings Table</summary>
+
+| Finding field | Value | Applies to |
+|---|---|---|
+| `static_finding` | True | All four finding types |
+| `dynamic_finding` | False | All four finding types |
+| `fix_available` | True when `FixedVersion` is nonempty, otherwise false | Vulnerabilities |
+| `fix_available` | True, even without remediation instructions | Misconfigurations, secrets and licenses |
+
+DefectDojo normalizes title capitalization and spacing and truncates long titles. For example, the package field can retain `freetype` even when the title shows `Freetype`.
+
+</details>
 
 ## Special Processing Notes
 
