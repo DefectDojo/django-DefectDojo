@@ -23,9 +23,9 @@ Upload `trivy.json` with **Trivy Scan**. Compatibility depends on the report lay
 
 When hash-based deduplication is enabled, the default Trivy hash uses title, severity, vulnerability IDs, CWE and description. Changing the installed version changes the title. A target or fixed version can change the description. As a result, two records with the same CVE can have different hashes. See [finding deduplication](/triage_findings/finding_deduplication/about_deduplication/).
 
-## Sample Scan Data
+### Sample Scan Data
 
-The [Trivy sample reports](https://github.com/DefectDojo/django-DefectDojo/tree/dev/unittests/scans/trivy) include `scheme_2_many_vulns.json` for package findings, `all_statuses.json` for vendor statuses and `kubernetes.json` for workload names.
+The [Trivy sample reports](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/trivy) include `scheme_2_many_vulns.json` for package findings, `all_statuses.json` for vendor statuses and `kubernetes.json` for workload names.
 
 ## JSON Format
 
