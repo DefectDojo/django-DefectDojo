@@ -201,6 +201,8 @@ def config_loggers(*args, **kwargs):
     logging_config = settings.LOGGING.copy()
     loglevel = kwargs.get("loglevel")
     if loglevel is not None:
+        # Apply the process log level to loggers using the DD_LOG_LEVEL default,
+        # while preserving per-logger overrides.
         default_level = _logging_level_value(settings.LOG_LEVEL)
         logging_config["loggers"] = {
             name: {**logger_config, "level": loglevel}
