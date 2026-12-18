@@ -1103,3 +1103,222 @@ document.addEventListener('click', function (e) {
         });
     });
 })();
+
+/* List toolbars: the page links that sit above a list move into the top row
+   of its card, beside the DataTables Columns, Export and Search controls, and
+   that row sticks under the top bar while the list scrolls. A sticky row
+   needs a card that does not scroll, so sideways scrolling moves from the
+   card (.table-responsive) to a wrapper around the table alone. */
+(function () {
+    'use strict';
+
+    function nextTable(node) {
+        var tables = document.querySelectorAll('table');
+        for (var i = 0; i < tables.length; i++) {
+            if (node.compareDocumentPosition(tables[i]) & Node.DOCUMENT_POSITION_FOLLOWING) return tables[i];
+        }
+        return null;
+    }
+
+    // Sideways scroll on the table alone, so the card around it can let a row stick.
+    function scrollTableAlone(table) {
+        var wrap = table.parentElement;
+        if (!wrap.classList.contains('dd-table-scroll')) {
+            wrap = document.createElement('div');
+            wrap.className = 'dd-table-scroll';
+            table.parentElement.insertBefore(wrap, table);
+            wrap.appendChild(table);
+        }
+        var card = wrap.closest('.table-responsive');
+        if (card) card.classList.add('dd-sticky-host');
+    }
+
+    function toolbarFor(table) {
+        var host = table.closest('.dt-container') || table.closest('.dd-table-scroll') || table;
+        if (host === table) host = table.parentElement;
+        var bar = host.querySelector(':scope > .dd-list-toolbar');
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.className = 'dd-list-toolbar';
+            bar.innerHTML = '<div class="dd-list-tools"></div><div class="dd-list-paging"></div>';
+            var first = table.closest('.dt-container') ? host.firstChild : (table.closest('.dd-table-scroll') || table);
+            host.insertBefore(bar, first);
+        }
+        return bar;
+    }
+
+    function adoptDataTable(table) {
+        var container = table.closest('.dt-container');
+        if (!container || table.closest('.modal')) return;
+        var controls = Array.prototype.filter.call(
+            container.querySelectorAll('.dt-buttons, .dt-search'),
+            function (el) { return !table.contains(el); }
+        );
+        scrollTableAlone(table);
+        if (!controls.length) return;
+        var bar = toolbarFor(table);
+        stickyHead(table, bar);
+        var tools = bar.querySelector('.dd-list-tools');
+        controls.forEach(function (el) {
+            var cell = el.parentElement;
+            tools.appendChild(el);
+            // Newer DataTables layouts leave an empty row behind.
+            var row = cell && cell.closest('.dt-layout-row');
+            if (row && !row.querySelector('.dt-layout-cell *')) row.remove();
+        });
+    }
+
+    function adoptPaging(nav) {
+        var table = nextTable(nav);
+        if (!table || table.closest('.modal')) return;
+        var bar = toolbarFor(table);
+        var holder = nav.parentElement;
+        nav.classList.remove('pull-right');
+        bar.querySelector('.dd-list-paging').appendChild(nav);
+        if (holder && !holder.children.length && !holder.textContent.trim()) holder.remove();
+        if (!table.closest('.dt-container')) scrollTableAlone(table);
+        stickyHead(table, bar);
+    }
+
+    /* The column headers follow the toolbar down the page. The table scrolls
+       sideways inside its own wrapper, so its real header cannot stick to the
+       page; a copy hangs under the toolbar once the real one has scrolled
+       away, keeps its columns' widths and sideways position, and hands every
+       click (sorting, select all) to the real header. */
+    function pathTo(root, node) {
+        var path = [];
+        while (node && node !== root) {
+            path.unshift(Array.prototype.indexOf.call(node.parentElement.children, node));
+            node = node.parentElement;
+        }
+        return node === root ? path : null;
+    }
+
+    function follow(root, path) {
+        var node = root;
+        for (var i = 0; node && i < path.length; i++) node = node.children[path[i]];
+        return node;
+    }
+
+    function stickyHead(table, bar) {
+        var thead = table.tHead;
+        var wrap = table.closest('.dd-table-scroll');
+        if (!thead || !wrap || table.dataset.ddStickyHead) return;
+        table.dataset.ddStickyHead = '1';
+
+        var holder = document.createElement('div');
+        holder.className = 'dd-sticky-head';
+        holder.hidden = true;
+        var copy = document.createElement('table');
+        holder.appendChild(copy);
+        bar.appendChild(holder);
+
+        function rebuild() {
+            copy.className = table.className + ' dd-sticky-head-table';
+            copy.textContent = '';
+            var head = thead.cloneNode(true);
+            head.querySelectorAll('[id]').forEach(function (el) { el.removeAttribute('id'); });
+            head.querySelectorAll('a, button, input, select, textarea, [tabindex]').forEach(function (el) {
+                el.setAttribute('tabindex', '-1');
+            });
+            copy.appendChild(head);
+            copy.setAttribute('aria-hidden', 'true');
+            measure();
+        }
+
+        function measure() {
+            var real = thead.querySelectorAll('tr');
+            var mine = copy.tHead ? copy.tHead.querySelectorAll('tr') : [];
+            copy.style.width = table.getBoundingClientRect().width + 'px';
+            for (var r = 0; r < real.length && r < mine.length; r++) {
+                mine[r].style.height = real[r].getBoundingClientRect().height + 'px';
+                for (var c = 0; c < real[r].cells.length && c < mine[r].cells.length; c++) {
+                    var w = real[r].cells[c].getBoundingClientRect().width + 'px';
+                    var cell = mine[r].cells[c];
+                    cell.style.width = w;
+                    cell.style.minWidth = w;
+                    cell.style.maxWidth = w;
+                }
+            }
+            var barBox = bar.getBoundingClientRect();
+            var wrapBox = wrap.getBoundingClientRect();
+            holder.style.left = (wrapBox.left - barBox.left) + 'px';
+            holder.style.width = wrap.clientWidth + 'px';
+            holder.scrollLeft = wrap.scrollLeft;
+        }
+
+        function place() {
+            var barBottom = bar.getBoundingClientRect().bottom;
+            var headBox = thead.getBoundingClientRect();
+            var tableBottom = table.getBoundingClientRect().bottom;
+            var show = headBox.top < barBottom && tableBottom > barBottom + headBox.height;
+            if (show && holder.hidden) {
+                holder.hidden = false;
+                measure();
+            } else if (!show) {
+                holder.hidden = true;
+            }
+        }
+
+        var ticking = false;
+        function onScroll() {
+            if (ticking) return;
+            ticking = true;
+            requestAnimationFrame(function () { ticking = false; place(); });
+        }
+
+        wrap.addEventListener('scroll', function () { holder.scrollLeft = wrap.scrollLeft; }, { passive: true });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', function () { if (!holder.hidden) measure(); place(); });
+
+        holder.addEventListener('click', function (e) {
+            var cell = e.target.closest('th, td');
+            if (!cell || !copy.contains(cell)) return;
+            var path = pathTo(copy.tHead, e.target);
+            var target = path && follow(thead, path);
+            if (!target) return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (target.closest('.dropdown-toggle, .dropdown')) {
+                // A menu in the header opens where it lives: bring the real header back first.
+                window.scrollBy(0, thead.getBoundingClientRect().top - bar.getBoundingClientRect().bottom);
+            }
+            target.click();
+        });
+
+        if (window.jQuery) {
+            jQuery(table).on('draw.dt column-visibility.dt column-sizing.dt', function () {
+                setTimeout(function () { rebuild(); place(); }, 0);
+            });
+            // Select all and other header controls change state in place.
+            jQuery(thead).on('change', function () { rebuild(); });
+        }
+        rebuild();
+        place();
+    }
+
+    function adoptAll() {
+        document.querySelectorAll('.dt-container table.dataTable:not(.dd-sticky-head-table)').forEach(adoptDataTable);
+        document.querySelectorAll('nav.dd-paging-top').forEach(adoptPaging);
+    }
+
+    // Row menus inside a scrolled table must not be clipped while open.
+    if (window.jQuery) {
+        jQuery(document).on('show.bs.dropdown', '.dd-table-scroll', function () {
+            this.classList.add('dd-menu-open');
+        }).on('hide.bs.dropdown', '.dd-table-scroll', function () {
+            this.classList.remove('dd-menu-open');
+        });
+        // DataTables builds its controls in the page's ready handlers, after ours.
+        jQuery(document).on('init.dt', function (e, settings) {
+            if (settings && settings.nTable) adoptDataTable(settings.nTable);
+            document.querySelectorAll('nav.dd-paging-top').forEach(function (nav) {
+                if (nav.closest('.dd-list-toolbar')) return;
+                if (nextTable(nav) === (settings && settings.nTable)) adoptPaging(nav);
+            });
+        });
+    }
+    // After the page's own ready handlers have built their tables.
+    if (window.jQuery) jQuery(function () { setTimeout(adoptAll, 0); });
+    window.addEventListener('load', adoptAll);
+})();

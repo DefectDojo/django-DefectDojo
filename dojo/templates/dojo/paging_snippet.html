@@ -13,7 +13,7 @@
 </div>
 {% endif %}
 
-<nav class="pull-right" aria-label="{% trans 'Pagination navigation' %}">
+<nav class="pull-right{% if compact %} dd-paging-top{% endif %}" aria-label="{% trans 'Pagination navigation' %}">
     <ul class="pagination pagination-sm">
             {% if page.has_other_pages %}
                 {% for num in page|paginate:5 %}

@@ -3289,3 +3289,75 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 .scan-type-empty {
     color: var(--color-text-muted, #55666a);
 }
+
+/* -- List toolbar ---------------------------------------------------------------
+   The top row of a list's card: Columns, Export and Search on the left, page
+   links on the right. It sticks under the top bar while the list scrolls
+   (index.js moves the controls in and lets the card stop scrolling sideways). */
+.table-responsive.dd-sticky-host {
+    overflow: visible;
+}
+.dd-table-scroll {
+    overflow-x: auto;
+}
+.dd-table-scroll.dd-menu-open {
+    overflow: visible;
+}
+.dd-list-toolbar {
+    position: sticky;
+    top: var(--dd-topbar-height, 3.5rem);
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--color-surface-2, #fffaf4);
+    border-bottom: 1px solid var(--color-border, #ecdecc);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+.dd-list-tools,
+.dd-list-paging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.dd-list-paging:empty,
+.dd-list-tools:empty {
+    display: none;
+}
+.dd-list-paging {
+    margin-inline-start: auto;
+}
+.dd-list-toolbar div.dt-buttons,
+.dd-list-toolbar div.dt-search {
+    float: none;
+    margin: 0;
+}
+.dd-list-toolbar .pagination {
+    margin: 0;
+}
+.dd-list-toolbar nav {
+    float: none;
+}
+/* The copy of the column headers that hangs under the sticky toolbar. */
+.dd-list-toolbar {
+    --dd-sticky-head-shadow: 0 6px 10px -8px rgba(0, 48, 56, 0.35);
+}
+.dd-sticky-head {
+    position: absolute;
+    top: 100%;
+    overflow: hidden;
+    background: var(--color-surface-2, #fffaf4);
+    box-shadow: var(--dd-sticky-head-shadow);
+}
+.dd-sticky-head[hidden] {
+    display: none;
+}
+.dd-sticky-head > table {
+    table-layout: fixed;
+    margin: 0;
+}
