@@ -2691,14 +2691,25 @@ h1, h2, h3, h4, .panel-heading h3 {
     display: none;
 }
 
-/* Dropdown menus open quickly from the corner they hang from: a short fade and
-   scale from 0.95 (not from 0), no overshoot. Closing stays instant. */
+/* A menu hangs just below its button. Without a top it sat wherever it fell in
+   the line, which in panel headings put it over the button that opened it. */
+.dropdown > .dropdown-menu {
+    top: 100%;
+}
+/* Row menus float their trigger, which left the container 0px tall and the menu
+   on top of the trigger. Let the container wrap it. */
+.dropdown:has(> .dropdown-toggle.pull-left, > .dropdown-toggle.pull-right) {
+    display: flow-root;
+}
+
+/* Dropdown menus open from the corner they hang from: a fade and a scale from
+   0.95 (not from 0) over 250 ms, no overshoot. Closing stays instant. */
 @keyframes dd-menu-in {
     from { opacity: 0; transform: scale(0.95); }
     to   { opacity: 1; transform: scale(1); }
 }
 .open > .dropdown-menu {
-    animation: dd-menu-in 150ms cubic-bezier(0.2, 0, 0, 1);
+    animation: dd-menu-in 250ms cubic-bezier(0.2, 0, 0, 1);
     transform-origin: top left;
 }
 .open > .dropdown-menu-right {
