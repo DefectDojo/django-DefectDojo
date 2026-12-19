@@ -986,9 +986,18 @@ class ReImportScanSerializer(CommonImportScanSerializer):
                 processor = self.get_importer(
                     **{**context, "close_old_findings": False},
                 )
-                context["test"], _, _, _, _, _, test_import = processor.process_scan(
-                    context.pop("scan", None),
-                )
+                with processor.import_lock_scope():
+                    context["test"], created = auto_create_manager.get_or_create_test(processor, **context)
+                    if created:
+                        context["test"], _, _, _, _, _, test_import = processor.process_scan(
+                            context.pop("scan", None),
+                        )
+                if not created:
+                    # A concurrent request created the test first, so this one reimports into it.
+                    # Not through self: a subclass that wraps process_scan is already running for
+                    # this request, and going through self would run its own work a second time.
+                    ReImportScanSerializer.process_scan(self, auto_create_manager, data, context)
+                    return
             else:
                 msg = "A test could not be found!"
                 raise NotFound(msg)
