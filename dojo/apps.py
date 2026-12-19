@@ -72,6 +72,9 @@ class DojoAppConfig(AppConfig):
         from dojo.middleware import install_intermediate_flush_hook  # noqa: PLC0415
         install_intermediate_flush_hook()
 
+        from dojo.tags.utils import install_tag_add_dedupe  # noqa: PLC0415
+        install_tag_add_dedupe()
+
 
 def register_watson_models(app_config):
     # Watson doesn't have a way to let it index extra fields, so we have to explicitly list all the fields
