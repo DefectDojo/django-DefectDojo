@@ -1,6 +1,7 @@
 
 from dojo.models import Test
 from dojo.tools.npm_audit.parser import NpmAuditParser, censor_path_hashes
+from dojo.tools.utils import get_npm_cwe, get_npm_cwes
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -53,6 +54,32 @@ class TestNpmAuditParser(DojoTestCase):
             self.assertEqual(6, len(findings))
             self.assertEqual(918, findings[0].cwe)
             self.assertEqual([918, 1333], findings[0].unsaved_cwes)
+
+    def test_get_npm_cwes_parses_comma_separated_strings(self):
+        for value, expected in (
+            ("CWE-400, CWE-1333", [400, 1333]),
+            ("CWE-77, CWE-94", [77, 94]),
+            ("CWE-94,CWE-77", [94, 77]),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(expected, get_npm_cwes({"cwe": value}))
+                self.assertEqual(expected[0], get_npm_cwe({"cwe": value}))
+
+    def test_get_npm_cwes_preserves_existing_formats(self):
+        self.assertEqual([94], get_npm_cwes({"cwe": "CWE-94"}))
+        self.assertEqual(94, get_npm_cwe({"cwe": "CWE-94"}))
+        self.assertEqual([918, 1333], get_npm_cwes({"cwe": '["CWE-918","CWE-1333"]'}))
+        self.assertEqual(918, get_npm_cwe({"cwe": '["CWE-918","CWE-1333"]'}))
+        self.assertEqual([918, 1333], get_npm_cwes({"cwe": ["CWE-918", "CWE-1333"]}))
+        self.assertEqual(918, get_npm_cwe({"cwe": ["CWE-918", "CWE-1333"]}))
+
+    def test_npm_audit_parser_issue_17230_comma_separated_cwes(self):
+        with (get_unit_tests_scans_path("npm_audit") / "issue_17230.json").open(encoding="utf-8") as testfile:
+            parser = NpmAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(1, len(findings))
+            self.assertEqual(400, findings[0].cwe)
+            self.assertEqual([400, 1333], findings[0].unsaved_cwes)
 
     def test_npm_audit_parser_with_one_criticle_vuln_has_null_as_cwe(self):
         with (get_unit_tests_scans_path("npm_audit") / "cwe_null.json").open(encoding="utf-8") as testfile:
