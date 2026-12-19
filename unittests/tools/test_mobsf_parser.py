@@ -1,4 +1,6 @@
-from dojo.models import Engagement, Product, Test
+import io
+
+from dojo.models import Engagement, Finding, Product, Test
 from dojo.tools.mobsf.parser import MobSFParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -14,19 +16,22 @@ class TestMobSFParser(DojoTestCase):
         parser = MobSFParser()
         findings = parser.get_findings(testfile, test)
         testfile.close()
-        self.assertEqual(68, len(findings))
+        self.assertEqual(73, len(findings))
         item = findings[0]
         self.assertEqual("android.permission.WRITE_EXTERNAL_STORAGE", item.title)
         self.assertEqual("High", item.severity)
         item = findings[2]
         self.assertEqual("android.permission.INTERNET", item.title)
         self.assertEqual("Info", item.severity)
-        item = findings[10]
+        item = findings[3]
+        self.assertEqual("Debug Enabled For App<br>[android:debuggable=true]", item.title)
+        self.assertEqual("High", item.severity)
+        item = findings[15]
         self.assertEqual("This shared object does not have RELRO enabled", item.title)
         self.assertEqual("High", item.severity)
         self.assertEqual("lib/armeabi-v7a/libdivajni.so", item.file_path)
         self.assertEqual(1, item.nb_occurences)
-        item = findings[17]
+        item = findings[22]
         self.assertEqual("This shared object does not have a stack canary value added to the stack", item.title)
         self.assertEqual("High", item.severity)
         self.assertEqual(1, item.nb_occurences)
@@ -63,7 +68,7 @@ class TestMobSFParser(DojoTestCase):
         item = findings[7]
         self.assertEqual("android.permission.READ_PHONE_STATE", item.title)
         self.assertEqual("High", item.severity)
-        item = findings[70]
+        item = findings[77]
         self.assertEqual("HTTPS Connection", item.title)
         self.assertEqual("Info", item.severity)
         self.assertEqual(1, item.nb_occurences)
@@ -295,3 +300,40 @@ class TestMobSFParser(DojoTestCase):
                 self.assertIsNotNone(finding.description)
                 self.assertEqual(200, finding.cwe)
                 self.assertIsNotNone(finding.references)
+
+    def test_parse_api_report_urls_and_empty_manifest_findings(self):
+        payload = (
+            '{"name": "sample.apk", "urls": [{"urls": ["https://a.example", "https://b.example"]}], '
+            '"manifest_analysis": {"manifest_findings": [], "manifest_summary": {"high": 0}}}'
+        )
+        test = Test()
+        findings = MobSFParser().get_findings(io.StringIO(payload), test)
+        self.assertEqual(0, len(findings))
+        self.assertIn("https://a.example", test.description)
+        self.assertIn("https://b.example", test.description)
+
+    def test_parse_api_report_manifest_analysis_list_and_severity_clamping(self):
+        payload = (
+            '{"manifest_analysis": ['
+            '{"title": "Legacy manifest finding", "stat": "secure", "desc": "desc", "name": "comp"},'
+            '{"title": "Warning manifest finding", "stat": "warning", "desc": "desc", "name": "comp2"},'
+            '{"title": "Vuln manifest finding", "stat": "vulnerability", "desc": "desc", "name": "comp3"}'
+            ']}'
+        )
+        findings = MobSFParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(3, len(findings))
+        self.assertEqual("Info", findings[0].severity)
+        self.assertEqual("Low", findings[1].severity)
+        self.assertEqual("Medium", findings[2].severity)
+        for finding in findings:
+            self.assertIn(finding.severity, Finding.SEVERITIES)
+
+    def test_parse_mobsfscan_missing_optional_metadata(self):
+        payload = (
+            '{"results": {"custom_rule": {"metadata": {"description": "d", "severity": "ERROR"}}}}'
+        )
+        findings = MobSFParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual("custom_rule", findings[0].title)
+        self.assertEqual("High", findings[0].severity)
+        self.assertIsNone(findings[0].cwe)
