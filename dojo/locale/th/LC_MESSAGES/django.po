@@ -10109,3 +10109,112 @@ msgstr "สิ่งที่ตรวจพบที่ใช้งานอย
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "กรองหน้านี้"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "ย้ายข้อมูลเอนด์พอยต์"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "การตั้งค่าเหล่านี้เป็นเทมเพลตสำหรับผู้ใช้ใหม่: ผู้ใช้ใหม่แต่ละคนจะเริ่มต้นด้วยการตั้งค่าเหล่านี้ และสามารถเปลี่ยนการตั้งค่าของตนเองได้ในภายหลัง"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "การตั้งค่าระบบ"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "บันทึกแล้ว"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "ไม่ได้บันทึก ตรวจสอบการเชื่อมต่อของคุณแล้วลองอีกครั้ง"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่เปิดอยู่ต่อเดือน โดยจัดกลุ่มตามความรุนแรง แกน x แสดงเดือน และแกน y แสดงจำนวนบั๊กที่เปิดอยู่ ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่ยอมรับความเสี่ยงต่อเดือน โดยจัดกลุ่มตามความรุนแรง แกน x แสดงเดือน และแกน y แสดงจำนวนบั๊กที่ยอมรับแล้ว ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่เปิดอยู่ต่อสัปดาห์ โดยจัดกลุ่มตามความรุนแรง แกน x แสดงสัปดาห์ และแกน y แสดงจำนวนบั๊กที่เปิดอยู่ ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่ยอมรับความเสี่ยงต่อสัปดาห์ โดยจัดกลุ่มตามความรุนแรง แกน x แสดงสัปดาห์ และแกน y แสดงจำนวนบั๊กที่ยอมรับแล้ว ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "สิ่งที่ตรวจพบที่ยอมรับความเสี่ยงทั้งหมดในช่วงเวลาตามความรุนแรง"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "แผนภูมินี้แสดงกิจกรรมรายสัปดาห์ของสิ่งที่ตรวจพบที่รายงาน โดยจัดกลุ่มตามวันในสัปดาห์ แกน x แสดงวันในสัปดาห์ ส่วนแกน y แสดงหมายเลขสัปดาห์ที่สอดคล้องกัน ขนาดของจุดข้อมูลแต่ละจุดบ่งบอกจำนวนสิ่งที่ตรวจพบที่รายงานในวันนั้น ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "แผนภูมิเส้นนี้แสดงจำนวนบั๊กที่เปิดอยู่ตามช่วงเวลา โดยจัดกลุ่มตามความรุนแรง แกน x แสดงเดือน ส่วนแกน y แสดงจำนวนบั๊กที่เปิดอยู่ ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่ใช้งานอยู่ต่อเดือน โดยจัดกลุ่มตามความรุนแรง แกน x แสดงเดือน และแกน y แสดงจำนวนบั๊กที่ใช้งานอยู่ ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่ยอมรับความเสี่ยงต่อเดือน โดยจัดกลุ่มตามความรุนแรง แกน x แสดงเดือน และแกน y แสดงจำนวนบั๊กที่ยอมรับแล้ว ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่เปิดอยู่ต่อสัปดาห์ โดยจัดกลุ่มตามความรุนแรง แกน x แสดงสัปดาห์ และแกน y แสดงจำนวนบั๊กที่เปิดอยู่ ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "กราฟนี้แสดงจำนวนบั๊กที่ยอมรับความเสี่ยงต่อสัปดาห์ โดยจัดกลุ่มตามความรุนแรง แกน x แสดงสัปดาห์ และแกน y แสดงจำนวนบั๊กที่ยอมรับแล้ว ตารางด้านล่างแสดงข้อมูลเดียวกันในรูปแบบข้อความ"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "การย้ายข้อมูลนี้จะแปลงเอนด์พอยต์ที่มีอยู่ทั้งหมดไปเป็นโมเดล Location ใหม่ โดยจะเปลี่ยนแปลงข้อมูลทั่วทั้งฐานข้อมูล และอาจใช้เวลานานเมื่อมีเอนด์พอยต์จำนวนมาก"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "สำรองข้อมูลฐานข้อมูลของคุณทั้งหมดก่อนเรียกใช้"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "ดูรายละเอียดในเอกสารประกอบ"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "หากต้องการเรียกใช้จากบรรทัดคำสั่งแทน:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "การดำเนินการนี้จะล้างโฮสต์ของเอนด์พอยต์ที่จัดเก็บในรูปแบบเก่า (เช่น URL แบบเต็มในฟิลด์ host) โดยแยกออกเป็นโปรโตคอล โฮสต์ พอร์ต และพาธ"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "ไม่สามารถย้ายข้อมูลเอนด์พอยต์เหล่านี้ได้ แก้ไขหรือลบออกก่อน:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "สามารถย้ายข้อมูลเอนด์พอยต์ได้ทั้งหมด"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "เรียกใช้การย้ายข้อมูลเอนด์พอยต์ตอนนี้หรือไม่? การดำเนินการนี้จะเปลี่ยนแปลงข้อมูลทั่วทั้งฐานข้อมูล และไม่สามารถยกเลิกได้จากหน้านี้"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "เรียกใช้การย้ายข้อมูล"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "สิ่งที่ตรวจพบที่ถูกทำเครื่องหมายว่าเป็นผลบวกลวง"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "ไม่พบสิ่งที่ตรวจพบตั้งแต่ %(start)s เปิดตัวกรองแล้วเลือกช่วงเวลาที่ยาวขึ้น เช่น ปีที่ผ่านมา หรือ วันที่ใดก็ได้"

@@ -10075,3 +10075,112 @@ msgstr "النتائج النشطة: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "تصفية هذه الصفحة"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "ترحيل نقاط النهاية"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "هذه الإعدادات هي القالب للمستخدمين الجدد: يبدأ كل مستخدم جديد بها، ويمكنه تغيير إعداداته الخاصة بعد ذلك."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "إعدادات النظام"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "تم الحفظ"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "لم يتم الحفظ. تحقق من اتصالك وحاول مرة أخرى."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج المفتوحة شهريًا مصنفة حسب الخطورة. يمثل المحور x الأشهر، ويمثل المحور y عدد النتائج المفتوحة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج ذات المخاطرة المقبولة شهريًا مصنفة حسب الخطورة. يمثل المحور x الأشهر ويمثل المحور y عدد النتائج المقبولة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج المفتوحة أسبوعيًا مصنفة حسب الخطورة. يمثل المحور x الأسابيع ويمثل المحور y عدد النتائج المفتوحة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج ذات المخاطرة المقبولة أسبوعيًا مصنفة حسب الخطورة. يمثل المحور x الأسابيع ويمثل المحور y عدد النتائج المقبولة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "إجمالي النتائج ذات المخاطرة المقبولة في الفترة حسب الخطورة"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "يمثل هذا المخطط النشاط الأسبوعي للنتائج المُبلغ عنها مصنفة حسب يوم الأسبوع. يمثل المحور x أيام الأسبوع، بينما يمثل المحور y رقم الأسبوع المقابل. يشير حجم كل نقطة بيانات إلى عدد النتائج المُبلغ عنها في ذلك اليوم. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا المخطط الخطي عدد النتائج المفتوحة بمرور الوقت مصنفة حسب الخطورة. يمثل المحور x الأشهر، بينما يمثل المحور y عدد النتائج المفتوحة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج النشطة شهريًا مصنفة حسب الخطورة. يمثل المحور x الأشهر، ويمثل المحور y عدد النتائج النشطة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج ذات المخاطرة المقبولة شهريًا مصنفة حسب الخطورة. يمثل المحور x الأشهر، ويمثل المحور y عدد النتائج ذات المخاطرة المقبولة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج المفتوحة أسبوعيًا مصنفة حسب الخطورة. يمثل المحور x الأسابيع، ويمثل المحور y عدد النتائج المفتوحة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "يمثل هذا الرسم البياني عدد النتائج ذات المخاطرة المقبولة أسبوعيًا مصنفة حسب الخطورة. يمثل المحور x الأسابيع، ويمثل المحور y عدد النتائج المقبولة. يعرض الجدول أدناه البيانات نفسها بصيغة نصية."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "يحوّل هذا الترحيل كل نقطة نهاية موجودة إلى نموذج الموقع الجديد. يغيّر البيانات في قاعدة البيانات بأكملها وقد يستغرق وقتًا طويلًا عند وجود نقاط نهاية كثيرة."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "خذ نسخة احتياطية كاملة من قاعدة بياناتك قبل تشغيله."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "راجع التوثيق لمزيد من التفاصيل."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "لتشغيله من سطر الأوامر بدلًا من ذلك:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "ينظّف هذا مضيفي نقاط النهاية المخزّنين بتنسيق قديم (مثل عنوان URL كامل في حقل المضيف)، ويقسّمهم إلى بروتوكول ومضيف ومنفذ ومسار."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "لا يمكن ترحيل نقاط النهاية هذه. عدّلها أو احذفها أولًا:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "يمكن ترحيل كل نقاط النهاية."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "هل تريد تشغيل ترحيل نقاط النهاية الآن؟ يغيّر البيانات في قاعدة البيانات بأكملها ولا يمكن التراجع عنه من هذه الصفحة."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "تشغيل الترحيل"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "النتائج المعلَّمة على أنها إيجابية كاذبة."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "لم يتم العثور على نتائج منذ %(start)s. افتح عوامل التصفية واختر فترة أطول، مثل السنة الماضية أو أي تاريخ."

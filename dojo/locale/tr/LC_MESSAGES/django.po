@@ -10213,3 +10213,112 @@ msgstr "Etkin bulgular: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Bu sayfayı filtrele"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Uç noktaları taşı"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Bu ayarlar yeni kullanıcılar için şablondur: her yeni kullanıcı bu ayarlarla başlar ve daha sonra kendi ayarlarını değiştirebilir."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Sistem ayarları"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Kaydedildi"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık açık hata sayısını gösterir. X ekseni ayları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık riski kabul edilen hata sayısını gösterir. X ekseni ayları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık açık hata sayısını gösterir. X ekseni haftaları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık riski kabul edilen hata sayısını gösterir. X ekseni haftaları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Dönem içinde önem derecesine göre riski kabul edilen toplam bulgular"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Bu grafik, haftanın günlerine göre sınıflandırılmış, raporlanan bulguların haftalık etkinliğini gösterir. X ekseni haftanın günlerini, y ekseni ise ilgili hafta numarasını gösterir. Her veri noktasının boyutu, o gün raporlanan bulgu sayısını belirtir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu çizgi grafik, önem derecesine göre sınıflandırılmış açık hata sayısını zaman içinde gösterir. X ekseni ayları, y ekseni ise açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık aktif hata sayısını gösterir. X ekseni ayları, y ekseni aktif hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık riski kabul edilen hata sayısını gösterir. X ekseni ayları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık açık hata sayısını gösterir. X ekseni haftaları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık riski kabul edilen hata sayısını gösterir. X ekseni haftaları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Bu taşıma işlemi mevcut her uç noktayı yeni Konum modeline dönüştürür. Tüm veritabanındaki verileri değiştirir ve çok sayıda uç nokta olduğunda uzun sürebilir."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Çalıştırmadan önce veritabanınızın tam yedeğini alın."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Ayrıntılar için belgelere bakın."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Bunun yerine komut satırından çalıştırmak için:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Bu işlem, eski bir biçimde saklanan uç nokta ana bilgisayarlarını (örneğin host alanındaki tam bir URL) temizler ve bunları protokol, ana bilgisayar, bağlantı noktası ve yol olarak ayırır."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Bu uç noktalar taşınamaz. Önce bunları düzenleyin veya silin:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Tüm uç noktalar taşınabilir."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Uç nokta taşıma işlemi şimdi çalıştırılsın mı? Tüm veritabanındaki verileri değiştirir ve bu sayfadan geri alınamaz."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Taşımayı çalıştır"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Yanlış pozitif olarak işaretlenen bulgular."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "%(start)s tarihinden bu yana hiç bulgu bulunamadı. Filtreler'i açın ve Geçen yıl veya Herhangi bir tarih gibi daha uzun bir dönem seçin."

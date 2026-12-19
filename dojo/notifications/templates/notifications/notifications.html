@@ -59,23 +59,10 @@
                 </p>
             {% else %}
                 <p class="amber-color-with-padding">
-                    {% trans "These template <u>template</u>" %}
+                    {% trans "These settings are the template for new users: each new user starts with them, and can change their own afterwards." %}
                 </p>
             {% endif %}
 
-            {% for u in not_users %}
-                <p>
-                    {{ u.username }} {{ u.applicable_notifications_count }}
-                </p>
-                {% for n in u.applicable_notifications %}
-                    <p>
-                        {{ n.id }} {{ n.product.id }}, {{ n.user }}, e:{{ n.engagement_added }}, t:{{ n.test_added }}, scan:{{ n.scan_added }}
-                    </p>
-                {% endfor %}
-                <p>
-                    {{ u.merged_notifications.scan_added }}
-                </p>
-            {% endfor %}
             <table class="table table-hover col-sm-5">
                 <thead>
                     <tr>

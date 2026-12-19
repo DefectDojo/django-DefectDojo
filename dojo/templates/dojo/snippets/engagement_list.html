@@ -178,7 +178,7 @@
                     </td>
                     <td class="text-start" style="width: 200px;" data-order={{ eng.target_start|date:"U" }}>
                       <a target="#" data-toggle="tooltip" data-placement="bottom" title="{{ eng.target_start|date:"l, jS F Y" }} - {{ eng.target_end|date:"l, jS F Y" }}">
-                      {{ eng.target_start|date:"jS F" }} {% if eng.target_start|datediff_time:eng.target_end != "1 day" %} - {{ eng.target_end|date:"jS F" }}{% endif %}
+                      {{ eng.target_start|date }} {% if eng.target_start|datediff_time:eng.target_end != "1 day" %} - {{ eng.target_end|date }}{% endif %}
                     </a>
                     </td>
                     <td class="text-start" class="nowrap">{{ eng.target_start|datediff_time:eng.target_end }}

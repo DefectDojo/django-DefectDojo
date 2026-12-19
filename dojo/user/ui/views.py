@@ -433,7 +433,9 @@ def view_user(request, uid):
     ).distinct().order_by("name")
     configuration_permission_form = ConfigurationPermissionsForm(user=user)
 
-    add_breadcrumb(title=_("View User"), top_level=False, request=request)
+    # Home > All Users > the user, whatever page the user came from.
+    add_breadcrumb(title=_("All Users"), top_level=True, url=reverse("users"), request=request)
+    add_breadcrumb(title=user.get_full_name() or user.username, top_level=False, request=request)
     return render(request, "dojo/view_user.html", {
         "user": user,
         "accessible_product_types": accessible_product_types,

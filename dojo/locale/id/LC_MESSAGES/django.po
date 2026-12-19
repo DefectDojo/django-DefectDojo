@@ -10232,3 +10232,112 @@ msgstr "Temuan aktif: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Saring halaman ini"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Migrasikan endpoint"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Pengaturan ini adalah templat untuk pengguna baru: setiap pengguna baru memulai dengan pengaturan ini dan dapat mengubah miliknya sendiri setelahnya."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Pengaturan sistem"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Tersimpan"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Tidak tersimpan. Periksa koneksi Anda dan coba lagi."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan terbuka per bulan berdasarkan tingkat keparahan. Sumbu x menunjukkan bulan, dan sumbu y menunjukkan jumlah temuan terbuka. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan dengan risiko diterima per bulan berdasarkan tingkat keparahan. Sumbu x menunjukkan bulan dan sumbu y menunjukkan jumlah temuan yang diterima. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan terbuka per minggu berdasarkan tingkat keparahan. Sumbu x menunjukkan minggu dan sumbu y menunjukkan jumlah temuan terbuka. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan dengan risiko diterima per minggu berdasarkan tingkat keparahan. Sumbu x menunjukkan minggu dan sumbu y menunjukkan jumlah temuan yang diterima. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Total temuan dengan risiko diterima dalam periode berdasarkan tingkat keparahan"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan aktivitas mingguan temuan yang dilaporkan berdasarkan hari dalam seminggu. Sumbu x menunjukkan hari dalam seminggu, sedangkan sumbu y menunjukkan nomor minggu yang sesuai. Ukuran setiap titik data menunjukkan jumlah temuan yang dilaporkan pada hari tersebut. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Grafik garis ini menunjukkan jumlah temuan terbuka dari waktu ke waktu berdasarkan tingkat keparahan. Sumbu x menunjukkan bulan, sedangkan sumbu y menunjukkan jumlah temuan terbuka. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan aktif per bulan berdasarkan tingkat keparahan. Sumbu x menunjukkan bulan, dan sumbu y menunjukkan jumlah temuan aktif. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan dengan risiko diterima per bulan berdasarkan tingkat keparahan. Sumbu x menunjukkan bulan, dan sumbu y menunjukkan jumlah temuan dengan risiko diterima. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan terbuka per minggu berdasarkan tingkat keparahan. Sumbu x menunjukkan minggu, dan sumbu y menunjukkan jumlah temuan terbuka. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Grafik ini menunjukkan jumlah temuan dengan risiko diterima per minggu berdasarkan tingkat keparahan. Sumbu x menunjukkan minggu, dan sumbu y menunjukkan jumlah temuan yang diterima. Tabel di bawah menyajikan data yang sama dalam bentuk teks."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Migrasi ini mengonversi setiap endpoint yang ada ke model Lokasi yang baru. Migrasi ini mengubah data di seluruh basis data dan dapat memakan waktu lama jika ada banyak endpoint."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Buat cadangan lengkap basis data Anda sebelum menjalankannya."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Lihat dokumentasi untuk detailnya."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Untuk menjalankannya dari baris perintah:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Ini membersihkan host endpoint yang disimpan dalam format lama (misalnya URL lengkap di kolom host), dengan memecahnya menjadi protokol, host, port, dan path."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Endpoint ini tidak dapat dimigrasikan. Edit atau hapus terlebih dahulu:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Semua endpoint dapat dimigrasikan."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Jalankan migrasi endpoint sekarang? Migrasi ini mengubah data di seluruh basis data dan tidak dapat dibatalkan dari halaman ini."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Jalankan migrasi"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Temuan yang ditandai sebagai positif palsu."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Tidak ada temuan sejak %(start)s. Buka Filter dan pilih periode yang lebih panjang, seperti Tahun lalu atau Tanggal apa pun."

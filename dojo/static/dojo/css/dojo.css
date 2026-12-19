@@ -3564,3 +3564,17 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
 html {
     scroll-padding-top: var(--dd-sticky-stack, var(--dd-topbar-height, 3.5rem));
 }
+
+/* System settings: Jira webhook address, secret and regenerate button on one wrapping line. */
+.dd-inline-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.dd-inline-secret > .form-control { flex: 1 1 14rem; width: auto; min-width: 0; }
+.dd-inline-secret-url { overflow-wrap: anywhere; color: var(--color-gray-600, #4b5563); }
+
+/* Asset metrics: the note shown when the chosen period has no findings. */
+.dd-period-empty { margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
+
+/* A short "Saved" / "Not saved" note for pages that save each change as it is made (benchmarks). */
+.dd-save-status { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 70; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--color-gray-900, #111827); color: #fff; font-size: 0.875rem; box-shadow: 0 4px 12px rgb(0 0 0 / 0.15); opacity: 0; transform: translateY(0.5rem); transition: opacity 150ms ease, transform 150ms ease; pointer-events: none; }
+.dd-save-status.is-visible { opacity: 1; transform: none; }
+.dd-save-status.dd-save-status-error { background: var(--color-red-700, #b91c1c); }
+@media (prefers-reduced-motion: reduce) { .dd-save-status { transition: none; } }

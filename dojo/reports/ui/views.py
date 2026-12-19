@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import PermissionDenied
-from django.db.models import Exists, OuterRef
+from django.db.models import Exists, OuterRef, QuerySet
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
@@ -381,7 +381,7 @@ def generate_report(request, obj, *, host_view=False):
 
     if isinstance(obj, (Product_Type, Product, Engagement, Test, Endpoint, Location)):
         user_has_permission_or_403(request.user, obj, "view")
-    elif type(obj).__name__ in {"QuerySet", "CastTaggedQuerySet", "TagulousCastTaggedQuerySet"}:
+    elif isinstance(obj, QuerySet):
         # authorization taken care of by only selecting findings from product user is authed to see
         pass
     else:
@@ -389,7 +389,7 @@ def generate_report(request, obj, *, host_view=False):
             msg = "No object is given to generate report for"
             raise Exception(msg)
         msg = f"Report cannot be generated for object of type {type(obj).__name__}"
-        raise Exception(msg)
+        raise TypeError(msg)
 
     report_format = request.GET.get("report_type", "HTML")
     include_finding_notes = int(request.GET.get("include_finding_notes", 0))
@@ -623,7 +623,7 @@ def generate_report(request, obj, *, host_view=False):
             "user_id": request.user.id,
         }
 
-    elif type(obj).__name__ in {"QuerySet", "CastTaggedQuerySet", "TagulousCastTaggedQuerySet"}:
+    elif isinstance(obj, QuerySet):
         findings = report_finding_filter_class(request.GET, queryset=prefetch_related_findings_for_report(obj).distinct())
         report_name = "Finding"
         template = "dojo/finding_pdf_report.html"

@@ -9717,3 +9717,112 @@ msgstr "活跃发现项：%(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "筛选本页"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "迁移端点"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "这些设置是新用户的模板：每个新用户都以这些设置开始，之后可以更改自己的设置。"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "系统设置"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "已保存"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "未保存。请检查您的网络连接后重试。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月未关闭缺陷数量。X 轴表示月份，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月风险已接受缺陷数量。X 轴表示月份，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周未关闭缺陷数量。X 轴表示周，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周风险已接受缺陷数量。X 轴表示周，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "期间内按严重程度统计的风险已接受发现项总数"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "此图表显示已报告发现项的每周活动，按星期几分类。X 轴表示星期几，Y 轴表示对应的周数。每个数据点的大小表示当天报告的发现项数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此折线图显示按严重程度分类的未关闭缺陷数量随时间的变化。X 轴表示月份，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月活跃缺陷数量。X 轴表示月份，Y 轴表示活跃缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月风险已接受缺陷数量。X 轴表示月份，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周未关闭缺陷数量。X 轴表示周，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周风险已接受缺陷数量。X 轴表示周，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "此迁移会将所有现有端点转换为新的位置模型。它会更改整个数据库中的数据，当端点很多时可能需要很长时间。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "运行前请对数据库进行完整备份。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "详情请参阅文档。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "如需改为从命令行运行："
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "此操作会清理以旧格式存储的端点主机（例如 host 字段中的完整 URL），将其拆分为协议、主机、端口和路径。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "这些端点无法迁移。请先编辑或删除它们："
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "所有端点均可迁移。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "立即运行端点迁移？此操作会更改整个数据库中的数据，且无法从此页面撤销。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "运行迁移"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "被标记为误报的发现项。"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "自 %(start)s 以来未找到任何发现项。请打开筛选条件并选择更长的时间段，例如过去一年或任意日期。"

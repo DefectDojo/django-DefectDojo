@@ -10233,3 +10233,112 @@ msgstr "సక్రియ కనుగొన్నవి: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "ఈ పేజీని ఫిల్టర్ చేయండి"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "ఎండ్‌పాయింట్‌లను మైగ్రేట్ చేయండి"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "ఈ సెట్టింగ్‌లు కొత్త వినియోగదారుల కోసం టెంప్లేట్: ప్రతి కొత్త వినియోగదారు వీటితో ప్రారంభిస్తారు, తర్వాత తమ సొంత సెట్టింగ్‌లను మార్చుకోవచ్చు."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "సిస్టమ్ సెట్టింగ్‌లు"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "సేవ్ చేయబడింది"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "సేవ్ కాలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "కాలవ్యవధిలో తీవ్రత ఆధారంగా మొత్తం ప్రమాదం ఆమోదించబడిన కనుగొన్నదిలు"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "ఈ చార్ట్ వారంలోని రోజుల వారీగా వర్గీకరించిన, నివేదించబడిన కనుగొన్నదిల వారపు కార్యాచరణను చూపిస్తుంది. x-అక్షం వారంలోని రోజులను, y-అక్షం సంబంధిత వారం సంఖ్యను సూచిస్తాయి. ప్రతి డేటా పాయింట్ పరిమాణం ఆ రోజున నివేదించబడిన కనుగొన్నదిల సంఖ్యను సూచిస్తుంది. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ లైన్ చార్ట్ తీవ్రత ఆధారంగా వర్గీకరించిన, కాలక్రమేణా ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ యాక్టివ్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం యాక్టివ్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "ఈ మైగ్రేషన్ ప్రస్తుతం ఉన్న ప్రతి ఎండ్‌పాయింట్‌ను కొత్త లొకేషన్ మోడల్‌కు మారుస్తుంది. ఇది మొత్తం డేటాబేస్‌లో డేటాను మారుస్తుంది మరియు ఎండ్‌పాయింట్‌లు ఎక్కువగా ఉన్నప్పుడు చాలా సమయం పట్టవచ్చు."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "దీన్ని అమలు చేసే ముందు మీ డేటాబేస్ యొక్క పూర్తి బ్యాకప్ తీసుకోండి."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "వివరాల కోసం పత్రీకరణను చూడండి."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "బదులుగా కమాండ్ లైన్ నుండి దీన్ని అమలు చేయడానికి:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "ఇది పాత ఫార్మాట్‌లో నిల్వ చేయబడిన ఎండ్‌పాయింట్ హోస్ట్‌లను (ఉదాహరణకు host ఫీల్డ్‌లో పూర్తి URL) శుభ్రపరుస్తుంది, వాటిని ప్రోటోకాల్, హోస్ట్, పోర్ట్ మరియు పాత్‌గా విభజిస్తుంది."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "ఈ ఎండ్‌పాయింట్‌లను మైగ్రేట్ చేయలేము. ముందుగా వాటిని సవరించండి లేదా తొలగించండి:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ప్రతి ఎండ్‌పాయింట్‌ను మైగ్రేట్ చేయవచ్చు."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "ఇప్పుడే ఎండ్‌పాయింట్ మైగ్రేషన్‌ను అమలు చేయాలా? ఇది మొత్తం డేటాబేస్‌లో డేటాను మారుస్తుంది మరియు ఈ పేజీ నుండి రద్దు చేయలేము."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "మైగ్రేషన్‌ను అమలు చేయండి"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "తప్పుడు పాజిటివ్‌గా గుర్తించబడిన కనుగొన్నదిలు."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "%(start)s నుండి ఏ కనుగొన్నదిలు కనుగొనబడలేదు. ఫిల్టర్‌లను తెరిచి, గత సంవత్సరం లేదా ఏదైనా తేదీ వంటి ఎక్కువ కాలవ్యవధిని ఎంచుకోండి."

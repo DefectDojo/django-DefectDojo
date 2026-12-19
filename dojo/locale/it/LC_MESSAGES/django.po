@@ -10349,3 +10349,112 @@ msgstr "Riscontri attivi: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Filtra questa pagina"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Migra endpoint"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Queste impostazioni sono il modello per i nuovi utenti: ogni nuovo utente parte da queste e può modificare le proprie in seguito."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Impostazioni di sistema"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Salvato"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Non salvato. Controlla la connessione e riprova."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Totale dei riscontri con rischio accettato nel periodo per gravità"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta l'attività settimanale dei riscontri segnalati, suddivisi per giorno della settimana. L'asse x rappresenta i giorni della settimana, mentre l'asse y il numero della settimana corrispondente. La dimensione di ogni punto indica il numero di riscontri segnalati in quel giorno. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico a linee rappresenta il numero di bug aperti nel tempo, suddivisi per gravità. L'asse x rappresenta i mesi, mentre l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug attivi al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug attivi. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug con rischio accettato. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Questa migrazione converte ogni endpoint esistente nel nuovo modello Location. Modifica i dati in tutto il database e può richiedere molto tempo quando gli endpoint sono numerosi."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Esegui un backup completo del database prima di avviarla."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Consulta la documentazione per i dettagli."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Per eseguirla invece dalla riga di comando:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Questa operazione ripulisce gli host degli endpoint salvati in un vecchio formato (ad esempio un URL completo nel campo host), suddividendoli in protocollo, host, porta e percorso."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Questi endpoint non possono essere migrati. Modificali o eliminali prima:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Tutti gli endpoint possono essere migrati."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Eseguire ora la migrazione degli endpoint? Modifica i dati in tutto il database e non può essere annullata da questa pagina."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Esegui migrazione"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Riscontri contrassegnati come falso positivo."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Nessun riscontro trovato dal %(start)s. Apri Filtri e scegli un periodo più lungo, ad esempio Anno scorso o Qualsiasi data."

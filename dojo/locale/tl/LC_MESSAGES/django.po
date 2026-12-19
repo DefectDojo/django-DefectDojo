@@ -10396,3 +10396,112 @@ msgstr "Mga aktibong natuklasan: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "I-filter ang pahinang ito"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "I-migrate ang mga endpoint"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Ang mga setting na ito ang template para sa mga bagong user: bawat bagong user ay nagsisimula sa mga ito, at maaaring baguhin ang sarili nilang mga setting pagkatapos."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Mga setting ng sistema"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Na-save"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Hindi na-save. Suriin ang iyong koneksyon at subukang muli."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Kabuuang mga natuklasang tinanggap ang panganib sa panahon ayon sa kalubhaan"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Ipinapakita ng chart na ito ang lingguhang aktibidad ng mga iniulat na natuklasan, nakakategorya ayon sa araw ng linggo. Kinakatawan ng x-axis ang mga araw ng linggo, habang kinakatawan ng y-axis ang katumbas na numero ng linggo. Ipinapakita ng laki ng bawat data point ang bilang ng mga natuklasang iniulat sa araw na iyon. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng line chart na ito ang bilang ng mga bukas na bug sa paglipas ng panahon, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, habang kinakatawan ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga aktibong bug bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga aktibong bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Kino-convert ng migration na ito ang bawat umiiral na endpoint sa bagong Location model. Binabago nito ang data sa buong database at maaaring tumagal nang matagal kapag maraming endpoint."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Kumuha ng buong backup ng iyong database bago ito patakbuhin."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Tingnan ang dokumentasyon para sa mga detalye."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Para patakbuhin ito mula sa command line sa halip:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Nililinis nito ang mga endpoint host na naka-store sa lumang format (halimbawa, isang buong URL sa host field), at hinahati ang mga ito sa protocol, host, port at path."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Hindi maaaring i-migrate ang mga endpoint na ito. I-edit o tanggalin muna ang mga ito:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Maaaring i-migrate ang bawat endpoint."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Patakbuhin na ang endpoint migration? Binabago nito ang data sa buong database at hindi ito maaaring i-undo mula sa pahinang ito."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Patakbuhin ang migration"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Mga natuklasang minarkahan bilang maling positibo."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Walang natuklasang nakita mula noong %(start)s. Buksan ang Mga Filter at pumili ng mas mahabang panahon, tulad ng Nakaraang taon o Anumang petsa."

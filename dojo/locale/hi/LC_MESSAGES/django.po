@@ -10223,3 +10223,112 @@ msgstr "सक्रिय निष्कर्ष: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "इस पृष्ठ को फ़िल्टर करें"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "एंडपॉइंट माइग्रेट करें"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "ये सेटिंग्स नए उपयोगकर्ताओं के लिए टेम्पलेट हैं: हर नया उपयोगकर्ता इन्हीं से शुरू करता है, और बाद में अपनी सेटिंग्स बदल सकता है।"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "सिस्टम सेटिंग्स"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "सहेजा गया"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "सहेजा नहीं गया। अपना कनेक्शन जांचें और फिर से प्रयास करें।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर महीने खुले निष्कर्षों की संख्या दिखाता है। x-अक्ष महीनों को और y-अक्ष खुले निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर महीने जोखिम स्वीकृत निष्कर्षों की संख्या दिखाता है। x-अक्ष महीनों को और y-अक्ष स्वीकृत निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर सप्ताह खुले निष्कर्षों की संख्या दिखाता है। x-अक्ष सप्ताहों को और y-अक्ष खुले निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर सप्ताह जोखिम स्वीकृत निष्कर्षों की संख्या दिखाता है। x-अक्ष सप्ताहों को और y-अक्ष स्वीकृत निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "अवधि में गंभीरता के अनुसार कुल जोखिम स्वीकृत निष्कर्ष"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "यह चार्ट सप्ताह के दिन के अनुसार रिपोर्ट किए गए निष्कर्षों की साप्ताहिक गतिविधि दिखाता है। x-अक्ष सप्ताह के दिनों को, और y-अक्ष संबंधित सप्ताह संख्या को दर्शाता है। हर डेटा बिंदु का आकार उस दिन रिपोर्ट किए गए निष्कर्षों की संख्या बताता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "यह लाइन चार्ट गंभीरता के अनुसार समय के साथ खुले निष्कर्षों की संख्या दिखाता है। x-अक्ष महीनों को, और y-अक्ष खुले निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर महीने सक्रिय निष्कर्षों की संख्या दिखाता है। x-अक्ष महीनों को, और y-अक्ष सक्रिय निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर महीने जोखिम स्वीकृत निष्कर्षों की संख्या दिखाता है। x-अक्ष महीनों को, और y-अक्ष जोखिम स्वीकृत निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर सप्ताह खुले निष्कर्षों की संख्या दिखाता है। x-अक्ष सप्ताहों को, और y-अक्ष खुले निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "यह ग्राफ़ गंभीरता के अनुसार हर सप्ताह जोखिम स्वीकृत निष्कर्षों की संख्या दिखाता है। x-अक्ष सप्ताहों को, और y-अक्ष स्वीकृत निष्कर्षों की संख्या को दर्शाता है। नीचे दी गई तालिका वही डेटा टेक्स्ट रूप में देती है।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "यह माइग्रेशन हर मौजूदा एंडपॉइंट को नए Location मॉडल में बदलता है। यह पूरे डेटाबेस में डेटा बदलता है और बहुत सारे एंडपॉइंट होने पर इसमें लंबा समय लग सकता है।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "इसे चलाने से पहले अपने डेटाबेस का पूरा बैकअप लें।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "विवरण के लिए दस्तावेज़ीकरण देखें।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "इसके बजाय इसे कमांड लाइन से चलाने के लिए:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "यह पुराने फ़ॉर्मेट में संग्रहीत एंडपॉइंट होस्ट को साफ़ करता है (उदाहरण के लिए host फ़ील्ड में पूरा URL), और उन्हें प्रोटोकॉल, होस्ट, पोर्ट और पाथ में बांटता है।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "इन एंडपॉइंट को माइग्रेट नहीं किया जा सकता। पहले इन्हें संपादित करें या हटाएं:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "हर एंडपॉइंट माइग्रेट किया जा सकता है।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "एंडपॉइंट माइग्रेशन अभी चलाएं? यह पूरे डेटाबेस में डेटा बदलता है और इस पेज से पूर्ववत नहीं किया जा सकता।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "माइग्रेशन चलाएं"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "वे निष्कर्ष जिन्हें ग़लत सकारात्मक के रूप में चिह्नित किया गया है।"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "%(start)s से कोई निष्कर्ष नहीं मिला। फ़िल्टर खोलें और लंबी अवधि चुनें, जैसे पिछला वर्ष या कोई भी तिथि।"

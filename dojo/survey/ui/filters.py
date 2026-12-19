@@ -54,7 +54,7 @@ class QuestionTypeFilter(ChoiceFilter):
 with warnings.catch_warnings(action="ignore", category=ManagerInheritanceWarning):
     class QuestionFilter(FilterSet):
         text = CharFilter(lookup_expr="icontains")
-        type = QuestionTypeFilter()
+        type = QuestionTypeFilter(label=_("Type"))
 
         class Meta:
             model = Question

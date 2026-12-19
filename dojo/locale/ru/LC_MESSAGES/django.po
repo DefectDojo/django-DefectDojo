@@ -11517,3 +11517,112 @@ msgstr "Активные обнаружения: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Фильтр по этой странице"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Мигрировать конечные точки"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Эти настройки служат шаблоном для новых пользователей: каждый новый пользователь начинает с них и может затем изменить свои."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Системные настройки"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Сохранено"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Не сохранено. Проверьте подключение и попробуйте снова."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество открытых ошибок по месяцам с разбивкой по серьёзности. Ось x отображает месяцы, а ось y количество открытых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество ошибок с принятым риском по месяцам с разбивкой по серьёзности. Ось x отображает месяцы, а ось y количество принятых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество открытых ошибок по неделям с разбивкой по серьёзности. Ось x отображает недели, а ось y количество открытых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество ошибок с принятым риском по неделям с разбивкой по серьёзности. Ось x отображает недели, а ось y количество принятых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Всего обнаружений с принятым риском за период по серьёзности"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Эта диаграмма показывает еженедельную активность зарегистрированных обнаружений с разбивкой по дням недели. Ось x отображает дни недели, а ось y соответствующий номер недели. Размер каждой точки данных указывает количество обнаружений, зарегистрированных в этот день. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Этот линейный график показывает количество открытых ошибок с течением времени с разбивкой по серьёзности. Ось x отображает месяцы, а ось y количество открытых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество активных ошибок по месяцам с разбивкой по серьёзности. Ось x отображает месяцы, а ось y количество активных ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество ошибок с принятым риском по месяцам с разбивкой по серьёзности. Ось x отображает месяцы, а ось y количество ошибок с принятым риском. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество открытых ошибок по неделям с разбивкой по серьёзности. Ось x отображает недели, а ось y количество открытых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Этот график показывает количество ошибок с принятым риском по неделям с разбивкой по серьёзности. Ось x отображает недели, а ось y количество принятых ошибок. Таблица ниже содержит те же данные в текстовом виде."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Эта миграция преобразует каждую существующую конечную точку в новую модель локаций. Она изменяет данные во всей базе данных и может занять много времени, если конечных точек много."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Перед запуском сделайте полную резервную копию базы данных."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Подробности см. в документации."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Чтобы вместо этого запустить её из командной строки:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Очищает хосты конечных точек, сохранённые в старом формате (например, полный URL в поле хоста), разделяя их на протокол, хост, порт и путь."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Эти конечные точки нельзя мигрировать. Сначала измените или удалите их:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Все конечные точки можно мигрировать."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Запустить миграцию конечных точек сейчас? Она изменяет данные во всей базе данных, и её нельзя отменить с этой страницы."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Запустить миграцию"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Обнаружения, отмеченные как ложноположительные."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Обнаружений с %(start)s не найдено. Откройте Фильтры и выберите более длинный период, например Прошлый год или Любая дата."

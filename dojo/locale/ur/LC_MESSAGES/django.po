@@ -10151,3 +10151,112 @@ msgstr "فعال نتائج: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "اس صفحے کو فلٹر کریں"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "اینڈ پوائنٹس مائیگریٹ کریں"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "یہ سیٹنگز نئے صارفین کے لیے ٹیمپلیٹ ہیں: ہر نیا صارف انہی سے شروع کرتا ہے، اور بعد میں اپنی سیٹنگز تبدیل کر سکتا ہے۔"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "سسٹم سیٹنگز"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "محفوظ ہو گیا"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "محفوظ نہیں ہوا۔ اپنا کنکشن چیک کریں اور دوبارہ کوشش کریں۔"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ماہانہ کھلے بگز کی تعداد دکھاتا ہے۔ x محور مہینوں کو، اور y محور کھلے بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ماہانہ خطرہ قبول شدہ بگز کی تعداد دکھاتا ہے۔ x محور مہینوں کو، اور y محور قبول شدہ بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ہفتہ وار کھلے بگز کی تعداد دکھاتا ہے۔ x محور ہفتوں کو، اور y محور کھلے بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ہفتہ وار خطرہ قبول شدہ بگز کی تعداد دکھاتا ہے۔ x محور ہفتوں کو، اور y محور قبول شدہ بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "مدت میں شدت کے لحاظ سے کل خطرہ قبول شدہ نتائج"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "یہ چارٹ رپورٹ کیے گئے نتائج کی ہفتہ وار سرگرمی دکھاتا ہے، جو ہفتے کے دنوں کے لحاظ سے درجہ بند ہے۔ x محور ہفتے کے دنوں کو، جبکہ y محور متعلقہ ہفتے کے نمبر کو ظاہر کرتا ہے۔ ہر ڈیٹا پوائنٹ کا سائز اس دن رپورٹ کیے گئے نتائج کی تعداد بتاتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "یہ لائن چارٹ وقت کے ساتھ کھلے بگز کی تعداد دکھاتا ہے، جو شدت کے لحاظ سے درجہ بند ہے۔ x محور مہینوں کو، جبکہ y محور کھلے بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ماہانہ فعال بگز کی تعداد دکھاتا ہے۔ x محور مہینوں کو، اور y محور فعال بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ماہانہ خطرہ قبول شدہ بگز کی تعداد دکھاتا ہے۔ x محور مہینوں کو، اور y محور قبول شدہ بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ہفتہ وار کھلے بگز کی تعداد دکھاتا ہے۔ x محور ہفتوں کو، اور y محور کھلے بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "یہ گراف شدت کے لحاظ سے درجہ بند ہفتہ وار خطرہ قبول شدہ بگز کی تعداد دکھاتا ہے۔ x محور ہفتوں کو، اور y محور قبول شدہ بگز کی تعداد کو ظاہر کرتا ہے۔ نیچے دی گئی جدول یہی ڈیٹا متن کی شکل میں فراہم کرتی ہے۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "یہ مائیگریشن ہر موجودہ اینڈ پوائنٹ کو نئے Location ماڈل میں تبدیل کرتی ہے۔ یہ پورے ڈیٹا بیس میں ڈیٹا تبدیل کرتی ہے اور زیادہ اینڈ پوائنٹس ہونے پر کافی وقت لے سکتی ہے۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "اسے چلانے سے پہلے اپنے ڈیٹا بیس کا مکمل بیک اپ لیں۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "تفصیلات کے لیے دستاویزات دیکھیں۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "اس کے بجائے اسے کمانڈ لائن سے چلانے کے لیے:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "یہ پرانے فارمیٹ میں محفوظ کیے گئے اینڈ پوائنٹ ہوسٹس کو صاف کرتا ہے (مثال کے طور پر host فیلڈ میں مکمل URL)، اور انہیں پروٹوکول، ہوسٹ، پورٹ اور پاتھ میں تقسیم کرتا ہے۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "یہ اینڈ پوائنٹس مائیگریٹ نہیں کیے جا سکتے۔ پہلے ان میں ترمیم کریں یا انہیں حذف کریں:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ہر اینڈ پوائنٹ مائیگریٹ کیا جا سکتا ہے۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "کیا ابھی اینڈ پوائنٹ مائیگریشن چلائیں؟ یہ پورے ڈیٹا بیس میں ڈیٹا تبدیل کرتی ہے اور اس صفحے سے واپس نہیں کی جا سکتی۔"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "مائیگریشن چلائیں"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "وہ نتائج جنہیں غلط مثبت کے طور پر نشان زد کیا گیا ہے۔"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "%(start)s سے کوئی نتائج نہیں ملے۔ فلٹرز کھولیں اور طویل مدت منتخب کریں، جیسے گزشتہ سال یا کوئی بھی تاریخ۔"

@@ -9955,3 +9955,112 @@ msgstr "ממצאים פעילים: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "סינון העמוד הזה"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "העברת נקודות קצה"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "הגדרות אלה הן התבנית למשתמשים חדשים: כל משתמש חדש מתחיל איתן, ויכול לשנות את ההגדרות שלו לאחר מכן."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "הגדרות מערכת"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "נשמר"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "לא נשמר. בדקו את החיבור ונסו שוב."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל חודש לפי חומרה. ציר x מייצג חודשים וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל שבוע לפי חומרה. ציר x מייצג שבועות וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל שבוע לפי חומרה. ציר x מייצג שבועות וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "סך הממצאים שהסיכון שלהם התקבל בתקופה לפי חומרה"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "תרשים זה מציג את הפעילות השבועית של ממצאים שדווחו לפי יום בשבוע. ציר x מייצג את ימי השבוע, וציר y מייצג את מספר השבוע המתאים. גודל כל נקודת נתונים מציין את מספר הממצאים שדווחו באותו יום. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "תרשים קווי זה מציג את מספר הממצאים הפתוחים לאורך זמן לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפעילים בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפעילים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים שהסיכון שלהם התקבל. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל שבוע לפי חומרה. ציר x מייצג שבועות, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל שבוע לפי חומרה. ציר x מייצג שבועות, וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "העברה זו ממירה כל נקודת קצה קיימת למודל ה-location החדש. היא משנה נתונים בכל מסד הנתונים ועשויה להימשך זמן רב כשיש נקודות קצה רבות."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "בצעו גיבוי מלא של מסד הנתונים לפני שתריצו אותה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "פרטים נוספים בתיעוד."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "כדי להריץ אותה משורת הפקודה במקום זאת:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "פעולה זו מנקה מארחים של נקודות קצה שנשמרו בפורמט ישן (למשל כתובת URL מלאה בשדה המארח), ומפצלת אותם לפרוטוקול, מארח, פורט ונתיב."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "לא ניתן להעביר את נקודות הקצה האלה. ערכו או מחקו אותן קודם:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ניתן להעביר את כל נקודות הקצה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "להריץ את העברת נקודות הקצה עכשיו? היא משנה נתונים בכל מסד הנתונים ולא ניתן לבטל אותה מדף זה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "הרצת העברה"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "ממצאים שסומנו כחיובי שגוי."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "לא נמצאו ממצאים מאז %(start)s. פתחו את מסננים ובחרו תקופה ארוכה יותר, כמו השנה האחרונה או תאריך כלשהו."

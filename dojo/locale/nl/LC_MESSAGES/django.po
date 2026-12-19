@@ -10310,3 +10310,112 @@ msgstr "Actieve bevindingen: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Deze pagina filteren"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Endpoints migreren"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Deze instellingen zijn de sjabloon voor nieuwe gebruikers: elke nieuwe gebruiker begint ermee en kan zijn eigen instellingen daarna wijzigen."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Systeeminstellingen"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Niet opgeslagen. Controleer je verbinding en probeer het opnieuw."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Totaal aantal bevindingen met geaccepteerd risico in de periode per ernst"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Deze grafiek toont de wekelijkse activiteit van gemelde bevindingen, ingedeeld naar dag van de week. De x-as toont de dagen van de week, de y-as het bijbehorende weeknummer. De grootte van elk datapunt geeft het aantal bevindingen aan dat op die dag is gemeld. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze lijngrafiek toont het aantal open bugs in de loop van de tijd, ingedeeld naar ernst. De x-as toont de maanden, de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal actieve bugs per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal actieve bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal bugs met geaccepteerd risico. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Deze migratie zet elk bestaand endpoint om naar het nieuwe Locatie-model. Ze wijzigt gegevens in de hele database en kan lang duren als er veel endpoints zijn."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Maak een volledige back-up van je database voordat je deze uitvoert."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Zie de documentatie voor details."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Om deze in plaats daarvan vanaf de opdrachtregel uit te voeren:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Dit ruimt endpoint-hosts op die in een oud formaat zijn opgeslagen (bijvoorbeeld een volledige URL in het hostveld) en splitst ze in protocol, host, poort en pad."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Deze endpoints kunnen niet worden gemigreerd. Bewerk of verwijder ze eerst:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Elk endpoint kan worden gemigreerd."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "De endpointmigratie nu uitvoeren? Deze wijzigt gegevens in de hele database en kan niet vanaf deze pagina ongedaan worden gemaakt."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Migratie uitvoeren"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Bevindingen die als vals positief zijn gemarkeerd."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Er zijn geen bevindingen gevonden sinds %(start)s. Open Filters en kies een langere periode, zoals Afgelopen jaar of Elke datum."

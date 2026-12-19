@@ -215,16 +215,21 @@
                 'bench_id': bench_id,
                 'field': field,
                 'value': target_checked
+            }).catch(function () {
+                // Not saved: put the box back the way it was.
+                $('#' + check_name).prop('checked', !target_checked);
+                disable(check_name);
             });
         }
 
         function onPublish() {
-            let publish = $(this).prop('checked');
+            let box = $(this);
+            let publish = box.prop('checked');
 
             sendAjax("{% url 'update_product_benchmark_summary' product.id benchmark_type.id benchmark_product_summary.id %}", {
                 'field': 'publish',
                 'value': publish
-            })
+            }).catch(function () { box.prop('checked', !publish); });
         }
 
         function onChangeDesiredLevel() {
@@ -239,7 +244,7 @@
             .then((result) => {
                 $('#head__description').text(result.text);
                 $('#head__desired-level').text(result.desired_level);
-            });
+            }).catch(function () {});
         }
 
         class BenchNote {
@@ -349,8 +354,21 @@
             static fetchAndUpdate(data) {
                 sendAjax("{% url 'update_product_benchmark' product.id benchmark_type.id %}", data)
                 .then(response => response.json())
-                .then(result => BenchNote.updateNotes(result["notes"]));
+                .then(result => BenchNote.updateNotes(result["notes"]))
+                .catch(function () {});
             }
+        }
+
+        // Every change saves as it is made; say so, and say when it did not.
+        var saveStatus = null;
+        function showSaveStatus(ok) {
+            if (!saveStatus) {
+                saveStatus = $('<div class="dd-save-status" role="status" aria-live="polite"></div>').appendTo('body');
+            }
+            saveStatus.text(ok ? "{% trans 'Saved' as saved %}{{ saved|escapejs }}" : "{% trans 'Not saved. Check your connection and try again.' as notsaved %}{{ notsaved|escapejs }}")
+                .toggleClass('dd-save-status-error', !ok).addClass('is-visible');
+            clearTimeout(saveStatus.data('timer'));
+            saveStatus.data('timer', setTimeout(function () { saveStatus.removeClass('is-visible'); }, ok ? 1500 : 6000));
         }
 
         function sendAjax(url, data) {
@@ -361,6 +379,13 @@
                     'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
                 },
                 body: new URLSearchParams(data)
+            }).then(function (response) {
+                if (!response.ok) { throw new Error(response.status); }
+                showSaveStatus(true);
+                return response;
+            }).catch(function (error) {
+                showSaveStatus(false);
+                throw error;
             });
         }
 

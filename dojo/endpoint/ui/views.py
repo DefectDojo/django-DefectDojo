@@ -449,7 +449,8 @@ def migrate_endpoints_view(request):
     if not request.user.is_superuser:
         raise PermissionDenied
 
-    view_name = "Migrate endpoints"
+    view_name = _("Migrate endpoints")
+    add_breadcrumb(title=view_name, top_level=True, request=request)
 
     html_log = clean_hosts_run(apps=apps, change=(request.method == "POST"))
 

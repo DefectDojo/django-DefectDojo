@@ -431,8 +431,11 @@ def finding_queries(request, prod):
             tzinfo=timezone.get_current_timezone())
     except Exception as e:
         logger.debug(e)
-        start_date = timezone.now()
-        end_date = timezone.now()
+        # No finding falls in the chosen period. Report the period itself (the date
+        # filter records it), not today, so the page says which period was empty.
+        date_filter = findings.filters.get("date")
+        start_date = getattr(date_filter, "start_date", None) or timezone.now()
+        end_date = getattr(date_filter, "end_date", None) or timezone.now()
     week = end_date - timedelta(days=7)  # seven days and /newer are considered "new"
 
     filters["accepted"] = findings_qs.filter(finding_helper.ACCEPTED_FINDINGS_QUERY).filter(date__range=[start_date, end_date]).order_by("date")
@@ -750,6 +753,7 @@ def view_product_metrics(request, pid):
 
     return render(request, "dojo/product_metrics.html", {
         "prod": prod,
+        "period_empty": not filters["all"].exists(),
         "product_tab": product_tab,
         "engs": engs,
         "inactive_engs": inactive_engs_page,
@@ -993,6 +997,8 @@ def new_product(request, ptid=None):
 
         gform = GITHUB_Product_Form() if get_system_setting("enable_github") else None
 
+    # Home > Assets > Add Asset, whatever page the user came from.
+    add_breadcrumb(title=str(labels.ASSET_READ_LIST_LABEL), top_level=True, url=reverse("product"), request=request)
     add_breadcrumb(title=str(labels.ASSET_CREATE_LABEL), top_level=False, request=request)
     return render(request, "dojo/new_product.html",
                   {"form": form,

@@ -673,7 +673,8 @@ def migrate_endpoints_view(request):
     # Only superusers are allowed to perform endpoint migration
     if not request.user.is_superuser:
         raise PermissionDenied
-    view_name = "Migrate endpoints"
+    view_name = _("Migrate endpoints")
+    add_breadcrumb(title=view_name, top_level=True, request=request)
     # Attempt to run the endpoint migration management command and handle success or failure
     if request.method == "POST":
         try:
@@ -696,6 +697,7 @@ def migrate_endpoints_view(request):
     return render(
         request, "dojo/migrate_endpoints.html", {
             "name": view_name,
+            "to_locations": True,
         })
 
 

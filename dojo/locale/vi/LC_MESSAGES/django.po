@@ -10215,3 +10215,112 @@ msgstr "Phát hiện đang hoạt động: %(count)s"
 #: dojo/templates/base.html
 msgid "Filter this page"
 msgstr "Lọc trang này"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Di chuyển điểm cuối"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Các cài đặt này là mẫu cho người dùng mới: mỗi người dùng mới bắt đầu với chúng và có thể thay đổi cài đặt của riêng mình sau đó."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Cài đặt hệ thống"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Đã lưu"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Chưa lưu. Hãy kiểm tra kết nối và thử lại."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Tổng số phát hiện được chấp nhận rủi ro trong kỳ theo mức độ nghiêm trọng"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện hoạt động hằng tuần của các phát hiện được báo cáo, phân loại theo ngày trong tuần. Trục x biểu thị các ngày trong tuần, còn trục y biểu thị số tuần tương ứng. Kích thước của mỗi điểm dữ liệu cho biết số lượng phát hiện được báo cáo vào ngày đó. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ đường này thể hiện số lượng lỗi đang mở theo thời gian, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng, còn trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang hoạt động theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi đang hoạt động. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Quá trình di chuyển này chuyển đổi mọi điểm cuối hiện có sang mô hình Vị trí mới. Nó thay đổi dữ liệu trên toàn bộ cơ sở dữ liệu và có thể mất nhiều thời gian khi có nhiều điểm cuối."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Hãy sao lưu toàn bộ cơ sở dữ liệu trước khi chạy."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Xem tài liệu để biết chi tiết."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Để chạy từ dòng lệnh thay vì ở đây:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Thao tác này dọn dẹp các máy chủ điểm cuối được lưu theo định dạng cũ (ví dụ một URL đầy đủ trong trường host), tách chúng thành giao thức, máy chủ, cổng và đường dẫn."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Không thể di chuyển các điểm cuối này. Hãy chỉnh sửa hoặc xóa chúng trước:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Mọi điểm cuối đều có thể di chuyển."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Chạy di chuyển điểm cuối ngay bây giờ? Thao tác này thay đổi dữ liệu trên toàn bộ cơ sở dữ liệu và không thể hoàn tác từ trang này."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Chạy di chuyển"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Các phát hiện được đánh dấu là dương tính giả."
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
+msgstr "Không tìm thấy phát hiện nào kể từ %(start)s. Mở Bộ lọc và chọn khoảng thời gian dài hơn, chẳng hạn như Năm qua hoặc Bất kỳ ngày nào."
