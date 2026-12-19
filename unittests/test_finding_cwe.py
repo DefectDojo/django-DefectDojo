@@ -11,7 +11,7 @@ from dojo.finding.cwe import (
 )
 from dojo.finding.helper import save_cwes
 from dojo.models import Finding, Finding_CWE, User
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_path, versioned_fixtures
 
 
 class TestCweHelpers(SimpleTestCase):
@@ -216,6 +216,23 @@ class TestFindingCwesAPI(DojoAPITestCase):
         self.assertTrue(all(isinstance(entry, dict) and set(entry.keys()) == {"cwe"} for entry in cwes))
         self.assertTrue(all(entry["cwe"].startswith("CWE-") for entry in cwes))
         self.assertEqual({"CWE-79", "CWE-89"}, {entry["cwe"] for entry in cwes})
+
+    def test_reimport_unchanged_report_keeps_secondary_cwes(self):
+        # An identical reimport matches the existing findings; their parser-supplied extra CWEs
+        # must survive the reconcile instead of being reduced to the primary CWE.
+        scan = "scans/npm_audit/multiple_cwes2.json"
+        test_id = self.import_scan_with_params(scan, scan_type="NPM Audit Scan")["test"]
+
+        def cwes_by_finding():
+            return {
+                finding.id: self._stored_cwes(finding.id)
+                for finding in Finding.objects.filter(test_id=test_id)
+            }
+
+        before = cwes_by_finding()
+        self.assertIn({"CWE-918", "CWE-1333"}, before.values())
+        self.reimport_scan_with_params(test_id, get_unit_tests_path() / scan, scan_type="NPM Audit Scan")
+        self.assertEqual(before, cwes_by_finding())
 
 
 @versioned_fixtures

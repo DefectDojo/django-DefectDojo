@@ -1742,6 +1742,8 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         # so reconcile_vulnerability_ids can process them
         # Always set it (even if empty list) so we can clear existing IDs when report has none
         finding.unsaved_vulnerability_ids = finding_from_report.unsaved_vulnerability_ids or []
+        # Same for the parser-supplied extra CWEs, which reconcile_cwes reads from the finding
+        finding.unsaved_cwes = getattr(finding_from_report, "unsaved_cwes", None) or []
         # Store the current cve value to check if it changes
         old_cve = finding.cve
         # legacy cve field has already been processed/set earlier
