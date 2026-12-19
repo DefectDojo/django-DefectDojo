@@ -470,7 +470,7 @@ def overdue(date1):
 def notspecified(text):
     if text:
         return text
-    return mark_safe('<em class="text-muted">Not Specified</em>')
+    return format_html('<em class="text-muted dd-unset">{}</em>', _("Not set"))
 
 
 @register.tag

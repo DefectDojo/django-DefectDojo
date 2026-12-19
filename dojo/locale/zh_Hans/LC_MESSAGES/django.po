@@ -9826,3 +9826,15 @@ msgstr "被标记为误报的发现项。"
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "自 %(start)s 以来未找到任何发现项。请打开筛选条件并选择更长的时间段，例如过去一年或任意日期。"
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "未设置"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "显示 {count} 个未设置的字段"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "隐藏未设置的字段"

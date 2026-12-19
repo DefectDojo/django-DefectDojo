@@ -10322,3 +10322,15 @@ msgstr "Yanlış pozitif olarak işaretlenen bulgular."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s tarihinden bu yana hiç bulgu bulunamadı. Filtreler'i açın ve Geçen yıl veya Herhangi bir tarih gibi daha uzun bir dönem seçin."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Ayarlanmadı"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Ayarlanmamış {count} alanı göster"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Ayarlanmamış alanları gizle"

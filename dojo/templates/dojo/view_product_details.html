@@ -515,15 +515,15 @@
         <tbody>
           <tr>
             <td style="width: 160px;"><strong>{% trans "Team Manager" %}</strong></td>
-            <td>{% if prod.team_manager != "0" %}{{ prod.team_manager | default:"Unknown" }}{% endif %}</td>
+            <td>{% if prod.team_manager and prod.team_manager != "0" %}{{ prod.team_manager }}{% else %}{{ ""|notspecified }}{% endif %}</td>
           </tr>
           <tr>
             <td><strong>{{ labels.ASSET_MANAGER_LABEL }}</strong></td>
-            <td>{% if prod.product_manager != "0" %}{{ prod.product_manager | default:"Unknown" }}{% endif %}</td>
+            <td>{% if prod.product_manager and prod.product_manager != "0" %}{{ prod.product_manager }}{% else %}{{ ""|notspecified }}{% endif %}</td>
           </tr>
           <tr>
             <td><strong>{% trans "Technical Contact" %}</strong></td>
-            <td>{% if prod.technical_contact != "0" %}{{ prod.technical_contact | default:"Unknown" }}{% endif %}</td>
+            <td>{% if prod.technical_contact and prod.technical_contact != "0" %}{{ prod.technical_contact }}{% else %}{{ ""|notspecified }}{% endif %}</td>
           </tr>
         </tbody>
       </table>

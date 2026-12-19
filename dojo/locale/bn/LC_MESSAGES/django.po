@@ -10322,3 +10322,15 @@ msgstr "যে অনুসন্ধানগুলো মিথ্যা পজ
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s থেকে কোনো অনুসন্ধান পাওয়া যায়নি। ফিল্টার খুলুন এবং দীর্ঘতর সময়কাল বেছে নিন, যেমন গত বছর বা যেকোনো তারিখ।"
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "সেট করা নেই"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "সেট না করা {count}টি ফিল্ড দেখান"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "সেট না করা ফিল্ড লুকান"

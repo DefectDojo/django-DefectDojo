@@ -62,7 +62,7 @@
                                 start: '{{t.target_start|date:"c"}}',
                                 end: '{{t.target_end|date:"c"}}',
                                 url: '{% url 'view_test' t.id %}',
-                                color: {%  if t.engagement.active %}'var(--color-dd-interactive-700)'{% else %}'#b9b9b9'{% endif %},
+                                color: {%  if t.engagement.active %}'var(--color-dd-interactive-700)'{% else %}'var(--color-gray-600, #4b5563)'{% endif %},
                                 overlap: true
                             },
                         {%  endfor %}
@@ -73,7 +73,7 @@
                                 start: '{{e.target_start|date:"c"}}',
                                 end: '{{e.target_end|date:"c"}}',
                                 url: '{% url 'view_engagement' e.id %}',
-                                color: {%  if e.active %}'var(--color-dd-interactive-700)'{% else %}'#b9b9b9'{% endif %},
+                                color: {%  if e.active %}'var(--color-dd-interactive-700)'{% else %}'var(--color-gray-600, #4b5563)'{% endif %},
                                 overlap: true
                             },
                         {%  endfor %}

@@ -9898,3 +9898,15 @@ msgstr "오탐으로 표시된 발견 항목입니다."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s 이후 발견 항목이 없습니다. 필터를 열고 지난 1년 또는 모든 날짜 같은 더 긴 기간을 선택하세요."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "설정되지 않음"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "설정되지 않은 필드 {count}개 표시"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "설정되지 않은 필드 숨기기"

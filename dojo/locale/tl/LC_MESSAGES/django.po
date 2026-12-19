@@ -10505,3 +10505,15 @@ msgstr "Mga natuklasang minarkahan bilang maling positibo."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Walang natuklasang nakita mula noong %(start)s. Buksan ang Mga Filter at pumili ng mas mahabang panahon, tulad ng Nakaraang taon o Anumang petsa."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Hindi nakatakda"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Ipakita ang {count} field na hindi nakatakda"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Itago ang mga field na hindi nakatakda"

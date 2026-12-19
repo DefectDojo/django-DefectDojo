@@ -10419,3 +10419,15 @@ msgstr "Bevindingen die als vals positief zijn gemarkeerd."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Er zijn geen bevindingen gevonden sinds %(start)s. Open Filters en kies een langere periode, zoals Afgelopen jaar of Elke datum."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Niet ingesteld"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "{count} niet-ingestelde velden tonen"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Niet-ingestelde velden verbergen"

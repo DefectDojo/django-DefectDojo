@@ -10342,3 +10342,15 @@ msgstr "తప్పుడు పాజిటివ్‌గా గుర్త�
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s నుండి ఏ కనుగొన్నదిలు కనుగొనబడలేదు. ఫిల్టర్‌లను తెరిచి, గత సంవత్సరం లేదా ఏదైనా తేదీ వంటి ఎక్కువ కాలవ్యవధిని ఎంచుకోండి."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "సెట్ చేయలేదు"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "సెట్ చేయని {count} ఫీల్డ్‌లను చూపించు"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "సెట్ చేయని ఫీల్డ్‌లను దాచు"

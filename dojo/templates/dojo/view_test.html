@@ -917,6 +917,7 @@
                                         </span>
                                     </td>
                                     <td class="finding-title">
+                                        <div class="dd-title-line">
                                         {% if finding.title %}
                                             <a title="{{ finding.title }}" href="{% url 'view_finding' finding.id %}">{{ finding.title|truncatechars:120 }}</a>
                                         {% else %}
@@ -973,6 +974,7 @@
                                         {% endif %}
                                         {% endwith %}
                                         {% include "dojo/snippets/tags.html" with tags=finding.tags.all %}
+                                        </div>
                                     </td>
                                     <td class="nowrap">
                                         {% if finding.cwe > 0 %}
@@ -1008,16 +1010,12 @@
                                         {% blocktrans with days=finding.age %}{{ days }} d{% endblocktrans %}
                                     </td>
                                     {% if system_settings.enable_finding_sla %}
-                                        <td>
+                                        <td class="nowrap">
                                             {{ finding|finding_sla }}
                                         </td>
                                     {% endif %}
-                                    <td>
-                                        {% if finding.reporter.get_full_name and finding.reporter.get_full_name.strip %}
-                                            {{ finding.reporter.get_full_name }}
-                                        {% else %}
-                                            {{ finding.reporter }}
-                                        {% endif %}
+                                    <td class="nowrap" title="{{ finding.reporter.get_full_name|default:finding.reporter }}">
+                                        {{ finding.reporter.username|default:finding.reporter }}
                                     </td>
                                     <td class="nowrap" title="unique_id_from_tool: {{ finding.unique_id_from_tool }}, hash_code: {{ finding.hash_code }}">
                                         {{ finding|finding_display_status|safe }}&nbsp;{{ finding|import_history }}

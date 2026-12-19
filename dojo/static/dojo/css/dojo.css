@@ -202,7 +202,7 @@ body #header form#api_selector .input input#input_apiKey {
 }
 
 .breadcrumb a.active {
-    color: #777;
+    color: #595959;
 }
 
 .badge.badge-count {
@@ -2384,7 +2384,7 @@ div.tags .label {
 }
 
 .warning-color {
-    background: red;
+    background: #c81e1e;
 }
 
 .amber-color {
@@ -2738,21 +2738,14 @@ h1, h2, h3, h4, .panel-heading h3 {
     white-space: nowrap;
 }
 
-/* Findings tables: the title is what people scan, so it gets room and wraps at
-   two lines (the full title is in the link's tooltip). Before, it shared width
-   evenly with short columns and wrapped over seven lines a row. */
-td.finding-title {
-    min-width: 22rem;
-}
-td.finding-title > a:first-child {
-    display: -webkit-inline-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    max-width: 36rem;
-    vertical-align: top;
-}
+/* Findings tables: one line per finding. The title column takes the width the
+   other columns leave (never less than 14rem, so narrow windows scroll the table
+   sideways instead), and the title ends in an ellipsis there, with the full title
+   as the link's tooltip. Its icons and tags stay beside it on the same line. */
+td.finding-title { width: 100%; max-width: 0; min-width: 14rem; }
+.dd-title-line { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.dd-title-line > a:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dd-title-line > :not(:first-child) { flex: none; }
 
 /* Critical and High are what a triager looks for first: give them a solid
    fill, and leave Medium, Low and Info as tints. */
@@ -3479,11 +3472,14 @@ html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
         display: none;
     }
 }
+/* Narrow toolbars show the buttons as icons. Only the toolbar's own buttons:
+   the menus they open (Columns, Export this page) sit inside the same
+   container and keep their labels. */
 @container dd-list-toolbar (max-width: 960px) {
-    .dd-list-toolbar div.dt-buttons .dt-button > span:first-child {
+    .dd-list-toolbar div.dt-buttons .dt-button:not(.dt-button-collection .dt-button) > span:first-child {
         font-size: 0;
     }
-    .dd-list-toolbar div.dt-buttons .dt-button > span:first-child i {
+    .dd-list-toolbar div.dt-buttons .dt-button:not(.dt-button-collection .dt-button) > span:first-child i {
         font-size: 0.875rem;
     }
 }
@@ -3578,3 +3574,27 @@ html {
 .dd-save-status.is-visible { opacity: 1; transform: none; }
 .dd-save-status.dd-save-status-error { background: var(--color-red-700, #b91c1c); }
 @media (prefers-reduced-motion: reduce) { .dd-save-status { transition: none; } }
+
+
+/* The line that stands in for a detail table's unset fields. */
+.dd-unset-summary > td { padding-block: 0.375rem; }
+.dd-unset-toggle {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-gray-500, #6b7280);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.dd-unset-toggle:hover, .dd-unset-toggle:focus-visible { color: var(--color-primary-700, #0b5f73); text-decoration: underline; }
+
+/* Contrast: text that fell under WCAG AA (4.5:1) in a page-by-page check. */
+.btn-success, .btn-success:focus { background-color: var(--color-green-800, #375f26); border-color: var(--color-green-800, #375f26); color: #fff; }
+.btn-success:hover, .btn-success:active { background-color: var(--color-green-900, #2a481d); border-color: var(--color-green-900, #2a481d); color: #fff; }
+a.btn-success, a.btn-success:visited { color: #fff; }
+.text-success { color: var(--color-green-800, #375f26); }
+.editor-statusbar { color: #595959; }
+details > summary { color: var(--color-dd-interactive-700, #0056b3); }
+/* Calendar days outside the month are dimmed, not faded out. */
+.fc .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+.fc .fc-day-other .fc-daygrid-day-number { color: #595959; }

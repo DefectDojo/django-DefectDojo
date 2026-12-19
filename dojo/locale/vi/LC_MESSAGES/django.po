@@ -10324,3 +10324,15 @@ msgstr "Các phát hiện được đánh dấu là dương tính giả."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Không tìm thấy phát hiện nào kể từ %(start)s. Mở Bộ lọc và chọn khoảng thời gian dài hơn, chẳng hạn như Năm qua hoặc Bất kỳ ngày nào."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Hiện {count} trường chưa đặt"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Ẩn các trường chưa đặt"

@@ -10184,3 +10184,15 @@ msgstr "النتائج المعلَّمة على أنها إيجابية كاذ�
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "لم يتم العثور على نتائج منذ %(start)s. افتح عوامل التصفية واختر فترة أطول، مثل السنة الماضية أو أي تاريخ."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "غير محدد"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "إظهار {count} من الحقول غير المحددة"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "إخفاء الحقول غير المحددة"

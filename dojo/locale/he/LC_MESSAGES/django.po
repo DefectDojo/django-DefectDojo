@@ -10064,3 +10064,15 @@ msgstr "ממצאים שסומנו כחיובי שגוי."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "לא נמצאו ממצאים מאז %(start)s. פתחו את מסננים ובחרו תקופה ארוכה יותר, כמו השנה האחרונה או תאריך כלשהו."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "לא הוגדר"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "הצגת {count} שדות שלא הוגדרו"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "הסתרת שדות שלא הוגדרו"

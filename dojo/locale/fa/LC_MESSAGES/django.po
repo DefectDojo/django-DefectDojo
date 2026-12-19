@@ -10215,3 +10215,15 @@ msgstr "یافته‌هایی که به عنوان مثبت کاذب علامت�
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "از %(start)s هیچ یافته‌ای پیدا نشد. فیلترها را باز کنید و دوره طولانی‌تری انتخاب کنید، مانند سال گذشته یا هر تاریخ."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "تنظیم نشده"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "نمایش {count} فیلد تنظیم‌نشده"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "پنهان کردن فیلدهای تنظیم‌نشده"

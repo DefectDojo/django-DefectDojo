@@ -10260,3 +10260,15 @@ msgstr "وہ نتائج جنہیں غلط مثبت کے طور پر نشان ز�
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s سے کوئی نتائج نہیں ملے۔ فلٹرز کھولیں اور طویل مدت منتخب کریں، جیسے گزشتہ سال یا کوئی بھی تاریخ۔"
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "سیٹ نہیں"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "سیٹ نہ کیے گئے {count} فیلڈز دکھائیں"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "سیٹ نہ کیے گئے فیلڈز چھپائیں"

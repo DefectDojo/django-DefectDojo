@@ -1526,3 +1526,147 @@ document.addEventListener('click', function (e) {
         document.querySelectorAll('.open > .dropdown-menu').forEach(fit);
     });
 })();
+
+
+/* A list hides the columns that hold nothing on the page it shows, so the data
+   that is there fits. A cell counts as empty when it is blank, "N.A.", "None" or
+   "-", or one of the values its header lists in data-dd-blank (a Known Exploited
+   column that says "No" on every row). The hidden columns stay in the Columns
+   menu, and once someone chooses columns there, their choice is kept and this
+   stops deciding for that list. */
+(function () {
+    'use strict';
+    // DataTables itself loads later, with the page's own scripts.
+    if (!window.jQuery) return;
+
+    var BLANK = ['', 'n.a.', 'n/a', 'none', '-', '\u2014'];
+
+    function key(table) {
+        return 'dd-columns-chosen:' + location.pathname + '#' + (table.id || '');
+    }
+
+    function chosen(table) {
+        try { return localStorage.getItem(key(table)) === '1'; } catch (e) { return false; }
+    }
+
+    function remember(table) {
+        try { localStorage.setItem(key(table), '1'); } catch (e) { /* private mode */ }
+    }
+
+    function isBlank(cell, extra) {
+        if (cell.querySelector('img, svg, input, select, .fa-check, .fa-circle-check')) return false;
+        var text = (cell.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        return BLANK.indexOf(text) !== -1 || extra.indexOf(text) !== -1;
+    }
+
+    function fit(table) {
+        var api = jQuery(table).DataTable();
+        if (!api.rows().count() || chosen(table)) return;
+        table.dataset.ddFitting = '1';
+        var changed = false;
+        api.columns().every(function () {
+            var head = this.header();
+            if (!head || head.classList.contains('noVis')) return;
+            var extra = (head.getAttribute('data-dd-blank') || '').toLowerCase().split('|').map(function (v) { return v.trim(); }).filter(Boolean);
+            var cells = this.nodes().toArray();
+            var empty = cells.length > 0 && cells.every(function (cell) { return isBlank(cell, extra); });
+            if (this.visible() === empty) {
+                this.visible(!empty, false);
+                changed = true;
+            }
+        });
+        if (changed) api.columns.adjust().draw(false);
+        delete table.dataset.ddFitting;
+    }
+
+    function setUp(table) {
+        if (!table || table.dataset.ddFitSetUp) return;
+        // Only lists that offer the Columns menu, so a hidden column can be brought back.
+        var holder = table.closest('.dt-container');
+        if (!holder || !holder.querySelector('.buttons-colvis')) return;
+        table.dataset.ddFitSetUp = '1';
+        fit(table);
+        jQuery(table).on('column-visibility.dt', function () {
+            // A change this script did not make came from the Columns menu.
+            if (!table.dataset.ddFitting) remember(table);
+        });
+    }
+
+    // Tables built after this script: their buttons come just after the table.
+    jQuery(document).on('init.dt', function (e, settings) {
+        var table = settings && settings.nTable;
+        if (table) setTimeout(function () { setUp(table); }, 0);
+    });
+    // Tables built before it.
+    jQuery(function () {
+        setTimeout(function () {
+            if (jQuery.fn.dataTable) jQuery.fn.dataTable.tables().forEach(setUp);
+        }, 0);
+    });
+})();
+
+
+/* Detail tables (an asset's Metadata, an engagement's CI/CD details) list
+   every field, set or not. Two or more rows whose value is only "Not set"
+   fold into one line that shows them on request, so the values that are set
+   are what the eye lands on. */
+(function () {
+    'use strict';
+
+    function fold(table) {
+        if (table.dataset.ddUnsetFolded) return;
+        var rows = Array.prototype.filter.call(table.querySelectorAll(':scope > tbody > tr'), function (row) {
+            var value = row.cells[row.cells.length - 1];
+            if (row.cells.length < 2 || !value) return false;
+            var unset = value.querySelector('.dd-unset');
+            return unset && value.textContent.trim() === unset.textContent.trim();
+        });
+        if (rows.length < 2) return;
+        table.dataset.ddUnsetFolded = '1';
+
+        // A label column's width is often set on the first row only.
+        var first = table.querySelector(':scope > tbody > tr > td');
+        var width = first && first.style.width;
+
+        var body = document.body.dataset;
+        var showText = (body.ddUnsetShow || 'Show {count} fields that are not set').replace('{count}', rows.length);
+        var hideText = body.ddUnsetHide || 'Hide fields that are not set';
+
+        var summary = document.createElement('tr');
+        summary.className = 'dd-unset-summary';
+        var cell = document.createElement('td');
+        cell.colSpan = rows[0].cells.length;
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'dd-unset-toggle';
+        button.setAttribute('aria-expanded', 'false');
+        button.textContent = showText;
+        cell.appendChild(button);
+        summary.appendChild(cell);
+        rows[rows.length - 1].parentNode.appendChild(summary);
+
+        function set(open) {
+            rows.forEach(function (row) { row.hidden = !open; });
+            button.textContent = open ? hideText : showText;
+            button.setAttribute('aria-expanded', String(open));
+            if (width) {
+                var visible = table.querySelector(':scope > tbody > tr:not([hidden]) > td');
+                if (visible && !visible.style.width) visible.style.width = width;
+            }
+        }
+        button.addEventListener('click', function () {
+            set(button.getAttribute('aria-expanded') !== 'true');
+        });
+        set(false);
+    }
+
+    function foldAll() {
+        document.querySelectorAll('.dd-unset').forEach(function (unset) {
+            var table = unset.closest('table');
+            if (table) fold(table);
+        });
+    }
+
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', foldAll);
+    else foldAll();
+})();

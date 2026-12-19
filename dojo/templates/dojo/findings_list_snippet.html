@@ -171,10 +171,10 @@
                                     <th scope="col">
                                         {% trans "EPSS Percentile" %}
                                     </th>
-                                    <th scope="col">
+                                    <th scope="col" data-dd-blank="{{ False|yesno|capfirst }}">
                                         {% trans "Known Exploited" %}
                                     </th>
-                                    <th scope="col">
+                                    <th scope="col" data-dd-blank="{{ False|yesno|capfirst }}">
                                         {% trans "Used in Ransomware" %}
                                     </th>
                                     <th scope="col">
@@ -399,6 +399,7 @@
                                             </span>
                                         </td>
                                         <td class="finding-title">
+                                            <div class="dd-title-line">
                                             {% if finding.title %}
                                                 <a title="{{ finding.title }}" href="{% url 'view_finding' finding.id %}">{{ finding.title|truncatechars:120 }}</a>
                                             {% else %}
@@ -452,6 +453,7 @@
                                             {% endif %}
                                             {% endwith %}
                                             {% include "dojo/snippets/tags.html" with tags=finding.tags.all %}
+                                            </div>
                                         </td>
                                         <td class="nowrap">
                                             {% if finding.cwe > 0 %}
@@ -500,18 +502,14 @@
                                             {% blocktrans with days=finding.age %}{{ days }} d{% endblocktrans %}
                                         </td>
                                         {% if system_settings.enable_finding_sla %}
-                                            <td class="text-end">
+                                            <td class="text-end nowrap">
                                                 {{ finding|finding_sla }}
                                             </td>
                                         {% endif %}
-                                        <td>
-                                            {% if finding.reporter.get_full_name and finding.reporter.get_full_name.strip %}
-                                                {{ finding.reporter.get_full_name }}
-                                            {% else %}
-                                                {{ finding.reporter }}
-                                            {% endif %}
+                                        <td class="nowrap" title="{{ finding.reporter.get_full_name|default:finding.reporter }}">
+                                            {{ finding.reporter.username|default:finding.reporter }}
                                         </td>
-                                        <td>
+                                        <td class="nowrap">
                                             {% if finding.found_by %}
                                                 <a target="#"
                                                 data-toggle="tooltip"
@@ -570,7 +568,7 @@
                                             </td>
                                         {% endif %}
                                         {% if show_product_column and product_tab is None %}
-                                            <td>
+                                            <td class="nowrap">
                                                 <a href="{% url 'view_product' finding.test.engagement.product.id %}"
                                                 title="{{ finding.test.engagement }}"
                                                 alt="{{ finding.test.engagement.product }}">{{ finding.test.engagement.product }}</a>
@@ -801,7 +799,7 @@
                             orderDataType: 'severity-asc'
                         },
                     ],
-                    dom: 'Bfrtip',
+                    dom: '{% if no_page_filter %}Brtip{% else %}Bfrtip{% endif %}',
                     paging: false,
                     info: false,
                     buttons: [

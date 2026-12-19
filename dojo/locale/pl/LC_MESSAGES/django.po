@@ -10347,3 +10347,15 @@ msgstr "Wykrycia oznaczone jako fałszywie pozytywne."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Nie znaleziono wykryć od %(start)s. Otwórz Filtry i wybierz dłuższy okres, na przykład Ostatni rok lub Dowolna data."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Nie ustawiono"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Pokaż nieustawione pola ({count})"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Ukryj nieustawione pola"

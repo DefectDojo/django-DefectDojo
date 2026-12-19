@@ -182,6 +182,8 @@
     </head>
 
     <body x-data="{ mobileMenu: false }" data-dd-filter-label="{% trans 'Filter this page' %}"
+          data-dd-unset-show="{% trans 'Show {count} fields that are not set' %}"
+          data-dd-unset-hide="{% trans 'Hide fields that are not set' %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-ground text-text antialiased">
 

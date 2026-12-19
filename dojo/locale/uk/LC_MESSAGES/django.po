@@ -10325,3 +10325,15 @@ msgstr "Виявлення, позначені як хибне спрацюва�
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Жодних виявлень не знайдено з %(start)s. Відкрийте Фільтри та виберіть довший період, наприклад Минулий рік або Будь-яка дата."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Не задано"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Показати незадані поля ({count})"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Приховати незадані поля"

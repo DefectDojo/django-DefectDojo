@@ -10475,3 +10475,15 @@ msgstr "Befunde, die als falsch-positiv markiert sind."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Seit %(start)s wurden keine Befunde gefunden. Öffnen Sie Filter und wählen Sie einen längeren Zeitraum, etwa Letztes Jahr oder Beliebiges Datum."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Nicht festgelegt"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "{count} nicht festgelegte Felder anzeigen"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Nicht festgelegte Felder ausblenden"

@@ -9863,3 +9863,15 @@ msgstr "誤検知としてマークされた検出事項。"
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "%(start)s 以降の検出事項は見つかりませんでした。フィルターを開いて、過去1年間 や すべての日付 など、より長い期間を選択してください。"
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "未設定"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "未設定の {count} 個の項目を表示"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "未設定の項目を隠す"

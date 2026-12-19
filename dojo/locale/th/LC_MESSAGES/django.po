@@ -10218,3 +10218,15 @@ msgstr "สิ่งที่ตรวจพบที่ถูกทำเคร
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "ไม่พบสิ่งที่ตรวจพบตั้งแต่ %(start)s เปิดตัวกรองแล้วเลือกช่วงเวลาที่ยาวขึ้น เช่น ปีที่ผ่านมา หรือ วันที่ใดก็ได้"
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "ยังไม่ได้ตั้งค่า"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "แสดง {count} ฟิลด์ที่ยังไม่ได้ตั้งค่า"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "ซ่อนฟิลด์ที่ยังไม่ได้ตั้งค่า"

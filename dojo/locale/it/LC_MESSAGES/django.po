@@ -10458,3 +10458,15 @@ msgstr "Riscontri contrassegnati come falso positivo."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Nessun riscontro trovato dal %(start)s. Apri Filtri e scegli un periodo più lungo, ad esempio Anno scorso o Qualsiasi data."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Non impostato"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Mostra {count} campi non impostati"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Nascondi i campi non impostati"

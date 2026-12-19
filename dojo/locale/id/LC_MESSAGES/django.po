@@ -10341,3 +10341,15 @@ msgstr "Temuan yang ditandai sebagai positif palsu."
 #, python-format
 msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
 msgstr "Tidak ada temuan sejak %(start)s. Buka Filter dan pilih periode yang lebih panjang, seperti Tahun lalu atau Tanggal apa pun."
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Belum diatur"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Tampilkan {count} kolom yang belum diatur"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Sembunyikan kolom yang belum diatur"
