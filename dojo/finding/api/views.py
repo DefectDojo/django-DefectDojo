@@ -36,6 +36,7 @@ from dojo.api_v2 import (
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
     DojoModelViewSet,
+    REPORT_GENERATE_RESPONSES,
     get_request_boolean,
     report_generate_response,
 )
@@ -747,7 +748,7 @@ class FindingViewSet(
 
     @extend_schema(
         request=api_v2_serializers.ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: api_v2_serializers.ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=False, methods=["post"],

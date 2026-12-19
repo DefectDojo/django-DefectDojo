@@ -4,9 +4,9 @@ from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from dojo.api_v2.serializers import ReportGenerateOptionSerializer, ReportGenerateSerializer
+from dojo.api_v2.serializers import ReportGenerateOptionSerializer
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
-from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate_response, schema_with_prefetch
+from dojo.api_v2.views import PrefetchDojoModelViewSet, REPORT_GENERATE_RESPONSES, report_generate_response, schema_with_prefetch
 from dojo.authorization import api_permissions as permissions
 from dojo.models import Endpoint, Product_Type
 from dojo.product_type.api.serializer import ProductTypeSerializer
@@ -54,7 +54,7 @@ class ProductTypeViewSet(
 
     @extend_schema(
         request=ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=True, methods=["post"],
