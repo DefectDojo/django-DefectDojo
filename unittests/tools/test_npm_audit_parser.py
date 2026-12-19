@@ -54,6 +54,15 @@ class TestNpmAuditParser(DojoTestCase):
             self.assertEqual(918, findings[0].cwe)
             self.assertEqual([918, 1333], findings[0].unsaved_cwes)
 
+    def test_npm_audit_parser_multiple_cwes_as_comma_separated_string(self):
+        # cwes formatted as one comma-separated string: "cwe": "CWE-400, CWE-1333",
+        with (get_unit_tests_scans_path("npm_audit") / "multiple_cwes_comma_string.json").open(encoding="utf-8") as testfile:
+            parser = NpmAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(1, len(findings))
+            self.assertEqual(400, findings[0].cwe)
+            self.assertEqual([400, 1333], findings[0].unsaved_cwes)
+
     def test_npm_audit_parser_with_one_criticle_vuln_has_null_as_cwe(self):
         with (get_unit_tests_scans_path("npm_audit") / "cwe_null.json").open(encoding="utf-8") as testfile:
             parser = NpmAuditParser()
