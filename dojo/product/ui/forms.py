@@ -18,6 +18,12 @@ labels = get_labels()
 
 
 class ProductForm(forms.ModelForm):
+    sections = (
+        (_("Details"), ("name", "description", "prod_type", "tags", "sla_configuration")),
+        (_("People"), ("product_manager", "technical_contact", "team_manager")),
+        (_("Classification"), ("business_criticality", "platform", "lifecycle", "origin", "user_records", "revenue", "external_audience", "internet_accessible", "regulations")),
+        (_("Settings"), ("enable_*", "disable_*")),
+    )
     name = forms.CharField(max_length=255, required=True)
     description = forms.CharField(widget=forms.Textarea(attrs={}),
                                   required=True)

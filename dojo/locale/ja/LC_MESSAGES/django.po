@@ -9939,3 +9939,119 @@ msgstr "その他"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "リスク受容を追加"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "スコア"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "検出箇所"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "修正"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "ツールの詳細"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "その他の項目"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "全般"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "重複排除"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "評価"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "JiraとGitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "機能"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "パスワードとAPI"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "免責事項"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "パーサー"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "担当者"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "分類"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "リンク"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "ビルド"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "スキャン"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "このフォームのセクション"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "検出事項を保存"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "保存して続けて追加"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "設定を保存"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "エンゲージメントを保存"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "保存してテストを追加"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "保存してスキャン結果をインポート"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "テストを保存"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "プロフィールを保存"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "アセットを保存"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "製品を保存"

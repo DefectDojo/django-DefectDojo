@@ -10533,3 +10533,119 @@ msgstr "மேலும்"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "ஆபத்து ஏற்பைச் சேர்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "மதிப்பெண்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "எங்கே கண்டறியப்பட்டது"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "சரிசெய்தல்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "கருவி விவரங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "பிற புலங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "பொது"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "நகல் நீக்கம்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "தரப்படுத்தல்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira மற்றும் GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "அம்சங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "கடவுச்சொற்கள் மற்றும் API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "பொறுப்புத் துறப்புகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "பாகுபடுத்திகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "நபர்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "வகைப்பாடு"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "இணைப்புகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "உருவாக்கம்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "ஸ்கேன்"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "இந்தப் படிவத்தின் பிரிவுகள்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "கண்டறிதலைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "சேமித்து மற்றொன்றைச் சேர்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "அமைப்புகளைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "ஈடுபாட்டைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "சேமித்து சோதனைகளைச் சேர்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "சேமித்து ஸ்கேன் முடிவுகளை இறக்குமதி செய்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "சோதனையைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "சுயவிவரத்தைச் சேமி"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "சொத்தைச் சேமி"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "தயாரிப்பைச் சேமி"

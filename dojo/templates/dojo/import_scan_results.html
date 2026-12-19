@@ -42,10 +42,8 @@
 
         {% include "dojo/form_fields.html" with form=jform %}
     {% endif %}
-	<div class="form-group">
-	    <div class="col-sm-offset-2 col-sm-10">
-            <button class="btn btn-primary" type="submit">{% trans "Import" %}</button>
-	    </div>
+	<div class="dd-form-actions">
+	    <button class="btn btn-primary" type="submit" id="id_import_scan">{% trans "Import" %}</button>
 	</div>
     </form>
     <details class="scan-type-all">

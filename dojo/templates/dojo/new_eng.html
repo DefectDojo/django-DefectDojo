@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load display_tags %}
 {% load static %}
 {% block add_css %}
@@ -41,12 +42,10 @@
                 </div>
                 {% include "dojo/form_fields.html" with form=jira_epic_form %}
             {% endif %}
-        <div class="form-group">
-            <div class="col-sm-offset-2 col-sm-10">
-                <input class="btn btn-primary" type="submit" name="_Import Scan Results" value="Import Scan Results"/>
-                <input class="btn btn-primary" type="submit" name="_Add Tests" value="Add Tests"/>
-                <input class="btn btn-primary" type="submit" value="Done"/>
-            </div>
+        <div class="dd-form-actions">
+            <button class="btn btn-primary" type="submit" id="id_save_engagement">{% trans "Save engagement" %}</button>
+            <button class="btn btn-default" type="submit" name="_Add Tests">{% trans "Save and add tests" %}</button>
+            <button class="btn btn-default" type="submit" name="_Import Scan Results">{% trans "Save and import scan results" %}</button>
         </div>
     </form>
 {% endblock %}

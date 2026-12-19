@@ -10398,3 +10398,119 @@ msgstr "Daha fazla"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Risk Kabulü Ekle"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Puanlar"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Bulunduğu yer"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Düzeltme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Araç ayrıntıları"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Diğer alanlar"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Genel"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Yinelenenleri kaldırma"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Derecelendirme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira ve GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Özellikler"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Parolalar ve API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Sorumluluk reddi beyanları"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Ayrıştırıcılar"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Kişiler"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Sınıflandırma"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Bağlantılar"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Derleme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Tarama"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Bu formun bölümleri"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Bulguyu kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Kaydet ve başka ekle"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Ayarları kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Etkileşimi kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Kaydet ve test ekle"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Kaydet ve tarama sonuçlarını içe aktar"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Testi kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Profili kaydet"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Varlığı kaydet"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Ürünü kaydet"

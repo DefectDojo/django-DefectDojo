@@ -41,6 +41,7 @@ class AssetLabelsKeys:
     ASSET_CREATE_SUCCESS_MESSAGE = "asset.create.success_message"
     ASSET_READ_LIST_LABEL = "asset.read.list_label"
     ASSET_UPDATE_LABEL = "asset.update.label"
+    ASSET_SAVE_LABEL = "asset.save.label"
     ASSET_UPDATE_SUCCESS_MESSAGE = "asset.update.success_message"
     ASSET_UPDATE_SLA_CHANGED_MESSAGE = "asset.update.sla_changed_message"
     ASSET_DELETE_LABEL = "asset.delete.label"
@@ -147,6 +148,7 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_CREATE_SUCCESS_MESSAGE: _("Asset added successfully."),
         AssetLabelsKeys.ASSET_READ_LIST_LABEL: _("Asset List"),
         AssetLabelsKeys.ASSET_UPDATE_LABEL: _("Edit Asset"),
+        AssetLabelsKeys.ASSET_SAVE_LABEL: _("Save Asset"),
         AssetLabelsKeys.ASSET_UPDATE_SUCCESS_MESSAGE: _("Asset updated successfully."),
         AssetLabelsKeys.ASSET_UPDATE_SLA_CHANGED_MESSAGE: _(
             "All SLA expiration dates for Findings within this Asset will be recalculated asynchronously for the newly assigned SLA configuration."),
@@ -261,6 +263,7 @@ else:
         AssetLabelsKeys.ASSET_CREATE_SUCCESS_MESSAGE: _("Product added successfully."),
         AssetLabelsKeys.ASSET_READ_LIST_LABEL: _("Product List"),
         AssetLabelsKeys.ASSET_UPDATE_LABEL: _("Edit Product"),
+        AssetLabelsKeys.ASSET_SAVE_LABEL: _("Save Product"),
         AssetLabelsKeys.ASSET_UPDATE_SUCCESS_MESSAGE: _("Product updated successfully."),
         AssetLabelsKeys.ASSET_UPDATE_SLA_CHANGED_MESSAGE: _(
             "All SLA expiration dates for Findings within this Product will be recalculated asynchronously for the newly assigned SLA configuration."),

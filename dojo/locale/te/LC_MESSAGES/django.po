@@ -10418,3 +10418,119 @@ msgstr "మరిన్ని"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "ప్రమాద ఆమోదాన్ని జోడించండి"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "స్కోర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "ఎక్కడ కనుగొనబడింది"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "నివారణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "సాధనం వివరాలు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "ఇతర ఫీల్డ్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "సాధారణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "డూప్లికేషన్ తొలగింపు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "గ్రేడింగ్"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira మరియు GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "ఫీచర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "పాస్‌వర్డ్‌లు మరియు API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "నిరాకరణలు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "పార్సర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "వ్యక్తులు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "వర్గీకరణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "లింక్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "బిల్డ్"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "స్కాన్"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "ఈ ఫారమ్ విభాగాలు"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "కనుగొన్నదాన్ని సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "సేవ్ చేసి మరొకటి జోడించండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "సెట్టింగ్‌లను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "సేవ్ చేసి పరీక్షలను జోడించండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "సేవ్ చేసి స్కాన్ ఫలితాలను దిగుమతి చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "పరీక్షను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "ప్రొఫైల్‌ను సేవ్ చేయండి"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "ఆస్తిని సేవ్ చేయండి"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "ఉత్పత్తిని సేవ్ చేయండి"

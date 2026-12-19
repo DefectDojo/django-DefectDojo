@@ -10294,3 +10294,119 @@ msgstr "เพิ่มเติม"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "เพิ่มการยอมรับความเสี่ยง"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "คะแนน"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "พบที่ใด"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "การแก้ไข"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "รายละเอียดเครื่องมือ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "ฟิลด์อื่น"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "ทั่วไป"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "การลบข้อมูลซ้ำ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "การให้เกรด"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira และ GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "ฟีเจอร์"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "รหัสผ่านและ API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "ข้อจำกัดความรับผิดชอบ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "ตัวแยกวิเคราะห์"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "บุคคล"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "การจัดประเภท"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "ลิงก์"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "บิลด์"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "การสแกน"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "ส่วนของแบบฟอร์มนี้"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "บันทึกสิ่งที่ตรวจพบ"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "บันทึกและเพิ่มอีกรายการ"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "บันทึกการตั้งค่า"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "บันทึกการมีส่วนร่วม"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "บันทึกและเพิ่มการทดสอบ"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "บันทึกและนำเข้าผลการสแกน"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "บันทึกการทดสอบ"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "บันทึกโปรไฟล์"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "บันทึกสินทรัพย์"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "บันทึกผลิตภัณฑ์"

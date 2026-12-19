@@ -10408,3 +10408,119 @@ msgstr "और"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "जोखिम स्वीकृति जोड़ें"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "स्कोर"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "कहाँ पाया गया"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "सुधार"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "टूल विवरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "अन्य फ़ील्ड"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "सामान्य"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "डुप्लिकेशन हटाना"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "ग्रेडिंग"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira और GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "सुविधाएँ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "पासवर्ड और API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "अस्वीकरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "पार्सर"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "लोग"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "वर्गीकरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "लिंक"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "बिल्ड"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "स्कैन"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "इस फ़ॉर्म के अनुभाग"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "निष्कर्ष सहेजें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "सहेजें और दूसरा जोड़ें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "सेटिंग्स सहेजें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "एंगेजमेंट सहेजें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "सहेजें और परीक्षण जोड़ें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "सहेजें और स्कैन परिणाम आयात करें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "परीक्षण सहेजें"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "प्रोफ़ाइल सहेजें"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "एसेट सहेजें"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "उत्पाद सहेजें"

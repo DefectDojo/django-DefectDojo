@@ -20,10 +20,8 @@
             <hr>
             {% include "dojo/form_fields.html" with form=gform %}
         {% endif %}
-        <div class="form-group">
-            <div class="col-sm-offset-2 col-sm-10">
-                <input class="btn btn-primary" type="submit" value="Submit"/>
-            </div>
+        <div class="dd-form-actions">
+            <button class="btn btn-primary" type="submit">{{ labels.ASSET_SAVE_LABEL }}</button>
         </div>
     </form>
 {% endblock %}

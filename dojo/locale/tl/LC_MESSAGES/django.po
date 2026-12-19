@@ -10581,3 +10581,119 @@ msgstr "Higit pa"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Magdagdag ng Pagtanggap sa Panganib"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Mga Iskor"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Saan natagpuan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Remediation"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Mga detalye ng tool"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Iba pang field"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Pangkalahatan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplication"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Pagmamarka"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira at GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Mga Feature"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Mga password at API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Mga Disclaimer"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Mga Parser"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Mga Tao"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Klasipikasyon"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Mga Link"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scan"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Mga seksyon ng form na ito"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "I-save ang natuklasan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "I-save at magdagdag ng isa pa"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "I-save ang mga setting"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "I-save ang engagement"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "I-save at magdagdag ng mga test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "I-save at i-import ang mga resulta ng scan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "I-save ang test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "I-save ang profile"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "I-save ang Asset"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "I-save ang Produkto"

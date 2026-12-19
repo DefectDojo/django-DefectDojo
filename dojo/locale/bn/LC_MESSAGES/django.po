@@ -10398,3 +10398,119 @@ msgstr "আরও"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "ঝুঁকি গ্রহণ যোগ করুন"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "স্কোর"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "কোথায় পাওয়া গেছে"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "প্রতিকার"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "টুলের বিবরণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "অন্যান্য ক্ষেত্র"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "সাধারণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "ডুপ্লিকেশন অপসারণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "গ্রেডিং"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira এবং GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "বৈশিষ্ট্য"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "পাসওয়ার্ড এবং API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "দাবিত্যাগ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "পার্সার"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "ব্যক্তিরা"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "শ্রেণিবিভাগ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "লিঙ্ক"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "বিল্ড"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "স্ক্যান"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "এই ফর্মের অংশগুলি"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "অনুসন্ধান সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "সংরক্ষণ করে আরেকটি যোগ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "সেটিংস সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "এনগেজমেন্ট সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "সংরক্ষণ করে পরীক্ষা যোগ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "সংরক্ষণ করে স্ক্যান ফলাফল ইমপোর্ট করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "পরীক্ষা সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "প্রোফাইল সংরক্ষণ করুন"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "অ্যাসেট সংরক্ষণ করুন"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "পণ্য সংরক্ষণ করুন"

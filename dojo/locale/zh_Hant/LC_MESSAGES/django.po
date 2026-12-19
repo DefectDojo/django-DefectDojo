@@ -9903,3 +9903,119 @@ msgstr "更多"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "新增風險接受"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "評分"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "發現位置"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "修復"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "工具詳細資料"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "其他欄位"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "一般"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "去除重複"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "評級"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira 與 GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "功能"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "密碼與 API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "免責聲明"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "剖析器"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "人員"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "分類"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "連結"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "建置"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "掃描"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "此表單的各部分"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "儲存發現項"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "儲存並新增另一個"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "儲存設定"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "儲存測試活動"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "儲存並新增測試"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "儲存並匯入掃描結果"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "儲存測試"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "儲存個人資料"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "儲存資產"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "儲存產品"

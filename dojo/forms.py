@@ -251,6 +251,12 @@ DojoMetaFormSet = modelformset_factory(
 
 
 class ImportScanForm(forms.Form):
+    sections = (
+        (_("Scan"), ("scan_type", "file", "test_title", "scan_date", "environment", "minimum_severity", "active", "verified", "tags", "service")),
+        (_("Where it was found"), ("endpoints", "endpoints_to_add")),
+        (_("Build"), ("version", "branch_tag", "commit_hash", "build_id", "source_code_management_uri", "api_scan_configuration")),
+        (_("Options"), ("close_old_findings*", "do_not_reactivate", "apply_tags_*", "group_by", "create_finding_groups_for_all_findings")),
+    )
     active_verified_choices = [("not_specified", "Not specified (default)"),
                                ("force_to_true", "Force to True"),
                                ("force_to_false", "Force to False")]
@@ -390,6 +396,12 @@ class ImportScanForm(forms.Form):
 
 
 class ReImportScanForm(forms.Form):
+    sections = (
+        (_("Scan"), ("scan_type", "file", "test_title", "scan_date", "environment", "minimum_severity", "active", "verified", "tags", "service")),
+        (_("Where it was found"), ("endpoints", "endpoints_to_add")),
+        (_("Build"), ("version", "branch_tag", "commit_hash", "build_id", "source_code_management_uri", "api_scan_configuration")),
+        (_("Options"), ("close_old_findings*", "do_not_reactivate", "apply_tags_*", "group_by", "create_finding_groups_for_all_findings")),
+    )
     active_verified_choices = [("not_specified", "Not specified (default)"),
                                ("force_to_true", "Force to True"),
                                ("force_to_false", "Force to False")]

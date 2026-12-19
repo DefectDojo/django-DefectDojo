@@ -10495,3 +10495,119 @@ msgstr "Meer"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Risicoacceptatie toevoegen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Scores"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Waar het is gevonden"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Herstel"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Tooldetails"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Overige velden"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Algemeen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Ontdubbeling"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Beoordeling"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira en GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Functies"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Wachtwoorden en API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Disclaimers"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parsers"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Personen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Classificatie"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Links"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scan"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Onderdelen van dit formulier"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Bevinding opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Opslaan en nog een toevoegen"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Engagement opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Opslaan en tests toevoegen"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Opslaan en scanresultaten importeren"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Test opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Profiel opslaan"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Asset opslaan"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Product opslaan"

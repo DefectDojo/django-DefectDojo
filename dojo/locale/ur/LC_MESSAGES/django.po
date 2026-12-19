@@ -10336,3 +10336,119 @@ msgstr "مزید"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "خطرے کی قبولیت شامل کریں"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "اسکور"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "کہاں ملا"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "تدارک"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "ٹول کی تفصیلات"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "دیگر فیلڈز"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "عمومی"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "تکرار ہٹانا"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "درجہ بندی"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira اور GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "خصوصیات"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "پاس ورڈ اور API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "دستبرداری"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "پارسرز"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "افراد"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "درجہ بندی"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "لنکس"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "بلڈ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "اسکین"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "اس فارم کے حصے"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "نتیجہ محفوظ کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "محفوظ کریں اور ایک اور شامل کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "ترتیبات محفوظ کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "مصروفیت محفوظ کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "محفوظ کریں اور ٹیسٹ شامل کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "محفوظ کریں اور اسکین کے نتائج درآمد کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "ٹیسٹ محفوظ کریں"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "پروفائل محفوظ کریں"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "اثاثہ محفوظ کریں"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "پروڈکٹ محفوظ کریں"

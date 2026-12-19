@@ -10140,3 +10140,119 @@ msgstr "עוד"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "הוסף קבלת סיכון"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "ציונים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "היכן נמצא"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "תיקון"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "פרטי הכלי"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "שדות נוספים"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "כללי"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "הסרת כפילויות"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "דירוג"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira ו-GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "תכונות"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "סיסמאות ו-API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "כתבי ויתור"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "מנתחים"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "אנשים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "סיווג"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "קישורים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "בנייה"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "סריקה"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "חלקי טופס זה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "שמור ממצא"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "שמור והוסף עוד"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "שמור הגדרות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "שמור התקשרות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "שמור והוסף בדיקות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "שמור וייבא תוצאות סריקה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "שמור בדיקה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "שמור פרופיל"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "שמור נכס"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "שמור מוצר"

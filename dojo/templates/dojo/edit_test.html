@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load static %}
 
 
@@ -7,10 +8,8 @@
     <h3> Edit Test Details </h3>
     <form class="" method="post">{% csrf_token %}
         {% include "dojo/form_fields.html" with form=form %}
-        <div class="form-group">
-            <div class="col-sm-offset-2 col-sm-10">
-                <input class="btn btn-primary" type="submit" name="edit_test" value="Submit"/>
-            </div>
+        <div class="dd-form-actions">
+            <button class="btn btn-primary" type="submit" name="edit_test">{% trans "Save test" %}</button>
         </div>
     </form>
 {% endblock %}

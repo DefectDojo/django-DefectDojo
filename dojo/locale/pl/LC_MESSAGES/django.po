@@ -10423,3 +10423,119 @@ msgstr "Więcej"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Dodaj akceptację ryzyka"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Wyniki"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Gdzie wykryto"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Naprawa"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Szczegóły narzędzia"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Inne pola"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Ogólne"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplikacja"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Ocena"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira i GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Funkcje"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Hasła i API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Zastrzeżenia"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parsery"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Osoby"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Klasyfikacja"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Linki"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Kompilacja"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Skanowanie"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Sekcje tego formularza"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Zapisz wykrycie"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Zapisz i dodaj kolejne"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Zapisz ustawienia"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Zapisz zaangażowanie"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Zapisz i dodaj testy"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Zapisz i importuj wyniki skanowania"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Zapisz test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Zapisz profil"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Zapisz zasób"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Zapisz produkt"

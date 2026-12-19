@@ -10534,3 +10534,119 @@ msgstr "Altro"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Aggiungi accettazione del rischio"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Punteggi"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Dove è stato trovato"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Rimedio"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Dettagli dello strumento"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Altri campi"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Generale"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplicazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Valutazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira e GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Funzionalità"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Password e API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Esclusioni di responsabilità"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parser"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Persone"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Classificazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Link"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scansione"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Sezioni di questo modulo"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Salva riscontro"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Salva e aggiungi un altro"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Salva impostazioni"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Salva engagement"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Salva e aggiungi test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Salva e importa risultati di scansione"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Salva test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Salva profilo"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Salva asset"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Salva prodotto"

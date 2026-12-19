@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load event_tags %}
 {% load display_tags %}
 {% load static %}
@@ -37,11 +38,8 @@
 
                     {% include "dojo/form_fields.html" with form=jform %}
                 {% endif %}
-                <div class="form-group">
-                    <div class="col-sm-offset-2 col-sm-10">
-                        <input class="btn btn-primary" type="submit" value="Add Another Finding"/>
-                        <input class="btn btn-primary" type="submit" id="id_finished" value="Finished"/>
-                    </div>
+                <div class="dd-form-actions">
+                    <button class="btn btn-primary" type="submit" id="id_finished">{% trans "Save finding" %}</button>
                 </div>
             </form>
         {% else %}
@@ -69,11 +67,9 @@
                     </div>
                     {% include "dojo/form_fields.html" with form=jform %}
                 {% endif %}
-                <div class="form-group">
-                    <div class="col-sm-offset-2 col-sm-10">
-                        <input class="btn btn-primary" type="submit" value="Add Another Finding"/>
-                        <input class="btn btn-primary" name="_Finished" type="submit" value="Finished"/>
-                    </div>
+                <div class="dd-form-actions">
+                    <input class="btn btn-primary" name="_Finished" type="submit" value="{% trans 'Save finding' %}"/>
+                    <button class="btn btn-default" type="submit">{% trans "Save and add another" %}</button>
                 </div>
             </form>
         {% endif %}

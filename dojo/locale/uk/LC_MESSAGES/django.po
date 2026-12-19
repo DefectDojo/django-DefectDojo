@@ -10401,3 +10401,119 @@ msgstr "Більше"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Додати прийняття ризику"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Оцінки"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Де виявлено"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Усунення"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Відомості про інструмент"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Інші поля"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Загальні"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Дедуплікація"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Оцінювання"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira і GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Функції"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Паролі та API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Застереження"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Парсери"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Люди"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Класифікація"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Посилання"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Збірка"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Сканування"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Розділи цієї форми"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Зберегти виявлення"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Зберегти й додати ще"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Зберегти налаштування"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Зберегти залучення"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Зберегти й додати тести"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Зберегти й імпортувати результати сканування"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Зберегти тест"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Зберегти профіль"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Зберегти актив"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Зберегти продукт"

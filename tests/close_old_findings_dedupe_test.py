@@ -117,7 +117,7 @@ class CloseOldDedupeTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "Add New Engagement").click()
         driver.find_element(By.ID, "id_name").send_keys("Close Same Engagement Test")
         driver.find_element(By.XPATH, '//*[@id="id_deduplication_on_engagement"]').click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
+        driver.find_element(By.ID, "id_save_engagement").click()
 
         self.assertTrue(self.is_success_message_present(text="Engagement added successfully."))
 
@@ -145,7 +145,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="3 findings and closed 0 findings"))
 
@@ -161,7 +161,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="3 findings and closed 0 findings"))
 
@@ -182,7 +182,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_and_close_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="1 findings and closed 2 findings"))
 
@@ -205,7 +205,7 @@ class CloseOldDedupeTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "Add New Engagement").click()
         driver.find_element(By.ID, "id_name").send_keys("Close Same Product Test 1")
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
+        driver.find_element(By.ID, "id_save_engagement").click()
 
         self.assertTrue(self.is_success_message_present(text="Engagement added successfully."))
 
@@ -213,7 +213,7 @@ class CloseOldDedupeTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "Add New Engagement").click()
         driver.find_element(By.ID, "id_name").send_keys("Close Same Product Test 2")
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
+        driver.find_element(By.ID, "id_save_engagement").click()
 
         self.assertTrue(self.is_success_message_present(text="Engagement added successfully."))
 
@@ -221,7 +221,7 @@ class CloseOldDedupeTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "Add New Engagement").click()
         driver.find_element(By.ID, "id_name").send_keys("Close Same Product Test 3")
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
+        driver.find_element(By.ID, "id_save_engagement").click()
 
         self.assertTrue(self.is_success_message_present(text="Engagement added successfully."))
 
@@ -249,7 +249,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings_product_scope").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="3 findings and closed 0 findings"))
 
@@ -265,7 +265,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings_product_scope").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="3 findings and closed 0 findings"))
 
@@ -286,7 +286,7 @@ class CloseOldDedupeTest(BaseTestCase):
         scan_environment.select_by_visible_text("Development")
         driver.find_element(By.ID, "id_close_old_findings_product_scope").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_and_close_1.xml"))
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="1 findings and closed 2 findings"))
 

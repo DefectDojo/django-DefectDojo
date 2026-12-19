@@ -11152,9 +11152,6 @@ msgstr "Verifique os dados do formulário e tente novamente."
 #~ msgid "A new scan has been added"
 #~ msgstr "Uma nova verificação foi adicionada"
 
-#~ msgid "Scan"
-#~ msgstr "Digitalizar"
-
 #~ msgid "View Test"
 #~ msgstr "Ver teste"
 
@@ -11740,3 +11737,119 @@ msgstr "Mais"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Adicionar aceitação de risco"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Pontuações"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Onde foi encontrado"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Correção"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Detalhes da ferramenta"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Outros campos"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Geral"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Desduplicação"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Classificação"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira e GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Recursos"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Senhas e API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Isenções de responsabilidade"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Analisadores"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Pessoas"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Classificação"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Links"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Varredura"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Seções deste formulário"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Salvar achado"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Salvar e adicionar outro"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Salvar configurações"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Salvar engajamento"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Salvar e adicionar testes"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Salvar e importar resultados de varredura"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Salvar teste"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Salvar perfil"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Salvar ativo"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Salvar produto"

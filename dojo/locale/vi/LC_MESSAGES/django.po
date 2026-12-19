@@ -10400,3 +10400,119 @@ msgstr "Thêm"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Thêm chấp nhận rủi ro"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Điểm"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Nơi phát hiện"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Khắc phục"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Chi tiết công cụ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Trường khác"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Chung"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Loại bỏ trùng lặp"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Xếp hạng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira và GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Tính năng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Mật khẩu và API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Tuyên bố miễn trừ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Trình phân tích"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Người phụ trách"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Phân loại"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Liên kết"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Bản dựng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Quét"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Các phần của biểu mẫu này"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Lưu phát hiện"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Lưu và thêm mục khác"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Lưu cài đặt"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Lưu Đợt đánh giá"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Lưu và thêm kiểm thử"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Lưu và nhập kết quả quét"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Lưu kiểm thử"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Lưu hồ sơ"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Lưu tài sản"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Lưu sản phẩm"

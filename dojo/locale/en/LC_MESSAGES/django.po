@@ -9820,3 +9820,119 @@ msgstr ""
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr ""
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr ""
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr ""
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr ""
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr ""
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr ""

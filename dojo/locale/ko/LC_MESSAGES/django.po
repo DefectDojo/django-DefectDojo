@@ -9974,3 +9974,119 @@ msgstr "더 보기"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "위험 수용 추가"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "점수"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "발견 위치"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "조치"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "도구 세부 정보"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "기타 필드"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "일반"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "중복 제거"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "등급"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira 및 GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "기능"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "비밀번호 및 API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "면책 조항"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "파서"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "담당자"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "분류"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "링크"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "빌드"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "스캔"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "이 양식의 섹션"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "발견 항목 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "저장 후 하나 더 추가"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "설정 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "평가 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "저장 후 테스트 추가"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "저장 후 스캔 결과 가져오기"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "테스트 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "프로필 저장"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "자산 저장"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "제품 저장"

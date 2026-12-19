@@ -10417,3 +10417,119 @@ msgstr "Lainnya"
 #: dojo/templates/dojo/view_eng.html
 msgid "Add Risk Acceptance"
 msgstr "Tambah Penerimaan Risiko"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Skor"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Lokasi ditemukan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Remediasi"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Detail alat"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Bidang lain"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Umum"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplikasi"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Penilaian"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira dan GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Fitur"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Kata sandi dan API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Penafian"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parser"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Orang"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Klasifikasi"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Tautan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scan"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Bagian formulir ini"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Simpan temuan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Simpan dan tambah lagi"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Simpan pengaturan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Simpan penugasan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Simpan dan tambah pengujian"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Simpan dan impor hasil scan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Simpan pengujian"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Simpan profil"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Simpan Aset"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Simpan Produk"

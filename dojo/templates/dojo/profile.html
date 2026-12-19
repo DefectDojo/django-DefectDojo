@@ -15,10 +15,8 @@
                     <legend>{% trans "Additional Contact Information" %}</legend>
                     {% include "dojo/form_fields.html" with form=contact_form %}
                 </fieldset>
-                <div class="form-group">
-                    <div class="col-sm-offset-2 col-sm-10">
-                        <input class="btn btn-primary" type="submit" value="{% trans "Submit" %}"/>
-                    </div>
+                <div class="dd-form-actions">
+                    <button class="btn btn-primary" type="submit">{% trans "Save profile" %}</button>
                 </div>
             </form>
         </div>
