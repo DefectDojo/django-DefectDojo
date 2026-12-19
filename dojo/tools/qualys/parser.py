@@ -361,12 +361,11 @@ def parse_finding(host, glossary):
         # manage endpoint/location
         if locations_enabled():
             # The host is the DNS name when there is one; the IP rides the finding's reference rather than being lost.
-            reported_host = LocationAssociationData.reported_host(hostname=issue_row["fqdn"], ips=[issue_row["ip_address"]])
-            location = (
-                LocationData.url(host=issue_row["fqdn"], association=reported_host)
-                if issue_row["fqdn"]
-                else LocationData.url(host=issue_row["ip_address"])
+            association = LocationAssociationData.combine(
+                LocationAssociationData.host_os(issue_row["os"]),
+                LocationAssociationData.reported_host(hostname=issue_row["fqdn"], ips=[issue_row["ip_address"]]),
             )
+            location = LocationData.url(host=issue_row["fqdn"] or issue_row["ip_address"], association=association)
             finding.unsaved_locations = [location]
         else:
             # TODO: Delete this after the move to Locations

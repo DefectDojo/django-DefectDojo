@@ -10,6 +10,9 @@ if TYPE_CHECKING:
 # The relationship_data key a URL location's finding reference carries the host's other reported names in. See
 # LocationAssociationData.reported_host.
 REPORTED_HOST_KEY = "reported_host"
+# The relationship_data key a finding reference carries the host operating system a scanner reported in. See
+# LocationAssociationData.host_os.
+HOST_OS_KEY = "os"
 
 
 @dataclass(frozen=True)
@@ -378,6 +381,29 @@ class LocationAssociationData:
 
     def __bool__(self) -> bool:
         return bool(self.relationship_type) or bool(self.relationship_data)
+
+    @classmethod
+    def host_os(cls, os_name: str | None) -> LocationAssociationData:
+        """Association recording the host operating system a scanner reported; empty (falsey) when unknown."""
+        os_name = (os_name or "").strip()
+        return cls(relationship_data={HOST_OS_KEY: os_name}) if os_name else cls()
+
+    @classmethod
+    def combine(cls, *parts: LocationAssociationData | None) -> LocationAssociationData | None:
+        """
+        One association holding the relationship data of all ``parts``, e.g. a host's OS and its reported names.
+        Empty or None parts are skipped; the first relationship type wins. None when nothing is left.
+        """
+        relationship_type = ""
+        relationship_data: dict[str, Any] = {}
+        for part in parts:
+            if not part:
+                continue
+            relationship_type = relationship_type or part.relationship_type
+            relationship_data.update(part.relationship_data)
+        if not relationship_type and not relationship_data:
+            return None
+        return cls(relationship_type=relationship_type, relationship_data=relationship_data)
 
     @classmethod
     def reported_host(cls, *, hostname: str | None, ips: Iterable[str | None]) -> LocationAssociationData | None:
