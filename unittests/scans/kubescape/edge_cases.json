@@ -1,0 +1,64 @@
+{
+  "resources": [
+    {
+      "resourceID": "api=apps/v1/default/Deployment/missing-result"
+    },
+    {
+      "resourceID": "api=apps/v1/default/Deployment/edge-app"
+    }
+  ],
+  "results": [
+    {
+      "resourceID": "api=apps/v1/default/Deployment/edge-app",
+      "controls": [
+        {
+          "controlID": "C-9001",
+          "name": "Null rules control",
+          "status": {"status": "failed"},
+          "rules": null
+        },
+        {
+          "controlID": null,
+          "name": "Null control ID",
+          "status": null,
+          "rules": [{"status": "failed", "name": "rule-a"}]
+        },
+        {
+          "controlID": "C-9002",
+          "name": "Out of range score control",
+          "status": {"status": "failed"},
+          "rules": [{"status": "failed", "name": "rule-b"}]
+        },
+        {
+          "controlID": "C-9003",
+          "name": "Null score and subcategory",
+          "status": {"status": "failed"},
+          "rules": [{"status": "failed", "name": "rule-c"}]
+        },
+        {
+          "controlID": "C-9004",
+          "name": "Boolean score control",
+          "status": {"status": "failed"},
+          "rules": [{"status": "failed", "name": "rule-d"}]
+        }
+      ]
+    }
+  ],
+  "summaryDetails": {
+    "controls": {
+      "C-9002": {
+        "scoreFactor": 12,
+        "category": {"name": "Security", "subCategory": null}
+      },
+      "C-9003": {
+        "scoreFactor": null,
+        "description": "Details present",
+        "mitigation": null,
+        "category": {"name": null, "subCategory": {"name": null}}
+      },
+      "C-9004": {
+        "scoreFactor": true
+      }
+    }
+  }
+}
