@@ -1,4 +1,6 @@
-from dojo.models import Test
+import io
+
+from dojo.models import Finding, Test
 from dojo.tools.kubescape.parser import KubescapeParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -9,6 +11,9 @@ class TestKubescapeParser(DojoTestCase):
             parser = KubescapeParser()
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(349, len(findings))
+            for finding in findings:
+                with self.subTest(title=finding.title):
+                    self.assertIn(finding.severity, Finding.SEVERITIES)
 
     def test_parse_file_has_many_results(self):
         with (get_unit_tests_scans_path("kubescape") / "results.json").open(encoding="utf-8") as testfile:
@@ -21,3 +26,68 @@ class TestKubescapeParser(DojoTestCase):
             parser = KubescapeParser()
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(3, len(findings))
+
+            expected = [
+                ("Ingress and Egress blocked - Deployment nginx-deployment", "Medium", "C-0030", "https://hub.armosec.io/docs/c-0030"),
+                ("Linux hardening - Deployment nginx-deployment", "Low", "C-0055", "https://hub.armosec.io/docs/c-0055"),
+                ("Missing network policy - Deployment nginx-deployment", "Medium", "C-0260", "https://hub.armosec.io/docs/c-0260"),
+            ]
+            for finding, (title, severity, control_id, reference) in zip(findings, expected, strict=True):
+                with self.subTest(control_id=control_id):
+                    self.assertEqual(finding.title, title)
+                    self.assertEqual(finding.severity, severity)
+                    self.assertEqual(finding.component_name, "path=966824446/api=apps/v1//Deployment/nginx-deployment")
+                    self.assertEqual(finding.references, reference)
+                    self.assertEqual(finding.unsaved_vulnerability_ids, [control_id])
+                    self.assertTrue(finding.static_finding)
+                    self.assertFalse(finding.dynamic_finding)
+
+    def test_parse_file_edge_cases(self):
+        with (get_unit_tests_scans_path("kubescape") / "edge_cases.json").open(encoding="utf-8") as testfile:
+            parser = KubescapeParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(4, len(findings))
+
+            with self.subTest(case="null_control_id"):
+                self.assertEqual(findings[0].title, "Null control ID - Deployment edge-app")
+                self.assertEqual(findings[0].severity, "Info")
+                self.assertEqual(findings[0].references, "")
+                self.assertIsNone(getattr(findings[0], "unsaved_vulnerability_ids", None))
+
+            with self.subTest(case="out_of_range_score"):
+                self.assertEqual(findings[1].severity, "Info")
+                self.assertEqual(findings[1].unsaved_vulnerability_ids, ["C-9002"])
+                self.assertIn("**Category:** Security\n", findings[1].description)
+
+            with self.subTest(case="null_score_and_subcategory"):
+                self.assertEqual(findings[2].severity, "Info")
+                self.assertEqual(findings[2].mitigation, "")
+                self.assertIn("**Description:** Details present\n", findings[2].description)
+                self.assertNotIn("**Category:**", findings[2].description)
+
+            with self.subTest(case="bool_score"):
+                self.assertEqual(findings[3].severity, "Info")
+                self.assertEqual(findings[3].unsaved_vulnerability_ids, ["C-9004"])
+
+    def test_parse_file_null_summary_details(self):
+        payload = (
+            '{"resources": [{"resourceID": "api=apps/v1/default/Deployment/app"}], '
+            '"results": [{"resourceID": "api=apps/v1/default/Deployment/app", '
+            '"controls": [{"controlID": "C-0001", "name": "Test", "status": {"status": "failed"}, '
+            '"rules": [{"status": "failed"}]}]}], "summaryDetails": null}'
+        )
+        findings = KubescapeParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual("Info", findings[0].severity)
+
+    def test_parse_file_empty_object(self):
+        findings = KubescapeParser().get_findings(io.StringIO("{}"), Test())
+        self.assertEqual(0, len(findings))
+
+    def test_parse_file_invalid_json_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            KubescapeParser().get_findings(io.StringIO("{not-json"), Test())
+
+    def test_parse_file_non_object_json_raises_type_error(self):
+        with self.assertRaises(TypeError):
+            KubescapeParser().get_findings(io.StringIO("[]"), Test())
