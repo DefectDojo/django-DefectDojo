@@ -9517,3 +9517,7 @@ msgstr "検出結果 %(root)s 自体が重複であるため、この検出結�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 連携"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "アプリケーションテクノロジー"

@@ -11280,3 +11280,7 @@ msgstr "Находка %(root)s сама является дубликатом, 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Интеграции с GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Технологии приложения"

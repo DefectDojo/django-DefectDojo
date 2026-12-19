@@ -10001,3 +10001,7 @@ msgstr "Ustalenie %(root)s samo jest duplikatem, więc tego ustalenia nie można
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integracje z GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Technologie aplikacji"
