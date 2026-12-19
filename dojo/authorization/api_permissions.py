@@ -525,6 +525,11 @@ class UserHasBurpRawRequestResponsePermission(permissions.BasePermission):
 
 class UserHasImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager.for_request(request)
@@ -601,6 +606,11 @@ class UserHasImportPermission(permissions.BasePermission):
 
 class UserHasMetaImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager()
@@ -731,6 +741,11 @@ class UserHasOrganizationPermission(permissions.BasePermission):
 
 class UserHasReimportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager.for_request(request)
