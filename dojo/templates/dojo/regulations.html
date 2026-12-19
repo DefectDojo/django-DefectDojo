@@ -12,19 +12,9 @@
                         <i class="fa-solid fa-gavel dd-card-icon" aria-hidden="true"></i>Regulations
                         {% if "dojo.add_regulation"|has_configuration_permission:request %}
                         <div class="dropdown pull-right">
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Regulation options' %}">
-                                <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'new_regulation' %}">
-                                            <i class="fa-solid fa-plus"></i> Add regulation
-                                        </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'new_regulation' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add regulation" %}
+                            </a>
                         </div>
                         {% endif %}
                     </h3>

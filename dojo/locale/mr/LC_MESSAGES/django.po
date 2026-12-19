@@ -10293,3 +10293,67 @@ msgstr "सेट न केलेली {count} फील्ड दाखवा
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "सेट न केलेली फील्ड लपवा"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "नवीन एंडपॉइंट"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "नवीन वातावरण"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "नवीन चाचणी प्रकार"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "नियम जोडा"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA कॉन्फिगरेशन जोडा"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub कॉन्फिगरेशन जोडा"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD पायाभूत सुविधा जोडा"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "निष्कर्ष अहवाल"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira इन्स्टन्स जोडा"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira इन्स्टन्स जोडा (प्रगत)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira इन्स्टन्स जोडण्याचे इतर मार्ग"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "एंगेजमेंट संपादित करा"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "एंगेजमेंट बंद करा"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "एंगेजमेंट पुन्हा उघडा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "अधिक"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "धोका स्वीकृती जोडा"

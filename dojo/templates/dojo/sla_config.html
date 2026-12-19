@@ -12,19 +12,9 @@
                         <i class="fa-solid fa-stopwatch dd-card-icon" aria-hidden="true"></i>SLA Configurations
                         <div class="dropdown pull-right">
                             {% if "dojo.add_sla_configuration"|has_configuration_permission:request %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" name="sla_dropdown" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'SLA configuration options' %}">
-                                <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'new_sla_config' %}">
-                                            <i class="fa-solid fa-plus"></i> Add SLA Configuration
-                                        </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'new_sla_config' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add SLA Configuration" %}
+                            </a>
                             {% endif %}
                         </div>
                     </h3>

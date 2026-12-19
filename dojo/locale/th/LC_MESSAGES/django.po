@@ -10230,3 +10230,67 @@ msgstr "แสดง {count} ฟิลด์ที่ยังไม่ได้
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "ซ่อนฟิลด์ที่ยังไม่ได้ตั้งค่า"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "เอนด์พอยต์ใหม่"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "สภาพแวดล้อมใหม่"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "ประเภทการทดสอบใหม่"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "เพิ่มข้อกำหนด"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "เพิ่มการกำหนดค่า SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "เพิ่มการกำหนดค่า GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "เพิ่มโครงสร้างพื้นฐาน CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "รายงานสิ่งที่พบ"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "เพิ่มอินสแตนซ์ Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "เพิ่มอินสแตนซ์ Jira (ขั้นสูง)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "วิธีอื่นในการเพิ่มอินสแตนซ์ Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "แก้ไขการมีส่วนร่วม"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "ปิดการมีส่วนร่วม"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "เปิดการมีส่วนร่วมอีกครั้ง"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "เพิ่มเติม"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "เพิ่มการยอมรับความเสี่ยง"

@@ -1125,6 +1125,8 @@ document.addEventListener('click', function (e) {
    card (.table-responsive) to a wrapper around the table alone. */
 (function () {
     'use strict';
+    // Django admin's jquery.init.js later calls jQuery.noConflict(true), which drops the global on form pages.
+    var jQuery = window.jQuery;
 
     function nextTable(node) {
         var tables = document.querySelectorAll('table');
@@ -1481,6 +1483,8 @@ document.addEventListener('click', function (e) {
    while the page or the table scrolls. Positions come from layout boxes, not
    from the menu's own box, which is mid-animation (scaled) when it opens. */
 (function () {
+    // Django admin's jquery.init.js later calls jQuery.noConflict(true), which drops the global on form pages.
+    var jQuery = window.jQuery;
     var MARGIN = 8;
     var pinned = [];
 
@@ -1555,6 +1559,8 @@ document.addEventListener('click', function (e) {
    stops deciding for that list. */
 (function () {
     'use strict';
+    // Django admin's jquery.init.js later calls jQuery.noConflict(true), which drops the global on form pages.
+    var jQuery = window.jQuery;
     // DataTables itself loads later, with the page's own scripts.
     if (!window.jQuery) return;
 

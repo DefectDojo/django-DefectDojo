@@ -201,7 +201,6 @@ class ReportBuilderTest(BaseTestCase):
         # exercises the generate action until that view is fixed.
         driver = self.driver
         self.goto_product_overview(driver)
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Findings Report").click()
 
         my_select = Select(driver.find_element(By.ID, "id_include_finding_notes"))

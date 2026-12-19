@@ -10344,3 +10344,67 @@ msgstr "सेट न किए गए {count} फ़ील्ड दिखा�
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "सेट न किए गए फ़ील्ड छिपाएँ"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "नया एंडपॉइंट"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "नया वातावरण"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "नया टेस्ट प्रकार"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "विनियम जोड़ें"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA कॉन्फ़िगरेशन जोड़ें"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub कॉन्फ़िगरेशन जोड़ें"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD इन्फ्रास्ट्रक्चर जोड़ें"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "फ़ाइंडिंग्स रिपोर्ट"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira इंस्टेंस जोड़ें"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira इंस्टेंस जोड़ें (उन्नत)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira इंस्टेंस जोड़ने के अन्य तरीके"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "एंगेजमेंट संपादित करें"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "एंगेजमेंट बंद करें"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "एंगेजमेंट फिर से खोलें"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "और"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "जोखिम स्वीकृति जोड़ें"

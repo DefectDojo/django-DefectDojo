@@ -20,24 +20,9 @@
                                 <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                             </button>
                             {% if product_tab and product_tab.product|has_object_permission:"add" %}
-                                <button class="btn btn-primary dropdown-toggle"
-                                        type="button"
-                                        id="dropdownMenu1"
-                                        data-toggle="dropdown"
-                                        aria-expanded="true"
-                                        aria-label="{% trans 'Endpoint actions' %}">
-                                    <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right"
-                                    role="menu"
-                                    aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'add_endpoint_to_product' product_tab.product.id %}">
-                                            <i class="fa-solid fa-plus"></i> New Endpoint
-                                        </a>
-                                    </li>
-                                </ul>
+                                <a class="btn btn-primary" href="{% url 'add_endpoint_to_product' product_tab.product.id %}">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Endpoint" %}
+                                </a>
                             {% endif %}
                         </div>
                     </h3>

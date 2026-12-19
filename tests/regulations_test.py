@@ -22,7 +22,6 @@ class RegulationTest(BaseTestCase):
         driver = self.driver
         driver.get(self.base_url + "regulations")
         driver.find_element(By.LINK_TEXT, "Regulations").click()
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Add regulation").click()
         driver.find_element(By.ID, "id_name").clear()
         driver.find_element(By.ID, "id_name").send_keys("PSA_TEST")

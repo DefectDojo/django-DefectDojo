@@ -10,8 +10,8 @@
           <div class="panel panel-default table-responsive">
               <div class="panel-heading">
                   <h4><i class="fa-solid fa-sliders dd-card-icon" aria-hidden="true"></i>Engagement Presets
-                      <a title="{% trans 'Add New Engagement Preset' %}" class="pull-right btn btn-primary btn-sm"
-                         href="{% url 'add_engagement_presets' prod.id %}"><span class="fa-solid fa-plus"></span></a>
+                      <a class="pull-right btn btn-primary btn-sm"
+                         href="{% url 'add_engagement_presets' prod.id %}"><span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans 'Add New Engagement Preset' %}</a>
                   </h4>
               </div>
               {% if presets %}

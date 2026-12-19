@@ -14,23 +14,13 @@
                         <div class="dropdown pull-right">
                             <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                             {% if not product_tab or product_tab and product_tab.product|has_object_permission:"add" %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Endpoint actions' %}">
-                                <span class="fa-solid fa-screwdriver-wrench" aria-hidden="true"></span> {% trans "Actions" %}
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                      {% if product_tab %}
-                                        <a href="{% url 'add_endpoint' product_tab.product.id %}">
-                                      {% else %}
-                                        <a href="{% url 'add_product_endpoint' %}">
-                                      {% endif %}
-                                            <i class="fa-solid fa-plus"></i> New Endpoint
-                                        </a>
-                                    </li>
-                            </ul>
+                            {% if product_tab %}
+                              <a class="btn btn-primary" href="{% url 'add_endpoint' product_tab.product.id %}">
+                            {% else %}
+                              <a class="btn btn-primary" href="{% url 'add_product_endpoint' %}">
+                            {% endif %}
+                                  <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Endpoint" %}
+                              </a>
                             {% endif %}
                         </div>
                     </h3>

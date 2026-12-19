@@ -10334,3 +10334,67 @@ msgstr "সেট না করা {count}টি ফিল্ড দেখান
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "সেট না করা ফিল্ড লুকান"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "নতুন এন্ডপয়েন্ট"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "নতুন পরিবেশ"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "নতুন টেস্টের ধরন"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "বিধি যোগ করুন"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA কনফিগারেশন যোগ করুন"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub কনফিগারেশন যোগ করুন"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD অবকাঠামো যোগ করুন"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "ফাইন্ডিং প্রতিবেদন"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira ইনস্ট্যান্স যোগ করুন"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira ইনস্ট্যান্স যোগ করুন (উন্নত)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira ইনস্ট্যান্স যোগ করার অন্যান্য উপায়"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "এনগেজমেন্ট সম্পাদনা করুন"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "এনগেজমেন্ট বন্ধ করুন"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "এনগেজমেন্ট পুনরায় খুলুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "আরও"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ঝুঁকি গ্রহণ যোগ করুন"

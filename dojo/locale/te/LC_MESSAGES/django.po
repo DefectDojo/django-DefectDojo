@@ -10354,3 +10354,67 @@ msgstr "సెట్ చేయని {count} ఫీల్డ్‌లను చ�
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "సెట్ చేయని ఫీల్డ్‌లను దాచు"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "కొత్త ఎండ్‌పాయింట్"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "కొత్త పరిసరం"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "కొత్త పరీక్ష రకం"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "నియంత్రణను జోడించండి"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA ఆకృతీకరణను జోడించండి"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub ఆకృతీకరణను జోడించండి"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD మౌలిక సదుపాయాన్ని జోడించండి"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "ఫైండింగ్‌ల నివేదిక"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించండి"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించండి (అధునాతన)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించడానికి ఇతర మార్గాలు"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను సవరించండి"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను మూసివేయండి"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను మళ్లీ తెరవండి"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "మరిన్ని"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ప్రమాద ఆమోదాన్ని జోడించండి"

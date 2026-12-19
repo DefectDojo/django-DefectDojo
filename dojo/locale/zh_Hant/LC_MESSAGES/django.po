@@ -9839,3 +9839,67 @@ msgstr "顯示 {count} 個未設定的欄位"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "隱藏未設定的欄位"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "新增端點"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "新增環境"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "新增測試類型"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "新增法規"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "新增 SLA 設定"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "新增 GitHub 設定"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "新增 CI/CD 基礎架構"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "發現報告"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "新增 Jira 執行個體"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "新增 Jira 執行個體（進階）"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "新增 Jira 執行個體的其他方式"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "編輯測試活動"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "關閉測試活動"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "重新開啟測試活動"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "更多"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "新增風險接受"

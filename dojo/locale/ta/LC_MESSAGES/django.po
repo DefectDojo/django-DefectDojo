@@ -10469,3 +10469,67 @@ msgstr "அமைக்கப்படாத {count} புலங்களைக
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "அமைக்கப்படாத புலங்களை மறை"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "புதிய இறுதிப்புள்ளி"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "புதிய சூழல்"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "புதிய சோதனை வகை"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "விதிமுறையைச் சேர்"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA கட்டமைப்பைச் சேர்"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub கட்டமைப்பைச் சேர்"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD உள்கட்டமைப்பைச் சேர்"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "கண்டுபிடிப்புகள் அறிக்கை"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira நிகழ்வைச் சேர்"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira நிகழ்வைச் சேர் (மேம்பட்டது)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira நிகழ்வைச் சேர்க்க வேறு வழிகள்"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ஈடுபாட்டைத் திருத்து"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "ஈடுபாட்டை மூடு"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "ஈடுபாட்டை மீண்டும் திற"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "மேலும்"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ஆபத்து ஏற்பைச் சேர்"

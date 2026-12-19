@@ -9875,3 +9875,67 @@ msgstr "未設定の {count} 個の項目を表示"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "未設定の項目を隠す"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "新しいエンドポイント"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "新しい環境"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "新しいテストタイプ"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "規制を追加"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA設定を追加"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub設定を追加"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CDインフラストラクチャを追加"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "検出事項レポート"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jiraインスタンスを追加"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jiraインスタンスを追加（詳細）"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jiraインスタンスを追加する他の方法"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "エンゲージメントを編集"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "エンゲージメントを閉じる"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "エンゲージメントを再オープン"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "その他"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "リスク受容を追加"

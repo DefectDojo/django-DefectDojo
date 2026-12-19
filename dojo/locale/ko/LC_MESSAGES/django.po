@@ -9910,3 +9910,67 @@ msgstr "설정되지 않은 필드 {count}개 표시"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "설정되지 않은 필드 숨기기"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "새 엔드포인트"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "새 환경"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "새 테스트 유형"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "규정 추가"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA 구성 추가"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub 구성 추가"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD 인프라 추가"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "발견 사항 보고서"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira 인스턴스 추가"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira 인스턴스 추가(고급)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira 인스턴스를 추가하는 다른 방법"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "평가 편집"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "평가 닫기"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "평가 다시 열기"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "더 보기"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "위험 수용 추가"

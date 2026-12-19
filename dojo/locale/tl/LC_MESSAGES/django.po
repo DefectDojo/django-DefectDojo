@@ -10517,3 +10517,67 @@ msgstr "Ipakita ang {count} field na hindi nakatakda"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "Itago ang mga field na hindi nakatakda"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Bagong Endpoint"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Bagong Kapaligiran"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Bagong Uri ng Test"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Magdagdag ng regulasyon"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Magdagdag ng Pagsasaayos ng SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Magdagdag ng Pagsasaayos ng GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Magdagdag ng CI/CD Infrastructure"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Ulat ng mga Natuklasan"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Magdagdag ng Jira Instance"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Magdagdag ng Jira Instance (Advanced)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Iba pang paraan para magdagdag ng Jira instance"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "I-edit ang Engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Isara ang Engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Buksan muli ang Engagement"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Higit pa"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Magdagdag ng Pagtanggap sa Panganib"

@@ -10337,3 +10337,67 @@ msgstr "Показати незадані поля ({count})"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "Приховати незадані поля"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Нова кінцева точка"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Нове середовище"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Новий тип тесту"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Додати нормативний акт"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Додати конфігурацію SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Додати конфігурацію GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Додати інфраструктуру CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Звіт про знахідки"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Додати екземпляр Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Додати екземпляр Jira (розширено)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Інші способи додати екземпляр Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Редагувати залучення"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Закрити залучення"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Відкрити залучення знову"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Більше"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Додати прийняття ризику"

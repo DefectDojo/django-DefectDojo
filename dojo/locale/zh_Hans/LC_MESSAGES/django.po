@@ -9838,3 +9838,67 @@ msgstr "显示 {count} 个未设置的字段"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "隐藏未设置的字段"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "新建端点"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "新建环境"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "新建测试类型"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "添加法规"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "添加 SLA 配置"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "添加 GitHub 配置"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "添加 CI/CD 基础设施"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "发现报告"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "添加 Jira 实例"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "添加 Jira 实例（高级）"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "添加 Jira 实例的其他方式"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "编辑测试活动"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "关闭测试活动"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "重新打开测试活动"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "更多"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "添加风险接受"

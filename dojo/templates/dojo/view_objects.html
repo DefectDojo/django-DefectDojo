@@ -18,18 +18,9 @@
                 <h3 class="pull-left"><i class="fa-solid fa-paperclip dd-card-icon" aria-hidden="true"></i>Tracked Files, Paths and Artifacts</h3>
                 {% if product|has_object_permission:"add" %}
                 <div id="test-pulldown" class="dropdown pull-right">
-                    <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                            data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Add tracked files' %}">
-                        <span class="fa-solid fa-bars"></span>
-                        <span class="caret"></span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                        <li role="presentation">
-                            <a href="{% url 'new_object' product.id %}">
-                                <i class="fa-solid fa-pen-to-square"></i> Add Tracked Files
-                            </a>
-                        </li>
-                    </ul>
+                    <a class="btn btn-primary" href="{% url 'new_object' product.id %}">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Add Tracked Files" %}
+                    </a>
                 </div>
                 {% endif %}
             </div>

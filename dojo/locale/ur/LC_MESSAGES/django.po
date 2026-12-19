@@ -10272,3 +10272,67 @@ msgstr "سیٹ نہ کیے گئے {count} فیلڈز دکھائیں"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "سیٹ نہ کیے گئے فیلڈز چھپائیں"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "نیا اینڈ پوائنٹ"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "نیا ماحول"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "نئی ٹیسٹ قسم"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "ضابطہ شامل کریں"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA ترتیب شامل کریں"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub ترتیب شامل کریں"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD انفراسٹرکچر شامل کریں"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "نتائج کی رپورٹ"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira انسٹینس شامل کریں"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira انسٹینس شامل کریں (اعلیٰ)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira انسٹینس شامل کرنے کے دیگر طریقے"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "مصروفیت میں ترمیم کریں"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "مصروفیت بند کریں"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "مصروفیت دوبارہ کھولیں"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "مزید"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "خطرے کی قبولیت شامل کریں"

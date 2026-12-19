@@ -10336,3 +10336,67 @@ msgstr "Hiện {count} trường chưa đặt"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "Ẩn các trường chưa đặt"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Điểm cuối mới"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Môi trường mới"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Loại kiểm thử mới"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Thêm quy định"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Thêm cấu hình SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Thêm cấu hình GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Thêm hạ tầng CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Báo cáo phát hiện"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Thêm phiên bản Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Thêm phiên bản Jira (nâng cao)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Cách khác để thêm phiên bản Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Chỉnh sửa Đợt đánh giá"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Đóng Đợt đánh giá"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Mở lại Đợt đánh giá"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Thêm"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Thêm chấp nhận rủi ro"

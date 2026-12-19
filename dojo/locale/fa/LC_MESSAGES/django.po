@@ -10227,3 +10227,67 @@ msgstr "نمایش {count} فیلد تنظیم‌نشده"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "پنهان کردن فیلدهای تنظیم‌نشده"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "نقطه پایانی جدید"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "محیط جدید"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "نوع آزمون جدید"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "افزودن مقررات"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "افزودن پیکربندی SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "افزودن پیکربندی GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "افزودن زیرساخت CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "گزارش یافته‌ها"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "افزودن نمونه Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "افزودن نمونه Jira (پیشرفته)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "راه‌های دیگر برای افزودن نمونه Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ویرایش تعامل"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "بستن تعامل"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "بازگشایی تعامل"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "بیشتر"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "افزودن پذیرش ریسک"

@@ -16,29 +16,27 @@
       <div class="panel-heading tight">
         <div class="clearfix">
           <h3 class="pull-left"><i class="fa-solid fa-align-left dd-card-icon" aria-hidden="true"></i>{% trans "Description" %}</h3>
-          <div class="dropdown pull-right">
+          <div class="dropdown pull-right dd-heading-actions">
+            {% if prod|has_object_permission:"edit" %}
+              <a class="btn btn-default" href="{% url 'edit_product' prod.id %}">
+                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit" %}</a>
+            {% endif %}
             <div class="btn-group">
-              <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Options' %}">
-                <span class="fa-solid fa-bars"></span>
+              <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{% trans 'Options' %}">
+                {% trans "More" %}
                 <span class="caret"></span>
               </button>
               <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
                 {% if prod|has_object_permission:"edit" %}
                   <li role="presentation">
-                    <a class="" href="{% url 'edit_product' prod.id %}">
-                                          <i class="fa-solid fa-pen-to-square"></i> {% trans "Edit" %}
-                                      </a>
-                  </li>
-                  <li role="separator" class="divider"></li>
-                  <li role="presentation">
                     <a class="" href="{% url 'add_meta_data' prod.id %}">
-                        <i class="fa-solid fa-plus"></i>{% trans "Add Custom Fields" %}
+                        <i class="fa-solid fa-plus"></i> {% trans "Add Custom Fields" %}
                     </a>
                   </li>
                   <li role="presentation">
                     <a title="{% trans 'Edit Custom Fields' %}"
                       href="{% url 'edit_meta_data' prod.id %}">
-                        <i class="fa-solid fa-pen-to-square"></i>{% trans "Edit Custom Fields" %}
+                        <i class="fa-solid fa-pen-to-square"></i> {% trans "Edit Custom Fields" %}
                     </a>
                   </li>
                 {% endif %}
@@ -81,7 +79,7 @@
                   <li role="separator" class="divider"></li>
                   <li role="presentation">
                     <a href="{% url 'action_history' prod|content_type prod.id %}">
-                        <i class="fa-solid fa-clock-rotate-left"></i>{% trans "View History" %}
+                        <i class="fa-solid fa-clock-rotate-left"></i> {% trans "View History" %}
                     </a>
                   </li>
                 {% endif %}
@@ -89,7 +87,7 @@
                   <li role="separator" class="divider"></li>
                   <li role="presentation">
                     <a class="text-danger" href="{% url 'delete_product' prod.id %}">
-                        <i class="fa-solid fa-trash"></i>{% trans "Delete" %}
+                        <i class="fa-solid fa-trash"></i> {% trans "Delete" %}
                     </a>
                   </li>
                 {% endif %}
@@ -150,7 +148,7 @@
       <div class="panel-heading">
         <h3 class="panel-title"><span class="fa-solid fa-bolt dd-card-icon" aria-hidden="true"></span>{% trans "Technologies" %} {% if app_analysis %}({{ app_analysis.count }}){% endif %}
             {% if prod|has_object_permission:"add" %}
-            <a title="{% trans "Add new Technology" %}" class="pull-right btn btn-sm btn-primary" href="/product/{{ prod.id }}/new_technology" id="addTechnology"><span class="fa-solid fa-plus"></span> </a>
+            <a class="pull-right btn btn-sm btn-default" href="/product/{{ prod.id }}/new_technology" id="addTechnology"><span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans "Add Technology" %}</a>
             {% endif %}
         </h3>
       </div>
@@ -266,18 +264,9 @@
                 &nbsp;
                 {% if prod|has_object_permission:"staff_only" %}
                 <div class="dropdown pull-right">
-                    <button class="btn btn-primary dropdown-toggle" label="Actions" type="button" id="dropdownMenuAddAuthorizedUsers"
-                            data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Add Authorized Users' %}">
-                        <span class="fa-solid fa-bars"></span>
-                        <span class="caret"></span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenuAddAuthorizedUsers">
-                        <li role="presentation">
-                            <a id="addAuthorizedUser" href="{% url 'add_product_authorized_users' prod.id %}">
-                                <i class="fa-solid fa-user-plus"></i>{% trans "Add Users" %}
-                            </a>
-                        </li>
-                    </ul>
+                    <a class="btn btn-default" id="addAuthorizedUser" href="{% url 'add_product_authorized_users' prod.id %}">
+                        <i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% trans "Add Users" %}
+                    </a>
                 </div>
                 {% endif %}
             </div>

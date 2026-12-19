@@ -10334,3 +10334,67 @@ msgstr "Ayarlanmamış {count} alanı göster"
 #: dojo/templates/base.html
 msgid "Hide fields that are not set"
 msgstr "Ayarlanmamış alanları gizle"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Yeni uç nokta"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Yeni ortam"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Yeni test türü"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Düzenleme ekle"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA Yapılandırması Ekle"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub Yapılandırması Ekle"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD Altyapısı Ekle"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Bulgular Raporu"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira Örneği Ekle"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira Örneği Ekle (Gelişmiş)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira örneği eklemenin diğer yolları"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Etkileşimi Düzenle"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Etkileşimi Kapat"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Etkileşimi Yeniden Aç"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Daha fazla"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Risk Kabulü Ekle"

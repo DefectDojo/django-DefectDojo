@@ -92,7 +92,6 @@ class CloseOldTest(BaseTestCase):
         driver = self.driver
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Engagement No Dedupe").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
@@ -109,7 +108,6 @@ class CloseOldTest(BaseTestCase):
         # Same report.
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Engagement No Dedupe").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
@@ -131,7 +129,6 @@ class CloseOldTest(BaseTestCase):
         driver = self.driver
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Engagement No Dedupe").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
@@ -195,7 +192,6 @@ class CloseOldTest(BaseTestCase):
         driver = self.driver
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Product No Dedupe Test 1").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
@@ -212,7 +208,6 @@ class CloseOldTest(BaseTestCase):
         # Same report.
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Product No Dedupe Test 2").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
@@ -234,7 +229,6 @@ class CloseOldTest(BaseTestCase):
         driver = self.driver
         self.goto_active_engagements_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, "Close Same Product No Dedupe Test 3").click()
-        driver.find_elements(By.CLASS_NAME, "btn-primary")[3].click()
         driver.find_element(By.LINK_TEXT, "Import Scan Results").click()
         scan_type = Select(driver.find_element(By.ID, "id_scan_type"))
         scan_type.select_by_visible_text("Immuniweb Scan")
