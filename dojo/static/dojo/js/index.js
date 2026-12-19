@@ -414,6 +414,20 @@ document.addEventListener('click', function (e) {
         jQuery.fn.highlight = function () { return this; };
     }
 
+    // $.cookie — read-only shim (jquery-cookie plugin removed). Pages opened
+    // from search results still read the "highlight" cookie with it; without
+    // it they threw "$.cookie is not a function" and stopped running their
+    // other scripts.
+    if (!jQuery.cookie) {
+        jQuery.cookie = function (name) {
+            var match = document.cookie.split('; ').find(function (part) {
+                return part.indexOf(name + '=') === 0;
+            });
+            if (!match) return undefined;
+            try { return decodeURIComponent(match.slice(name.length + 1).replace(/\+/g, ' ')); } catch (e) { return undefined; }
+        };
+    }
+
 })();
 
 
@@ -1356,6 +1370,11 @@ document.addEventListener('click', function (e) {
         }
         rebuild();
         place();
+        // The bars settle after this runs (the title bar is adopted later, fonts
+        // load): keep the scroll padding right before anyone scrolls.
+        window.addEventListener('load', place);
+        if (window.ResizeObserver) new ResizeObserver(function () { place(); }).observe(bar);
+        setTimeout(place, 0);
     }
 
     /* A list's title bar (the card heading with its title, Export and
