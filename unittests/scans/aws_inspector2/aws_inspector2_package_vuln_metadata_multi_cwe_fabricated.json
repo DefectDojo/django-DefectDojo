@@ -4,10 +4,6 @@
             "findingArn": "arn:aws:inspector2:us-west-2:123456789012:finding/00000000000000000000000000000013",
             "awsAccountId": "123456789012",
             "type": "CODE_VULNERABILITY",
-            "cwes": [
-                "CWE-117",
-                "CWE-93"
-            ],
             "description": "User-provided inputs must be sanitized before they are logged. An attacker can use unsanitized input to break a log's integrity, forge log entries, or bypass log monitors.",
             "title": "CWE-117,93 - Log injection",
             "remediation": {

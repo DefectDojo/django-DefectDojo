@@ -1,0 +1,43 @@
+{
+  "findings": [
+    {
+      "awsAccountId": "123456789012",
+      "description": "On the instance i-0example, the port range 22-22 is reachable from the InternetGateway igw-0example.",
+      "findingArn": "arn:aws:inspector2:us-west-2:123456789012:finding/00000000000000000000000000000099",
+      "firstObservedAt": "2026-02-18 12:01:00.079000+01:00",
+      "lastObservedAt": "2026-02-18 13:41:11.095000+01:00",
+      "networkReachabilityDetails": {
+        "networkPath": {
+          "steps": [
+            {
+              "componentId": "igw-0example",
+              "componentType": "AWS::EC2::InternetGateway"
+            },
+            {
+              "componentId": "i-0example",
+              "componentType": "AWS::EC2::Instance"
+            }
+          ]
+        },
+        "openPortRange": {
+          "begin": 22,
+          "end": 22
+        },
+        "protocol": "TCP"
+      },
+      "resources": [
+        {
+          "id": "i-0example",
+          "partition": "aws",
+          "region": "us-west-2",
+          "type": "AWS_EC2_INSTANCE"
+        }
+      ],
+      "severity": "MEDIUM",
+      "status": "ACTIVE",
+      "title": "Port 22 is reachable from an Internet Gateway",
+      "type": "NETWORK_REACHABILITY",
+      "updatedAt": "2026-02-18 13:41:11.095000+01:00"
+    }
+  ]
+}
