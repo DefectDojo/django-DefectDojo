@@ -1,0 +1,99 @@
+{
+  "cves": [
+    {
+      "type": "CVE",
+      "cve_code": "CVE-2024-0001",
+      "cve_score": 7.5,
+      "cve_level": "level_high",
+      "cve_published_at": "2024-02-01T10:00:00.000+01:00",
+      "updated_at": "2024-03-01T10:00:00.000+01:00",
+      "exploit_code_maturity": "unproven",
+      "cve_epss": 0.00123,
+      "cvss_v3": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+      "cwes": {
+        "cwe_id": [
+          "79"
+        ],
+        "capecs": [],
+        "attacks": []
+      },
+      "servers": [
+        {
+          "active": false,
+          "fixed_at": "2025-01-20T19:25:39.791+01:00",
+          "ignored": false,
+          "computer_environment": 5.2,
+          "computer_id": 1,
+          "computer_name": "host-a",
+          "computer_os": "ubuntu_2404_64",
+          "computer_os_name": "Ubuntu 24.04 LTS",
+          "computer_os_arch": "x86_64",
+          "updates": [
+            {
+              "product": "openssl",
+              "version": "3.0.11"
+            }
+          ]
+        }
+      ],
+      "updates_assets": {
+        "openssl": {
+          "assets": [
+            "host-a"
+          ],
+          "versions": [
+            "3.0.11"
+          ]
+        }
+      }
+    },
+    {
+      "type": "CVE",
+      "cve_code": "CVE-2024-0002",
+      "cve_score": 9.8,
+      "cve_level": "level_critical",
+      "cve_published_at": "2024-02-02T10:00:00.000+01:00",
+      "updated_at": "2024-03-02T10:00:00.000+01:00",
+      "exploit_code_maturity": "proof_of_concept",
+      "cve_epss": 0.00456,
+      "cvss_v3": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "cwes": {
+        "cwe_id": [
+          "502"
+        ],
+        "capecs": [],
+        "attacks": []
+      },
+      "servers": [
+        {
+          "active": true,
+          "fixed_at": null,
+          "ignored": false,
+          "computer_environment": 5.2,
+          "computer_id": 2,
+          "computer_name": "host-b",
+          "computer_os": "ubuntu_2404_64",
+          "computer_os_name": "Ubuntu 24.04 LTS",
+          "computer_os_arch": "x86_64",
+          "updates": [
+            {
+              "product": "log4j",
+              "version": "2.17.1"
+            }
+          ]
+        }
+      ],
+      "updates_assets": {
+        "log4j": {
+          "assets": [
+            "host-b"
+          ],
+          "versions": [
+            "2.17.1"
+          ]
+        }
+      }
+    }
+  ],
+  "security_issues": []
+}
