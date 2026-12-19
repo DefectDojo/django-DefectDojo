@@ -22,6 +22,7 @@ from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
+from dojo.importers.name_aliases import normalize_import_name_aliases
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
@@ -506,6 +507,18 @@ class CommonImportScanSerializer(serializers.Serializer):
         required=False,
         help_text=_("Also referred to as 'Asset' name."),
     )
+    # Aliases, translated to product_type_name / product_name before the request reaches the
+    # permission classes (dojo.importers.name_aliases). Declared so the API schema lists them.
+    organization_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_type_name. Send one or the other, or both with the same value."),
+    )
+    asset_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_name. Send one or the other, or both with the same value."),
+    )
     engagement_name = serializers.CharField(required=False)
     engagement_end_date = serializers.DateField(
         required=False,
@@ -676,6 +689,11 @@ class CommonImportScanSerializer(serializers.Serializer):
         except ValueError as ve:
             raise Exception(ve)
 
+    def to_internal_value(self, data):
+        # The import views translate the aliases before their permission checks; this covers callers
+        # that use the serializer directly, and keeps the aliases out of validated_data.
+        return super().to_internal_value(normalize_import_name_aliases(data))
+
     def validate(self, data: dict) -> dict:
         scan_type = data.get("scan_type")
         file = data.get("file")
@@ -790,6 +808,11 @@ class ImportScanSerializer(CommonImportScanSerializer):
                     "This only affects findings within the same product."
                     "By default, it is false meaning that only old findings of the same type in the engagement are in scope."),
     )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
+    )
     version = serializers.CharField(
         required=False, help_text=_("Version that was scanned."),
     )
@@ -870,6 +893,11 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         required=False,
         default=False,
         help_text=_("This has no effect on reimport"),
+    )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
     )
     version = serializers.CharField(
         required=False,
