@@ -934,6 +934,19 @@ def template_search_helper(fields=None, query_string=None):
     return findings.filter(entry_query)
 
 
+def status_tab(request, label, url, count, *, active):
+    """
+    One entry of a list page's status switch (Open, Closed, All...).
+
+    The link keeps the page's filters, page size and sorting, so switching status keeps the
+    same view of the data, and starts again at page one.
+    """
+    params = request.GET.copy()
+    params.pop("page", None)
+    query = params.urlencode()
+    return {"label": label, "url": f"{url}?{query}" if query else url, "count": count, "active": active}
+
+
 def get_page_items(request, items, page_size, prefix=""):
     return get_page_items_and_count(request, items, page_size, prefix=prefix, do_count=False)
 

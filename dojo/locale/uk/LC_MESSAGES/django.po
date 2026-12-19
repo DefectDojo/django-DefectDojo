@@ -10517,3 +10517,67 @@ msgstr "Зберегти актив"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Зберегти продукт"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Прийняті"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Хибнопозитивний"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "від %(start)s до %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "від %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "до %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Активні фільтри"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Відфільтровано за"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Прибрати фільтр %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Скинути фільтри"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Статус виявлення"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Статус групи виявлень"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Немає виявлень, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Приберіть фільтр вище або скиньте всі, щоб побачити всі виявлення в цьому списку."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Немає груп виявлень, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Групуйте виявлення зі списку: виберіть їх, відкрийте масове редагування й використайте «Групувати за». Імпорт теж може групувати створені ним виявлення."

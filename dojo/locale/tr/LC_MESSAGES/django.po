@@ -10514,3 +10514,67 @@ msgstr "Varlığı kaydet"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Ürünü kaydet"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Kabul edilen"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Yanlış pozitif"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s - %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s itibarıyla"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s tarihine kadar"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Kullanılan filtreler"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtre"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Filtreyi kaldır %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Filtreleri temizle"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Bulgu durumu"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Bulgu grubu durumu"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Bu filtrelerle eşleşen bulgu yok"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Yukarıdaki bir filtreyi kaldırın ya da bu listedeki tüm bulguları görmek için hepsini temizleyin."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Bu filtrelerle eşleşen bulgu grubu yok"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Bulguları bir bulgu listesinden gruplayın: seçin, Toplu Düzenle'yi açın ve Gruplandır'ı kullanın. İçe aktarma da oluşturduğu bulguları gruplayabilir."

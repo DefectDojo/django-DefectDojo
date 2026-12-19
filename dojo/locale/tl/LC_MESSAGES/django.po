@@ -10697,3 +10697,67 @@ msgstr "I-save ang Asset"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "I-save ang Produkto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Tinanggap"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Maling positibo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s hanggang %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "mula %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "hanggang %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Mga filter na ginagamit"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Na-filter ayon sa"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Alisin ang filter %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "I-clear ang mga filter"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Katayuan ng natuklasan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Katayuan ng grupo ng natuklasan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Walang natuklasang tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Alisin ang isang filter sa itaas, o i-clear lahat para makita ang bawat natuklasan sa listahang ito."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Walang grupo ng natuklasan na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "I-grupo ang mga natuklasan mula sa listahan: piliin ang mga ito, buksan ang Bulk Edit at gamitin ang Group by. Maaari ring i-grupo ng isang import ang mga natuklasang nililikha nito."

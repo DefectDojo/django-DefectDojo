@@ -10055,3 +10055,67 @@ msgstr "アセットを保存"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "製品を保存"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "受容済み"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "誤検知"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s～%(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s 以降"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s まで"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "使用中のフィルター"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "絞り込み条件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "フィルターを解除 %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "フィルターをクリア"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "検出事項のステータス"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "検出事項グループのステータス"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "これらのフィルターに一致する検出事項はありません"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "上のフィルターを解除するか、すべてクリアするとこの一覧のすべての検出事項が表示されます。"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "これらのフィルターに一致する検出事項グループはありません"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "検出事項一覧で検出事項を選択し、一括編集を開いて「グループ化」を使うとグループにできます。インポートでも作成した検出事項をグループ化できます。"

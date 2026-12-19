@@ -10090,3 +10090,67 @@ msgstr "자산 저장"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "제품 저장"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "수용됨"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "오탐"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s~%(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s부터"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s까지"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "사용 중인 필터"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "필터 기준"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "필터 제거 %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "필터 지우기"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "발견 항목 상태"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "발견 항목 그룹 상태"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "이 필터와 일치하는 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "위의 필터를 하나 제거하거나 모두 지우면 이 목록의 모든 발견 항목을 볼 수 있습니다."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "이 필터와 일치하는 발견 항목 그룹이 없습니다"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "발견 항목 목록에서 항목을 선택하고 일괄 편집을 열어 그룹 기준을 사용하면 그룹으로 묶을 수 있습니다. 가져오기에서도 생성한 발견 항목을 그룹으로 묶을 수 있습니다."

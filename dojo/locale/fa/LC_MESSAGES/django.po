@@ -10407,3 +10407,67 @@ msgstr "ذخیره دارایی"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "ذخیره محصول"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "پذیرفته‌شده"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "مثبت کاذب"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s تا %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "از %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "تا %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "فیلترهای فعال"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "فیلتر بر اساس"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "حذف فیلتر %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "پاک کردن فیلترها"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "وضعیت یافته"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "وضعیت گروه یافته‌ها"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "هیچ یافته‌ای با این فیلترها مطابقت ندارد"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "یکی از فیلترهای بالا را حذف کنید یا همه را پاک کنید تا همه یافته‌های این فهرست را ببینید."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "هیچ گروه یافته‌ای با این فیلترها مطابقت ندارد"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "یافته‌ها را از فهرست یافته‌ها گروه‌بندی کنید: آن‌ها را انتخاب کنید، ویرایش گروهی را باز کنید و از گروه‌بندی بر اساس استفاده کنید. واردسازی نیز می‌تواند یافته‌هایی را که ایجاد می‌کند گروه‌بندی کند."

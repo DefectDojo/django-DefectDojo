@@ -10611,3 +10611,67 @@ msgstr "Asset opslaan"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Product opslaan"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Geaccepteerd"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Fout-positief"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s tot %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "vanaf %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "tot %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Actieve filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Gefilterd op"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Filter verwijderen %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Filters wissen"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Status van bevinding"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status van bevindingengroep"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Geen bevindingen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Verwijder hierboven een filter, of wis ze allemaal om elke bevinding in deze lijst te zien."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Geen bevindingengroepen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Groepeer bevindingen vanuit een bevindingenlijst: selecteer ze, open Bulkbewerking en gebruik Groeperen op. Een import kan de bevindingen die hij aanmaakt ook groeperen."

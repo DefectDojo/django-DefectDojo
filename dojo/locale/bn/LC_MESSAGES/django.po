@@ -10514,3 +10514,67 @@ msgstr "অ্যাসেট সংরক্ষণ করুন"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "পণ্য সংরক্ষণ করুন"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "গৃহীত"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "ভুল ইতিবাচক"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s থেকে %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s থেকে"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s পর্যন্ত"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "ব্যবহৃত ফিল্টার"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "ফিল্টার করা হয়েছে"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "ফিল্টার সরান %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "ফিল্টার মুছুন"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "অনুসন্ধানের স্ট্যাটাস"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "অনুসন্ধান গোষ্ঠীর স্ট্যাটাস"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো অনুসন্ধান মেলে না"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "উপরের একটি ফিল্টার সরান, অথবা এই তালিকার সব অনুসন্ধান দেখতে সবগুলো মুছুন।"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো অনুসন্ধান গোষ্ঠী মেলে না"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "অনুসন্ধানের তালিকা থেকে অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করুন: সেগুলি নির্বাচন করুন, একসাথে সম্পাদনা খুলুন এবং Group by ব্যবহার করুন। একটি ইমপোর্টও তার তৈরি অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করতে পারে।"

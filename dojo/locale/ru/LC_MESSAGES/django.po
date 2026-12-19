@@ -11815,3 +11815,67 @@ msgstr "Сохранить актив"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Сохранить продукт"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Принятые"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Ложноположительный"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "от %(start)s до %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "от %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "до %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Используемые фильтры"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Отфильтровано по"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Убрать фильтр %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Сбросить фильтры"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Статус обнаружения"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Статус группы обнаружений"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Нет обнаружений, соответствующих этим фильтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Уберите фильтр выше или сбросьте все, чтобы увидеть все обнаружения в этом списке."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Нет групп обнаружений, соответствующих этим фильтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Группируйте обнаружения из списка: выберите их, откройте массовое редактирование и используйте «Группировать по». Импорт тоже может группировать создаваемые обнаружения."

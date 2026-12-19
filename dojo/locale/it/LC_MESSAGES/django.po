@@ -10650,3 +10650,67 @@ msgstr "Salva asset"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Salva prodotto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Accettati"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Falso positivo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "da %(start)s a %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "da %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "fino a %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Filtri in uso"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtrato per"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Rimuovi filtro %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Cancella filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Stato del riscontro"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Stato del gruppo di riscontri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Nessun riscontro corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Rimuovi un filtro qui sopra, oppure cancellali tutti per vedere ogni riscontro di questo elenco."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Nessun gruppo di riscontri corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Raggruppa i riscontri da un elenco: selezionali, apri Modifica multipla e usa Raggruppa per. Anche un’importazione può raggruppare i riscontri che crea."

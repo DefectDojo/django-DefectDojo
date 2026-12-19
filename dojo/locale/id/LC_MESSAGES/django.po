@@ -10533,3 +10533,67 @@ msgstr "Simpan Aset"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Simpan Produk"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Diterima"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Positif palsu"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s hingga %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "dari %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "hingga %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Filter yang digunakan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Difilter menurut"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Hapus filter %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Hapus filter"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Status temuan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status grup temuan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Tidak ada temuan yang cocok dengan filter ini"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Hapus salah satu filter di atas, atau hapus semuanya untuk melihat setiap temuan dalam daftar ini."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Tidak ada grup temuan yang cocok dengan filter ini"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Kelompokkan temuan dari daftar temuan: pilih temuan, buka Edit Massal, lalu gunakan Kelompokkan menurut. Impor juga dapat mengelompokkan temuan yang dibuatnya."

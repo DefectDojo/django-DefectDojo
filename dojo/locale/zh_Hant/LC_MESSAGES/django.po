@@ -10019,3 +10019,67 @@ msgstr "儲存資產"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "儲存產品"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "已接受"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "誤報"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s 至 %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "自 %(value)s 起"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "至 %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "使用中的篩選條件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "篩選條件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "移除篩選條件 %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "清除篩選條件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "發現項狀態"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "發現項群組狀態"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "沒有符合這些篩選條件的發現項"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "移除上方的某個篩選條件，或全部清除以查看此清單中的所有發現項。"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "沒有符合這些篩選條件的發現項群組"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "從發現項清單中分組：選取發現項，開啟批次編輯並使用「分組依據」。匯入也可以將其建立的發現項分組。"

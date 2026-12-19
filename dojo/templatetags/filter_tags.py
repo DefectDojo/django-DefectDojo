@@ -1,7 +1,9 @@
-"""Template tags for grouping filter form fields by category."""
+"""Template tags for grouping filter form fields by category and showing the active ones."""
+import re
 from collections import OrderedDict
 
-from django import template
+from django import forms, template
+from django.utils.translation import gettext as translate
 
 register = template.Library()
 
@@ -141,3 +143,104 @@ def get_filter_groups(form):
         })
 
     return result
+
+
+# Query params a list page reads that are not filters: paging, page size and sorting.
+NOT_A_FILTER = {"page", "page_size", ORDERING_PARAM}
+# Suffixes django-filter's range and multi widgets add to a field's name in the query string.
+_PART_SUFFIX = re.compile(r"_(\d+|min|max|after|before)$")
+_START_SUFFIXES = ("_0", "_min", "_after")
+_CHIP_VALUE_LENGTH = 40
+_NULL_BOOLEAN = {"true": True, "2": True, "True": True, "false": False, "3": False, "False": False}
+
+
+def _choice_labels(field):
+    labels = {}
+    for value, label in field.choices:
+        if isinstance(label, list | tuple):  # an option group
+            labels.update({str(v): str(lbl) for v, lbl in label})
+        else:
+            labels[str(value)] = str(label)
+    return labels
+
+
+def _display_values(field, values):
+    """What a person reads for the values a filter field was given."""
+    if isinstance(field, forms.NullBooleanField):
+        flags = [_NULL_BOOLEAN[value] for value in values if value in _NULL_BOOLEAN]
+        return [translate("Yes") if flag else translate("No") for flag in flags]
+    if isinstance(field, forms.BooleanField):
+        return [translate("Yes")]
+    if isinstance(field, forms.ModelChoiceField):
+        key = field.to_field_name or "pk"
+        try:
+            found = {str(getattr(obj, key)): str(obj) for obj in field.queryset.filter(**{f"{key}__in": values})}
+        except (ValueError, TypeError, forms.ValidationError):
+            found = {}
+        return [found.get(value, value) for value in values]
+    if isinstance(field, forms.ChoiceField):
+        labels = _choice_labels(field)
+        return [labels.get(value, value) for value in values]
+    return list(values)
+
+
+def _shorten(text):
+    return text if len(text) <= _CHIP_VALUE_LENGTH else text[: _CHIP_VALUE_LENGTH - 1].rstrip() + "\u2026"
+
+
+def _url(request, params):
+    query = params.urlencode()
+    return f"{request.path}?{query}" if query else request.path
+
+
+@register.simple_tag
+def active_filters(request, form):
+    """
+    The filters applied to a list page, as chips a person can remove one at a time.
+
+    Returns ``{"chips": [...], "clear_url": str}``. Each chip has ``label`` (the field's
+    label), ``value`` (what it was set to, as the person picked it) and ``remove_url``
+    (this page without that filter, back on page one). Paging, page size and sorting are
+    not filters, and a field left empty, or a yes/no field left on "unknown", adds no
+    chip. ``clear_url`` drops every filter and keeps the page size.
+    """
+    if not hasattr(form, "fields") or request is None:
+        return {"chips": [], "clear_url": ""}
+    params = request.GET
+    chips = []
+    for name, field in form.fields.items():
+        if name in NOT_A_FILTER:
+            continue
+        keys = [key for key in params if key == name or (key.startswith(name) and _PART_SUFFIX.fullmatch(key[len(name):]))]
+        given = {key: [value for value in params.getlist(key) if value not in {"", "unknown"}] for key in keys}
+        given = {key: values for key, values in given.items() if values}
+        if not given:
+            continue
+        if len(given) == 1 and name in given:
+            shown = _display_values(field, given[name])
+            if not shown:
+                continue
+            value = ", ".join(shown)
+        else:
+            parts = {key: ", ".join(values) for key, values in given.items()}
+            starts = [value for key, value in parts.items() if key.endswith(_START_SUFFIXES)]
+            ends = [value for key, value in parts.items() if not key.endswith(_START_SUFFIXES)]
+            if starts and ends:
+                value = translate("%(start)s to %(end)s") % {"start": starts[0], "end": ends[0]}
+            elif starts:
+                value = translate("from %(value)s") % {"value": starts[0]}
+            else:
+                value = translate("up to %(value)s") % {"value": ends[0]}
+        remaining = params.copy()
+        for key in [*keys, "page"]:
+            remaining.pop(key, None)
+        chips.append({
+            "label": str(field.label or name.replace("_", " ").capitalize()),
+            "value": _shorten(value),
+            "remove_url": _url(request, remaining),
+        })
+    kept = params.copy()
+    for key in list(kept):
+        if key != "page_size":
+            kept.pop(key)
+    return {"chips": chips, "clear_url": _url(request, kept)}

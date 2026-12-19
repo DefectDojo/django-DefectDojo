@@ -11853,3 +11853,67 @@ msgstr "Salvar ativo"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Salvar produto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Aceitos"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Falso positivo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s a %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "a partir de %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "até %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Filtros em uso"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtrado por"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Remover filtro %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Limpar filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Status do achado"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status do grupo de achados"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Nenhum achado corresponde a estes filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Remova um filtro acima ou limpe todos para ver todos os achados desta lista."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Nenhum grupo de achados corresponde a estes filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Agrupe achados a partir de uma lista de achados: selecione-os, abra Edição em massa e use Agrupar por. Uma importação também pode agrupar os achados que cria."

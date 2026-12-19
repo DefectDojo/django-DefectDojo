@@ -10516,3 +10516,67 @@ msgstr "Lưu tài sản"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Lưu sản phẩm"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Đã chấp nhận"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Dương tính giả"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "từ %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "đến %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Bộ lọc đang dùng"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Lọc theo"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Bỏ bộ lọc %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Xóa bộ lọc"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Trạng thái phát hiện"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Trạng thái nhóm phát hiện"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Không có phát hiện nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Bỏ một bộ lọc ở trên, hoặc xóa tất cả để xem mọi phát hiện trong danh sách này."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Không có nhóm phát hiện nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Nhóm các phát hiện từ danh sách phát hiện: chọn chúng, mở Sửa hàng loạt và dùng Nhóm theo. Một lần nhập cũng có thể nhóm các phát hiện mà nó tạo."

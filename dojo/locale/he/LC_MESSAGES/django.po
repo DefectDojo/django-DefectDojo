@@ -10256,3 +10256,67 @@ msgstr "שמור נכס"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "שמור מוצר"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "מקובלים"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "חיובי שגוי"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s עד %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "מ-%(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "עד %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "מסננים פעילים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "מסונן לפי"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "הסר מסנן %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "נקה מסננים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "סטטוס ממצא"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "סטטוס קבוצת ממצאים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "אין ממצאים התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "הסר מסנן למעלה, או נקה את כולם כדי לראות כל ממצא ברשימה זו."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "אין קבוצות ממצאים התואמות למסננים אלה"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "קבץ ממצאים מרשימת ממצאים: בחר אותם, פתח עריכה מרובה והשתמש בקיבוץ לפי. ייבוא יכול גם לקבץ את הממצאים שהוא יוצר."

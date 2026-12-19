@@ -10649,3 +10649,67 @@ msgstr "சொத்தைச் சேமி"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "தயாரிப்பைச் சேமி"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "ஏற்கப்பட்டவை"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "தவறான நேர்மறை"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s முதல் %(end)s வரை"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s முதல்"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s வரை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "பயன்பாட்டில் உள்ள வடிப்பான்கள்"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "இதன்படி வடிகட்டப்பட்டது"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "வடிப்பானை அகற்று %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "வடிப்பான்களை அழி"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "கண்டறிதல் நிலை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "கண்டறிதல் குழு நிலை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "மேலே உள்ள ஒரு வடிப்பானை அகற்றவும், அல்லது இந்தப் பட்டியலில் உள்ள அனைத்துக் கண்டறிதல்களையும் காண அனைத்தையும் அழிக்கவும்."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் கண்டறிதல் குழுக்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "கண்டறிதல்கள் பட்டியலில் இருந்து குழுவாக்கவும்: அவற்றைத் தேர்ந்தெடுத்து, மொத்தத் திருத்தத்தைத் திறந்து Group by ஐப் பயன்படுத்தவும். இறக்குமதியும் தான் உருவாக்கும் கண்டறிதல்களைக் குழுவாக்கலாம்."

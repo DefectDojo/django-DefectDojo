@@ -10524,3 +10524,67 @@ msgstr "एसेट सहेजें"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "उत्पाद सहेजें"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "स्वीकृत"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "गलत सकारात्मक"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s से %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s से"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s तक"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "उपयोग में फ़िल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "इसके अनुसार फ़िल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "फ़िल्टर हटाएँ %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "फ़िल्टर साफ़ करें"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "निष्कर्ष की स्थिति"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "निष्कर्ष समूह की स्थिति"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "इन फ़िल्टरों से कोई निष्कर्ष मेल नहीं खाता"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "ऊपर से कोई फ़िल्टर हटाएँ, या इस सूची के सभी निष्कर्ष देखने के लिए सभी साफ़ करें।"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "इन फ़िल्टरों से कोई निष्कर्ष समूह मेल नहीं खाता"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "निष्कर्षों की सूची से निष्कर्षों को समूहित करें: उन्हें चुनें, बल्क एडिट खोलें और Group by का उपयोग करें। आयात भी अपने बनाए निष्कर्षों को समूहित कर सकता है।"

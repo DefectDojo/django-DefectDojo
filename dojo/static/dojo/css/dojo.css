@@ -3754,3 +3754,89 @@ h4.has-filters > small { min-width: 0; }
     .dd-form-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
     .dd-form-jump a { flex: none; }
 }
+
+/* A list's status switch and the filters in force, between the card heading and the table. */
+.dd-list-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid rgb(236 222 204);
+}
+.dd-status-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.1875rem;
+    background: rgb(248 247 244);
+    border: 1px solid rgb(236 222 204);
+    border-radius: 8px;
+}
+.dd-status-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(0 48 56);
+    border-radius: 6px;
+}
+.dd-status-tab:hover,
+.dd-status-tab:focus-visible { color: rgb(0 48 56); text-decoration: none; background: #fff; }
+.dd-status-tab.active { color: #fff; background: rgb(0 48 56); }
+.dd-status-count {
+    min-width: 1.5rem;
+    padding: 0 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+    color: rgb(0 48 56);
+    background: rgb(0 48 56 / 0.1);
+    border-radius: 999px;
+}
+.dd-status-tab.active .dd-status-count { color: rgb(0 48 56); background: #fff; }
+.dd-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+}
+.dd-filter-chips-label { font-size: 0.8125rem; color: rgb(75 85 99); }
+.dd-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.125rem 0.5rem 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+    color: rgb(0 48 56);
+    background: rgb(255 250 244);
+    border: 1px solid rgb(236 222 204);
+    border-radius: 999px;
+}
+.dd-filter-chip-name { font-weight: 600; }
+.dd-filter-chip .fa-xmark { margin-left: 0.125rem; font-size: 0.75rem; color: rgb(75 85 99); }
+.dd-filter-chip:hover,
+.dd-filter-chip:focus-visible { color: rgb(0 48 56); text-decoration: none; border-color: rgb(0 48 56); }
+.dd-filter-chip:hover .fa-xmark { color: rgb(185 28 28); }
+.dd-filter-clear { font-size: 0.8125rem; font-weight: 600; }
+.dd-filter-count {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: #fff;
+    text-align: center;
+    background: rgb(0 48 56);
+    border-radius: 999px;
+}
+@media (max-width: 575px) {
+    .dd-list-scope { padding: 0.5rem 0.75rem; }
+    .dd-status-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+    .dd-status-tab { flex: none; }
+}

@@ -10452,3 +10452,67 @@ msgstr "اثاثہ محفوظ کریں"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "پروڈکٹ محفوظ کریں"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "قبول شدہ"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "غلط مثبت"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s سے %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s سے"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s تک"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "استعمال میں فلٹرز"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "اس کے مطابق فلٹر"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "فلٹر ہٹائیں %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "فلٹرز صاف کریں"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "نتیجے کی حیثیت"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "نتائج کے گروپ کی حیثیت"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "ان فلٹرز سے کوئی نتیجہ میل نہیں کھاتا"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "اوپر سے کوئی فلٹر ہٹائیں، یا اس فہرست کے تمام نتائج دیکھنے کے لیے سب صاف کریں۔"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "ان فلٹرز سے نتائج کا کوئی گروپ میل نہیں کھاتا"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "نتائج کی فہرست سے نتائج کا گروپ بنائیں: انہیں منتخب کریں، بلک ایڈٹ کھولیں اور Group by استعمال کریں۔ درآمد بھی اپنے بنائے ہوئے نتائج کا گروپ بنا سکتی ہے۔"

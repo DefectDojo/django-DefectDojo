@@ -10539,3 +10539,67 @@ msgstr "Zapisz zasób"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Zapisz produkt"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Zaakceptowane"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Fałszywie dodatnie"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "od %(start)s do %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "od %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "do %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Używane filtry"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtrowane według"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Usuń filtr %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Wyczyść filtry"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Status wykrycia"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status grupy wykryć"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Żadne wykrycie nie pasuje do tych filtrów"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Usuń filtr powyżej lub wyczyść wszystkie, aby zobaczyć każde wykrycie na tej liście."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Żadna grupa wykryć nie pasuje do tych filtrów"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Grupuj wykrycia z listy wykryć: zaznacz je, otwórz edycję zbiorczą i użyj opcji Grupuj według. Import też może grupować tworzone przez siebie wykrycia."

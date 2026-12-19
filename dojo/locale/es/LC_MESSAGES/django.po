@@ -10642,3 +10642,67 @@ msgstr "Guardar activo"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Guardar producto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Aceptados"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Falso positivo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s a %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "desde %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "hasta %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Filtros en uso"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtrado por"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Quitar filtro %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Borrar filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Estado del hallazgo"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Estado del grupo de hallazgos"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Ningún hallazgo coincide con estos filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Quite un filtro de arriba o bórrelos todos para ver cada hallazgo de esta lista."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Ningún grupo de hallazgos coincide con estos filtros"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Agrupe hallazgos desde una lista de hallazgos: selecciónelos, abra Edición masiva y use Agrupar por. Una importación también puede agrupar los hallazgos que crea."

@@ -10534,3 +10534,67 @@ msgstr "ఆస్తిని సేవ్ చేయండి"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "ఉత్పత్తిని సేవ్ చేయండి"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "అంగీకరించినవి"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "తప్పుడు పాజిటివ్"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s నుండి %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s నుండి"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s వరకు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "ఉపయోగంలో ఉన్న ఫిల్టర్‌లు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "దీని ప్రకారం ఫిల్టర్ చేయబడింది"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "ఫిల్టర్ తీసివేయండి %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "ఫిల్టర్‌లను క్లియర్ చేయండి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "కనుగొన్నదాని స్థితి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "కనుగొన్నవాటి సమూహం స్థితి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "పైన ఉన్న ఒక ఫిల్టర్‌ను తీసివేయండి, లేదా ఈ జాబితాలోని అన్నింటినీ చూడటానికి అన్నీ క్లియర్ చేయండి."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే కనుగొన్నవాటి సమూహాలు లేవు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "కనుగొన్నవాటి జాబితా నుండి సమూహం చేయండి: వాటిని ఎంచుకుని, బల్క్ ఎడిట్ తెరిచి Group by ఉపయోగించండి. దిగుమతి కూడా తాను సృష్టించే కనుగొన్నవాటిని సమూహం చేయగలదు."

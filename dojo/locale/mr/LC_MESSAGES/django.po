@@ -10473,3 +10473,67 @@ msgstr "अ‍ॅसेट जतन करा"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "उत्पादन जतन करा"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "स्वीकृत"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "खोटे सकारात्मक"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s ते %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s पासून"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s पर्यंत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "वापरातील फिल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "यानुसार फिल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "फिल्टर काढा %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "फिल्टर साफ करा"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "निष्कर्षाची स्थिती"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "निष्कर्ष गटाची स्थिती"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "वरील एखादा फिल्टर काढा, किंवा या यादीतील सर्व निष्कर्ष पाहण्यासाठी सर्व साफ करा."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही निष्कर्ष गट नाहीत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "निष्कर्षांच्या यादीतून निष्कर्षांचे गट करा: ते निवडा, बल्क एडिट उघडा आणि Group by वापरा. आयात देखील तयार केलेल्या निष्कर्षांचे गट करू शकते."

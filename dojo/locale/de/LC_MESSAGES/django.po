@@ -10667,3 +10667,67 @@ msgstr "Asset speichern"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "Produkt speichern"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Akzeptiert"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Falsch-positiv"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s bis %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "ab %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "bis %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Aktive Filter"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Gefiltert nach"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Filter entfernen %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Filter zurücksetzen"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Befundstatus"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status der Befundgruppe"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Keine Befunde entsprechen diesen Filtern"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Entfernen Sie oben einen Filter oder setzen Sie alle zurück, um jeden Befund dieser Liste zu sehen."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Keine Befundgruppen entsprechen diesen Filtern"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Befunde gruppieren Sie in einer Befundliste: auswählen, Massenbearbeitung öffnen und „Gruppieren nach“ verwenden. Ein Import kann die von ihm erstellten Befunde ebenfalls gruppieren."

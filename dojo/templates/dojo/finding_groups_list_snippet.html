@@ -4,7 +4,9 @@
 
 {% load static %}
 {% load i18n %}
+{% load filter_tags %}
 {% block finding_groups_list %}
+    {% active_filters request filtered.form as active %}
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-default">
@@ -17,11 +19,13 @@
                                     data-toggle="collapse"
                                     data-target="#the-filters"
                                     class="btn btn-default toggle-filters">
-                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i>
                             </button>
                         </div>
                     </h3>
                 </div>
+                {% trans "Finding group status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with tabs=status_tabs active=active status_label=status_label %}
                 <div id="the-filters" class="is-filters panel-body collapse">
                     {% include "dojo/filter_snippet.html" with form=filtered.form %}
                 </div>
@@ -100,10 +104,16 @@
                     {% include "dojo/paging_snippet.html" with page=finding_groups %}
                 </div>
             {% else %}
-                <div id="no_finding_groups" class="panel-body">
-                    <p class="text-center">
-                        {% trans "No finding groups found." %}
-                    </p>
+                <div id="no_finding_groups">
+                    {% if active.chips %}
+                        {% trans "No finding groups match these filters" as empty_title %}
+                        {% trans "Clear filters" as empty_action %}
+                        {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title action_url=active.clear_url action_text=empty_action %}
+                    {% else %}
+                        {% trans "No finding groups found." as empty_title %}
+                        {% trans "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates." as empty_message %}
+                        {% include "dojo/snippets/empty_state.html" with icon="layer-group" title=empty_title message=empty_message %}
+                    {% endif %}
                 </div>
             {% endif %}
         </div>

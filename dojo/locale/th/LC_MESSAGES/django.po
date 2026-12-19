@@ -10410,3 +10410,67 @@ msgstr "บันทึกสินทรัพย์"
 #: dojo/asset/labels.py
 msgid "Save Product"
 msgstr "บันทึกผลิตภัณฑ์"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "ยอมรับแล้ว"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "ผลบวกลวง"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s ถึง %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "ตั้งแต่ %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "ถึง %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "ตัวกรองที่ใช้อยู่"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "กรองตาม"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "ลบตัวกรอง %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "ล้างตัวกรอง"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "สถานะสิ่งที่ตรวจพบ"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "สถานะกลุ่มสิ่งที่ตรวจพบ"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "ลบตัวกรองด้านบน หรือล้างทั้งหมดเพื่อดูสิ่งที่ตรวจพบทุกรายการในรายการนี้"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "ไม่มีกลุ่มสิ่งที่ตรวจพบที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "จัดกลุ่มสิ่งที่ตรวจพบจากรายการ: เลือกรายการ เปิดแก้ไขหลายรายการ แล้วใช้จัดกลุ่มตาม การนำเข้าก็จัดกลุ่มสิ่งที่ตรวจพบที่สร้างได้เช่นกัน"

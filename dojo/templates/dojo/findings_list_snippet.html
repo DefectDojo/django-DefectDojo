@@ -5,7 +5,9 @@
 
 {% load static %}
 {% load i18n %}
+{% load filter_tags %}
 {% block findings_list %}
+    {% active_filters request filtered.form as active %}
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-default">
@@ -43,11 +45,13 @@
                                     data-toggle="collapse"
                                     data-target="#the-filters"
                                     class="btn btn-default toggle-filters">
-                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i>
                             </button>
                         </div>
                     </h3>
                 </div>
+                {% trans "Finding status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with tabs=status_tabs active=active status_label=status_label %}
                 <div id="the-filters" class="is-filters panel-body collapse">
                     {% include "dojo/filter_snippet.html" with form=filtered.form %}
                 </div>
@@ -604,8 +608,15 @@
                 </div>
             {% else %}
                 <div id="no_findings">
-                    {% trans "No findings found." as empty_title %}
-                    {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title %}
+                    {% if active.chips %}
+                        {% trans "No findings match these filters" as empty_title %}
+                        {% trans "Remove a filter above, or clear them all to see every finding in this list." as empty_message %}
+                        {% trans "Clear filters" as empty_action %}
+                        {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title message=empty_message action_url=active.clear_url action_text=empty_action %}
+                    {% else %}
+                        {% trans "No findings found." as empty_title %}
+                        {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title %}
+                    {% endif %}
                 </div>
             {% endif %}
 

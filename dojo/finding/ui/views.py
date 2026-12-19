@@ -18,7 +18,7 @@ from django.db.models.functions import Coalesce, ExtractDay, Length, TruncDate
 from django.db.models.query import Prefetch
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
@@ -130,6 +130,7 @@ from dojo.utils import (
     redirect_to_return_url_or_else,
     reopen_external_issue,
     schedule_product_grade,
+    status_tab,
     update_external_issue,
 )
 from dojo.vulnerability.queries import vulnerability_id_prefetch
@@ -312,7 +313,75 @@ class BaseListFindings:
         return self.filter_findings_by_form(request, findings)
 
 
+# The statuses every findings list offers in its switch, with the URL name each one maps to.
+FINDING_STATUS_TABS = (("Open", "open"), ("Accepted", "accepted"), ("Closed", "closed"), ("All", "all"))
+# A status reached from an asset's or engagement's Findings menu that the switch does not
+# offer: it is shown, selected, after Open, so the page still says where the person is.
+FINDING_EXTRA_STATUSES = {
+    "Verified": "verified",
+    "Out of Scope": "out_of_scope",
+    "False Positive": "false_positive",
+    "Inactive": "inactive",
+}
+
+
+def finding_status_label(filter_name):
+    labels = {
+        "Open": _("Open"),
+        "Accepted": _("Accepted"),
+        "Closed": _("Closed"),
+        "All": _("All"),
+        "Verified": _("Verified"),
+        "Out of Scope": _("Out of scope"),
+        "False Positive": _("False positive"),
+        "Inactive": _("Inactive"),
+    }
+    return labels[filter_name]
+
+
 class ListFindings(View, BaseListFindings):
+    def status_url(self, slug):
+        """The list URL for one status in this list's scope, or None if there is none."""
+        if product_id := self.get_product_id():
+            name, args = f"product_{slug}_findings", (product_id,)
+        elif engagement_id := self.get_engagement_id():
+            name, args = f"engagement_{slug}_findings", (engagement_id,)
+        elif self.get_test_id():
+            return None
+        else:
+            name, args = f"{slug}_findings", ()
+        try:
+            return reverse(name, args=args)
+        except NoReverseMatch:
+            return None
+
+    def count_for_status(self, request: HttpRequest, filter_name: str) -> int:
+        current = self.filter_name
+        self.filter_name = filter_name
+        try:
+            return self.get_fully_filtered_findings(request).qs.count()
+        finally:
+            self.filter_name = current
+
+    def get_status_tabs(self, request: HttpRequest, current_count: int):
+        """
+        The page's status switch: each status in this scope with how many findings the
+        page's filters leave in it. The current status reuses the count the page already has.
+        """
+        current = self.get_filter_name()
+        statuses = [name for name, _slug in FINDING_STATUS_TABS]
+        if current in FINDING_EXTRA_STATUSES:
+            statuses.insert(1, current)
+        slugs = dict(FINDING_STATUS_TABS) | FINDING_EXTRA_STATUSES
+        tabs = []
+        for name in statuses:
+            url = self.status_url(slugs[name])
+            if url is None:
+                continue
+            count = current_count if name == current else self.count_for_status(request, name)
+            tabs.append(status_tab(request, finding_status_label(name), url, count, active=name == current))
+        return tabs
+
     def get_initial_context(self, request: HttpRequest):
         context = {
             "filter_name": self.get_filter_name(),
@@ -402,6 +471,7 @@ class ListFindings(View, BaseListFindings):
         context |= {
             "findings": paged_findings,
             "filtered": filtered_findings,
+            "status_tabs": self.get_status_tabs(request, paged_findings.paginator.count),
         }
         # Render the view
         return render(request, self.get_template(), context)
