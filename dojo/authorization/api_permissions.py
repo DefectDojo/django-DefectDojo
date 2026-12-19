@@ -528,7 +528,7 @@ class UserHasImportPermission(permissions.BasePermission):
         # Only POST names an import target, and this view is create-only. DRF runs the
         # check for every method, OPTIONS included, whose empty body has no target to
         # resolve: answer the metadata request instead of the missing-parameter error.
-        if request.method in permissions.SAFE_METHODS:
+        if request.method == "OPTIONS":
             return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
@@ -609,7 +609,7 @@ class UserHasMetaImportPermission(permissions.BasePermission):
         # Only POST names an import target, and this view is create-only. DRF runs the
         # check for every method, OPTIONS included, whose empty body has no target to
         # resolve: answer the metadata request instead of the missing-parameter error.
-        if request.method in permissions.SAFE_METHODS:
+        if request.method == "OPTIONS":
             return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
@@ -744,7 +744,7 @@ class UserHasReimportPermission(permissions.BasePermission):
         # Only POST names an import target, and this view is create-only. DRF runs the
         # check for every method, OPTIONS included, whose empty body has no target to
         # resolve: answer the metadata request instead of the missing-parameter error.
-        if request.method in permissions.SAFE_METHODS:
+        if request.method == "OPTIONS":
             return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
