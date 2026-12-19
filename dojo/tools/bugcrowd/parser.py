@@ -171,14 +171,11 @@ class BugCrowdParser:
                 ret["impact"] = "### Impact\n" + ret.get("impact", "")
                 impact = skip = 1
                 steps = poc = 0
-            elif (
-                lower_line in "steps to reproduce:"
-                or lower_line == "steps to reproduce"
-            ):
+            elif lower_line in {"steps to reproduce:", "steps to reproduce"}:
                 ret[
                     "steps_to_reproduce"
                 ] = "### Steps To Reproduce\n" + ret.get(
-                    "imsteps_to_reproducepact", "",
+                    "steps_to_reproduce", "",
                 )
                 steps = skip = 1
                 poc = impact = 0
@@ -223,7 +220,7 @@ class BugCrowdParser:
                 elif first == "PoC code":
                     ret["poc"] = item
                 else:
-                    ret["description"] += ret["description"] + item
+                    ret["description"] += item
 
         ret = self.description_parse(ret)
 
