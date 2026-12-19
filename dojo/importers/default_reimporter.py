@@ -1507,6 +1507,14 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             if existing_finding.fix_available != unsaved_finding.fix_available:
                 existing_finding.fix_available = unsaved_finding.fix_available
                 existing_finding.fix_version = unsaved_finding.fix_version
+            if unsaved_finding.nb_occurences is not None and existing_finding.nb_occurences != unsaved_finding.nb_occurences:
+                # The occurrence count is not part of any hash_code configuration, so a report
+                # that reports a different count still matches the stored finding. Refresh it,
+                # otherwise the count stays at whatever the first import of the report saw.
+                # A report that carries no count leaves the stored one alone.
+                existing_finding.nb_occurences = unsaved_finding.nb_occurences
+                if not self.save_matched_finding(existing_finding, no_options=True):
+                    return existing_finding, True
             if unsaved_finding.is_mitigated:
                 logger.debug("Reimported mitigated item matches a finding that is currently open, closing.")
                 # TODO: Implement a date comparison for opened defectdojo findings before closing them by reimporting,
