@@ -10964,3 +10964,23 @@ msgstr "Đợt đánh giá \"%(eng_name)s\" đã được đóng cho %(eng_produ
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "Cảnh báo vi phạm SLA cho phát hiện %(finding_id)s trong %(product_name)s. Số ngày tương đối đến hạn SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Không có bảng câu hỏi đã trả lời nào đang chờ đợt đánh giá."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Chưa có phiên bản Jira nào."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Kết nối một phiên bản Jira để đẩy các phát hiện lên Jira dưới dạng vấn đề."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Chưa có cấu hình GitHub nào."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Kết nối GitHub để đẩy các phát hiện lên kho mã dưới dạng vấn đề."

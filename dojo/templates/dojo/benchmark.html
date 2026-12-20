@@ -55,6 +55,7 @@
         </div>
 
         {% if benchmarks %}
+            <div class="table-responsive">
             <table id="test_findings" class="table-bordered table table-hover">
                 <thead>
                 <tr>
@@ -100,10 +101,10 @@
                 {% endfor %}
                 </tbody>
             </table>
-        {% else %}
-            <div class="panel-body">
-                <p class="text-center">{% trans "No benchmarks found." %}</p>
             </div>
+        {% else %}
+            {% trans "No benchmarks found." as empty_title %}
+            {% include "dojo/snippets/empty_state.html" with icon="list-check" title=empty_title %}
         {% endif %}
     </div>
     <div class="form-group">

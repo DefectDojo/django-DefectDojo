@@ -20,7 +20,8 @@ from django.contrib.staticfiles import finders
 from django.db.models import Case, IntegerField, Sum, Value, When
 from django.template.defaultfilters import stringfilter
 from django.urls import reverse
-from django.utils import timezone
+from django.utils import formats, timezone
+from django.utils.dateparse import parse_date, parse_datetime
 from django.utils.html import escape, format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
@@ -429,6 +430,26 @@ def action_log_entry(value, autoescape=None):
             text += k.capitalize() + ' changed from "' + \
                 history[k][0] + '" to "' + history[k][1] + '"\n'
     return text
+
+
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([+-]\d{2}:?\d{2}|Z)?)?$")
+
+
+@register.filter
+def history_value(value):
+    """Show a timestamp from a change record in the date format the rest of the UI uses; leave anything else as is."""
+    if not isinstance(value, str) or not _ISO_DATE.match(value.strip()):
+        return value
+    text = value.strip()
+    with contextlib.suppress(ValueError):
+        # A bare date would parse as a datetime at midnight, so try it as a date first.
+        if len(text) == 10 and (day := parse_date(text)) is not None:
+            return formats.date_format(day, "DATE_FORMAT")
+        if (moment := parse_datetime(text)) is not None:
+            if timezone.is_aware(moment):
+                moment = timezone.localtime(moment)
+            return formats.date_format(moment, "DATETIME_FORMAT")
+    return value
 
 
 @register.simple_tag(takes_context=True)

@@ -10962,3 +10962,23 @@ msgstr "\"%(eng_name)s\" etkileşimi %(eng_product)s için kapatıldı."
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s içindeki %(finding_id)s bulgusu için SLA ihlali uyarısı. SLA son tarihine kadar göreli gün sayısı: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Bir etkileşimi bekleyen yanıtlanmış anket yok."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Henüz Jira örneği yok."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Bulguları Jira'ya sorun olarak göndermek için bir Jira örneği bağlayın."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Henüz GitHub yapılandırması yok."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Bulguları bir depoya sorun olarak göndermek için GitHub'ı bağlayın."

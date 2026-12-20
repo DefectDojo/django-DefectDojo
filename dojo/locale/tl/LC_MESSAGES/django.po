@@ -11145,3 +11145,23 @@ msgstr "Ang engagement na \"%(eng_name)s\" ay isinara para sa %(eng_product)s."
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "Alerto sa paglabag sa SLA para sa natuklasang %(finding_id)s sa %(product_name)s. Relatibong bilang ng araw hanggang sa takdang petsa ng SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Walang nasagot na questionnaire na naghihintay ng engagement."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Wala pang Jira instance."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Ikonekta ang isang Jira instance para i-push ang mga natuklasan sa Jira bilang mga issue."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Wala pang pagsasaayos ng GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Ikonekta ang GitHub para i-push ang mga natuklasan sa isang repository bilang mga issue."

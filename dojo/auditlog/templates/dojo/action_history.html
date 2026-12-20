@@ -96,7 +96,7 @@
                                                             {% elif values.0 == "" %}
                                                                 <em>''</em>
                                                             {% else %}
-                                                                {{ values.0|truncatechars:50 }}
+                                                                {{ values.0|history_value|truncatechars:50 }}
                                                             {% endif %}
                                                         </span>
                                                         to
@@ -106,7 +106,7 @@
                                                             {% elif values.1 == "" %}
                                                                 <em>''</em>
                                                             {% else %}
-                                                                {{ values.1|truncatechars:50 }}
+                                                                {{ values.1|history_value|truncatechars:50 }}
                                                             {% endif %}
                                                         </span>
                                                     </div>

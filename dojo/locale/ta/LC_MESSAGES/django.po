@@ -11097,3 +11097,23 @@ msgstr "ஈடுபாடு \"%(eng_name)s\" %(eng_product)s க்காக �
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s இல் உள்ள கண்டறிதல் %(finding_id)s க்கான SLA மீறல் எச்சரிக்கை. SLA நிலுவைத் தேதி வரையிலான சார்பு நாட்களின் எண்ணிக்கை: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "ஈடுபாட்டிற்காகக் காத்திருக்கும் பதிலளிக்கப்பட்ட கேள்வித்தாள்கள் எதுவும் இல்லை."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "இன்னும் Jira நிகழ்வுகள் இல்லை."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "கண்டறிதல்களை Jira க்கு சிக்கல்களாக அனுப்ப ஒரு Jira நிகழ்வை இணைக்கவும்."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "இன்னும் GitHub கட்டமைப்புகள் இல்லை."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "கண்டறிதல்களை ஒரு களஞ்சியத்திற்கு சிக்கல்களாக அனுப்ப GitHub ஐ இணைக்கவும்."

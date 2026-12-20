@@ -45,12 +45,14 @@
                 $('#caltype').trigger('change');
             }
             $('#lead').val([{% for lead in leads %} '{{ lead|escapejs }}', {% endfor %}]);
+            // A seven-column month is too narrow to read on a phone: open there as a list of the month.
+            var narrow = window.innerWidth < 576;
             var calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {
-                initialView: 'dayGridMonth',
+                initialView: narrow ? 'listMonth' : 'dayGridMonth',
                 headerToolbar: {
                     left: 'prev,next today',
                     center: 'title',
-                    right: 'dayGridMonth,dayGridWeek,dayGridDay'
+                    right: narrow ? 'listMonth,dayGridMonth' : 'dayGridMonth,dayGridWeek,dayGridDay'
                 },
                 editable: false,
                 dayMaxEvents: true, // allow "more" link when too many events

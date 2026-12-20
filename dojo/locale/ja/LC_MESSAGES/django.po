@@ -10503,3 +10503,23 @@ msgstr "エンゲージメント \"%(eng_name)s\" が %(eng_product)s でクロ�
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s の検出事項 %(finding_id)s に関する SLA 違反アラート。SLA 期日までの相対日数: %(sla_age)s。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "エンゲージメントを待っている回答済み質問票はありません。"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Jiraインスタンスはまだありません。"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Jiraインスタンスを接続すると、検出事項をJiraに課題としてプッシュできます。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "GitHub設定はまだありません。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "GitHubを接続すると、検出事項をリポジトリに課題としてプッシュできます。"

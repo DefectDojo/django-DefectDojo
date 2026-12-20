@@ -10824,3 +10824,23 @@ msgstr "تم إغلاق المهمة \"%(eng_name)s\" لـ %(eng_product)s."
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "تنبيه خرق اتفاقية مستوى الخدمة (SLA) للنتيجة %(finding_id)s في %(product_name)s. عدد الأيام النسبي حتى تاريخ استحقاق SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "لا توجد استبيانات مُجاب عليها بانتظار مهمة."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "لا توجد مثيلات Jira بعد."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "اربط مثيل Jira لدفع النتائج إلى Jira كمشكلات."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "لا توجد إعدادات GitHub بعد."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "اربط GitHub لدفع النتائج إلى مستودع كمشكلات."

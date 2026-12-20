@@ -10858,3 +10858,23 @@ msgstr "ปิดการมีส่วนร่วม \"%(eng_name)s\" สำ
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "การแจ้งเตือนการละเมิด SLA สำหรับสิ่งที่ตรวจพบ %(finding_id)s ใน %(product_name)s จำนวนวันสัมพัทธ์จนถึงวันครบกำหนด SLA: %(sla_age)s"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "ไม่มีแบบสอบถามที่ตอบแล้วซึ่งรอการมีส่วนร่วม"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "ยังไม่มีอินสแตนซ์ Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "เชื่อมต่ออินสแตนซ์ Jira เพื่อส่งสิ่งที่ตรวจพบไปยัง Jira เป็นปัญหา"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "ยังไม่มีการกำหนดค่า GitHub"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "เชื่อมต่อ GitHub เพื่อส่งสิ่งที่ตรวจพบไปยังที่เก็บโค้ดเป็นปัญหา"

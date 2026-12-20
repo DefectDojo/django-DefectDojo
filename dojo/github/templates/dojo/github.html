@@ -58,7 +58,15 @@
                     {% include "dojo/paging_snippet.html" with page=confs page_size=True %}
                 </div>
             {% else %}
-                <p class="text-center">No GitHub configurations found.</p>
+                {% trans "No GitHub configurations yet." as empty_title %}
+                {% trans "Connect GitHub to push findings to a repository as issues." as empty_message %}
+                {% url 'add_github' as empty_url %}
+                {% trans "Add GitHub Configuration" as empty_action %}
+                {% if "dojo.add_github_conf"|has_configuration_permission:request %}
+                    {% include "dojo/snippets/empty_state.html" with icon="code-branch" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="code-branch" title=empty_title message=empty_message %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

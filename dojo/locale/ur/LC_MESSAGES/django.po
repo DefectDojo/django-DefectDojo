@@ -10900,3 +10900,23 @@ msgstr "مصروفیت \"%(eng_name)s\" %(eng_product)s کے لیے بند کی 
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s میں نتیجہ %(finding_id)s کے لیے SLA خلاف ورزی کا انتباہ۔ SLA کی مقررہ تاریخ تک نسبتی دنوں کی تعداد: %(sla_age)s۔"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "کسی مصروفیت کے منتظر کوئی جواب شدہ سوالنامے نہیں ہیں۔"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "ابھی تک کوئی Jira انسٹینس نہیں۔"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "نتائج کو Jira پر مسائل کے طور پر بھیجنے کے لیے ایک Jira انسٹینس منسلک کریں۔"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "ابھی تک کوئی GitHub ترتیب نہیں۔"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "نتائج کو کسی ریپوزیٹری میں مسائل کے طور پر بھیجنے کے لیے GitHub منسلک کریں۔"

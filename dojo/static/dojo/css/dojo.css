@@ -3960,3 +3960,16 @@ table.sr-only {
     margin: 0;
     color: rgb(75, 85, 99);
 }
+
+/* Gaps from the principle sweep. */
+/* A link styled as a filled button keeps white text, whatever link color the page sets. */
+a.btn-danger, a.btn-danger:visited, a.btn-danger:hover, a.btn-danger:focus,
+a.btn-primary, a.btn-primary:visited, a.btn-primary:hover, a.btn-primary:focus { color: #fff; }
+/* Phones: the calendar's buttons wrap, long codes break, file inputs fit their column. */
+.fc .fc-header-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+.fc .fc-header-toolbar .fc-toolbar-chunk { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+code { overflow-wrap: anywhere; }
+input[type="file"].form-control { max-width: 100%; min-width: 0; }
+/* The dismiss button on warning banners reads at full strength. */
+.alert .close { opacity: 1; color: currentColor; text-shadow: none; }
+.alert .close:hover, .alert .close:focus { opacity: 1; }

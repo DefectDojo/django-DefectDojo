@@ -10972,3 +10972,23 @@ msgstr "एंगेजमेंट \"%(eng_name)s\" %(eng_product)s के ल�
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s में निष्कर्ष %(finding_id)s के लिए SLA उल्लंघन अलर्ट। SLA नियत तिथि तक सापेक्ष दिनों की संख्या: %(sla_age)s।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "किसी एंगेजमेंट की प्रतीक्षा में कोई उत्तरित प्रश्नावली नहीं है।"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "अभी तक कोई Jira इंस्टेंस नहीं।"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "निष्कर्षों को Jira पर समस्याओं के रूप में पुश करने के लिए एक Jira इंस्टेंस कनेक्ट करें।"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "अभी तक कोई GitHub कॉन्फ़िगरेशन नहीं।"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "निष्कर्षों को किसी रिपॉजिटरी में समस्याओं के रूप में पुश करने के लिए GitHub कनेक्ट करें।"

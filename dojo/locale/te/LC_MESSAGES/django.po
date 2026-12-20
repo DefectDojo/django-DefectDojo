@@ -10982,3 +10982,23 @@ msgstr "ఎంగేజ్‌మెంట్ \"%(eng_name)s\" %(eng_product)s �
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s లోని కనుగొన్నది %(finding_id)s కోసం SLA ఉల్లంఘన హెచ్చరిక. SLA గడువు తేదీ వరకు సాపేక్ష రోజుల సంఖ్య: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "ఎంగేజ్‌మెంట్ కోసం వేచి ఉన్న సమాధానమిచ్చిన ప్రశ్నావళులు ఏవీ లేవు."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "ఇంకా Jira ఇన్‌స్టాన్స్‌లు లేవు."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "కనుగొన్నవాటిని Jiraకు ఇష్యూలుగా పంపడానికి ఒక Jira ఇన్‌స్టాన్స్‌ను కనెక్ట్ చేయండి."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "ఇంకా GitHub ఆకృతీకరణలు లేవు."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "కనుగొన్నవాటిని ఒక రిపోజిటరీకి ఇష్యూలుగా పంపడానికి GitHubను కనెక్ట్ చేయండి."

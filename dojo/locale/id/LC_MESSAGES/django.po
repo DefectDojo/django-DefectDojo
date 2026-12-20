@@ -10981,3 +10981,23 @@ msgstr "Penugasan \"%(eng_name)s\" telah ditutup untuk %(eng_product)s."
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "Peringatan pelanggaran SLA untuk temuan %(finding_id)s di %(product_name)s. Jumlah hari relatif hingga tanggal jatuh tempo SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Tidak ada kuesioner terjawab yang menunggu penugasan."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Belum ada instans Jira."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Hubungkan instans Jira untuk mendorong temuan ke Jira sebagai isu."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Belum ada konfigurasi GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Hubungkan GitHub untuk mendorong temuan ke repositori sebagai isu."

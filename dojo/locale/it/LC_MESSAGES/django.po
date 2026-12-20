@@ -11098,3 +11098,23 @@ msgstr "L'engagement \"%(eng_name)s\" è stato chiuso per %(eng_product)s."
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "Avviso di violazione SLA per il riscontro %(finding_id)s in %(product_name)s. Numero relativo di giorni alla scadenza SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Nessun questionario con risposte è in attesa di un engagement."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Non ci sono ancora istanze Jira."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Collega un'istanza Jira per inviare i riscontri a Jira come issue."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Non ci sono ancora configurazioni GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Collega GitHub per inviare i riscontri a un repository come issue."

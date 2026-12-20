@@ -10467,3 +10467,23 @@ msgstr "已為 %(eng_product)s 關閉測試活動 \"%(eng_name)s\"。"
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s 中發現項 %(finding_id)s 的 SLA 違規警示。距 SLA 到期日的相對天數：%(sla_age)s。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "沒有等待關聯測試活動的已回答問卷。"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "尚無 Jira 執行個體。"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "連接 Jira 執行個體，即可將發現項作為問題推送至 Jira。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "尚無 GitHub 設定。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "連接 GitHub，即可將發現項作為問題推送至儲存庫。"

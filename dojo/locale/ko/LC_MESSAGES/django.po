@@ -10538,3 +10538,23 @@ msgstr "%(eng_product)s에 대한 평가 \"%(eng_name)s\"이(가) 종료되었�
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "%(product_name)s의 발견 항목 %(finding_id)s에 대한 SLA 위반 알림입니다. SLA 기한까지 남은 상대 일수: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "평가를 기다리는 답변된 설문지가 없습니다."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "아직 Jira 인스턴스가 없습니다."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Jira 인스턴스를 연결하여 발견 항목을 Jira에 이슈로 푸시하세요."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "아직 GitHub 구성이 없습니다."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "GitHub를 연결하여 발견 항목을 리포지토리에 이슈로 푸시하세요."

@@ -10965,3 +10965,23 @@ msgstr "Залучення \"%(eng_name)s\" закрито для %(eng_product)
 #, python-format
 msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
 msgstr "Сповіщення про порушення SLA для виявлення %(finding_id)s у %(product_name)s. Відносна кількість днів до терміну SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Немає заповнених анкет, що очікують на залучення."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Екземплярів Jira ще немає."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Підключіть екземпляр Jira, щоб надсилати виявлення до Jira як задачі."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Конфігурацій GitHub ще немає."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Підключіть GitHub, щоб надсилати виявлення до репозиторію як задачі."

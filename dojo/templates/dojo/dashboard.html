@@ -278,9 +278,8 @@
                                     {% endfor %}
                                 </table>
                             {% else %}
-                                <div class="panel-body">
-                                    <p>{% trans "No questionnaires found." %}</p>
-                                </div>
+                                {% trans "No answered questionnaires are waiting for an engagement." as empty_title %}
+                                {% include "dojo/snippets/empty_state.html" with icon="clipboard-check" title=empty_title %}
                             {% endif %}
                         </div>
                     </div>
