@@ -10777,3 +10777,126 @@ msgstr "بلڈ پائپ لائن کے نتائج، اس بلڈ، کمٹ اور �
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "منصوبہ بند ٹیسٹنگ، جیسے پینیٹریشن ٹیسٹ یا کوڈ ریویو، ایک لیڈ اور ٹیسٹ حکمت عملی کے ساتھ۔"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "اثاثہ شامل کیا گیا"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "اثاثہ حذف کیا گیا"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "کھلے نتائج والے اثاثے"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "پروڈکٹ شامل کی گئی"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "پروڈکٹ حذف کی گئی"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "کھلے نتائج والی پروڈکٹس"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "تنظیم شامل کی گئی"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "تنظیم حذف کی گئی"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "پروڈکٹ کی قسم شامل کی گئی"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "پروڈکٹ کی قسم حذف کی گئی"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "اینڈ پوائنٹ رپورٹ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "نیا سوالنامہ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "سوالات"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "ان فلٹرز سے مماثل کوئی سوالنامہ نہیں۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "ابھی تک کوئی سوالنامہ نہیں۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "سوالنامہ ٹیسٹنگ شروع ہونے سے پہلے کسی مصروفیت کے بارے میں جوابات جمع کرتا ہے۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "جوابات"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "تخلیق شدہ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "میعاد ختم"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "شیئر کریں"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "ابھی تک کوئی عمومی سوالنامہ نہیں۔ ایسا سوالنامہ شیئر کرنے کے لیے ایک شامل کریں جو کسی مصروفیت سے منسلک نہ ہو۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "نیا سوال"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "متن"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "اختیاری"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "ان فلٹرز سے مماثل کوئی سوال نہیں۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "ابھی تک کوئی سوال نہیں۔"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "سوالات کسی سوالنامے کے بنیادی اجزاء ہیں۔"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "مصروفیت \"%(eng_name)s\" %(eng_product)s کے لیے بنائی گئی۔"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "مصروفیت \"%(eng_name)s\" %(eng_product)s کے لیے بند کی گئی۔"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s میں نتیجہ %(finding_id)s کے لیے SLA خلاف ورزی کا انتباہ۔ SLA کی مقررہ تاریخ تک نسبتی دنوں کی تعداد: %(sla_age)s۔"

@@ -10839,3 +10839,126 @@ msgstr "Bir derleme hattından gelen sonuçlar, geldikleri derleme, commit ve da
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Sızma testi veya kod incelemesi gibi, bir sorumlusu ve test stratejisi olan planlı testler."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Varlık eklendi"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Varlık silindi"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Açık bulguları olan varlıklar"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Ürün eklendi"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Ürün silindi"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Açık bulguları olan ürünler"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organizasyon eklendi"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organizasyon silindi"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Ürün türü eklendi"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Ürün türü silindi"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Uç nokta raporu"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Yeni Anket"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Sorular"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Bu filtrelerle eşleşen anket yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Henüz anket yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Anket, testler başlamadan önce bir etkileşim hakkında yanıtlar toplar."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Yanıtlar"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Oluşturulma"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Sona erme"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Paylaş"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Henüz genel anket yok. Bir etkileşime bağlı olmayan bir anketi paylaşmak için bir tane ekleyin."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Yeni Soru"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Metin"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "İsteğe bağlı"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Bu filtrelerle eşleşen soru yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Henüz soru yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Sorular, bir anketin yapı taşlarıdır."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "\"%(eng_name)s\" etkileşimi %(eng_product)s için oluşturuldu."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "\"%(eng_name)s\" etkileşimi %(eng_product)s için kapatıldı."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s içindeki %(finding_id)s bulgusu için SLA ihlali uyarısı. SLA son tarihine kadar göreli gün sayısı: %(sla_age)s."

@@ -10858,3 +10858,126 @@ msgstr "Hasil dari pipeline build, beserta build, commit, dan branch asalnya."
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Pengujian terencana, seperti uji penetrasi atau tinjauan kode, dengan penanggung jawab dan strategi pengujian."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Aset ditambahkan"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Aset dihapus"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Aset dengan temuan terbuka"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Produk ditambahkan"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Produk dihapus"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Produk dengan temuan terbuka"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organisasi ditambahkan"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organisasi dihapus"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Tipe produk ditambahkan"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Tipe produk dihapus"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Laporan endpoint"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Kuesioner Baru"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Pertanyaan"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Tidak ada kuesioner yang cocok dengan filter ini."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Belum ada kuesioner."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Kuesioner mengumpulkan jawaban tentang penugasan sebelum pengujian dimulai."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Tanggapan"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Dibuat"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Kedaluwarsa"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Bagikan"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Belum ada kuesioner umum. Tambahkan satu untuk membagikan kuesioner yang tidak terkait dengan penugasan."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Pertanyaan Baru"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Teks"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Opsional"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Tidak ada pertanyaan yang cocok dengan filter ini."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Belum ada pertanyaan."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Pertanyaan adalah komponen dasar sebuah kuesioner."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Penugasan \"%(eng_name)s\" telah dibuat untuk %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Penugasan \"%(eng_name)s\" telah ditutup untuk %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Peringatan pelanggaran SLA untuk temuan %(finding_id)s di %(product_name)s. Jumlah hari relatif hingga tanggal jatuh tempo SLA: %(sla_age)s."

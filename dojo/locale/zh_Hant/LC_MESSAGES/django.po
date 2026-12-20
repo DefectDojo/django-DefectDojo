@@ -10344,3 +10344,126 @@ msgstr "來自建置管線的結果，附帶其來源的建置、提交和分支
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "計畫內的測試，例如滲透測試或程式碼審查，包含負責人和測試策略。"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "已新增資產"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "已刪除資產"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "有未解決發現項的資產"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "已新增產品"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "已刪除產品"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "有未解決發現項的產品"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "已新增組織"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "已刪除組織"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "已新增產品類型"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "已刪除產品類型"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "端點報告"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "新問卷"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "問題"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "沒有符合這些篩選條件的問卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "尚無問卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "問卷會在測試開始前收集有關測試活動的回答。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "回覆數"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "產生時間"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "到期時間"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "分享"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "尚無一般問卷。新增一份即可分享未與任何測試活動綁定的問卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "新問題"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "文字"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "選填"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "沒有符合這些篩選條件的問題。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "尚無問題。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "問題是構成問卷的基本單元。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "已為 %(eng_product)s 建立測試活動 \"%(eng_name)s\"。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "已為 %(eng_product)s 關閉測試活動 \"%(eng_name)s\"。"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s 中發現項 %(finding_id)s 的 SLA 違規警示。距 SLA 到期日的相對天數：%(sla_age)s。"

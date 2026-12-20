@@ -3,14 +3,29 @@
 {% load display_tags %}
 {% load authorization_tags %}
 {% load event_tags %}
+{% load filter_tags %}
 {% block content %}
     {{ block.super }}
+    {% active_filters request filtered.form as active %}
     <div class="row">
-        <div class="col-md-10">
+        <div class="col-md-12">
             <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa-solid fa-clipboard-question dd-card-icon" aria-hidden="true"></i>{{ name }}
+                <div class="panel-heading tight">
+                    <h3 class="has-filters">
+                        <i class="fa-solid fa-clipboard-question dd-card-icon" aria-hidden="true"></i>{% trans "Questions" %}
+                        <div class="dropdown pull-right">
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i> </button>
+                            {% if "dojo.add_question"|has_configuration_permission:request %}
+                            <a class="btn btn-primary" href="{% url 'create_question' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Question" %} </a>
+                            {% endif %}
+                        </div>
+                    </h3>
                 </div>
+                <div id="the-filters" class="is-filters panel-body collapse">
+                    {% include "dojo/filter_snippet.html" with form=filtered.form %}
+                </div>
+                {% include "dojo/snippets/list_scope.html" with active=active %}
             </div>
             {% if questions %}
                 <div class="clearfix">
@@ -20,9 +35,9 @@
                     <table id="groups" class="tablesorter-bootstrap table table-condensed table-striped">
                         <thead>
                         <tr>
-                            <th>Text</th>
-                            <th>Optional</th>
-                            <th>Type</th>
+                            <th>{% trans "Text" %}</th>
+                            <th>{% trans "Optional" %}</th>
+                            <th>{% trans "Type" %}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -45,42 +60,20 @@
                 <div class="clearfix">
                     {% include "dojo/paging_snippet.html" with page=questions page_size=True %}
                 </div>
+            {% elif active.chips %}
+                {% trans "No questions match these filters." as empty_title %}
+                {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title %}
             {% else %}
-                No Questionnaires found.
-            {% endif %}
-        </div>
-        <div class="col-md-2">
-            <div class="panel panel-default filters">
-                {% if filtered.form %}
-                    {% if "dojo.add_question"|has_configuration_permission:request %}
-                        <div class="panel-heading"><i class="fa-solid fa-bolt dd-card-icon" aria-hidden="true"></i>Actions</div>
-                        <div class="panel-body centered">
-                            <a class="btn btn-sm btn-secondary" href="{% url 'create_question' %}">
-                                Create Question
-                            </a>
-                        </div>
-                    {% endif %}
-                    <div class="panel-heading"><i class="fa-solid fa-filter dd-card-icon" aria-hidden="true"></i>Filters</div>
-                    <form method="get" class="panel-body">
-                        {% for field in filtered.form.visible_fields %}
-                            <div class="form-group">
-                                {{ field.errors }}
-                                <label for="{{ field.auto_id }}" style="display: block;">{{ field.label }}</label>
-                                {% with placeholder="placeholder:"|add:field.label %}
-                                    {{ field|addcss:"class:form-control input-sm"|addcss:placeholder }}
-                                {% endwith %}
-                            </div>
-                        {% endfor %}
-                        <div class="centered">
-                            <input type="submit" class="btn btn-secondary inline top" label="submit" value="Apply"/><br/><br/>
-                            <a href="{% url 'questions' %}"> [Clear Filters] </a>
-                        </div>
-                    </form>
+                {% trans "No questions yet." as empty_title %}
+                {% trans "Questions are the building blocks of a questionnaire." as empty_message %}
+                {% url 'create_question' as empty_url %}
+                {% trans "New Question" as empty_action %}
+                {% if "dojo.add_question"|has_configuration_permission:request %}
+                    {% include "dojo/snippets/empty_state.html" with icon="clipboard-question" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="clipboard-question" title=empty_title message=empty_message %}
                 {% endif %}
-            </div>
-        </div>
-        <div class="col-md-2">
-
+            {% endif %}
         </div>
     </div>
 {% endblock %}

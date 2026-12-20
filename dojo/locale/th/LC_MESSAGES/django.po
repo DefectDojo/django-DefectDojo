@@ -10735,3 +10735,126 @@ msgstr "ผลลัพธ์จากไปป์ไลน์บิลด์ �
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "การทดสอบตามแผน เช่น การทดสอบเจาะระบบหรือการตรวจสอบโค้ด พร้อมผู้รับผิดชอบและกลยุทธ์การทดสอบ"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "เพิ่มสินทรัพย์แล้ว"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "ลบสินทรัพย์แล้ว"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "สินทรัพย์ที่มีสิ่งที่ตรวจพบที่เปิดอยู่"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "เพิ่มผลิตภัณฑ์แล้ว"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "ลบผลิตภัณฑ์แล้ว"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "ผลิตภัณฑ์ที่มีสิ่งที่ตรวจพบที่เปิดอยู่"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "เพิ่มองค์กรแล้ว"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "ลบองค์กรแล้ว"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "เพิ่มประเภทผลิตภัณฑ์แล้ว"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "ลบประเภทผลิตภัณฑ์แล้ว"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "รายงานเอนด์พอยต์"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "แบบสอบถามใหม่"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "คำถาม"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "ไม่มีแบบสอบถามที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "ยังไม่มีแบบสอบถาม"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "แบบสอบถามจะรวบรวมคำตอบเกี่ยวกับการมีส่วนร่วมก่อนเริ่มการทดสอบ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "การตอบกลับ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "สร้างเมื่อ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "หมดอายุ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "แชร์"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "ยังไม่มีแบบสอบถามทั่วไป เพิ่มแบบสอบถามเพื่อแชร์แบบสอบถามที่ไม่ได้ผูกกับการมีส่วนร่วม"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "คำถามใหม่"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "ข้อความ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "ไม่บังคับ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "ไม่มีคำถามที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "ยังไม่มีคำถาม"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "คำถามคือองค์ประกอบพื้นฐานของแบบสอบถาม"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "สร้างการมีส่วนร่วม \"%(eng_name)s\" สำหรับ %(eng_product)s แล้ว"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ปิดการมีส่วนร่วม \"%(eng_name)s\" สำหรับ %(eng_product)s แล้ว"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "การแจ้งเตือนการละเมิด SLA สำหรับสิ่งที่ตรวจพบ %(finding_id)s ใน %(product_name)s จำนวนวันสัมพัทธ์จนถึงวันครบกำหนด SLA: %(sla_age)s"

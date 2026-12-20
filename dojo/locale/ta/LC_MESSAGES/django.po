@@ -10974,3 +10974,126 @@ msgstr "ஒரு பில்ட் பைப்லைனின் முடி
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "ஊடுருவல் சோதனை அல்லது குறியீடு மதிப்பாய்வு போன்ற திட்டமிடப்பட்ட சோதனை, ஒரு பொறுப்பாளர் மற்றும் சோதனை உத்தியுடன்."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "சொத்து சேர்க்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "சொத்து நீக்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "திறந்த கண்டறிதல்களைக் கொண்ட சொத்துகள்"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "தயாரிப்பு சேர்க்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "தயாரிப்பு நீக்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "திறந்த கண்டறிதல்களைக் கொண்ட தயாரிப்புகள்"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "நிறுவனம் சேர்க்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "நிறுவனம் நீக்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "தயாரிப்பு வகை சேர்க்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "தயாரிப்பு வகை நீக்கப்பட்டது"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "இறுதிப்புள்ளி அறிக்கை"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "புதிய கேள்வித்தாள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "கேள்விகள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "இந்த வடிப்பான்களுடன் பொருந்தும் கேள்வித்தாள்கள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "இன்னும் கேள்வித்தாள்கள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "சோதனை தொடங்குவதற்கு முன் ஒரு ஈடுபாட்டைப் பற்றிய பதில்களை கேள்வித்தாள் சேகரிக்கிறது."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "பதில்கள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "உருவாக்கப்பட்டது"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "காலாவதி"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "பகிர்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "இன்னும் பொதுவான கேள்வித்தாள்கள் இல்லை. ஈடுபாட்டுடன் இணைக்கப்படாத கேள்வித்தாளைப் பகிர ஒன்றைச் சேர்க்கவும்."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "புதிய கேள்வி"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "உரை"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "விருப்பத்தேர்வு"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "இந்த வடிப்பான்களுடன் பொருந்தும் கேள்விகள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "இன்னும் கேள்விகள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "கேள்விகள் ஒரு கேள்வித்தாளின் அடிப்படைக் கூறுகள்."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ஈடுபாடு \"%(eng_name)s\" %(eng_product)s க்காக உருவாக்கப்பட்டது."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ஈடுபாடு \"%(eng_name)s\" %(eng_product)s க்காக மூடப்பட்டது."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s இல் உள்ள கண்டறிதல் %(finding_id)s க்கான SLA மீறல் எச்சரிக்கை. SLA நிலுவைத் தேதி வரையிலான சார்பு நாட்களின் எண்ணிக்கை: %(sla_age)s."

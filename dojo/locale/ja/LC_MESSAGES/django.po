@@ -10380,3 +10380,126 @@ msgstr "ビルドパイプラインの結果と、その取得元のビルド、
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "ペネトレーションテストやコードレビューなど、リードとテスト戦略を伴う計画的なテスト。"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "アセットが追加されました"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "アセットが削除されました"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "オープンな検出事項があるアセット"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "製品が追加されました"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "製品が削除されました"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "オープンな検出事項がある製品"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "組織が追加されました"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "組織が削除されました"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "製品タイプが追加されました"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "製品タイプが削除されました"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "エンドポイントレポート"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "新規質問票"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "質問"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "これらのフィルターに一致する質問票はありません。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "質問票はまだありません。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "質問票は、テスト開始前にエンゲージメントに関する回答を収集します。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "回答数"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "生成日"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "有効期限"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "共有"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "一般質問票はまだありません。エンゲージメントに関連付けられていない質問票を共有するには、追加してください。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "新規質問"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "テキスト"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "任意"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "これらのフィルターに一致する質問はありません。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "質問はまだありません。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "質問は質問票を構成する要素です。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "エンゲージメント \"%(eng_name)s\" が %(eng_product)s に作成されました。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "エンゲージメント \"%(eng_name)s\" が %(eng_product)s でクローズされました。"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s の検出事項 %(finding_id)s に関する SLA 違反アラート。SLA 期日までの相対日数: %(sla_age)s。"

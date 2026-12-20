@@ -9,6 +9,7 @@ from django.db.models import Exists, OuterRef, QuerySet
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
+from django.utils.translation import gettext as _
 from django.views import View
 from openpyxl import Workbook
 from openpyxl.styles import Font
@@ -358,7 +359,7 @@ def product_endpoint_report(request, pid):
                            })
         raise Http404
 
-    product_tab = Product_Tab(product, "Product Endpoint Report", tab="endpoints")
+    product_tab = Product_Tab(product, _("Endpoint report"), tab="endpoints")
     return render(request,
                   "dojo/request_endpoint_report.html",
                   {"endpoints": paged_endpoints,

@@ -10415,3 +10415,126 @@ msgstr "빌드 파이프라인의 결과와 해당 결과가 나온 빌드, 커�
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "침투 테스트나 코드 리뷰처럼 리드와 테스트 전략이 있는 계획된 테스트입니다."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "자산 추가됨"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "자산 삭제됨"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "오픈 발견 항목이 있는 자산"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "제품 추가됨"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "제품 삭제됨"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "오픈 발견 항목이 있는 제품"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "조직 추가됨"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "조직 삭제됨"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "제품 유형 추가됨"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "제품 유형 삭제됨"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "엔드포인트 보고서"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "새 설문지"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "질문"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "이 필터와 일치하는 설문지가 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "아직 설문지가 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "설문지는 테스트를 시작하기 전에 평가에 대한 답변을 수집합니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "응답"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "생성일"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "만료"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "공유"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "아직 일반 설문지가 없습니다. 평가에 연결되지 않은 설문지를 공유하려면 설문지를 추가하세요."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "새 질문"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "텍스트"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "선택 사항"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "이 필터와 일치하는 질문이 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "아직 질문이 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "질문은 설문지를 구성하는 기본 요소입니다."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "%(eng_product)s에 대한 평가 \"%(eng_name)s\"이(가) 생성되었습니다."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "%(eng_product)s에 대한 평가 \"%(eng_name)s\"이(가) 종료되었습니다."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s의 발견 항목 %(finding_id)s에 대한 SLA 위반 알림입니다. SLA 기한까지 남은 상대 일수: %(sla_age)s."

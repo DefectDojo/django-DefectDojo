@@ -10732,3 +10732,126 @@ msgstr "نتایج یک پایپ‌لاین بیلد، همراه با بیلد�
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "آزمون برنامه‌ریزی‌شده، مانند آزمون نفوذ یا بازبینی کد، با یک مسئول و یک راهبرد آزمون."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "دارایی اضافه شد"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "دارایی حذف شد"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "دارایی‌های دارای یافته‌های باز"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "محصول اضافه شد"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "محصول حذف شد"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "محصولات دارای یافته‌های باز"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "سازمان اضافه شد"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "سازمان حذف شد"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "نوع محصول اضافه شد"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "نوع محصول حذف شد"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "گزارش نقطه پایانی"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "پرسشنامه جدید"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "پرسش‌ها"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "هیچ پرسشنامه‌ای با این فیلترها مطابقت ندارد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "هنوز پرسشنامه‌ای وجود ندارد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "پرسشنامه پیش از شروع آزمون، پاسخ‌هایی درباره یک تعامل جمع‌آوری می‌کند."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "پاسخ‌ها"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "تاریخ ایجاد"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "انقضا"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "اشتراک‌گذاری"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "هنوز پرسشنامه عمومی وجود ندارد. برای اشتراک‌گذاری پرسشنامه‌ای که به هیچ تعاملی وابسته نیست، یکی اضافه کنید."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "پرسش جدید"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "متن"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "اختیاری"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "هیچ پرسشی با این فیلترها مطابقت ندارد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "هنوز پرسشی وجود ندارد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "پرسش‌ها اجزای سازنده یک پرسشنامه هستند."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "تعامل \"%(eng_name)s\" برای %(eng_product)s ایجاد شد."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "تعامل \"%(eng_name)s\" برای %(eng_product)s بسته شد."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "هشدار نقض SLA برای یافته %(finding_id)s در %(product_name)s. تعداد روزهای نسبی تا تاریخ سررسید SLA: %(sla_age)s."

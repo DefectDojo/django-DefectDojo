@@ -10842,3 +10842,126 @@ msgstr "Результати з конвеєра збірки із зазнач�
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Планове тестування, наприклад тест на проникнення або перевірка коду, з відповідальним і стратегією тестування."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Актив додано"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Актив видалено"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Активи з відкритими виявленнями"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Продукт додано"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Продукт видалено"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Продукти з відкритими виявленнями"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Організацію додано"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Організацію видалено"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Тип продукту додано"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Тип продукту видалено"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Звіт про кінцеву точку"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Нова анкета"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Питання"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Немає анкет, що відповідають цим фільтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Анкет ще немає."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Анкета збирає відповіді щодо залучення до початку тестування."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Відповіді"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Створено"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Спливає"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Поділитися"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Загальних анкет ще немає. Додайте анкету, щоб поділитися нею без прив'язки до залучення."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Нове питання"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Текст"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Необов'язкове"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Немає питань, що відповідають цим фільтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Питань ще немає."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Питання є складовими елементами анкети."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Залучення \"%(eng_name)s\" створено для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Залучення \"%(eng_name)s\" закрито для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Сповіщення про порушення SLA для виявлення %(finding_id)s у %(product_name)s. Відносна кількість днів до терміну SLA: %(sla_age)s."

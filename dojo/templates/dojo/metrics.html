@@ -624,7 +624,7 @@
                                                 </tr>
                                                 {% for week in opened_per_week %}
                                                     <tr>
-                                                        <td>{{ week.grouped_date|date:"m-d-Y" }}</td>
+                                                        <td>{{ week.grouped_date|date }}</td>
                                                         <td class="text-end">{{ week.critical }}</td>
                                                         <td class="text-end">{{ week.high }}</td>
                                                         <td class="text-end">{{ week.medium }}</td>
@@ -650,7 +650,7 @@
                                                 </tr>
                                                 {% for month in opened_per_month %}
                                                     <tr>
-                                                        <td class>{{ month.grouped_date|date:"m-Y" }}</td>
+                                                        <td class>{{ month.grouped_date|date:"F Y" }}</td>
                                                         <td class="text-end">{{ month.critical }}</td>
                                                         <td class="text-end">{{ month.high }}</td>
                                                         <td class="text-end">{{ month.medium }}</td>
@@ -678,7 +678,7 @@
                                                 </tr>
                                                 {% for week in accepted_per_week %}
                                                     <tr>
-                                                        <td>{{ week.grouped_date|date:"m-d-Y" }}</td>
+                                                        <td>{{ week.grouped_date|date }}</td>
                                                         <td class="text-end">{{ week.critical }}</td>
                                                         <td class="text-end">{{ week.high }}</td>
                                                         <td class="text-end">{{ week.medium }}</td>
@@ -702,7 +702,7 @@
                                                 </tr>
                                                 {% for month in accepted_per_month %}
                                                     <tr>
-                                                        <td>{{ month.grouped_date|date:"m-Y" }}</td>
+                                                        <td>{{ month.grouped_date|date:"F Y" }}</td>
                                                         <td class="text-end">{{ month.critical }}</td>
                                                         <td class="text-end">{{ month.high }}</td>
                                                         <td class="text-end">{{ month.medium }}</td>

@@ -10701,3 +10701,126 @@ msgstr "نتائج من مسار بناء، مع البناء والإيداع �
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "اختبار مخطط له، مثل اختبار الاختراق أو مراجعة الشيفرة، مع مسؤول واستراتيجية اختبار."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "تمت إضافة أصل"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "تم حذف أصل"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "الأصول ذات النتائج المفتوحة"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "تمت إضافة منتج"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "تم حذف منتج"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "المنتجات ذات النتائج المفتوحة"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "تمت إضافة مؤسسة"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "تم حذف مؤسسة"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "تمت إضافة نوع منتج"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "تم حذف نوع منتج"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "تقرير نقطة النهاية"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "استبيان جديد"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "الأسئلة"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "لا توجد استبيانات تطابق عوامل التصفية هذه."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "لا توجد استبيانات بعد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "يجمع الاستبيان إجابات حول مهمة قبل بدء الاختبار."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "الردود"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "تاريخ الإنشاء"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "تاريخ الانتهاء"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "مشاركة"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "لا توجد استبيانات عامة بعد. أضف استبيانًا لمشاركة استبيان غير مرتبط بمهمة."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "سؤال جديد"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "النص"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "اختياري"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "لا توجد أسئلة تطابق عوامل التصفية هذه."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "لا توجد أسئلة بعد."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "الأسئلة هي العناصر الأساسية لبناء الاستبيان."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "تم إنشاء المهمة \"%(eng_name)s\" لـ %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "تم إغلاق المهمة \"%(eng_name)s\" لـ %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "تنبيه خرق اتفاقية مستوى الخدمة (SLA) للنتيجة %(finding_id)s في %(product_name)s. عدد الأيام النسبي حتى تاريخ استحقاق SLA: %(sla_age)s."

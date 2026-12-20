@@ -10967,3 +10967,126 @@ msgstr "Resultados de un pipeline de compilación, con la compilación, el commi
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Pruebas planificadas, como una prueba de penetración o una revisión de código, con un responsable y una estrategia de pruebas."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Activo añadido"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Activo eliminado"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Activos con hallazgos abiertos"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Producto añadido"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Producto eliminado"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Productos con hallazgos abiertos"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organización añadida"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organización eliminada"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Tipo de producto añadido"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Tipo de producto eliminado"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Informe de endpoint"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Nuevo cuestionario"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Preguntas"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Ningún cuestionario coincide con estos filtros."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Aún no hay cuestionarios."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Un cuestionario recopila respuestas sobre un compromiso antes de que comiencen las pruebas."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Respuestas"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Generado"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Vence"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Compartir"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Aún no hay cuestionarios generales. Añada uno para compartir un cuestionario que no esté vinculado a un compromiso."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Nueva pregunta"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Texto"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Opcional"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Ninguna pregunta coincide con estos filtros."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Aún no hay preguntas."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Las preguntas son los componentes básicos de un cuestionario."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Se creó el compromiso \"%(eng_name)s\" para %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Se cerró el compromiso \"%(eng_name)s\" para %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Alerta de incumplimiento de SLA para el hallazgo %(finding_id)s en %(product_name)s. Días relativos hasta la fecha de vencimiento del SLA: %(sla_age)s."

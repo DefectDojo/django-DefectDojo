@@ -27,6 +27,9 @@ class AssetLabelsKeys:
     ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE = "asset.metrics.no_critical_error_message"
     ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL = "asset.metrics.top_by_severity_label"
     ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE = "asset.notification_with_name_created_message"
+    ASSET_ADDED_EVENT_LABEL = "asset.added_event_label"
+    ASSET_DELETED_EVENT_LABEL = "asset.deleted_event_label"
+    ASSET_WITH_OPEN_FINDINGS_LABEL = "asset.with_open_findings_label"
     ASSET_REPORT_LABEL = "asset.report_label"
     ASSET_REPORT_TITLE = "asset.report_title"
     ASSET_REPORT_WITH_NAME_TITLE = "asset.report_with_name_title"
@@ -132,6 +135,9 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE: _("No Critical Assets registered"),
         AssetLabelsKeys.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL: _("Top 10 Assets by bug severity"),
         AssetLabelsKeys.ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Asset %(name)s has been created successfully."),
+        AssetLabelsKeys.ASSET_ADDED_EVENT_LABEL: _("Asset added"),
+        AssetLabelsKeys.ASSET_DELETED_EVENT_LABEL: _("Asset deleted"),
+        AssetLabelsKeys.ASSET_WITH_OPEN_FINDINGS_LABEL: _("Assets with open findings"),
         AssetLabelsKeys.ASSET_REPORT_LABEL: _("Asset Report"),
         AssetLabelsKeys.ASSET_REPORT_TITLE: _("Asset Report"),
         AssetLabelsKeys.ASSET_REPORT_WITH_NAME_TITLE: _("Asset Report: %(name)s"),
@@ -248,6 +254,9 @@ else:
         AssetLabelsKeys.ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE: _("No Critical Products registered"),
         AssetLabelsKeys.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL: _("Top 10 Products by bug severity"),
         AssetLabelsKeys.ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Product %(name)s has been created successfully."),
+        AssetLabelsKeys.ASSET_ADDED_EVENT_LABEL: _("Product added"),
+        AssetLabelsKeys.ASSET_DELETED_EVENT_LABEL: _("Product deleted"),
+        AssetLabelsKeys.ASSET_WITH_OPEN_FINDINGS_LABEL: _("Products with open findings"),
         AssetLabelsKeys.ASSET_REPORT_LABEL: _("Product Report"),
         AssetLabelsKeys.ASSET_REPORT_TITLE: _("Product Report"),
         AssetLabelsKeys.ASSET_REPORT_WITH_NAME_TITLE: _("Product Report: %(name)s"),

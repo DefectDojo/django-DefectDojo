@@ -10841,3 +10841,126 @@ msgstr "Kết quả từ pipeline build, kèm build, commit và nhánh mà chún
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Kiểm thử theo kế hoạch, chẳng hạn kiểm thử xâm nhập hoặc rà soát mã, có người phụ trách và chiến lược kiểm thử."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Đã thêm tài sản"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Đã xóa tài sản"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Tài sản có phát hiện đang mở"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Đã thêm sản phẩm"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Đã xóa sản phẩm"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Sản phẩm có phát hiện đang mở"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Đã thêm tổ chức"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Đã xóa tổ chức"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Đã thêm loại sản phẩm"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Đã xóa loại sản phẩm"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Báo cáo điểm cuối"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Bảng câu hỏi mới"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Câu hỏi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Không có bảng câu hỏi nào khớp với các bộ lọc này."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Chưa có bảng câu hỏi nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Bảng câu hỏi thu thập câu trả lời về một đợt đánh giá trước khi bắt đầu kiểm thử."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Phản hồi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Ngày tạo"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Hết hạn"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Chia sẻ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Chưa có bảng câu hỏi chung nào. Thêm một bảng để chia sẻ bảng câu hỏi không gắn với đợt đánh giá nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Câu hỏi mới"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Văn bản"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Không bắt buộc"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Không có câu hỏi nào khớp với các bộ lọc này."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Chưa có câu hỏi nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Câu hỏi là thành phần cơ bản của một bảng câu hỏi."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Đợt đánh giá \"%(eng_name)s\" đã được tạo cho %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Đợt đánh giá \"%(eng_name)s\" đã được đóng cho %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Cảnh báo vi phạm SLA cho phát hiện %(finding_id)s trong %(product_name)s. Số ngày tương đối đến hạn SLA: %(sla_age)s."

@@ -90,7 +90,7 @@
                                 </td>
                                 <td class="centered" data-order="{{ finding_group.sla_deadline|date:'Y-m-d' }}">
                                     {% if finding_group.sla_deadline %}
-                                        {{ finding_group.sla_deadline|date:"F d, Y" }}
+                                        {{ finding_group.sla_deadline|date }}
                                     {% else %}
                                         <span class="text-muted">{{ finding_group.sla_deadline }}</span>
                                     {% endif %}

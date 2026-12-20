@@ -10581,3 +10581,126 @@ msgstr "תוצאות מצינור build, עם ה-build, ה-commit וה-branch ש
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "בדיקות מתוכננות, כגון בדיקת חדירה או סקירת קוד, עם אחראי ואסטרטגיית בדיקה."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "נכס נוסף"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "נכס נמחק"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "נכסים עם ממצאים פתוחים"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "מוצר נוסף"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "מוצר נמחק"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "מוצרים עם ממצאים פתוחים"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "ארגון נוסף"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "ארגון נמחק"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "סוג מוצר נוסף"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "סוג מוצר נמחק"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "דוח נקודת קצה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "שאלון חדש"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "שאלות"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "אין שאלונים התואמים למסננים אלה."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "עדיין אין שאלונים."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "שאלון אוסף תשובות על התקשרות לפני תחילת הבדיקות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "תגובות"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "נוצר"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "תפוגה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "שתף"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "עדיין אין שאלונים כלליים. הוסף אחד כדי לשתף שאלון שאינו קשור להתקשרות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "שאלה חדשה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "טקסט"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "אופציונלי"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "אין שאלות התואמות למסננים אלה."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "עדיין אין שאלות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "שאלות הן אבני הבניין של שאלון."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ההתקשרות \"%(eng_name)s\" נוצרה עבור %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ההתקשרות \"%(eng_name)s\" נסגרה עבור %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "התראת הפרת SLA עבור ממצא %(finding_id)s ב-%(product_name)s. מספר הימים היחסי עד מועד היעד של ה-SLA: %(sla_age)s."

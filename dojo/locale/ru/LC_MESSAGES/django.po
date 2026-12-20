@@ -12140,3 +12140,126 @@ msgstr "Результаты из конвейера сборки с указа�
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "Плановое тестирование, например тест на проникновение или проверка кода, с ответственным и стратегией тестирования."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Актив добавлен"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Актив удалён"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Активы с открытыми обнаружениями"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Продукт добавлен"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Продукт удалён"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Продукты с открытыми обнаружениями"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Организация добавлена"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Организация удалена"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Тип продукта добавлен"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Тип продукта удалён"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Отчёт по конечной точке"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Новый опросник"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Вопросы"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Нет опросников, соответствующих этим фильтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Опросников пока нет."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Опросник собирает ответы о вовлечении до начала тестирования."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Ответы"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Создан"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Истекает"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Поделиться"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Общих опросников пока нет. Добавьте опросник, чтобы поделиться им без привязки к вовлечению."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Новый вопрос"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Текст"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Необязательный"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Нет вопросов, соответствующих этим фильтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Вопросов пока нет."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Вопросы являются составными элементами опросника."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Вовлечение \"%(eng_name)s\" создано для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Вовлечение \"%(eng_name)s\" закрыто для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Оповещение о нарушении SLA для обнаружения %(finding_id)s в %(product_name)s. Относительное количество дней до срока SLA: %(sla_age)s."

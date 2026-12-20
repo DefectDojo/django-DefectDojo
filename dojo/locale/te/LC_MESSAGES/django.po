@@ -10859,3 +10859,126 @@ msgstr "బిల్డ్ పైప్‌లైన్ నుండి వచ్
 #: dojo/product/ui/views.py
 msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
 msgstr "పెనెట్రేషన్ టెస్ట్ లేదా కోడ్ సమీక్ష వంటి ప్రణాళికాబద్ధమైన టెస్టింగ్, ఒక లీడ్ మరియు టెస్ట్ వ్యూహంతో."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "ఆస్తి జోడించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "ఆస్తి తొలగించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "తెరిచిన కనుగొన్నవి ఉన్న ఆస్తులు"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "ఉత్పత్తి జోడించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "ఉత్పత్తి తొలగించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "తెరిచిన కనుగొన్నవి ఉన్న ఉత్పత్తులు"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "సంస్థ జోడించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "సంస్థ తొలగించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "ఉత్పత్తి రకం జోడించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "ఉత్పత్తి రకం తొలగించబడింది"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "ఎండ్‌పాయింట్ నివేదిక"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "కొత్త ప్రశ్నావళి"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "ప్రశ్నలు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ప్రశ్నావళులు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "ఇంకా ప్రశ్నావళులు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "టెస్టింగ్ ప్రారంభమయ్యే ముందు ప్రశ్నావళి ఒక ఎంగేజ్‌మెంట్ గురించి సమాధానాలను సేకరిస్తుంది."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "ప్రతిస్పందనలు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "సృష్టించిన తేదీ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "గడువు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "షేర్ చేయండి"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "ఇంకా సాధారణ ప్రశ్నావళులు లేవు. ఎంగేజ్‌మెంట్‌కు అనుసంధానించబడని ప్రశ్నావళిని షేర్ చేయడానికి ఒకటి జోడించండి."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "కొత్త ప్రశ్న"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "వచనం"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "ఐచ్ఛికం"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ప్రశ్నలు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "ఇంకా ప్రశ్నలు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "ప్రశ్నలు ప్రశ్నావళికి మూల భాగాలు."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ఎంగేజ్‌మెంట్ \"%(eng_name)s\" %(eng_product)s కోసం సృష్టించబడింది."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ఎంగేజ్‌మెంట్ \"%(eng_name)s\" %(eng_product)s కోసం మూసివేయబడింది."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s లోని కనుగొన్నది %(finding_id)s కోసం SLA ఉల్లంఘన హెచ్చరిక. SLA గడువు తేదీ వరకు సాపేక్ష రోజుల సంఖ్య: %(sla_age)s."
