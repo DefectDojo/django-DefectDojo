@@ -248,3 +248,32 @@ def active_filters(request, form, scope=""):
         if key != "page_size" and key not in scoped:
             kept.pop(key)
     return {"chips": chips, "clear_url": _url(request, kept)}
+
+
+@register.simple_tag
+def metrics_period(request, form):
+    """
+    A metrics page's period choices as links, for the period picker in its title bar.
+
+    Returns ``None`` when the form has no ``date`` choice field, otherwise
+    ``{"label": <the current period's name, or None>, "options": [{label, url, active}]}``.
+    Each link keeps the page's other filters and starts again at page one. The field's
+    "---------" placeholder is left out: an empty value means the filter's default period.
+    """
+    field = getattr(form, "fields", {}).get("date") if request is not None else None
+    if field is None or not hasattr(field, "choices"):
+        return None
+    current = request.GET.get("date", "") or ""
+    options = []
+    for choice, label in field.choices:
+        value = "" if choice is None else str(choice)
+        if not value and not str(label).strip("- "):
+            continue
+        params = request.GET.copy()
+        params.pop("page", None)
+        if value:
+            params["date"] = value
+        else:
+            params.pop("date", None)
+        options.append({"label": str(label), "url": _url(request, params), "active": value == current})
+    return {"label": next((option["label"] for option in options if option["active"]), None), "options": options}

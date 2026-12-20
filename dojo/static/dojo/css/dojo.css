@@ -3903,3 +3903,47 @@ h4.has-filters > small { min-width: 0; }
 .dd-charts-all-empty .graph-empty .chart-empty i {
     font-size: 1.125rem;
 }
+
+/* Metrics: the period picker sits in the title bar beside Filters. */
+.dd-period {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.25rem;
+}
+.dd-period .dd-period-name {
+    color: rgb(75, 85, 99);
+    font-weight: 400;
+}
+.dd-period .dropdown-menu > .active > a,
+.dd-period .dropdown-menu > .active > a:hover,
+.dd-period .dropdown-menu > .active > a:focus {
+    background-color: rgb(0, 48, 56);
+    color: #fff;
+}
+/* A chart card says what it counts, so two charts on one page never seem to disagree. */
+.dd-card-sub,
+.panel-default > .panel-heading small.dd-card-sub {
+    display: block;
+    margin-top: 0.125rem;
+    margin-left: calc(1.25rem + 0.5rem);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: rgb(75, 85, 99);
+}
+.dd-exit-dashboard {
+    margin-left: 0.5rem;
+    margin-top: 0.25rem;
+}
+.dd-period-empty { flex-wrap: wrap; }
+.dd-period-empty .dd-metrics-periods {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+/* A table ignores .sr-only's 1px width and grows to its content, which pushed hidden
+   chart tables past the edge of a phone screen. Park it off-screen to the left instead:
+   screen readers still read it, and nothing to the left of the page can be scrolled to. */
+table.sr-only {
+    left: -10000px;
+}

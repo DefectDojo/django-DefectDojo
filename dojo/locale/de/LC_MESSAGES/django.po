@@ -10471,10 +10471,6 @@ msgstr "Migration ausführen"
 msgid "Findings that are marked as false positive."
 msgstr "Befunde, die als falsch-positiv markiert sind."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Seit %(start)s wurden keine Befunde gefunden. Öffnen Sie Filter und wählen Sie einen längeren Zeitraum, etwa Letztes Jahr oder Beliebiges Datum."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10887,3 +10883,28 @@ msgstr "Nichts entspricht dem Zeitraum und den Filtern dieser Metriken."
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Anderen Zeitraum versuchen:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Zeitraum"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Benutzerdefiniert"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Dashboard verlassen"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Alle Befunde, offen und geschlossen"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Nach dem Monat, in dem sie hinzugefügt wurden, letzte 6 Monate"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Keine Befunde seit %(start)s."

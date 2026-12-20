@@ -29,8 +29,9 @@
     <div class="row navbar-fixed-top">
         <div class="col-md-12">
             <h2>{% blocktrans with start_date=start_date.date end_date=end_date.date%}{{ name }} for {{ start_date }} - {{ end_date }}{% endblocktrans %}
-                <a class="btn close pull-right" href="{% url 'metrics' %}" aria-hidden="true">&times;</a>
+                <a class="btn btn-default btn-sm pull-right dd-exit-dashboard" href="{% url 'metrics' %}"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {% trans "Exit dashboard" %}</a>
                 <div class="dropdown pull-right">
+                    {% include "dojo/snippets/metrics_period.html" with form=form %}
                     {% if not V3_FEATURE_LOCATIONS %}
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
                                 data-toggle="dropdown" aria-label="{% trans 'Change view' %}" aria-expanded="true">

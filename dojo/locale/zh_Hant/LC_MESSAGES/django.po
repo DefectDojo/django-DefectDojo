@@ -9823,10 +9823,6 @@ msgstr "執行遷移"
 msgid "Findings that are marked as false positive."
 msgstr "被標記為誤報的發現項。"
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "自 %(start)s 以來未找到任何發現項。請開啟篩選條件並選擇更長的時間範圍，例如過去一年或任意日期。"
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10239,3 +10235,28 @@ msgstr "沒有內容符合這些指標所用的時段和篩選條件。"
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "請嘗試其他時段："
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "時間範圍"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "自訂"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "離開儀表板"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "所有發現項，包括未關閉和已關閉的"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "依新增月份，過去 6 個月"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "自 %(start)s 以來沒有發現項。"

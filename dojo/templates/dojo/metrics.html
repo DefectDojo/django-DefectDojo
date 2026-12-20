@@ -27,6 +27,7 @@
                             {% endif %} {% endcomment %}
                             {% if not critical_prods %}
                                 <div class="dropdown pull-right">
+                                    {% include "dojo/snippets/metrics_period.html" with form=form %}
                                     <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                                     {% if not V3_FEATURE_LOCATIONS %}
                                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"

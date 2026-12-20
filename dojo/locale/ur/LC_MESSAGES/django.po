@@ -10256,10 +10256,6 @@ msgstr "مائیگریشن چلائیں"
 msgid "Findings that are marked as false positive."
 msgstr "وہ نتائج جنہیں غلط مثبت کے طور پر نشان زد کیا گیا ہے۔"
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "%(start)s سے کوئی نتائج نہیں ملے۔ فلٹرز کھولیں اور طویل مدت منتخب کریں، جیسے گزشتہ سال یا کوئی بھی تاریخ۔"
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10672,3 +10668,28 @@ msgstr "ان میٹرکس کے استعمال کردہ دورانیے اور ف�
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "کوئی اور دورانیہ آزمائیں:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "مدت"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "حسب ضرورت"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "ڈیش بورڈ سے باہر نکلیں"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "تمام نتائج، کھلے اور بند"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "شامل کیے جانے کے مہینے کے لحاظ سے، گزشتہ 6 ماہ"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s سے کوئی نتائج نہیں۔"

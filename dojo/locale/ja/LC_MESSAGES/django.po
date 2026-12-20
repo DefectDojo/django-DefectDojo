@@ -9859,10 +9859,6 @@ msgstr "移行を実行"
 msgid "Findings that are marked as false positive."
 msgstr "誤検知としてマークされた検出事項。"
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "%(start)s 以降の検出事項は見つかりませんでした。フィルターを開いて、過去1年間 や すべての日付 など、より長い期間を選択してください。"
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10275,3 +10271,28 @@ msgstr "これらのメトリクスが使用する期間とフィルターに一
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "別の期間をお試しください："
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "期間"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "カスタム"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "ダッシュボードを終了"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "すべての検出事項（未解決と解決済み）"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "追加された月別、過去6か月間"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s 以降の検出事項はありません。"

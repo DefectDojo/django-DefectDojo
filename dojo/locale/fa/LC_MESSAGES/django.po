@@ -10211,10 +10211,6 @@ msgstr "اجرای مهاجرت"
 msgid "Findings that are marked as false positive."
 msgstr "یافته‌هایی که به عنوان مثبت کاذب علامت‌گذاری شده‌اند."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "از %(start)s هیچ یافته‌ای پیدا نشد. فیلترها را باز کنید و دوره طولانی‌تری انتخاب کنید، مانند سال گذشته یا هر تاریخ."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10627,3 +10623,28 @@ msgstr "هیچ چیز با بازه و فیلترهایی که این معیار
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "بازه دیگری را امتحان کنید:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "بازه زمانی"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "سفارشی"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "خروج از داشبورد"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "همه یافته‌ها، باز و بسته"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "بر اساس ماه افزوده شدن، ۶ ماه گذشته"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "از %(start)s هیچ یافته‌ای نیست."

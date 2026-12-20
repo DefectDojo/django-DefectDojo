@@ -10060,10 +10060,6 @@ msgstr "הרצת העברה"
 msgid "Findings that are marked as false positive."
 msgstr "ממצאים שסומנו כחיובי שגוי."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "לא נמצאו ממצאים מאז %(start)s. פתחו את מסננים ובחרו תקופה ארוכה יותר, כמו השנה האחרונה או תאריך כלשהו."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10476,3 +10472,28 @@ msgstr "שום דבר לא תואם לתקופה ולמסננים שמדדים �
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "נסה תקופה אחרת:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "תקופה"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "מותאם אישית"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "יציאה מלוח הבקרה"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "כל הממצאים, פתוחים וסגורים"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "לפי החודש שבו נוספו, 6 החודשים האחרונים"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "אין ממצאים מאז %(start)s."

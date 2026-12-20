@@ -1244,6 +1244,9 @@ class MetricsDateRangeFilter(ChoiceFilter):
     def __init__(self, *args, **kwargs):
         kwargs["choices"] = [
             (key, value[0]) for key, value in six.iteritems(self.options)]
+        # No "---------": an empty value already means the first option, Past 30 days,
+        # so the select names the period the page shows.
+        kwargs.setdefault("empty_label", None)
         super().__init__(*args, **kwargs)
 
     def filter(self, qs, value):

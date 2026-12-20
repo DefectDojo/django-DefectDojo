@@ -10214,10 +10214,6 @@ msgstr "เรียกใช้การย้ายข้อมูล"
 msgid "Findings that are marked as false positive."
 msgstr "สิ่งที่ตรวจพบที่ถูกทำเครื่องหมายว่าเป็นผลบวกลวง"
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "ไม่พบสิ่งที่ตรวจพบตั้งแต่ %(start)s เปิดตัวกรองแล้วเลือกช่วงเวลาที่ยาวขึ้น เช่น ปีที่ผ่านมา หรือ วันที่ใดก็ได้"
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10630,3 +10626,28 @@ msgstr "ไม่มีข้อมูลที่ตรงกับช่วง
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "ลองช่วงเวลาอื่น:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "ช่วงเวลา"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "กำหนดเอง"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "ออกจากแดชบอร์ด"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "สิ่งที่ตรวจพบทั้งหมด ทั้งที่เปิดอยู่และปิดแล้ว"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "ตามเดือนที่เพิ่ม 6 เดือนที่ผ่านมา"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "ไม่มีสิ่งที่ตรวจพบตั้งแต่ %(start)s"

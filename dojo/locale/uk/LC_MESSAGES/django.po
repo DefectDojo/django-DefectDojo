@@ -10321,10 +10321,6 @@ msgstr "Запустити міграцію"
 msgid "Findings that are marked as false positive."
 msgstr "Виявлення, позначені як хибне спрацювання."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Жодних виявлень не знайдено з %(start)s. Відкрийте Фільтри та виберіть довший період, наприклад Минулий рік або Будь-яка дата."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10737,3 +10733,28 @@ msgstr "Ніщо не відповідає періоду та фільтрам,
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Спробуйте інший період:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Період"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Власний"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Вийти з панелі"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Усі виявлення, відкриті й закриті"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "За місяцем додавання, останні 6 місяців"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Немає виявлень з %(start)s."

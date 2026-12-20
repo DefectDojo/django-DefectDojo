@@ -10501,10 +10501,6 @@ msgstr "Patakbuhin ang migration"
 msgid "Findings that are marked as false positive."
 msgstr "Mga natuklasang minarkahan bilang maling positibo."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Walang natuklasang nakita mula noong %(start)s. Buksan ang Mga Filter at pumili ng mas mahabang panahon, tulad ng Nakaraang taon o Anumang petsa."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10917,3 +10913,28 @@ msgstr "Walang tumutugma sa panahon at mga filter na ginagamit ng mga metric na 
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Sumubok ng ibang panahon:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Panahon"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Custom"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Lumabas sa dashboard"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Lahat ng natuklasan, bukas at sarado"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Ayon sa buwan na idinagdag, nakaraang 6 na buwan"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Walang natuklasan mula noong %(start)s."

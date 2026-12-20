@@ -10415,10 +10415,6 @@ msgstr "Migratie uitvoeren"
 msgid "Findings that are marked as false positive."
 msgstr "Bevindingen die als vals positief zijn gemarkeerd."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Er zijn geen bevindingen gevonden sinds %(start)s. Open Filters en kies een langere periode, zoals Afgelopen jaar of Elke datum."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10831,3 +10827,28 @@ msgstr "Niets komt overeen met de periode en filters die deze metrieken gebruike
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Probeer een andere periode:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Periode"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Aangepast"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Dashboard sluiten"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Alle bevindingen, open en gesloten"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Per maand van toevoegen, afgelopen 6 maanden"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Geen bevindingen sinds %(start)s."

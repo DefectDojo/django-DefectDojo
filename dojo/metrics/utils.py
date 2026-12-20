@@ -64,7 +64,7 @@ def finding_queries(
     form = findings_filter.form
     filtered_findings: QuerySet[Finding] = queryset_check(findings_filter)
 
-    start_date, end_date = get_date_range(filtered_findings)
+    start_date, end_date = get_date_range(filtered_findings, findings_filter.filters.get("date"))
 
     # Filter by the date ranges supplied
     all_findings_within_date_range = all_authorized_findings.filter(date__range=[start_date, end_date])
@@ -183,10 +183,11 @@ def endpoint_queries(
     filter_class = MetricsEndpointFilterWithoutObjectLookups if filter_string_matching else MetricsEndpointFilter
     endpoints = filter_class(request.GET, queryset=endpoints_query)
     form = endpoints.form
+    period_filter = endpoints.filters.get("date")
     endpoints_qs = queryset_check(endpoints)
 
     endpoints = endpoints_qs
-    start_date, end_date = get_date_range(endpoints_qs)
+    start_date, end_date = get_date_range(endpoints_qs, period_filter)
 
     if len(prod_type) > 0:
         endpoints_closed = Endpoint_Status.objects.filter(
@@ -358,12 +359,15 @@ def query_counts[MetricsQuerySet: (QuerySet[Finding], QuerySet[Endpoint_Status])
 
 def get_date_range(
     qs: QuerySet,
+    period_filter=None,
 ) -> tuple[datetime, datetime]:
     """
     Given a queryset of objects, returns a tuple of (earliest date, latest date) from among those objects, based on the
-    objects' 'date' attribute. On exception, return a tuple representing (now, now).
+    objects' 'date' attribute. When nothing is in the queryset, return the period ``period_filter`` (the filterset's
+    ``date`` filter) recorded, so the page names the period that was empty; failing that, (now, now).
 
     :param qs: The queryset of objects
+    :param period_filter: The date range filter that chose the period, if any
     :return: A tuple of (earliest date, latest date)
     """
     try:
@@ -375,7 +379,8 @@ def get_date_range(
         end_date = qs.latest("date").date
         end_date = datetime(end_date.year, end_date.month, end_date.day, tzinfo=tz)
     except:
-        start_date = end_date = timezone.now()
+        start_date = getattr(period_filter, "start_date", None) or timezone.now()
+        end_date = getattr(period_filter, "end_date", None) or timezone.now()
 
     return start_date, end_date
 

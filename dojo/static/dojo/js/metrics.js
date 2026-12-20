@@ -68,7 +68,9 @@ function _plottedValues(config) {
     const out = [];
     ((config.data && config.data.datasets) || []).forEach(function (ds) {
         (ds.data || []).forEach(function (v) {
-            const n = (v !== null && typeof v === 'object') ? v.y : v;
+            const raw = (v !== null && typeof v === 'object') ? v.y : v;
+            // Templates pass some counts as strings ("155"): read those as numbers too.
+            const n = (typeof raw === 'string' && raw.trim() !== '') ? Number(raw) : raw;
             if (typeof n === 'number' && isFinite(n)) out.push(n);
         });
     });
@@ -152,6 +154,17 @@ function _summarizeEmptyCharts() {
 
 /** The page's period filter (select[name=date]) as links, the current period left out. */
 function _periodLinks() {
+    // The period picker in the title bar already holds a link for each other period.
+    const picked = document.querySelectorAll('.dd-period .dropdown-menu li:not(.active) > a');
+    if (picked.length) {
+        return Array.from(picked).map(function (link) {
+            const a = document.createElement('a');
+            a.className = 'dd-filter-chip';
+            a.href = link.getAttribute('href');
+            a.textContent = link.textContent.trim();
+            return a;
+        });
+    }
     const select = document.querySelector('select[name="date"]');
     if (!select) return [];
     const params = new URLSearchParams(window.location.search);

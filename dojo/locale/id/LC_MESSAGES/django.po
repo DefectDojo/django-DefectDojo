@@ -10337,10 +10337,6 @@ msgstr "Jalankan migrasi"
 msgid "Findings that are marked as false positive."
 msgstr "Temuan yang ditandai sebagai positif palsu."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Tidak ada temuan sejak %(start)s. Buka Filter dan pilih periode yang lebih panjang, seperti Tahun lalu atau Tanggal apa pun."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10753,3 +10749,28 @@ msgstr "Tidak ada yang cocok dengan periode dan filter yang digunakan metrik ini
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Coba periode lain:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Periode"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Kustom"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Keluar dari dasbor"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Semua temuan, terbuka dan tertutup"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Menurut bulan ditambahkan, 6 bulan terakhir"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Tidak ada temuan sejak %(start)s."

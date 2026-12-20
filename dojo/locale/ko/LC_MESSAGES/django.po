@@ -9894,10 +9894,6 @@ msgstr "마이그레이션 실행"
 msgid "Findings that are marked as false positive."
 msgstr "오탐으로 표시된 발견 항목입니다."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "%(start)s 이후 발견 항목이 없습니다. 필터를 열고 지난 1년 또는 모든 날짜 같은 더 긴 기간을 선택하세요."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10310,3 +10306,28 @@ msgstr "이 지표가 사용하는 기간과 필터에 일치하는 항목이 �
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "다른 기간을 시도해 보세요:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "기간"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "대시보드 나가기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "모든 발견 항목(열림 및 닫힘)"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "추가된 월별, 지난 6개월"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s 이후 발견 항목이 없습니다."

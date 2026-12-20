@@ -10526,10 +10526,6 @@ msgstr "Lancer la migration"
 msgid "Findings that are marked as false positive."
 msgstr "Constatations marquées comme faux positif."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Aucune constatation trouvée depuis %(start)s. Ouvrez Filtres et choisissez une période plus longue, comme Année écoulée ou Toute date."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10942,3 +10938,28 @@ msgstr "Rien ne correspond à la période et aux filtres utilisés par ces métr
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Essayez une autre période :"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Période"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Personnalisée"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Quitter le tableau de bord"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Toutes les constatations, ouvertes et fermées"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Par mois d'ajout, 6 derniers mois"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Aucune constatation depuis %(start)s."

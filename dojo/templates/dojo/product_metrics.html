@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load filter_tags %}
 {% load humanize %}
 {% load display_tags %}
 {% load static %}
@@ -14,6 +15,7 @@
               <h3 class="has-filters">
                   <i class="fa-solid fa-chart-column dd-card-icon" aria-hidden="true"></i>Metrics Overview
                 <div class="dropdown pull-right ">
+                    {% include "dojo/snippets/metrics_period.html" with form=form %}
                     <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                     {% if not V3_FEATURE_LOCATIONS %}
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
@@ -43,10 +45,17 @@
         </div>
         {% if period_empty %}
             <div class="panel-body">
-                <p class="dd-period-empty" role="status">
+                <div class="dd-period-empty" role="status">
                     <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-                    {% blocktrans with start=start_date|date:"M. d, Y" %}No findings were found since {{ start }}. Open Filters and choose a longer period, such as Past year or Any date.{% endblocktrans %}
-                </p>
+                    {% blocktrans with start=start_date|date:"M. d, Y" %}No findings since {{ start }}.{% endblocktrans %}
+                    {% metrics_period request form as period %}
+                    {% if period %}
+                        <span class="dd-metrics-periods">
+                            <span>{% trans "Try another period:" %}</span>
+                            {% for option in period.options %}{% if not option.active %}<a class="dd-filter-chip" href="{{ option.url }}">{{ option.label }}</a>{% endif %}{% endfor %}
+                        </span>
+                    {% endif %}
+                </div>
             </div>
         {% endif %}
         <div class="panel-body product-graphs-overview row">

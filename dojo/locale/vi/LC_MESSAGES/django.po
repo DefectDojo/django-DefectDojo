@@ -10320,10 +10320,6 @@ msgstr "Chạy di chuyển"
 msgid "Findings that are marked as false positive."
 msgstr "Các phát hiện được đánh dấu là dương tính giả."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "Không tìm thấy phát hiện nào kể từ %(start)s. Mở Bộ lọc và chọn khoảng thời gian dài hơn, chẳng hạn như Năm qua hoặc Bất kỳ ngày nào."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10736,3 +10732,28 @@ msgstr "Không có gì khớp với khoảng thời gian và bộ lọc mà các
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "Hãy thử khoảng thời gian khác:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Khoảng thời gian"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Thoát bảng điều khiển"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Tất cả phát hiện, đang mở và đã đóng"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Theo tháng được thêm, 6 tháng qua"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Không có phát hiện nào kể từ %(start)s."

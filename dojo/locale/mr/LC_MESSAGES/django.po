@@ -10277,10 +10277,6 @@ msgstr "स्थलांतर चालवा"
 msgid "Findings that are marked as false positive."
 msgstr "खोटे सकारात्मक म्हणून चिन्हांकित केलेले निष्कर्ष."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "%(start)s पासून कोणतेही निष्कर्ष आढळले नाहीत. फिल्टर उघडा आणि मागील वर्ष किंवा कोणतीही तारीख यासारखा मोठा कालावधी निवडा."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10693,3 +10689,28 @@ msgstr "या मेट्रिक्स वापरत असलेल्य
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "दुसरा कालावधी वापरून पहा:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "कालावधी"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "सानुकूल"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "डॅशबोर्डमधून बाहेर पडा"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "सर्व निष्कर्ष, खुले आणि बंद"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "जोडल्याच्या महिन्यानुसार, मागील 6 महिने"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s पासून कोणतेही निष्कर्ष नाहीत."

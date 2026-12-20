@@ -10180,10 +10180,6 @@ msgstr "تشغيل الترحيل"
 msgid "Findings that are marked as false positive."
 msgstr "النتائج المعلَّمة على أنها إيجابية كاذبة."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "لم يتم العثور على نتائج منذ %(start)s. افتح عوامل التصفية واختر فترة أطول، مثل السنة الماضية أو أي تاريخ."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10596,3 +10592,28 @@ msgstr "لا شيء يطابق الفترة وعوامل التصفية التي
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "جرّب فترة أخرى:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "الفترة"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "مخصصة"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "الخروج من لوحة المعلومات"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "كل النتائج، المفتوحة والمغلقة"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "حسب شهر الإضافة، آخر 6 أشهر"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "لا توجد نتائج منذ %(start)s."

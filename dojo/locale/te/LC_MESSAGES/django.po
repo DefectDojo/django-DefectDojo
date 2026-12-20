@@ -10338,10 +10338,6 @@ msgstr "మైగ్రేషన్‌ను అమలు చేయండి"
 msgid "Findings that are marked as false positive."
 msgstr "తప్పుడు పాజిటివ్‌గా గుర్తించబడిన కనుగొన్నదిలు."
 
-#: dojo/templates/dojo/product_metrics.html
-#, python-format
-msgid "No findings were found since %(start)s. Open Filters and choose a longer period, such as Past year or Any date."
-msgstr "%(start)s నుండి ఏ కనుగొన్నదిలు కనుగొనబడలేదు. ఫిల్టర్‌లను తెరిచి, గత సంవత్సరం లేదా ఏదైనా తేదీ వంటి ఎక్కువ కాలవ్యవధిని ఎంచుకోండి."
 
 #: dojo/templatetags/display_tags.py
 msgid "Not set"
@@ -10754,3 +10750,28 @@ msgstr "ఈ మెట్రిక్‌లు ఉపయోగించే వ్
 #: dojo/templates/dojo/snippets/empty_state.html
 msgid "Try another period:"
 msgstr "మరో వ్యవధిని ప్రయత్నించండి:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "వ్యవధి"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "అనుకూల"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "డాష్‌బోర్డ్ నుండి నిష్క్రమించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "అన్ని కనుగొన్నవి, తెరిచినవి మరియు మూసినవి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "జోడించిన నెల ప్రకారం, గత 6 నెలలు"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s నుండి కనుగొన్నవి ఏవీ లేవు."
