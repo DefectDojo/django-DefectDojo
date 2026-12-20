@@ -10598,3 +10598,159 @@ msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే కనుగ
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "కనుగొన్నవాటి జాబితా నుండి సమూహం చేయండి: వాటిని ఎంచుకుని, బల్క్ ఎడిట్ తెరిచి Group by ఉపయోగించండి. దిగుమతి కూడా తాను సృష్టించే కనుగొన్నవాటిని సమూహం చేయగలదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "తెరిచి ఉన్న కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "స్కాన్ ఫలితాలు దిగుమతి అయినప్పుడు లేదా కనుగొన్నదాన్ని మాన్యువల్‌గా జోడించినప్పుడు కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "ఆమోదించిన కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ప్రమాద ఆమోదం వర్తించిన వెంటనే కనుగొన్నది ఇక్కడ కనిపిస్తుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "ఇంకా ఏదీ మూసివేయబడలేదు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "మాన్యువల్‌గా లేదా మళ్లీ దిగుమతి వాటిని ఇకపై నివేదించనందున మూసివేయబడిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "ధృవీకరించిన కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "ఎవరైనా ధృవీకరించబడినట్లు గుర్తించిన వెంటనే కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "పరిధి వెలుపల కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "పరిధి వెలుపల అని గుర్తించిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "తప్పుడు పాజిటివ్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "తప్పుడు పాజిటివ్‌లుగా గుర్తించిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "నిష్క్రియ కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "ఇకపై సక్రియంగా లేని కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "తెరిచి ఉన్న కనుగొన్నవి చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "పూర్తి జాబితాను చూడటానికి పైన ఒక ఫిల్టర్‌ను తీసివేయండి, లేదా అన్నింటినీ క్లియర్ చేయండి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "బలహీన హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "అన్ని హోస్ట్‌లను చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "బలహీన ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "అన్ని ఎండ్‌పాయింట్‌లను చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "సక్రియ కనుగొన్నవి ఉన్న ఎండ్‌పాయింట్‌లు ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "ఇంకా హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "ఇంకా ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "దిగుమతి చేసిన స్కాన్ ఫలితాల్లో హోస్ట్ లేదా URL ఉన్నప్పుడు, లేదా ఎవరైనా మాన్యువల్‌గా జోడించినప్పుడు ఎండ్‌పాయింట్‌లు జోడించబడతాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే గమనిక రకాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "ఇంకా గమనిక రకాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "గమనిక రకాలు కనుగొన్నవాటిపై ఉన్న గమనికలకు Triage లేదా Retest వంటి లేబుల్‌లు ఇస్తాయి, తద్వారా గమనిక ఉద్దేశం ఒక్క చూపులో స్పష్టమవుతుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "ఇంకా CI/CD మౌలిక సదుపాయాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "మీ పైప్‌లైన్‌లు ఉపయోగించే సోర్స్ కోడ్ సర్వర్‌లు, బిల్డ్ సర్వర్‌లు మరియు ఆర్కెస్ట్రేషన్ ఇంజిన్‌లను జాబితా చేయండి, తద్వారా CI/CD ఎంగేజ్‌మెంట్ అది ఏవాటిపై నడిచిందో పేర్కొనగలదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "ఇంకా ఎంగేజ్‌మెంట్ ప్రీసెట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "ప్రీసెట్ ఒక రకమైన ఎంగేజ్‌మెంట్ కోసం పరీక్ష రకాలు, పరిధి మరియు గమనికలను నమోదు చేస్తుంది. ప్రీసెట్‌ను ఉపయోగించే ఎంగేజ్‌మెంట్ వాటిని తన పేజీలో చూపుతుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "ఇంకా ట్రాక్ చేసిన ఫైల్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "మారినప్పుడు భద్రతా సమీక్ష అవసరమయ్యే ఈ ఆస్తి యొక్క ఫైల్‌లు, ఫోల్డర్‌లు మరియు బిల్డ్ ఆర్టిఫ్యాక్ట్‌లను ట్రాక్ చేయండి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "సక్రియ కనుగొన్నవి ఉన్న ఎండ్‌పాయింట్‌లు ఇక్కడ కనిపిస్తాయి, నివేదికకు సిద్ధంగా."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "చార్ట్ చేయడానికి ఏమీ లేదు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "ఈ మెట్రిక్‌లు ఉపయోగించే వ్యవధి మరియు ఫిల్టర్‌లకు ఏదీ సరిపోలడం లేదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "మరో వ్యవధిని ప్రయత్నించండి:"

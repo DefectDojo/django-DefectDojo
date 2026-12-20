@@ -65,7 +65,11 @@
                     </table>
                 </div>
             {% else %}
-                <p class="text-center">No CI/CD infrastructure found.</p>
+                {% trans "No CI/CD infrastructure yet" as empty_title %}
+                {% trans "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on." as empty_message %}
+                {% trans "Add CI/CD Infrastructure" as empty_action %}
+                {% if "dojo.add_cicdinfrastructure"|has_configuration_permission:request %}{% url 'add_cicd_infrastructure' as empty_url %}{% endif %}
+                {% include "dojo/snippets/empty_state.html" with icon="gears" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
             {% endif %}
         </div>
     </div>

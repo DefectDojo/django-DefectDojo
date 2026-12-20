@@ -10578,3 +10578,159 @@ msgstr "Bu filtrelerle eşleşen bulgu grubu yok"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "Bulguları bir bulgu listesinden gruplayın: seçin, Toplu Düzenle'yi açın ve Gruplandır'ı kullanın. İçe aktarma da oluşturduğu bulguları gruplayabilir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Açık bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Tarama sonuçları içe aktarıldığında veya bir bulgu elle eklendiğinde bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Kabul edilen bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Bir bulgu, bir risk kabulü kapsamına girdiğinde burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Henüz kapatılan bir şey yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Elle veya yeniden içe aktarma artık bildirmediği için kapatılan bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Doğrulanmış bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Biri bulguları doğrulandı olarak işaretlediğinde burada görünürler."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Kapsam dışı bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Kapsam dışı olarak işaretlenen bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Yanlış pozitif yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Yanlış pozitif olarak işaretlenen bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Etkin olmayan bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Artık etkin olmayan bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Açık bulguları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Bu filtrelerle eşleşen ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Bu filtrelerle eşleşen uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Listenin tamamını görmek için yukarıdan bir filtreyi kaldırın veya tümünü temizleyin."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Güvenlik açığı olan ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Tüm ana bilgisayarları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Güvenlik açığı olan uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Tüm uç noktaları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Etkin bulguları olan uç noktalar burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Henüz ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Henüz uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Uç noktalar, içe aktarılan tarama sonuçları bir ana bilgisayar veya URL belirttiğinde ya da biri elle eklediğinde eklenir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Bu filtrelerle eşleşen not türü yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Henüz not türü yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Not türleri, bulgulardaki notları Triage veya Retest gibi etiketlerle işaretler; böylece bir notun amacı bir bakışta anlaşılır."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Henüz CI/CD altyapısı yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "İşlem hatlarınızın kullandığı kaynak kod sunucularını, derleme sunucularını ve orkestrasyon motorlarını listeleyin; böylece bir CI/CD etkileşimi hangilerinde çalıştığını belirtebilir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Henüz etkileşim ön ayarı yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Bir ön ayar, bir etkileşim türü için test türlerini, kapsamı ve notları kaydeder. Ön ayar kullanan bir etkileşim bunları kendi sayfasında gösterir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Henüz izlenen dosya yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Bu varlığın değiştiğinde güvenlik incelemesi gerektiren dosyalarını, klasörlerini ve derleme yapıtlarını izleyin."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Etkin bulguları olan uç noktalar burada görünür, rapora hazır."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Grafiğe dökülecek bir şey yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Bu metriklerin kullandığı dönem ve filtrelerle eşleşen bir şey yok."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Başka bir dönem deneyin:"

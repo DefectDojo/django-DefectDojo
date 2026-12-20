@@ -9,6 +9,9 @@
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
     <head>
         <meta name="dd-chart-empty" content="{% trans "No data to chart yet." %}">
+        <meta name="dd-metrics-empty-title" content="{% trans "Nothing to chart" %}">
+        <meta name="dd-metrics-empty-message" content="{% trans "Nothing matches the period and filters these metrics use." %}">
+        <meta name="dd-metrics-empty-periods" content="{% trans "Try another period:" %}">
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">

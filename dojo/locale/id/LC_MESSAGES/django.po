@@ -10597,3 +10597,159 @@ msgstr "Tidak ada grup temuan yang cocok dengan filter ini"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "Kelompokkan temuan dari daftar temuan: pilih temuan, buka Edit Massal, lalu gunakan Kelompokkan menurut. Impor juga dapat mengelompokkan temuan yang dibuatnya."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Tidak ada temuan terbuka"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Temuan muncul di sini saat hasil pemindaian diimpor atau temuan ditambahkan secara manual."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Tidak ada temuan yang diterima"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Temuan muncul di sini setelah tercakup oleh penerimaan risiko."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Belum ada yang ditutup"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Temuan yang ditutup, secara manual atau karena impor ulang tidak lagi melaporkannya, muncul di sini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Tidak ada temuan terverifikasi"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Temuan muncul di sini setelah seseorang menandainya sebagai terverifikasi."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Tidak ada temuan di luar cakupan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Temuan yang ditandai di luar cakupan muncul di sini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Tidak ada positif palsu"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Temuan yang ditandai sebagai positif palsu muncul di sini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Tidak ada temuan nonaktif"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Temuan yang tidak lagi aktif muncul di sini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Lihat temuan terbuka"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Tidak ada host yang cocok dengan filter ini"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Tidak ada endpoint yang cocok dengan filter ini"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Hapus salah satu filter di atas, atau hapus semuanya untuk melihat seluruh daftar."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Tidak ada host yang rentan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Lihat semua host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Tidak ada endpoint yang rentan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Lihat semua endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Endpoint dengan temuan aktif muncul di sini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Belum ada host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Belum ada endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Endpoint ditambahkan saat hasil pemindaian yang diimpor menyebut host atau URL, atau saat seseorang menambahkannya secara manual."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Tidak ada tipe catatan yang cocok dengan filter ini"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Belum ada tipe catatan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Tipe catatan memberi label pada catatan temuan, seperti Triage atau Retest, agar tujuan catatan langsung terlihat jelas."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Belum ada infrastruktur CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Daftarkan server kode sumber, server build, dan mesin orkestrasi yang digunakan pipeline Anda, agar penugasan CI/CD dapat menyebut tempat penugasan itu dijalankan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Belum ada preset penugasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Preset mencatat tipe pengujian, cakupan, dan catatan untuk satu jenis penugasan. Penugasan yang menggunakan preset menampilkannya di halamannya."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Belum ada file yang dilacak"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Lacak file, folder, dan artefak build dari aset ini yang memerlukan tinjauan keamanan saat berubah."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Endpoint dengan temuan aktif muncul di sini, siap untuk laporan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Tidak ada yang dapat dibuat grafik"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Tidak ada yang cocok dengan periode dan filter yang digunakan metrik ini."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Coba periode lain:"

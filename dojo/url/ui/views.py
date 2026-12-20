@@ -324,6 +324,7 @@ def process_endpoints_view(request, *, host_view=False, vulnerable=False):
             "mitigated_location_count": mitigated_location_count,
             "name": view_name,
             "host_view": host_view,
+            "vulnerable": vulnerable,
         },
     )
 

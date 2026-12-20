@@ -10761,3 +10761,159 @@ msgstr "Walang grupo ng natuklasan na tumutugma sa mga filter na ito"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "I-grupo ang mga natuklasan mula sa listahan: piliin ang mga ito, buksan ang Bulk Edit at gamitin ang Group by. Maaari ring i-grupo ng isang import ang mga natuklasang nililikha nito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Walang bukas na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Lumalabas dito ang mga natuklasan kapag na-import ang mga resulta ng scan o may idinagdag na natuklasan nang mano-mano."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Walang tinanggap na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Lumalabas dito ang isang natuklasan kapag sakop na ito ng pagtanggap sa panganib."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Wala pang naisasara"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Lumalabas dito ang mga natuklasang naisara, nang mano-mano o dahil hindi na ito iniuulat ng muling pag-import."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Walang na-verify na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Lumalabas dito ang mga natuklasan kapag minarkahan na ito ng isang tao bilang na-verify."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Walang natuklasang labas sa saklaw"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Lumalabas dito ang mga natuklasang minarkahang labas sa saklaw."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Walang maling positibo"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Lumalabas dito ang mga natuklasang minarkahang maling positibo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Walang hindi aktibong natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Lumalabas dito ang mga natuklasang hindi na aktibo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Tingnan ang mga bukas na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Walang host na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Walang endpoint na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Mag-alis ng isang filter sa itaas, o i-clear ang lahat para makita ang buong listahan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Walang vulnerable na host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Tingnan ang lahat ng host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Walang vulnerable na endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Tingnan ang lahat ng endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Lumalabas dito ang mga endpoint na may aktibong natuklasan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Wala pang host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Wala pang endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Idinaragdag ang mga endpoint kapag may binanggit na host o URL ang mga na-import na resulta ng scan, o kapag may nagdagdag nito nang mano-mano."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Walang uri ng tala na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Wala pang uri ng tala"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Nilalagyan ng label ng mga uri ng tala ang mga tala sa mga natuklasan, gaya ng Triage o Retest, para malinaw agad ang layunin ng isang tala."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Wala pang CI/CD infrastructure"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Ilista ang mga source code server, build server at orchestration engine na ginagamit ng iyong mga pipeline, para matukoy ng isang CI/CD engagement kung saan ito tumakbo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Wala pang engagement preset"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Itinatala ng isang preset ang mga uri ng test, saklaw at tala para sa isang uri ng engagement. Ipinapakita ito ng engagement na gumagamit ng preset sa pahina nito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Wala pang sinusubaybayang file"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Subaybayan ang mga file, folder at build artifact ng asset na ito na nangangailangan ng security review kapag nagbago."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Lumalabas dito ang mga endpoint na may aktibong natuklasan, handa para sa isang ulat."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Walang maipapakita sa chart"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Walang tumutugma sa panahon at mga filter na ginagamit ng mga metric na ito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Sumubok ng ibang panahon:"

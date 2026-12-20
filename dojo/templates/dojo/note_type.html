@@ -103,7 +103,17 @@
                     {% include "dojo/paging_snippet.html" with page=nts page_size=True %}
                 </div>
             {% else %}
-                <p class="text-center">No Note types found.</p>
+                {% if ntl.form|has_active_filters %}
+                    {% trans "No note types match these filters" as empty_title %}
+                    {% trans "Clear filters" as empty_action %}
+                    {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title action_url=request.path action_text=empty_action %}
+                {% else %}
+                    {% trans "No note types yet" as empty_title %}
+                    {% trans "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance." as empty_message %}
+                    {% trans "Add Note Type" as empty_action %}
+                    {% if "dojo.add_note_type"|has_configuration_permission:request %}{% url 'add_note_type' as empty_url %}{% endif %}
+                    {% include "dojo/snippets/empty_state.html" with icon="note-sticky" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

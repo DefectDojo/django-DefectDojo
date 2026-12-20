@@ -10578,3 +10578,159 @@ msgstr "এই ফিল্টারগুলির সাথে কোনো �
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "অনুসন্ধানের তালিকা থেকে অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করুন: সেগুলি নির্বাচন করুন, একসাথে সম্পাদনা খুলুন এবং Group by ব্যবহার করুন। একটি ইমপোর্টও তার তৈরি অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করতে পারে।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "কোনো খোলা অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "স্ক্যান ফলাফল ইমপোর্ট করা হলে বা হাতে একটি অনুসন্ধান যোগ করা হলে অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "কোনো গৃহীত অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ঝুঁকি গ্রহণের আওতায় এলে একটি অনুসন্ধান এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "এখনও কিছু বন্ধ হয়নি"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "যে অনুসন্ধানগুলি বন্ধ হয়েছে, হাতে অথবা পুনরায় ইমপোর্টে আর রিপোর্ট না হওয়ায়, সেগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "কোনো যাচাইকৃত অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "কেউ যাচাইকৃত হিসেবে চিহ্নিত করলে অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "পরিধির বাইরে কোনো অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "পরিধির বাইরে হিসেবে চিহ্নিত অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "কোনো মিথ্যা পজিটিভ নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "মিথ্যা পজিটিভ হিসেবে চিহ্নিত অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "কোনো নিষ্ক্রিয় অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "যে অনুসন্ধানগুলি আর সক্রিয় নেই সেগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "খোলা অনুসন্ধান দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো হোস্ট মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো এন্ডপয়েন্ট মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "পুরো তালিকা দেখতে উপরের একটি ফিল্টার সরান, অথবা সবগুলি মুছুন।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "কোনো দুর্বল হোস্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "সব হোস্ট দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "কোনো দুর্বল এন্ডপয়েন্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "সব এন্ডপয়েন্ট দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "সক্রিয় অনুসন্ধানসহ এন্ডপয়েন্টগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "এখনও কোনো হোস্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "এখনও কোনো এন্ডপয়েন্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "ইমপোর্ট করা স্ক্যান ফলাফলে কোনো হোস্ট বা URL থাকলে, অথবা কেউ হাতে যোগ করলে এন্ডপয়েন্ট যোগ হয়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো নোটের ধরন মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "এখনও কোনো নোটের ধরন নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "নোটের ধরন অনুসন্ধানের নোটগুলিকে লেবেল দেয়, যেমন Triage বা Retest, যাতে এক নজরে নোটের উদ্দেশ্য বোঝা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "এখনও কোনো CI/CD অবকাঠামো নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "আপনার পাইপলাইনগুলি যে সোর্স কোড সার্ভার, বিল্ড সার্ভার এবং অর্কেস্ট্রেশন ইঞ্জিন ব্যবহার করে সেগুলির তালিকা দিন, যাতে একটি CI/CD এনগেজমেন্ট জানাতে পারে সেটি কোনগুলিতে চলেছে।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "এখনও কোনো এনগেজমেন্ট প্রিসেট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "একটি প্রিসেট এক ধরনের এনগেজমেন্টের টেস্টের ধরন, পরিধি এবং নোট সংরক্ষণ করে। প্রিসেট ব্যবহারকারী এনগেজমেন্ট তার পৃষ্ঠায় সেগুলি দেখায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "এখনও কোনো ট্র্যাক করা ফাইল নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "এই অ্যাসেটের যে ফাইল, ফোল্ডার এবং বিল্ড আর্টিফ্যাক্ট পরিবর্তন হলে নিরাপত্তা পর্যালোচনা প্রয়োজন সেগুলি ট্র্যাক করুন।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "সক্রিয় অনুসন্ধানসহ এন্ডপয়েন্টগুলি এখানে দেখা যায়, রিপোর্টের জন্য প্রস্তুত।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "চার্টে দেখানোর কিছু নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "এই মেট্রিক্সগুলির ব্যবহৃত সময়কাল ও ফিল্টারের সাথে কিছুই মেলে না।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "অন্য একটি সময়কাল চেষ্টা করুন:"

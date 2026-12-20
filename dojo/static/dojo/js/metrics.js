@@ -92,6 +92,85 @@ function _showChartEmpty(containerId) {
     text.textContent = meta ? meta.content : 'No data to chart yet.';
     note.append(icon, text);
     el.replaceChildren(note);
+    el.classList.add('graph-empty');
+    _scheduleEmptySummary();
+}
+
+let _emptySummaryTimer = null;
+function _scheduleEmptySummary() {
+    clearTimeout(_emptySummaryTimer);
+    _emptySummaryTimer = setTimeout(_summarizeEmptyCharts, 0);
+}
+
+function _metaText(name, fallback) {
+    const meta = document.querySelector('meta[name="' + name + '"]');
+    return meta ? meta.content : fallback;
+}
+
+/**
+ * When every chart on a metrics page has nothing to plot, say so once at the top instead of
+ * leaving a column of empty boxes, and offer the page's other periods as links.
+ */
+function _summarizeEmptyCharts() {
+    const empties = document.querySelectorAll('.chart-empty');
+    const existing = document.getElementById('dd-metrics-empty');
+    const allEmpty = empties.length >= 2 && !document.querySelector('canvas');
+    document.body.classList.toggle('dd-charts-all-empty', allEmpty);
+    if (!allEmpty) {
+        if (existing) existing.remove();
+        return;
+    }
+    if (existing) return;
+    const notice = document.createElement('div');
+    notice.id = 'dd-metrics-empty';
+    notice.className = 'dd-metrics-empty';
+    notice.setAttribute('role', 'status');
+    const icon = document.createElement('i');
+    icon.className = 'fa-solid fa-chart-simple';
+    icon.setAttribute('aria-hidden', 'true');
+    const body = document.createElement('div');
+    const title = document.createElement('h3');
+    title.textContent = _metaText('dd-metrics-empty-title', 'Nothing to chart');
+    const text = document.createElement('p');
+    text.textContent = _metaText('dd-metrics-empty-message', 'Nothing matches the period and filters these metrics use.');
+    body.append(title, text);
+    const periods = _periodLinks();
+    if (periods.length) {
+        const row = document.createElement('p');
+        row.className = 'dd-metrics-periods';
+        const label = document.createElement('span');
+        label.textContent = _metaText('dd-metrics-empty-periods', 'Try another period:');
+        row.append(label);
+        periods.forEach(function (a) { row.append(' ', a); });
+        body.append(row);
+    }
+    notice.append(icon, body);
+    // Just above the first row of charts, so it sits under the page's heading and filters.
+    const anchor = empties[0].closest('.row') || empties[0].closest('.panel');
+    if (anchor && anchor.parentElement) anchor.parentElement.insertBefore(notice, anchor);
+}
+
+/** The page's period filter (select[name=date]) as links, the current period left out. */
+function _periodLinks() {
+    const select = document.querySelector('select[name="date"]');
+    if (!select) return [];
+    const params = new URLSearchParams(window.location.search);
+    const current = params.get('date') || '';
+    const seen = new Set([current]);
+    const links = [];
+    Array.from(select.options).forEach(function (option) {
+        if (seen.has(option.value) || !option.text.trim() || /^-+$/.test(option.text.trim())) return;
+        seen.add(option.value);
+        const next = new URLSearchParams(params);
+        if (option.value) next.set('date', option.value); else next.delete('date');
+        next.delete('page');
+        const a = document.createElement('a');
+        a.className = 'dd-filter-chip';
+        a.href = window.location.pathname + (next.toString() ? '?' + next.toString() : '');
+        a.textContent = option.text.trim();
+        links.push(a);
+    });
+    return links;
 }
 
 /** Create a Chart.js instance, register it in the registry. */
@@ -118,6 +197,9 @@ function _createChart(containerId, config) {
 
     const chart = new Chart(canvas.getContext('2d'), config);
     _chartInstances[key] = chart;
+    const container = canvas.parentElement;
+    if (container) container.classList.remove('graph-empty');
+    _scheduleEmptySummary();
     return chart;
 }
 

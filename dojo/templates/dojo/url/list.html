@@ -3,8 +3,10 @@
 {% load navigation_tags %}
 {% load display_tags %}
 {% load authorization_tags %}
+{% load filter_tags %}
 {% block content %}
     {{ block.super }}
+    {% active_filters request filtered.form "product" as active %}
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-default">
@@ -17,7 +19,7 @@
                                     data-toggle="collapse"
                                     data-target="#the-filters"
                                     class="btn btn-default toggle-filters">
-                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i>
                             </button>
                             {% if product_tab and product_tab.product|has_object_permission:"add" %}
                                 <a class="btn btn-primary" href="{% url 'add_endpoint_to_product' product_tab.product.id %}">
@@ -27,6 +29,7 @@
                         </div>
                     </h3>
                 </div>
+                {% include "dojo/snippets/list_scope.html" with active=active %}
                 <div id="the-filters" class="is-filters panel-body collapse">
                     {% include "dojo/filter_snippet.html" with form=filtered.form %}
                 </div>
@@ -142,15 +145,8 @@
                 </div>
                 <div class="clearfix">{% include "dojo/paging_snippet.html" with page=locations page_size=True %}</div>
             {% else %}
-                {% if host_view %}
-                    <div id="no_hosts">
-                        <p class="text-center">No hosts found.</p>
-                    </div>
-                {% else %}
-                    <div id="no_endpoints">
-                        <p class="text-center">No endpoints found.</p>
-                    </div>
-                {% endif %}
+                {% if product_tab and product_tab.product|has_object_permission:"add" %}{% url 'add_endpoint_to_product' product_tab.product.id as add_url %}{% endif %}
+                {% include "dojo/snippets/endpoints_empty.html" with add_url=add_url %}
             {% endif %}
         </div>
     </div>

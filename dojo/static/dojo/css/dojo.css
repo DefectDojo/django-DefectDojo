@@ -2729,11 +2729,6 @@ h1, h2, h3, h4, .panel-heading h3 {
     background-color: var(--color-frame);
 }
 
-/* An empty state with no description: keep its button off the heading. */
-.empty-state h3 + .btn {
-    margin-top: 0.75rem;
-}
-
 .nowrap {
     white-space: nowrap;
 }
@@ -3839,4 +3834,72 @@ h4.has-filters > small { min-width: 0; }
     .dd-list-scope { padding: 0.5rem 0.75rem; }
     .dd-status-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
     .dd-status-tab { flex: none; }
+}
+
+/* An empty state's next steps sit side by side, and its text stays readable. */
+.empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+.empty-state h3 + .empty-state-actions {
+    margin-top: 0.75rem;
+}
+.empty-state p {
+    color: rgb(75, 85, 99);
+    max-width: 36rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* An empty chart keeps its card but not its plot height. */
+.graph-empty,
+.graph.graph-empty {
+    height: auto !important;
+    min-height: 0 !important;
+}
+.graph-empty .chart-empty {
+    min-height: 6rem;
+}
+
+/* Every chart on a metrics page is empty: one notice says so, with other periods to try. */
+.dd-metrics-empty {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgb(236, 222, 204);
+    border-radius: 0.5rem;
+    background: #fff;
+}
+.dd-metrics-empty > i {
+    font-size: 1.5rem;
+    color: rgb(0, 48, 56);
+    margin-top: 0.15rem;
+}
+.dd-metrics-empty h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.dd-metrics-empty p {
+    margin: 0;
+    color: rgb(75, 85, 99);
+}
+.dd-metrics-empty .dd-metrics-periods {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.625rem;
+}
+/* With the page notice saying why, each empty chart is one short line. */
+.dd-charts-all-empty .graph-empty .chart-empty {
+    flex-direction: row;
+    min-height: 3.5rem;
+}
+.dd-charts-all-empty .graph-empty .chart-empty i {
+    font-size: 1.125rem;
 }

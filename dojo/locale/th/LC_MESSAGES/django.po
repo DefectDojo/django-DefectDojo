@@ -10474,3 +10474,159 @@ msgstr "ไม่มีกลุ่มสิ่งที่ตรวจพบท
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "จัดกลุ่มสิ่งที่ตรวจพบจากรายการ: เลือกรายการ เปิดแก้ไขหลายรายการ แล้วใช้จัดกลุ่มตาม การนำเข้าก็จัดกลุ่มสิ่งที่ตรวจพบที่สร้างได้เช่นกัน"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่เปิดอยู่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "สิ่งที่ตรวจพบจะแสดงที่นี่เมื่อมีการนำเข้าผลการสแกนหรือเพิ่มสิ่งที่ตรวจพบด้วยตนเอง"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่ยอมรับแล้ว"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "สิ่งที่ตรวจพบจะแสดงที่นี่เมื่อมีการยอมรับความเสี่ยงครอบคลุม"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "ยังไม่มีรายการที่ปิด"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "สิ่งที่ตรวจพบที่ปิดแล้ว ไม่ว่าจะปิดด้วยตนเองหรือเพราะการนำเข้าซ้ำไม่รายงานอีกต่อไป จะแสดงที่นี่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่ยืนยันแล้ว"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "สิ่งที่ตรวจพบจะแสดงที่นี่เมื่อมีผู้ทำเครื่องหมายว่ายืนยันแล้ว"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่อยู่นอกขอบเขต"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "สิ่งที่ตรวจพบที่ทำเครื่องหมายว่านอกขอบเขตจะแสดงที่นี่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "ไม่มีผลบวกลวง"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "สิ่งที่ตรวจพบที่ทำเครื่องหมายว่าเป็นผลบวกลวงจะแสดงที่นี่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "ไม่มีสิ่งที่ตรวจพบที่ไม่ใช้งาน"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "สิ่งที่ตรวจพบที่ไม่ใช้งานแล้วจะแสดงที่นี่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "ดูสิ่งที่ตรวจพบที่เปิดอยู่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "ไม่มีโฮสต์ที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "ไม่มีเอนด์พอยต์ที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "นำตัวกรองด้านบนออก หรือล้างทั้งหมดเพื่อดูรายการทั้งหมด"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "ไม่มีโฮสต์ที่มีช่องโหว่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "ดูโฮสต์ทั้งหมด"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "ไม่มีเอนด์พอยต์ที่มีช่องโหว่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "ดูเอนด์พอยต์ทั้งหมด"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "เอนด์พอยต์ที่มีสิ่งที่ตรวจพบที่ใช้งานอยู่จะแสดงที่นี่"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "ยังไม่มีโฮสต์"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "ยังไม่มีเอนด์พอยต์"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "เอนด์พอยต์จะถูกเพิ่มเมื่อผลการสแกนที่นำเข้าระบุโฮสต์หรือ URL หรือเมื่อมีผู้เพิ่มด้วยตนเอง"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "ไม่มีประเภทหมายเหตุที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "ยังไม่มีประเภทหมายเหตุ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "ประเภทหมายเหตุใช้ติดป้ายกำกับหมายเหตุของสิ่งที่ตรวจพบ เช่น Triage หรือ Retest เพื่อให้เห็นวัตถุประสงค์ของหมายเหตุได้ทันที"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "ยังไม่มีโครงสร้างพื้นฐาน CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "ระบุเซิร์ฟเวอร์ซอร์สโค้ด เซิร์ฟเวอร์บิลด์ และเอนจินออร์เคสเตรชันที่ไปป์ไลน์ของคุณใช้ เพื่อให้การมีส่วนร่วม CI/CD ระบุได้ว่าทำงานบนระบบใด"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "ยังไม่มีค่าที่ตั้งไว้ล่วงหน้าของการมีส่วนร่วม"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "ค่าที่ตั้งไว้ล่วงหน้าจะบันทึกประเภทการทดสอบ ขอบเขต และหมายเหตุสำหรับการมีส่วนร่วมหนึ่งประเภท การมีส่วนร่วมที่ใช้ค่าที่ตั้งไว้ล่วงหน้าจะแสดงข้อมูลเหล่านี้ในหน้าของตน"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "ยังไม่มีไฟล์ที่ติดตาม"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "ติดตามไฟล์ โฟลเดอร์ และอาร์ติแฟกต์บิลด์ของสินทรัพย์นี้ที่ต้องได้รับการตรวจสอบความปลอดภัยเมื่อมีการเปลี่ยนแปลง"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "เอนด์พอยต์ที่มีสิ่งที่ตรวจพบที่ใช้งานอยู่จะแสดงที่นี่ พร้อมสำหรับรายงาน"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "ไม่มีข้อมูลให้แสดงในแผนภูมิ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "ไม่มีข้อมูลที่ตรงกับช่วงเวลาและตัวกรองที่เมตริกเหล่านี้ใช้"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "ลองช่วงเวลาอื่น:"

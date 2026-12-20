@@ -10440,3 +10440,159 @@ msgstr "لا توجد مجموعات نتائج تطابق عوامل التصف
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "جمّع النتائج من قائمة نتائج: حددها، وافتح التحرير الجماعي واستخدم التجميع حسب. يمكن للاستيراد أيضًا تجميع النتائج التي ينشئها."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "لا توجد نتائج مفتوحة"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "تظهر النتائج هنا عند استيراد نتائج الفحص أو عند إضافة نتيجة يدويًا."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "لا توجد نتائج مقبولة"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "تظهر النتيجة هنا بمجرد أن يشملها قبول المخاطرة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "لم يُغلق شيء بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "تظهر هنا النتائج المغلقة، يدويًا أو لأن إعادة الاستيراد لم تعد تُبلغ عنها."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "لا توجد نتائج تم التحقق منها"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "تظهر النتائج هنا بمجرد أن يضع أحدهم عليها علامة تم التحقق."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "لا توجد نتائج خارج النطاق"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "تظهر هنا النتائج المعلَّمة بأنها خارج النطاق."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "لا توجد نتائج إيجابية كاذبة"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "تظهر هنا النتائج المعلَّمة بأنها إيجابية كاذبة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "لا توجد نتائج غير نشطة"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "تظهر هنا النتائج التي لم تعد نشطة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "عرض النتائج المفتوحة"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "لا توجد مضيفات تطابق عوامل التصفية هذه"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "لا توجد نقاط نهاية تطابق عوامل التصفية هذه"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "أزل أحد عوامل التصفية أعلاه، أو امسحها كلها لعرض القائمة كاملة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "لا توجد مضيفات معرّضة للثغرات"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "عرض كل المضيفات"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "لا توجد نقاط نهاية معرّضة للثغرات"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "عرض كل نقاط النهاية"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "تظهر هنا نقاط النهاية التي لديها نتائج نشطة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "لا توجد مضيفات بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "لا توجد نقاط نهاية بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "تُضاف نقاط النهاية عندما تذكر نتائج الفحص المستوردة مضيفًا أو URL، أو عندما يضيف أحدهم نقطة نهاية يدويًا."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "لا توجد أنواع ملاحظات تطابق عوامل التصفية هذه"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "لا توجد أنواع ملاحظات بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "تصنّف أنواع الملاحظات الملاحظات على النتائج، مثل Triage أو Retest، ليتضح الغرض من الملاحظة بنظرة واحدة."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "لا توجد بنية CI/CD بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "أدرج خوادم الشيفرة المصدرية وخوادم البناء ومحركات التنسيق التي تستخدمها خطوط الإنتاج لديك، لتتمكن مهمة CI/CD من تحديد ما تم تشغيلها عليه."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "لا توجد إعدادات مسبقة للمهام بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "يسجّل الإعداد المسبق أنواع الاختبارات والنطاق والملاحظات لنوع واحد من المهام. المهمة التي تستخدم إعدادًا مسبقًا تعرضها في صفحتها."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "لا توجد ملفات متتبَّعة بعد"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "تتبّع ملفات هذا الأصل ومجلداته ومخرجات بنائه التي تحتاج إلى مراجعة أمنية عند تغييرها."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "تظهر هنا نقاط النهاية التي لديها نتائج نشطة، جاهزة للتقرير."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "لا يوجد ما يُعرض في المخطط"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "لا شيء يطابق الفترة وعوامل التصفية التي تستخدمها هذه المقاييس."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "جرّب فترة أخرى:"

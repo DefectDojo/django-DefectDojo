@@ -8,13 +8,11 @@ from functools import partial
 from typing import Any, NamedTuple, TypeVar
 
 from dateutil.relativedelta import relativedelta
-from django.contrib import messages
 from django.db.models import Case, Count, F, IntegerField, Q, Sum, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Now, TruncMonth, TruncWeek
 from django.db.models.query import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
-from django.utils.translation import gettext as _
 
 from dojo.endpoint.queries import get_authorized_endpoint_status_for_queryset
 from dojo.filters import (
@@ -65,13 +63,6 @@ def finding_queries(
     findings_filter = finding_filter_class(request.GET, queryset=all_authorized_findings)
     form = findings_filter.form
     filtered_findings: QuerySet[Finding] = queryset_check(findings_filter)
-
-    if not filtered_findings.exists():
-        messages.add_message(
-            request,
-            messages.INFO,
-            _("No findings match the current filters."),
-            extra_tags="alert-info")
 
     start_date, end_date = get_date_range(filtered_findings)
 
@@ -193,13 +184,6 @@ def endpoint_queries(
     endpoints = filter_class(request.GET, queryset=endpoints_query)
     form = endpoints.form
     endpoints_qs = queryset_check(endpoints)
-
-    if not endpoints_qs.exists():
-        messages.add_message(
-            request,
-            messages.WARNING,
-            _("No endpoints match the current filters."),
-            extra_tags="alert-danger")
 
     endpoints = endpoints_qs
     start_date, end_date = get_date_range(endpoints_qs)

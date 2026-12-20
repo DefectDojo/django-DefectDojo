@@ -10580,3 +10580,159 @@ msgstr "Không có nhóm phát hiện nào khớp với các bộ lọc này"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "Nhóm các phát hiện từ danh sách phát hiện: chọn chúng, mở Sửa hàng loạt và dùng Nhóm theo. Một lần nhập cũng có thể nhóm các phát hiện mà nó tạo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Không có phát hiện đang mở"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Các phát hiện hiển thị ở đây khi kết quả quét được nhập hoặc một phát hiện được thêm thủ công."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Không có phát hiện đã chấp nhận"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Một phát hiện hiển thị ở đây khi được một chấp nhận rủi ro bao gồm."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Chưa có gì được đóng"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Các phát hiện đã đóng, thủ công hoặc vì lần nhập lại không còn báo cáo chúng, hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Không có phát hiện đã xác minh"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Các phát hiện hiển thị ở đây khi có người đánh dấu chúng là đã xác minh."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Không có phát hiện ngoài phạm vi"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Các phát hiện được đánh dấu ngoài phạm vi hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Không có dương tính giả"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Các phát hiện được đánh dấu là dương tính giả hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Không có phát hiện không hoạt động"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Các phát hiện không còn hoạt động hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Xem các phát hiện đang mở"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Không có máy chủ nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Không có điểm cuối nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Bỏ một bộ lọc ở trên, hoặc xóa tất cả để xem toàn bộ danh sách."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Không có máy chủ dễ bị tấn công"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Xem tất cả máy chủ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Không có điểm cuối dễ bị tấn công"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Xem tất cả điểm cuối"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Các điểm cuối có phát hiện đang hoạt động hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Chưa có máy chủ nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Chưa có điểm cuối nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Điểm cuối được thêm khi kết quả quét đã nhập nêu tên một máy chủ hoặc URL, hoặc khi có người thêm thủ công."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Không có loại ghi chú nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Chưa có loại ghi chú nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Loại ghi chú gắn nhãn cho ghi chú trên các phát hiện, chẳng hạn Triage hoặc Retest, để mục đích của ghi chú rõ ràng ngay khi nhìn."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Chưa có hạ tầng CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Liệt kê các máy chủ mã nguồn, máy chủ build và công cụ điều phối mà pipeline của bạn sử dụng, để một đợt đánh giá CI/CD có thể nêu tên nơi nó đã chạy."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Chưa có cài đặt sẵn đợt đánh giá nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Một cài đặt sẵn ghi lại các loại kiểm thử, phạm vi và ghi chú cho một kiểu đợt đánh giá. Đợt đánh giá dùng cài đặt sẵn sẽ hiển thị chúng trên trang của mình."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Chưa có tệp nào được theo dõi"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Theo dõi các tệp, thư mục và artifact build của tài sản này cần được đánh giá bảo mật khi thay đổi."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Các điểm cuối có phát hiện đang hoạt động hiển thị ở đây, sẵn sàng cho báo cáo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Không có gì để vẽ biểu đồ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Không có gì khớp với khoảng thời gian và bộ lọc mà các chỉ số này sử dụng."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Hãy thử khoảng thời gian khác:"

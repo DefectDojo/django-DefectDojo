@@ -10603,3 +10603,159 @@ msgstr "Żadna grupa wykryć nie pasuje do tych filtrów"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "Grupuj wykrycia z listy wykryć: zaznacz je, otwórz edycję zbiorczą i użyj opcji Grupuj według. Import też może grupować tworzone przez siebie wykrycia."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Brak otwartych wykryć"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Wykrycia pojawiają się tutaj po zaimportowaniu wyników skanowania lub ręcznym dodaniu wykrycia."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Brak zaakceptowanych wykryć"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Wykrycie pojawia się tutaj, gdy obejmie je akceptacja ryzyka."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Nic jeszcze nie zamknięto"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Wykrycia zamknięte ręcznie lub dlatego, że ponowny import już ich nie zgłasza, pojawiają się tutaj."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Brak zweryfikowanych wykryć"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Wykrycia pojawiają się tutaj, gdy ktoś oznaczy je jako zweryfikowane."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Brak wykryć poza zakresem"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Wykrycia oznaczone jako poza zakresem pojawiają się tutaj."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Brak fałszywie pozytywnych"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Wykrycia oznaczone jako fałszywie pozytywne pojawiają się tutaj."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Brak nieaktywnych wykryć"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Wykrycia, które nie są już aktywne, pojawiają się tutaj."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Wyświetl otwarte wykrycia"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Żaden host nie pasuje do tych filtrów"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Żaden punkt końcowy nie pasuje do tych filtrów"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Usuń filtr powyżej lub wyczyść wszystkie, aby zobaczyć całą listę."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Brak podatnych hostów"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Wyświetl wszystkie hosty"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Brak podatnych punktów końcowych"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Wyświetl wszystkie punkty końcowe"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Punkty końcowe z aktywnymi wykryciami pojawiają się tutaj."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Brak hostów"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Brak punktów końcowych"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Punkty końcowe są dodawane, gdy zaimportowane wyniki skanowania wskazują host lub URL albo gdy ktoś doda punkt końcowy ręcznie."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Żaden typ notatki nie pasuje do tych filtrów"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Brak typów notatek"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Typy notatek oznaczają notatki do wykryć, na przykład Triage lub Retest, aby cel notatki był od razu widoczny."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Brak infrastruktury CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Wymień serwery kodu źródłowego, serwery kompilacji i silniki orkiestracji używane przez Twoje potoki, aby zaangażowanie CI/CD mogło wskazać, na których zostało uruchomione."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Brak ustawień wstępnych zaangażowania"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Ustawienie wstępne zapisuje typy testów, zakres i notatki dla jednego rodzaju zaangażowania. Zaangażowanie korzystające z ustawienia wstępnego pokazuje je na swojej stronie."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Brak śledzonych plików"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Śledź pliki, foldery i artefakty kompilacji tego zasobu, które wymagają przeglądu bezpieczeństwa po zmianie."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Punkty końcowe z aktywnymi wykryciami pojawiają się tutaj, gotowe do raportu."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Brak danych do wykresu"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Nic nie pasuje do okresu i filtrów używanych przez te metryki."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Wypróbuj inny okres:"

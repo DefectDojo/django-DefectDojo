@@ -10119,3 +10119,159 @@ msgstr "これらのフィルターに一致する検出事項グループはあ
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "検出事項一覧で検出事項を選択し、一括編集を開いて「グループ化」を使うとグループにできます。インポートでも作成した検出事項をグループ化できます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "未解決の検出事項はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "スキャン結果をインポートするか、検出事項を手動で追加すると、ここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "受容済みの検出事項はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "リスク受容の対象になった検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "クローズされたものはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "手動で、または再インポートで報告されなくなったためにクローズされた検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "検証済みの検出事項はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "誰かが検証済みとしてマークした検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "対象外の検出事項はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "対象外としてマークされた検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "誤検知はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "誤検知としてマークされた検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "非アクティブな検出事項はありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "アクティブでなくなった検出事項がここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "未解決の検出事項を表示"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "これらのフィルターに一致するホストはありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "これらのフィルターに一致するエンドポイントはありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "上のフィルターを解除するか、すべてクリアするとリスト全体が表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "脆弱なホストはありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "すべてのホストを表示"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "脆弱なエンドポイントはありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "すべてのエンドポイントを表示"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "アクティブな検出事項があるエンドポイントがここに表示されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "ホストはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "エンドポイントはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "インポートしたスキャン結果にホストまたは URL が含まれている場合や、誰かが手動で追加した場合に、エンドポイントが追加されます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "これらのフィルターに一致するメモタイプはありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "メモタイプはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "メモタイプは、Triage や Retest のように検出事項のメモにラベルを付け、メモの目的がひと目でわかるようにします。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "CI/CD インフラストラクチャはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "パイプラインが使用するソースコードサーバー、ビルドサーバー、オーケストレーションエンジンを登録すると、CI/CD エンゲージメントで実行先を指定できます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "エンゲージメントプリセットはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "プリセットは、ある種類のエンゲージメントのテストタイプ、スコープ、メモを記録します。プリセットを使用するエンゲージメントは、それらを自身のページに表示します。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "追跡対象のファイルはまだありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "このアセットのファイル、フォルダー、ビルド成果物のうち、変更時にセキュリティレビューが必要なものを追跡します。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "アクティブな検出事項があるエンドポイントがここに表示され、レポートに使用できます。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "グラフに表示するものがありません"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "これらのメトリクスが使用する期間とフィルターに一致するものはありません。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "別の期間をお試しください："

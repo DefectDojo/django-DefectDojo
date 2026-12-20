@@ -25,6 +25,7 @@
                 {% endif %}
             </div>
         </div>
+        {% if object_queryset %}
         <div class="table-responsive">
             <table class="table-striped table table-condensed table-hover left">
                 <tr>
@@ -58,6 +59,13 @@
                 {% endfor %}
             </table>
         </div>
+        {% else %}
+            {% trans "No tracked files yet" as empty_title %}
+            {% trans "Track the files, folders and build artifacts of this asset that need a security review when they change." as empty_message %}
+            {% trans "Add Tracked Files" as empty_action %}
+            {% if product|has_object_permission:"add" %}{% url 'new_object' product.id as empty_url %}{% endif %}
+            {% include "dojo/snippets/empty_state.html" with icon="paperclip" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+        {% endif %}
     </div>
 
     </div>

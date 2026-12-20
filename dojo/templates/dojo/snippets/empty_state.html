@@ -13,12 +13,17 @@ Parameters:
   message      — Description text (optional)
   action_url   — URL for the CTA button (optional)
   action_text  — Label for the CTA button (optional, requires action_url)
+  second_url   — URL for a second, quieter button (optional)
+  second_text  — Label for the second button (requires second_url)
 {% endcomment %}
 <div class="empty-state">
     <i class="fa-solid fa-{{ icon|default:'circle-info' }} empty-state-icon"></i>
     <h3>{{ title|default:"Nothing here yet" }}</h3>
     {% if message %}<p>{{ message }}</p>{% endif %}
-    {% if action_url %}
-        <a href="{{ action_url }}" class="btn btn-primary btn-sm">{{ action_text|default:"Get started" }}</a>
+    {% if action_url or second_url %}
+        <div class="empty-state-actions">
+            {% if action_url %}<a href="{{ action_url }}" class="btn btn-primary btn-sm">{{ action_text|default:"Get started" }}</a>{% endif %}
+            {% if second_url %}<a href="{{ second_url }}" class="btn btn-default btn-sm">{{ second_text }}</a>{% endif %}
+        </div>
     {% endif %}
 </div>

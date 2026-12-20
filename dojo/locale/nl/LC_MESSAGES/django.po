@@ -10675,3 +10675,159 @@ msgstr "Geen bevindingengroepen komen overeen met deze filters"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "Groepeer bevindingen vanuit een bevindingenlijst: selecteer ze, open Bulkbewerking en gebruik Groeperen op. Een import kan de bevindingen die hij aanmaakt ook groeperen."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Geen open bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Bevindingen verschijnen hier wanneer scanresultaten worden geïmporteerd of een bevinding handmatig wordt toegevoegd."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Geen geaccepteerde bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Een bevinding verschijnt hier zodra een risicoacceptatie deze dekt."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Nog niets gesloten"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Bevindingen die gesloten zijn, handmatig of omdat een herimport ze niet meer meldt, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Geen geverifieerde bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Bevindingen verschijnen hier zodra iemand ze als geverifieerd markeert."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Geen bevindingen buiten scope"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Bevindingen die als buiten scope zijn gemarkeerd, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Geen vals-positieven"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Bevindingen die als vals positief zijn gemarkeerd, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Geen inactieve bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Bevindingen die niet meer actief zijn, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Open bevindingen bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Geen hosts komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Geen endpoints komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Verwijder hierboven een filter, of wis ze allemaal om de hele lijst te zien."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Geen kwetsbare hosts"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Alle hosts bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Geen kwetsbare endpoints"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Alle endpoints bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Endpoints met actieve bevindingen verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Nog geen hosts"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Nog geen endpoints"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Endpoints worden toegevoegd wanneer geïmporteerde scanresultaten een host of URL noemen, of wanneer iemand er handmatig een toevoegt."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Geen notitietypen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Nog geen notitietypen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Notitietypen labelen notities bij bevindingen, zoals Triage of Retest, zodat het doel van een notitie in één oogopslag duidelijk is."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Nog geen CI/CD-infrastructuur"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Geef de broncodeservers, buildservers en orkestratie-engines op die uw pipelines gebruiken, zodat een CI/CD-engagement kan aangeven waarop het is uitgevoerd."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Nog geen engagement-presets"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Een preset legt de testtypen, scope en notities vast voor één soort engagement. Een engagement dat een preset gebruikt, toont ze op zijn pagina."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Nog geen gevolgde bestanden"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Volg de bestanden, mappen en buildartefacten van deze asset die een beveiligingsreview nodig hebben wanneer ze veranderen."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Endpoints met actieve bevindingen verschijnen hier, klaar voor een rapport."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Niets om weer te geven in een grafiek"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Niets komt overeen met de periode en filters die deze metrieken gebruiken."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Probeer een andere periode:"

@@ -22,6 +22,7 @@ from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views import View
 from django.views.decorators.http import require_POST
 from imagekit import ImageSpec
@@ -339,6 +340,19 @@ def finding_status_label(filter_name):
     return labels[filter_name]
 
 
+# What an empty list of each status says when no filter emptied it: why it is empty.
+FINDING_EMPTY_MESSAGES = {
+    "Open": (gettext_lazy("No open findings"), gettext_lazy("Findings show up here when scan results are imported or a finding is added by hand.")),
+    "All": (gettext_lazy("No findings found."), gettext_lazy("Findings show up here when scan results are imported or a finding is added by hand.")),
+    "Accepted": (gettext_lazy("No accepted findings"), gettext_lazy("A finding shows up here once a risk acceptance covers it.")),
+    "Closed": (gettext_lazy("Nothing closed yet"), gettext_lazy("Findings that are closed, by hand or because a reimport no longer reports them, show up here.")),
+    "Verified": (gettext_lazy("No verified findings"), gettext_lazy("Findings show up here once someone marks them verified.")),
+    "Out of Scope": (gettext_lazy("No out-of-scope findings"), gettext_lazy("Findings marked out of scope show up here.")),
+    "False Positive": (gettext_lazy("No false positives"), gettext_lazy("Findings marked as false positives show up here.")),
+    "Inactive": (gettext_lazy("No inactive findings"), gettext_lazy("Findings that are no longer active show up here.")),
+}
+
+
 class ListFindings(View, BaseListFindings):
     def status_url(self, slug):
         """The list URL for one status in this list's scope, or None if there is none."""
@@ -382,6 +396,27 @@ class ListFindings(View, BaseListFindings):
             tabs.append(status_tab(request, finding_status_label(name), url, count, active=name == current))
         return tabs
 
+    def get_empty_state(self, request: HttpRequest, product_tab):
+        """
+        What this list says when nothing is in it and no filter is the reason: why, and the
+        next step. Open and All lists offer an import where the person may import; the
+        other statuses point back to the open findings.
+        """
+        filter_name = self.get_filter_name()
+        title, message = FINDING_EMPTY_MESSAGES[filter_name]
+        state = {"title": title, "message": message, "icon": "bug"}
+        if filter_name in {"Open", "All"}:
+            if engagement_id := self.get_engagement_id():
+                if user_has_permission(request.user, self.engagement, "import"):
+                    state |= {"action_url": reverse("import_scan_results", args=(engagement_id,)), "action_text": _("Import Scan Results")}
+            elif product_tab and user_has_permission(request.user, product_tab.product, "import"):
+                state |= {"action_url": reverse("import_scan_results_prod", args=(product_tab.product.id,)), "action_text": _("Import Scan Results")}
+            elif not product_tab:
+                state |= {"action_url": reverse("product"), "action_text": get_labels().ASSET_READ_LIST_LABEL}
+        elif open_url := self.status_url("open"):
+            state |= {"action_url": open_url, "action_text": _("View open findings")}
+        return state
+
     def get_initial_context(self, request: HttpRequest):
         context = {
             "filter_name": self.get_filter_name(),
@@ -408,6 +443,7 @@ class ListFindings(View, BaseListFindings):
         elif engagement_id := self.get_engagement_id():
             engagement = get_object_or_404(Engagement, id=engagement_id)
             user_has_permission_or_403(request.user, engagement, "view")
+            self.engagement = engagement
             context["show_product_column"] = False
             context["product_tab"] = Product_Tab(engagement.product, title=engagement.name, tab="engagements")
             context["jira_project"] = jira_services.get_project(engagement)
@@ -473,6 +509,8 @@ class ListFindings(View, BaseListFindings):
             "filtered": filtered_findings,
             "status_tabs": self.get_status_tabs(request, paged_findings.paginator.count),
         }
+        if not paged_findings.paginator.count:
+            context["empty_state"] = self.get_empty_state(request, context["product_tab"])
         # Render the view
         return render(request, self.get_template(), context)
 

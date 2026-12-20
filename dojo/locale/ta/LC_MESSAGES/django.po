@@ -10713,3 +10713,159 @@ msgstr "இந்த வடிப்பான்களுக்குப் ப�
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "கண்டறிதல்கள் பட்டியலில் இருந்து குழுவாக்கவும்: அவற்றைத் தேர்ந்தெடுத்து, மொத்தத் திருத்தத்தைத் திறந்து Group by ஐப் பயன்படுத்தவும். இறக்குமதியும் தான் உருவாக்கும் கண்டறிதல்களைக் குழுவாக்கலாம்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "திறந்த கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "ஸ்கேன் முடிவுகள் இறக்குமதி செய்யப்படும்போது அல்லது ஒரு கண்டறிதல் கைமுறையாகச் சேர்க்கப்படும்போது கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "ஏற்கப்பட்ட கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ஒரு ஆபத்து ஏற்பு ஒரு கண்டறிதலை உள்ளடக்கியதும் அது இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "இன்னும் எதுவும் மூடப்படவில்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "கைமுறையாகவோ அல்லது மறு இறக்குமதி இனி அவற்றைப் புகாரளிக்காததாலோ மூடப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "சரிபார்க்கப்பட்ட கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "யாராவது சரிபார்க்கப்பட்டதாகக் குறித்ததும் கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "வரம்புக்கு வெளியே உள்ள கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "வரம்புக்கு வெளியே எனக் குறிக்கப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "தவறான நேர்மறைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "தவறான நேர்மறை எனக் குறிக்கப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "செயலற்ற கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "இனி செயலில் இல்லாத கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "திறந்த கண்டறிதல்களைக் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "முழுப் பட்டியலைக் காண மேலே உள்ள ஒரு வடிப்பானை அகற்றவும், அல்லது அனைத்தையும் அழிக்கவும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "பாதிக்கப்படக்கூடிய ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "அனைத்து ஹோஸ்ட்களையும் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "பாதிக்கப்படக்கூடிய இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "அனைத்து இறுதிப்புள்ளிகளையும் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "செயலில் உள்ள கண்டறிதல்களைக் கொண்ட இறுதிப்புள்ளிகள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "இன்னும் ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "இன்னும் இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "இறக்குமதி செய்யப்பட்ட ஸ்கேன் முடிவுகள் ஒரு ஹோஸ்ட் அல்லது URL ஐக் குறிப்பிடும்போது, அல்லது யாராவது கைமுறையாக ஒன்றைச் சேர்க்கும்போது இறுதிப்புள்ளிகள் சேர்க்கப்படும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் குறிப்பு வகைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "இன்னும் குறிப்பு வகைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "குறிப்பு வகைகள் கண்டறிதல்களில் உள்ள குறிப்புகளுக்கு Triage அல்லது Retest போன்ற லேபிள்களை இடுகின்றன, இதனால் ஒரு குறிப்பின் நோக்கம் ஒரே பார்வையில் தெளிவாகும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "இன்னும் CI/CD உள்கட்டமைப்பு இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "உங்கள் பைப்லைன்கள் பயன்படுத்தும் மூலக் குறியீடு சேவையகங்கள், பில்ட் சேவையகங்கள் மற்றும் ஒருங்கிணைப்பு இயந்திரங்களைப் பட்டியலிடுங்கள், இதனால் ஒரு CI/CD ஈடுபாடு தான் இயங்கியவற்றைக் குறிப்பிட முடியும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "இன்னும் ஈடுபாடு முன்னமைவுகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "ஒரு முன்னமைவு ஒரு வகை ஈடுபாட்டுக்கான சோதனை வகைகள், வரம்பு மற்றும் குறிப்புகளைப் பதிவு செய்கிறது. முன்னமைவைப் பயன்படுத்தும் ஈடுபாடு அவற்றைத் தனது பக்கத்தில் காட்டும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "இன்னும் கண்காணிக்கப்படும் கோப்புகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "இந்தச் சொத்தின் கோப்புகள், கோப்புறைகள் மற்றும் பில்ட் ஆர்டிஃபாக்ட்களில், மாறும்போது பாதுகாப்பு மதிப்பாய்வு தேவைப்படுபவற்றைக் கண்காணிக்கவும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "செயலில் உள்ள கண்டறிதல்களைக் கொண்ட இறுதிப்புள்ளிகள் இங்கே தோன்றும், அறிக்கைக்குத் தயாராக."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "விளக்கப்படத்தில் காட்ட எதுவும் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "இந்த அளவீடுகள் பயன்படுத்தும் காலம் மற்றும் வடிப்பான்களுக்கு எதுவும் பொருந்தவில்லை."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "வேறு காலத்தை முயற்சிக்கவும்:"

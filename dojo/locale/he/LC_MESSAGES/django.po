@@ -10320,3 +10320,159 @@ msgstr "אין קבוצות ממצאים התואמות למסננים אלה"
 #: dojo/templates/dojo/snippets/list_scope.html
 msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
 msgstr "קבץ ממצאים מרשימת ממצאים: בחר אותם, פתח עריכה מרובה והשתמש בקיבוץ לפי. ייבוא יכול גם לקבץ את הממצאים שהוא יוצר."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "אין ממצאים פתוחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "ממצאים מופיעים כאן כאשר מייבאים תוצאות סריקה או מוסיפים ממצא ידנית."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "אין ממצאים שהתקבלו"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ממצא מופיע כאן ברגע שקבלת סיכון חלה עליו."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "עדיין לא נסגר דבר"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "ממצאים שנסגרו, ידנית או משום שייבוא חוזר כבר לא מדווח עליהם, מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "אין ממצאים מאומתים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "ממצאים מופיעים כאן ברגע שמישהו מסמן אותם כמאומתים."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "אין ממצאים מחוץ להיקף"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "ממצאים שסומנו כמחוץ להיקף מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "אין חיוביים שגויים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "ממצאים שסומנו כחיוביים שגויים מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "אין ממצאים לא פעילים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "ממצאים שכבר אינם פעילים מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "הצג ממצאים פתוחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "אין מארחים התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "אין נקודות קצה התואמות למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "הסר מסנן למעלה, או נקה את כולם כדי לראות את הרשימה המלאה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "אין מארחים פגיעים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "הצג את כל המארחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "אין נקודות קצה פגיעות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "הצג את כל נקודות הקצה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "נקודות קצה עם ממצאים פעילים מופיעות כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "עדיין אין מארחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "עדיין אין נקודות קצה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "נקודות קצה נוספות כאשר תוצאות סריקה מיובאות מציינות מארח או URL, או כאשר מישהו מוסיף אחת ידנית."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "אין סוגי הערות התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "עדיין אין סוגי הערות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "סוגי הערות מתייגים הערות על ממצאים, כמו Triage או Retest, כך שמטרת ההערה ברורה במבט אחד."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "עדיין אין תשתית CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "פרט את שרתי קוד המקור, שרתי הבנייה ומנועי התזמור שבהם משתמשים ה-pipelines שלך, כדי שהתקשרות CI/CD תוכל לציין על אילו מהם רצה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "עדיין אין הגדרות מוקדמות להתקשרות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "הגדרה מוקדמת שומרת את סוגי הבדיקות, ההיקף וההערות לסוג אחד של התקשרות. התקשרות שמשתמשת בהגדרה מוקדמת מציגה אותם בדף שלה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "עדיין אין קבצים במעקב"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "עקוב אחר הקבצים, התיקיות ותוצרי הבנייה של נכס זה שדורשים סקירת אבטחה כאשר הם משתנים."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "נקודות קצה עם ממצאים פעילים מופיעות כאן, מוכנות לדוח."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "אין מה להציג בתרשים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "שום דבר לא תואם לתקופה ולמסננים שמדדים אלה משתמשים בהם."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "נסה תקופה אחרת:"

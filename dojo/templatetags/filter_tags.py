@@ -146,7 +146,7 @@ def get_filter_groups(form):
 
 
 # Query params a list page reads that are not filters: paging, page size and sorting.
-NOT_A_FILTER = {"page", "page_size", ORDERING_PARAM}
+NOT_A_FILTER = {"page", "page_size", "ordering", ORDERING_PARAM}
 # Suffixes django-filter's range and multi widgets add to a field's name in the query string.
 _PART_SUFFIX = re.compile(r"_(\d+|min|max|after|before)$")
 _START_SUFFIXES = ("_0", "_min", "_after")
@@ -194,7 +194,7 @@ def _url(request, params):
 
 
 @register.simple_tag
-def active_filters(request, form):
+def active_filters(request, form, scope=""):
     """
     The filters applied to a list page, as chips a person can remove one at a time.
 
@@ -203,13 +203,17 @@ def active_filters(request, form):
     (this page without that filter, back on page one). Paging, page size and sorting are
     not filters, and a field left empty, or a yes/no field left on "unknown", adds no
     chip. ``clear_url`` drops every filter and keeps the page size.
+
+    ``scope`` names, comma separated, the parameters that say whose list this is (an
+    asset's endpoints are ``?product=<id>``): they get no chip and Clear filters keeps them.
     """
+    scoped = {name.strip() for name in scope.split(",") if name.strip()}
     if not hasattr(form, "fields") or request is None:
         return {"chips": [], "clear_url": ""}
     params = request.GET
     chips = []
     for name, field in form.fields.items():
-        if name in NOT_A_FILTER:
+        if name in NOT_A_FILTER or name in scoped:
             continue
         keys = [key for key in params if key == name or (key.startswith(name) and _PART_SUFFIX.fullmatch(key[len(name):]))]
         given = {key: [value for value in params.getlist(key) if value not in {"", "unknown"}] for key in keys}
@@ -241,6 +245,6 @@ def active_filters(request, form):
         })
     kept = params.copy()
     for key in list(kept):
-        if key != "page_size":
+        if key != "page_size" and key not in scoped:
             kept.pop(key)
     return {"chips": chips, "clear_url": _url(request, kept)}

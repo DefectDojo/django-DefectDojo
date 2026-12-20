@@ -613,6 +613,8 @@
                         {% trans "Remove a filter above, or clear them all to see every finding in this list." as empty_message %}
                         {% trans "Clear filters" as empty_action %}
                         {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title message=empty_message action_url=active.clear_url action_text=empty_action %}
+                    {% elif empty_state %}
+                        {% include "dojo/snippets/empty_state.html" with icon=empty_state.icon title=empty_state.title message=empty_state.message action_url=empty_state.action_url action_text=empty_state.action_text %}
                     {% else %}
                         {% trans "No findings found." as empty_title %}
                         {% include "dojo/snippets/empty_state.html" with icon="bug" title=empty_title %}
