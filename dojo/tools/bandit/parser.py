@@ -25,6 +25,7 @@ class BanditParser:
         - vuln_id_from_tool: Made from joining test_name and test_id.
         - nb_occurences: Initially set to 1 then updated.
         - scanner_confidence: Set to confidence value if one is returned from the Bandit Scanner.
+        - cwe: Set to issue_cwe.id when provided by Bandit.
         """
         return [
             "title",
@@ -38,6 +39,7 @@ class BanditParser:
             "vuln_id_from_tool",
             "nb_occurences",
             "scanner_confidence",
+            "cwe",
         ]
 
     def get_dedupe_fields(self) -> list[str]:
@@ -66,19 +68,29 @@ class BanditParser:
 
     def get_findings(self, filename, test):
         data = json.load(filename)
+        if not isinstance(data, dict):
+            msg = f"Invalid Bandit JSON report: expected a top-level JSON object, got {type(data).__name__}"
+            raise TypeError(msg)
 
         results = []
-        if "generated_at" in data:
+        find_date = None
+        if data.get("generated_at"):
             find_date = dateutil.parser.parse(data["generated_at"])
 
-        for item in data["results"]:
+        for item in data.get("results") or []:
+            issue_confidence = item.get("issue_confidence") or ""
+            issue_severity = item.get("issue_severity")
+            severity = issue_severity.title() if isinstance(issue_severity, str) else "Info"
+            if severity not in Finding.SEVERITIES:
+                severity = "Info"
+
             findingdetail = "\n".join(
                 [
                     "**Test Name:** `" + item["test_name"] + "`",
                     "**Test ID:** `" + item["test_id"] + "`",
                     "**Filename:** `" + item["filename"] + "`",
                     "**Line number:** `" + str(item["line_number"]) + "`",
-                    "**Issue Confidence:** `" + item["issue_confidence"] + "`",
+                    "**Issue Confidence:** `" + issue_confidence + "`",
                     "**Code:**",
                     "```",
                     str(item.get("code")).replace("```", "\\`\\`\\`"),
@@ -90,7 +102,7 @@ class BanditParser:
                 title=item["issue_text"],
                 test=test,
                 description=findingdetail,
-                severity=item["issue_severity"].title(),
+                severity=severity,
                 file_path=item["filename"],
                 line=item["line_number"],
                 date=find_date,
@@ -101,6 +113,11 @@ class BanditParser:
                 ),
                 nb_occurences=1,
             )
+            issue_cwe = item.get("issue_cwe")
+            if isinstance(issue_cwe, dict):
+                cwe_id = issue_cwe.get("id")
+                if not isinstance(cwe_id, bool) and isinstance(cwe_id, int) and cwe_id > 0:
+                    finding.cwe = cwe_id
             # manage confidence
             confidence = self.convert_confidence(item.get("issue_confidence"))
             if confidence:
@@ -121,10 +138,13 @@ class BanditParser:
         return results
 
     def convert_confidence(self, value):
-        if value.lower() == "high":
+        if not isinstance(value, str):
+            return None
+        normalized = value.lower()
+        if normalized == "high":
             return 2
-        if value.lower() == "medium":
+        if normalized == "medium":
             return 3
-        if value.lower() == "low":
+        if normalized == "low":
             return 6
         return None
