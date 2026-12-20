@@ -102,13 +102,20 @@ class CheckovParser:
     def get_items(self, tree, test, check_type):
         items = []
 
-        failed_checks = tree.get("results", {}).get("failed_checks", [])
+        if not isinstance(tree, dict):
+            return items
+        results = tree.get("results")
+        if not isinstance(results, dict):
+            return items
+        failed_checks = results.get("failed_checks") or []
         for node in failed_checks:
+            if not isinstance(node, dict):
+                continue
             item = get_item(node, test, check_type)
             if item:
                 items.append(item)
 
-        return list(items)
+        return items
 
 
 def get_item(vuln, test, check_type):
@@ -124,19 +131,20 @@ def get_item(vuln, test, check_type):
     if "description" in vuln:
         description += f"\n{vuln['description']}\n"
     mitigation = ""
-    if "benchmarks" in vuln and vuln["benchmarks"] is not None:
-        bms = vuln["benchmarks"].keys()
-        if len(bms) > 0:
-            mitigation += "\nBenchmarks:\n"
-            for bm in bms:
-                if vuln["benchmarks"][bm] is not None:
-                    for gl in vuln["benchmarks"][bm]:
-                        mitigation += f"- {bm} # {gl['name']} : {gl['description']}\n"
+    benchmarks = vuln.get("benchmarks")
+    if isinstance(benchmarks, dict) and benchmarks:
+        mitigation += "\nBenchmarks:\n"
+        for bm, guidelines in benchmarks.items():
+            if guidelines is None:
+                continue
+            for gl in guidelines:
+                if isinstance(gl, dict):
+                    mitigation += f"- {bm} # {gl.get('name', '')} : {gl.get('description', '')}\n"
 
     file_path = vuln.get("file_path", None)
     source_line = None
-    if "file_line_range" in vuln:
-        lines = vuln["file_line_range"]
+    lines = vuln.get("file_line_range")
+    if isinstance(lines, list) and lines:
         source_line = lines[0]
 
     resource = None
@@ -144,10 +152,12 @@ def get_item(vuln, test, check_type):
         resource = vuln["resource"]
 
     severity = "Medium"
-    if "severity" in vuln and vuln["severity"] is not None:
-        severity = vuln["severity"].capitalize()
+    raw_severity = vuln.get("severity")
+    if raw_severity is not None:
+        candidate = raw_severity.capitalize() if isinstance(raw_severity, str) else ""
+        severity = candidate if candidate in Finding.SEVERITIES else "Info"
 
-    references = vuln.get("guideline", "")
+    references = vuln.get("guideline") or ""
     finding = Finding(
         title=title,
         test=test,

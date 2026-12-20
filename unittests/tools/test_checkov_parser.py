@@ -1,4 +1,6 @@
-from dojo.models import Test
+import io
+
+from dojo.models import Finding, Test
 from dojo.tools.checkov.parser import CheckovParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -88,3 +90,27 @@ class TestCheckovParser(DojoTestCase):
             self.assertEqual("Medium", findings[1].severity)
             self.assertEqual("Low", findings[2].severity)
             self.assertEqual("High", findings[3].severity)
+
+    def test_parse_file_null_and_invalid_optional_fields(self):
+        payload = (
+            '[{"check_type": "terraform", "results": null},'
+            '{"check_type": "terraform", "results": {"failed_checks": null}},'
+            '{"check_type": "terraform", "results": {"failed_checks": [{'
+            '"check_id": "CKV_AWS_1", '
+            '"check_name": "Sample check", '
+            '"file_path": "/main.tf", '
+            '"file_line_range": [], '
+            '"resource": "aws_s3_bucket.example", '
+            '"severity": "UNKNOWN", '
+            '"guideline": null, '
+            '"benchmarks": {"CIS": [{"name": "1.1"}]}'
+            '}]}}]'
+        )
+        findings = CheckovParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(1, len(findings))
+        finding = findings[0]
+        self.assertIsNone(finding.line)
+        self.assertEqual("Info", finding.severity)
+        self.assertIn(finding.severity, Finding.SEVERITIES)
+        self.assertEqual("", finding.references)
+        self.assertIn("- CIS # 1.1 :", finding.mitigation)
