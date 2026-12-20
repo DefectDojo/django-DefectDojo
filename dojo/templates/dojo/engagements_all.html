@@ -17,6 +17,8 @@
                         </div>
                     </h3>
                 </div>
+                {% trans "Layout" as views_label %}{% trans "Engagement status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with views=list_tabs.0 views_label=views_label tabs=list_tabs.1 status_label=status_label %}
                 <div id="the-filters" class="is-filters panel-body collapse {% if filter_form|has_active_filters %}in{% endif %}">
                     {% include "dojo/filter_snippet.html" with form=filter_form %}
                 </div>

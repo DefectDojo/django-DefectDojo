@@ -10331,3 +10331,87 @@ msgstr "추가된 월별, 지난 6개월"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s 이후 발견 항목이 없습니다."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "호스트"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "취약"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "엔드포인트 또는 호스트"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "엔드포인트 상태"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "레이아웃"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "평가 상태"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "목록"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "자산별"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "제품별"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "진행 중"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "대기 중"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "아직 평가가 없습니다. 평가를 추가하여 테스트를 계획하거나 스캔 결과를 가져와 평가를 만드세요."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "진행 중인 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "시작 대기 중이거나 일시 중지된 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "종료된 평가가 없습니다."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "이 필터와 일치하는 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "대화형"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "평가 유형"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "빌드 파이프라인의 결과와 해당 결과가 나온 빌드, 커밋, 브랜치입니다."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "침투 테스트나 코드 리뷰처럼 리드와 테스트 전략이 있는 계획된 테스트입니다."

@@ -10296,3 +10296,87 @@ msgstr "追加された月別、過去6か月間"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s 以降の検出事項はありません。"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "ホスト"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "脆弱"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "エンドポイントまたはホスト"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "エンドポイントのステータス"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "レイアウト"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "エンゲージメントのステータス"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "リスト"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "アセット別"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "製品別"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "進行中"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "待機中"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "エンゲージメントはまだありません。追加してテストを計画するか、スキャン結果をインポートして作成してください。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "進行中のエンゲージメントはありません。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "開始待ちまたは一時停止中のエンゲージメントはありません。"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "クローズしたエンゲージメントはありません。"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "これらのフィルターに一致するエンゲージメントはありません。"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "インタラクティブ"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "エンゲージメントの種類"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "ビルドパイプラインの結果と、その取得元のビルド、コミット、ブランチ。"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "ペネトレーションテストやコードレビューなど、リードとテスト戦略を伴う計画的なテスト。"

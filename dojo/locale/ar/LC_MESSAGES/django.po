@@ -10617,3 +10617,87 @@ msgstr "حسب شهر الإضافة، آخر 6 أشهر"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "لا توجد نتائج منذ %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "المضيفون"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "المعرّضة للثغرات"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "نقاط النهاية أو المضيفون"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "حالة نقطة النهاية"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "التخطيط"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "حالة المهمة"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "قائمة"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "حسب الأصل"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "حسب المنتج"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "قيد التنفيذ"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "في الانتظار"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "لا توجد مهام بعد. أضف مهمة لتخطيط الاختبار، أو استورد نتائج الفحص لإنشاء واحدة."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "لا توجد مهام قيد التنفيذ."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "لا توجد مهام بانتظار البدء أو متوقفة مؤقتًا."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "لا توجد مهام مغلقة."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "لا توجد مهام تطابق عوامل التصفية هذه."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "تفاعلية"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "نوع المهمة"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "نتائج من مسار بناء، مع البناء والإيداع والفرع الذي جاءت منه."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "اختبار مخطط له، مثل اختبار الاختراق أو مراجعة الشيفرة، مع مسؤول واستراتيجية اختبار."

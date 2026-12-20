@@ -12094,3 +12094,87 @@ msgstr "Pelo mês em que foram adicionados, últimos 6 meses"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Nenhum achado desde %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Hosts"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Vulneráveis"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Endpoints ou hosts"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Status do endpoint"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Layout"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Status do engajamento"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Lista"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Por ativo"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Por produto"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Em andamento"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Na fila"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Ainda não há engajamentos. Adicione um para planejar testes ou importe resultados de varredura para criar um."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Nenhum engajamento em andamento."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Nenhum engajamento aguardando início ou pausado."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Nenhum engajamento fechado."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Nenhum engajamento corresponde a estes filtros."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interativo"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Tipo de engajamento"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Resultados de um pipeline de build, com o build, o commit e o branch de onde vieram."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Testes planejados, como um teste de invasão ou uma revisão de código, com um responsável e uma estratégia de teste."

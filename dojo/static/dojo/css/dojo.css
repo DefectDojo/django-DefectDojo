@@ -3947,3 +3947,16 @@ h4.has-filters > small { min-width: 0; }
 table.sr-only {
     left: -10000px;
 }
+
+/* New engagement: Interactive or CI/CD, chosen at the top of the one form. */
+.dd-eng-type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1rem;
+}
+.dd-eng-type-help {
+    margin: 0;
+    color: rgb(75, 85, 99);
+}

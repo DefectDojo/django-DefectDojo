@@ -34,6 +34,7 @@ from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
     add_error_message_to_response,
+    endpoint_list_tabs,
     get_page_items,
     get_period_counts,
     get_setting,
@@ -99,6 +100,7 @@ def process_endpoints_view(request, *, host_view=False, vulnerable=False):
             "name": view_name,
             "host_view": host_view,
             "vulnerable": vulnerable,
+            "list_tabs": endpoint_list_tabs(request, host_view=host_view, vulnerable=vulnerable),
         })
 
 

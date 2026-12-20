@@ -10755,3 +10755,87 @@ msgstr "যোগ করার মাস অনুযায়ী, গত ৬ �
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s থেকে কোনো অনুসন্ধান নেই।"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "হোস্ট"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "দুর্বল"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "এন্ডপয়েন্ট বা হোস্ট"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "এন্ডপয়েন্টের স্ট্যাটাস"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "লেআউট"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "এনগেজমেন্টের স্ট্যাটাস"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "তালিকা"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "অ্যাসেট অনুযায়ী"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "পণ্য অনুযায়ী"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "চলমান"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "অপেক্ষমাণ"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "এখনও কোনো এনগেজমেন্ট নেই। টেস্টিং পরিকল্পনা করতে একটি যোগ করুন, অথবা একটি তৈরি করতে স্ক্যান ফলাফল ইমপোর্ট করুন।"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "কোনো চলমান এনগেজমেন্ট নেই।"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "শুরুর অপেক্ষায় থাকা বা বিরতিতে থাকা কোনো এনগেজমেন্ট নেই।"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "কোনো বন্ধ এনগেজমেন্ট নেই।"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "এই ফিল্টারগুলির সাথে কোনো এনগেজমেন্ট মেলে না।"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ইন্টারঅ্যাকটিভ"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "এনগেজমেন্টের ধরন"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "একটি বিল্ড পাইপলাইনের ফলাফল, যে বিল্ড, কমিট ও ব্রাঞ্চ থেকে এসেছে তা সহ।"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "পরিকল্পিত টেস্টিং, যেমন পেনিট্রেশন টেস্ট বা কোড রিভিউ, একজন লিড ও একটি টেস্ট কৌশল সহ।"

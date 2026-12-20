@@ -12056,3 +12056,87 @@ msgstr "По месяцу добавления, последние 6 месяц�
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Нет обнаружений с %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Хосты"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Уязвимые"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Конечные точки или хосты"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Статус конечной точки"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Макет"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Статус вовлечения"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Список"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "По активам"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "По продуктам"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "В работе"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "В очереди"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Вовлечений пока нет. Добавьте вовлечение, чтобы спланировать тестирование, или импортируйте результаты сканирования, чтобы создать его."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Нет вовлечений в работе."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Нет вовлечений, ожидающих начала или приостановленных."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Нет закрытых вовлечений."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Нет вовлечений, соответствующих этим фильтрам."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Интерактивное"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Тип вовлечения"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Результаты из конвейера сборки с указанием сборки, коммита и ветки, из которых они получены."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Плановое тестирование, например тест на проникновение или проверка кода, с ответственным и стратегией тестирования."

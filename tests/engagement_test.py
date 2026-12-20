@@ -43,7 +43,7 @@ class EngagementTest(BaseTestCase):
         self.goto_product_overview(driver)
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "View Engagements").click()
-        self.wait_for_datatable_if_content("no_active_engagements", "open_wrapper")
+        self.wait_for_datatable_if_content("no_engagements", "engagements_wrapper")
         driver.find_element(By.LINK_TEXT, "test engagement").click()
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Edit Engagement").click()
@@ -59,7 +59,7 @@ class EngagementTest(BaseTestCase):
         self.goto_product_overview(driver)
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "View Engagements").click()
-        self.wait_for_datatable_if_content("no_active_engagements", "open_wrapper")
+        self.wait_for_datatable_if_content("no_engagements", "engagements_wrapper")
         driver.find_element(By.LINK_TEXT, "edited test engagement").click()
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Close Engagement").click()
@@ -72,7 +72,7 @@ class EngagementTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, ".dropdown-toggle.pull-left").click()
         driver.find_element(By.LINK_TEXT, "View Engagements").click()
 
-        self.wait_for_datatable_if_content("no_active_engagements", "open_wrapper")
+        self.wait_for_datatable_if_content("no_engagements", "engagements_wrapper")
 
         driver.find_element(By.LINK_TEXT, "edited test engagement").click()
         driver.find_element(By.ID, "dropdownMenu1").click()

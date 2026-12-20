@@ -10648,3 +10648,87 @@ msgstr "بر اساس ماه افزوده شدن، ۶ ماه گذشته"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "از %(start)s هیچ یافته‌ای نیست."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "میزبان‌ها"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "آسیب‌پذیر"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "نقاط پایانی یا میزبان‌ها"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "وضعیت نقطه پایانی"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "چیدمان"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "وضعیت تعامل"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "فهرست"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "بر اساس دارایی"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "بر اساس محصول"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "در حال انجام"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "در صف"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "هنوز تعاملی وجود ندارد. برای برنامه‌ریزی آزمون یکی اضافه کنید، یا برای ایجاد یکی نتایج اسکن را وارد کنید."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "هیچ تعاملی در حال انجام نیست."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "هیچ تعاملی در انتظار شروع یا متوقف‌شده نیست."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "هیچ تعامل بسته‌شده‌ای وجود ندارد."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "هیچ تعاملی با این فیلترها مطابقت ندارد."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "دستی"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "نوع تعامل"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "نتایج یک پایپ‌لاین بیلد، همراه با بیلد، کامیت و شاخه‌ای که از آن آمده‌اند."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "آزمون برنامه‌ریزی‌شده، مانند آزمون نفوذ یا بازبینی کد، با یک مسئول و یک راهبرد آزمون."

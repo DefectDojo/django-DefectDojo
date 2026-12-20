@@ -10714,3 +10714,87 @@ msgstr "जोडल्याच्या महिन्यानुसार, 
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s पासून कोणतेही निष्कर्ष नाहीत."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "होस्ट"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "असुरक्षित"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "एंडपॉइंट किंवा होस्ट"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "एंडपॉइंट स्थिती"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "मांडणी"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "एंगेजमेंट स्थिती"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "यादी"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "अ‍ॅसेटनुसार"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "उत्पादनानुसार"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "प्रगतीपथावर"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "रांगेत"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "अद्याप कोणतेही एंगेजमेंट नाहीत. चाचणीचे नियोजन करण्यासाठी एक जोडा, किंवा एक तयार करण्यासाठी स्कॅन निकाल आयात करा."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "प्रगतीपथावर कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "सुरू होण्याची वाट पाहणारे किंवा थांबवलेले कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "कोणतेही बंद एंगेजमेंट नाहीत."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "या फिल्टरशी जुळणारे कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "इंटरॅक्टिव्ह"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "एंगेजमेंट प्रकार"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "बिल्ड पाइपलाइनमधील परिणाम, ते ज्या बिल्ड, कमिट आणि शाखेतून आले त्यासह."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "नियोजित चाचणी, जसे की पेनिट्रेशन चाचणी किंवा कोड पुनरावलोकन, एक लीड आणि चाचणी धोरणासह."

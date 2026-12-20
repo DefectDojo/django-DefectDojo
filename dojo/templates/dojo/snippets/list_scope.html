@@ -7,16 +7,27 @@ Usage, after `{% active_filters request filtered.form as active %}` (filter_tags
   {% include "dojo/snippets/list_scope.html" with tabs=status_tabs active=active status_label=label %}
 
 Parameters:
-  tabs          from dojo.utils.status_tab: label, url, count, active (optional)
+  views         a second switch before the status one, for what kind of list this is
+                (Endpoints or Hosts, one list or grouped): status_tab entries, count None (optional)
+  views_label   what that switch chooses, for screen readers (optional)
+  tabs          from dojo.utils.status_tab: label, url, count, active (optional; a None
+                count is left out)
   active        the active_filters result: chips and clear_url (optional)
   status_label  what the switch chooses, for screen readers (optional)
 {% endcomment %}
-{% if tabs or active.chips %}
+{% if views or tabs or active.chips %}
 <div class="dd-list-scope">
+    {% if views %}
+        <nav class="dd-status-tabs dd-view-tabs" aria-label="{{ views_label|default:_('View') }}">
+            {% for tab in views %}
+                <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
     {% if tabs %}
         <nav class="dd-status-tabs" aria-label="{{ status_label|default:_('Status') }}">
             {% for tab in tabs %}
-                <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }} <span class="dd-status-count">{{ tab.count }}</span></a>
+                <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}{% if tab.count is not None %} <span class="dd-status-count">{{ tab.count }}</span>{% endif %}</a>
             {% endfor %}
         </nav>
     {% endif %}

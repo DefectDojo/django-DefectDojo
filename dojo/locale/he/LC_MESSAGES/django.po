@@ -10497,3 +10497,87 @@ msgstr "לפי החודש שבו נוספו, 6 החודשים האחרונים"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "אין ממצאים מאז %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "מארחים"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "פגיעות"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "נקודות קצה או מארחים"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "סטטוס נקודת קצה"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "פריסה"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "סטטוס התקשרות"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "רשימה"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "לפי נכס"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "לפי מוצר"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "בתהליך"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "בהמתנה"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "עדיין אין התקשרויות. הוסף אחת כדי לתכנן בדיקות, או ייבא תוצאות סריקה כדי ליצור אחת."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "אין התקשרויות בתהליך."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "אין התקשרויות הממתינות להתחלה או מושהות."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "אין התקשרויות סגורות."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "אין התקשרויות התואמות למסננים אלה."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "אינטראקטיבי"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "סוג התקשרות"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "תוצאות מצינור build, עם ה-build, ה-commit וה-branch שמהם הגיעו."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "בדיקות מתוכננות, כגון בדיקת חדירה או סקירת קוד, עם אחראי ואסטרטגיית בדיקה."

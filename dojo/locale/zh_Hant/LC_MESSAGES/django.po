@@ -10260,3 +10260,87 @@ msgstr "依新增月份，過去 6 個月"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "自 %(start)s 以來沒有發現項。"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "主機"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "有弱點"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "端點或主機"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "端點狀態"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "版面配置"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "測試活動狀態"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "清單"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "依資產"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "依產品"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "進行中"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "排隊中"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "尚無測試活動。新增一個以規劃測試，或匯入掃描結果來建立一個。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "沒有進行中的測試活動。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "沒有等待開始或已暫停的測試活動。"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "沒有已關閉的測試活動。"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "沒有符合這些篩選條件的測試活動。"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "互動式"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "測試活動類型"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "來自建置管線的結果，附帶其來源的建置、提交和分支。"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "計畫內的測試，例如滲透測試或程式碼審查，包含負責人和測試策略。"

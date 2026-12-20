@@ -10693,3 +10693,87 @@ msgstr "شامل کیے جانے کے مہینے کے لحاظ سے، گزشتہ
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s سے کوئی نتائج نہیں۔"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "ہوسٹس"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "کمزور"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "اینڈ پوائنٹس یا ہوسٹس"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "اینڈ پوائنٹ کی حیثیت"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "لے آؤٹ"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "مصروفیت کی حیثیت"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "فہرست"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "اثاثے کے لحاظ سے"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "پروڈکٹ کے لحاظ سے"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "جاری"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "قطار میں"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "ابھی تک کوئی مصروفیات نہیں۔ ٹیسٹنگ کی منصوبہ بندی کے لیے ایک شامل کریں، یا ایک بنانے کے لیے اسکین کے نتائج درآمد کریں۔"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "کوئی جاری مصروفیت نہیں۔"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "شروع ہونے کی منتظر یا موقوف کوئی مصروفیت نہیں۔"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "کوئی بند مصروفیت نہیں۔"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "ان فلٹرز سے کوئی مصروفیت میل نہیں کھاتی۔"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "انٹرایکٹو"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "مصروفیت کی قسم"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "بلڈ پائپ لائن کے نتائج، اس بلڈ، کمٹ اور برانچ کے ساتھ جن سے وہ آئے۔"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "منصوبہ بند ٹیسٹنگ، جیسے پینیٹریشن ٹیسٹ یا کوڈ ریویو، ایک لیڈ اور ٹیسٹ حکمت عملی کے ساتھ۔"

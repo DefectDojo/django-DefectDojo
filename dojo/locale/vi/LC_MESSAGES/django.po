@@ -10757,3 +10757,87 @@ msgstr "Theo tháng được thêm, 6 tháng qua"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Không có phát hiện nào kể từ %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Máy chủ"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Dễ bị tấn công"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Điểm cuối hoặc máy chủ"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Trạng thái điểm cuối"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Bố cục"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Trạng thái đợt đánh giá"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Danh sách"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Theo tài sản"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Theo sản phẩm"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Đang thực hiện"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Đang chờ"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Chưa có đợt đánh giá nào. Thêm một đợt để lên kế hoạch kiểm thử, hoặc nhập kết quả quét để tạo một đợt."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Không có đợt đánh giá nào đang thực hiện."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Không có đợt đánh giá nào đang chờ bắt đầu hoặc tạm dừng."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Không có đợt đánh giá nào đã đóng."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Không có đợt đánh giá nào khớp với các bộ lọc này."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Tương tác"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Loại đợt đánh giá"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Kết quả từ pipeline build, kèm build, commit và nhánh mà chúng xuất phát."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Kiểm thử theo kế hoạch, chẳng hạn kiểm thử xâm nhập hoặc rà soát mã, có người phụ trách và chiến lược kiểm thử."

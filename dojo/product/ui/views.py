@@ -810,53 +810,61 @@ def async_burndown_metrics(request, pid):
     })
 
 
+# The asset's engagements in one list, narrowed by state: all of them, in progress, waiting to
+# start or paused (queued), or closed.
+ASSET_ENGAGEMENT_STATES = {
+    "all": (Q(), "-updated"),
+    "active": (Q(active=True, status="In Progress"), "-updated"),
+    "queued": (Q(active=True) & ~Q(status="In Progress"), "-updated"),
+    "closed": (Q(active=False), "-target_end"),
+}
+
+
 def view_engagements(request, pid):
     prod = get_object_or_404(Product, id=pid)
     default_page_num = 10
     recent_test_day_count = 7
     filter_string_matching = get_system_setting("filter_string_matching", False)
     filter_class = ProductEngagementFilterWithoutObjectLookups if filter_string_matching else ProductEngagementFilter
-    # In Progress Engagements
-    engs = Engagement.objects.filter(product=prod, active=True, status="In Progress").order_by("-updated")
-    active_engs_filter = filter_class(request.GET, queryset=engs, prefix="active")
-    result_active_engs = get_page_items(request, active_engs_filter.qs, default_page_num, prefix="engs")
+    state = request.GET.get("state", "all")
+    if state not in ASSET_ENGAGEMENT_STATES:
+        state = "all"
+
+    def filtered(name):
+        condition, ordering = ASSET_ENGAGEMENT_STATES[name]
+        return filter_class(request.GET, queryset=Engagement.objects.filter(condition, product=prod).order_by(ordering))
+
+    engs_filter = filtered(state)
+    engs = get_page_items(request, engs_filter.qs, default_page_num)
     # prefetch only after creating the filters to avoid https://code.djangoproject.com/ticket/23771
     # and https://code.djangoproject.com/ticket/25375
-    result_active_engs.object_list = prefetch_for_view_engagements(
-        result_active_engs.object_list,
-        recent_test_day_count,
-    )
-    # Engagements that are queued because they haven't started or paused
-    engs = Engagement.objects.filter(~Q(status="In Progress"), product=prod, active=True).order_by("-updated")
-    queued_engs_filter = filter_class(request.GET, queryset=engs, prefix="queued")
-    result_queued_engs = get_page_items(request, queued_engs_filter.qs, default_page_num, prefix="queued_engs")
-    result_queued_engs.object_list = prefetch_for_view_engagements(
-        result_queued_engs.object_list,
-        recent_test_day_count,
-    )
-    # Cancelled or Completed Engagements
-    engs = Engagement.objects.filter(product=prod, active=False).order_by("-target_end")
-    inactive_engs_filter = filter_class(request.GET, queryset=engs, prefix="closed")
-    result_inactive_engs = get_page_items(request, inactive_engs_filter.qs, default_page_num, prefix="inactive_engs")
-    result_inactive_engs.object_list = prefetch_for_view_engagements(
-        result_inactive_engs.object_list,
-        recent_test_day_count,
-    )
+    engs.object_list = prefetch_for_view_engagements(engs.object_list, recent_test_day_count)
+
+    url = reverse("view_engagements", args=(prod.id,))
+    tabs = []
+    for name, label in (("all", _("All")), ("active", _("In Progress")), ("queued", _("Queued")), ("closed", _("Closed"))):
+        count = engs.paginator.count if name == state else filtered(name).qs.count()
+        params = request.GET.copy()
+        params["state"] = name
+        params.pop("page", None)
+        tabs.append({"label": label, "url": f"{url}?{params.urlencode()}", "count": count, "active": name == state})
 
     product_tab = Product_Tab(prod, title=_("All Engagements"), tab="engagements")
     return render(request, "dojo/view_engagements.html", {
         "prod": prod,
         "product_tab": product_tab,
-        "engs": result_active_engs,
-        "engs_count": result_active_engs.paginator.count,
-        "engs_filter": active_engs_filter,
-        "queued_engs": result_queued_engs,
-        "queued_engs_count": result_queued_engs.paginator.count,
-        "queued_engs_filter": queued_engs_filter,
-        "inactive_engs": result_inactive_engs,
-        "inactive_engs_count": result_inactive_engs.paginator.count,
+        "engs": engs,
+        "engs_count": engs.paginator.count,
+        "engs_filter": engs_filter,
+        "state": state,
+        "state_tabs": tabs,
+        "empty_message": {
+            "all": _("No engagements yet. Add one to plan testing, or import scan results to create one."),
+            "active": _("No engagements in progress."),
+            "queued": _("No engagements waiting to start or paused."),
+            "closed": _("No closed engagements."),
+        }[state],
         "enable_table_filtering": get_system_setting("enable_ui_table_based_searching"),
-        "inactive_engs_filter": inactive_engs_filter,
         "recent_test_day_count": recent_test_day_count,
         "user": request.user})
 
@@ -1199,11 +1207,22 @@ def new_eng_for_app(request, pid, *, cicd=False):
             jira_epic_form = JIRAEngagementForm()
 
     title = _("New CI/CD Engagement") if cicd else _("New Interactive Engagement")
+    # One form, two kinds: the switch at the top moves between them before anything is typed.
+    type_tabs = [
+        {"label": _("Interactive"), "url": reverse("new_eng_for_prod", args=(product.id,)), "active": not cicd},
+        {"label": _("CI/CD"), "url": reverse("new_eng_for_prod_cicd", args=(product.id,)), "active": cicd},
+    ]
+    type_help = (
+        _("Results from a build pipeline, with the build, commit and branch they came from.") if cicd
+        else _("Planned testing, such as a penetration test or a code review, with a lead and a test strategy.")
+    )
 
     product_tab = Product_Tab(product, title=title, tab="engagements")
     return render(request, "dojo/new_eng.html", {
         "form": form,
         "title": title,
+        "type_tabs": type_tabs,
+        "type_help": type_help,
         "product_tab": product_tab,
         "jira_epic_form": jira_epic_form,
         "jira_project_form": jira_project_form})

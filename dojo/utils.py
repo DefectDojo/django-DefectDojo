@@ -947,6 +947,31 @@ def status_tab(request, label, url, count, *, active):
     return {"label": label, "url": f"{url}?{query}" if query else url, "count": count, "active": active}
 
 
+def endpoint_list_tabs(request, *, host_view, vulnerable):
+    """
+    The two switches on an endpoint list: Endpoints or Hosts, and All or Vulnerable.
+
+    The four combinations are separate views (and the asset tab's four are the same views
+    with ?product=), so each entry links to the view that combination needs, keeping the
+    asset and the filters. Returns (view tabs, status tabs), with no counts.
+    """
+    names = {
+        (False, False): "endpoint",
+        (True, False): "endpoint_host",
+        (False, True): "vulnerable_endpoints",
+        (True, True): "vulnerable_endpoint_hosts",
+    }
+    views = [
+        status_tab(request, _("Endpoints"), reverse(names[False, vulnerable]), None, active=not host_view),
+        status_tab(request, _("Hosts"), reverse(names[True, vulnerable]), None, active=host_view),
+    ]
+    statuses = [
+        status_tab(request, _("All"), reverse(names[host_view, False]), None, active=not vulnerable),
+        status_tab(request, _("Vulnerable"), reverse(names[host_view, True]), None, active=vulnerable),
+    ]
+    return views, statuses
+
+
 def get_page_items(request, items, page_size, prefix=""):
     return get_page_items_and_count(request, items, page_size, prefix=prefix, do_count=False)
 

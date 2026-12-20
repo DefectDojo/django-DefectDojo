@@ -10780,3 +10780,87 @@ msgstr "Według miesiąca dodania, ostatnie 6 miesięcy"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Brak wykryć od %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Hosty"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Podatne"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Punkty końcowe lub hosty"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Status punktu końcowego"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Układ"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Status zaangażowania"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Lista"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Według zasobu"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Według produktu"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "W toku"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "W kolejce"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Nie ma jeszcze zaangażowań. Dodaj zaangażowanie, aby zaplanować testy, lub zaimportuj wyniki skanowania, aby je utworzyć."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Brak zaangażowań w toku."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Brak zaangażowań oczekujących na rozpoczęcie lub wstrzymanych."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Brak zamkniętych zaangażowań."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Żadne zaangażowanie nie pasuje do tych filtrów."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interaktywne"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Typ zaangażowania"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Wyniki z potoku kompilacji wraz z kompilacją, commitem i gałęzią, z których pochodzą."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Planowane testy, takie jak test penetracyjny lub przegląd kodu, z osobą prowadzącą i strategią testów."

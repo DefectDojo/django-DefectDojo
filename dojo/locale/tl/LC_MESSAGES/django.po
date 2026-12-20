@@ -10938,3 +10938,87 @@ msgstr "Ayon sa buwan na idinagdag, nakaraang 6 na buwan"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Walang natuklasan mula noong %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Mga Host"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Bulnerable"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Mga endpoint o host"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Katayuan ng endpoint"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Layout"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Katayuan ng engagement"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Listahan"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Ayon sa Asset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Ayon sa Produkto"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Isinasagawa"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Nakapila"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Wala pang mga engagement. Magdagdag ng isa para magplano ng pagsusuri, o mag-import ng mga resulta ng scan para gumawa ng isa."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Walang engagement na isinasagawa."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Walang engagement na naghihintay magsimula o naka-pause."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Walang saradong engagement."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Walang engagement na tumutugma sa mga filter na ito."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interactive"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Uri ng engagement"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Mga resulta mula sa isang build pipeline, kasama ang build, commit at branch na pinagmulan nila."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Planadong pagsusuri, gaya ng penetration test o code review, na may lead at test strategy."

@@ -10908,3 +10908,87 @@ msgstr "Nach dem Monat, in dem sie hinzugefügt wurden, letzte 6 Monate"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Keine Befunde seit %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Hosts"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Anfällig"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Endpunkte oder Hosts"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Endpunktstatus"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Layout"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Engagement-Status"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Liste"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Nach Asset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Nach Produkt"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "In Bearbeitung"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Wartend"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Noch keine Engagements. Fügen Sie eines hinzu, um Tests zu planen, oder importieren Sie Scan-Ergebnisse, um eines zu erstellen."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Keine Engagements in Bearbeitung."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Keine Engagements, die auf den Start warten oder pausiert sind."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Keine geschlossenen Engagements."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Keine Engagements entsprechen diesen Filtern."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interaktiv"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Engagement-Typ"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Ergebnisse aus einer Build-Pipeline, mit dem Build, Commit und Branch, aus dem sie stammen."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Geplante Tests, etwa ein Penetrationstest oder ein Code-Review, mit einem Lead und einer Teststrategie."

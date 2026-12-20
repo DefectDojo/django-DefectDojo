@@ -10775,3 +10775,87 @@ msgstr "జోడించిన నెల ప్రకారం, గత 6 న�
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s నుండి కనుగొన్నవి ఏవీ లేవు."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "హోస్ట్‌లు"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "దుర్బలమైనవి"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "ఎండ్‌పాయింట్‌లు లేదా హోస్ట్‌లు"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "ఎండ్‌పాయింట్ స్థితి"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "లేఅవుట్"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "ఎంగేజ్‌మెంట్ స్థితి"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "జాబితా"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "ఆస్తి వారీగా"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "ఉత్పత్తి వారీగా"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "పురోగతిలో ఉంది"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "వరుసలో ఉంది"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "ఇంకా ఎంగేజ్‌మెంట్‌లు లేవు. టెస్టింగ్‌ను ప్లాన్ చేయడానికి ఒకటి జోడించండి, లేదా ఒకటి సృష్టించడానికి స్కాన్ ఫలితాలను దిగుమతి చేయండి."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "పురోగతిలో ఉన్న ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "ప్రారంభం కోసం వేచి ఉన్న లేదా పాజ్ చేయబడిన ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "మూసివేయబడిన ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ఇంటరాక్టివ్"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "ఎంగేజ్‌మెంట్ రకం"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "బిల్డ్ పైప్‌లైన్ నుండి వచ్చిన ఫలితాలు, అవి వచ్చిన బిల్డ్, కమిట్ మరియు బ్రాంచ్‌తో సహా."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "పెనెట్రేషన్ టెస్ట్ లేదా కోడ్ సమీక్ష వంటి ప్రణాళికాబద్ధమైన టెస్టింగ్, ఒక లీడ్ మరియు టెస్ట్ వ్యూహంతో."

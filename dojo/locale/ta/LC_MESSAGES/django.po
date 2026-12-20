@@ -10890,3 +10890,87 @@ msgstr "சேர்க்கப்பட்ட மாதத்தின்ப�
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "%(start)s முதல் கண்டறிதல்கள் எதுவும் இல்லை."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "ஹோஸ்ட்கள்"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "பாதிக்கப்படக்கூடியவை"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "இறுதிப்புள்ளிகள் அல்லது ஹோஸ்ட்கள்"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "இறுதிப்புள்ளி நிலை"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "தளவமைப்பு"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "ஈடுபாடு நிலை"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "பட்டியல்"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "சொத்து வாரியாக"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "தயாரிப்பு வாரியாக"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "செயல்பாட்டில்"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "வரிசையில்"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "இன்னும் ஈடுபாடுகள் இல்லை. சோதனையைத் திட்டமிட ஒன்றைச் சேர்க்கவும், அல்லது ஒன்றை உருவாக்க ஸ்கேன் முடிவுகளை இறக்குமதி செய்யவும்."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "செயல்பாட்டில் உள்ள ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "தொடங்கக் காத்திருக்கும் அல்லது இடைநிறுத்தப்பட்ட ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "மூடப்பட்ட ஈடுபாடுகள் இல்லை."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ஊடாடும்"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "ஈடுபாடு வகை"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "ஒரு பில்ட் பைப்லைனின் முடிவுகள், அவை வந்த பில்ட், கமிட் மற்றும் கிளையுடன்."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "ஊடுருவல் சோதனை அல்லது குறியீடு மதிப்பாய்வு போன்ற திட்டமிடப்பட்ட சோதனை, ஒரு பொறுப்பாளர் மற்றும் சோதனை உத்தியுடன்."

@@ -10,6 +10,16 @@
 {% block content %}
     {{ block.super }}
     <h3> {{ title }} </h3>
+    {% if type_tabs %}
+        <div class="dd-eng-type">
+            <nav class="dd-status-tabs" aria-label="{% trans 'Engagement type' %}">
+                {% for tab in type_tabs %}
+                    <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+                {% endfor %}
+            </nav>
+            <p class="dd-eng-type-help">{{ type_help }}</p>
+        </div>
+    {% endif %}
     <form class="" method="post">{% csrf_token %}
         {% include "dojo/form_fields.html" with form=form %}
 

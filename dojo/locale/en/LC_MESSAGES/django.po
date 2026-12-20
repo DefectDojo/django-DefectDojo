@@ -10177,3 +10177,87 @@ msgstr ""
 #, python-format
 msgid "No findings since %(start)s."
 msgstr ""
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr ""
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr ""
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr ""
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr ""
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr ""
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr ""
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr ""
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr ""
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr ""
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr ""
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr ""
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr ""

@@ -10758,3 +10758,87 @@ msgstr "За місяцем додавання, останні 6 місяців"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Немає виявлень з %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Хости"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Вразливі"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Кінцеві точки або хости"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Статус кінцевої точки"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Макет"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Статус залучення"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Список"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "За активами"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "За продуктами"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "У роботі"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "У черзі"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Залучень ще немає. Додайте залучення, щоб спланувати тестування, або імпортуйте результати сканування, щоб створити його."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Немає залучень у роботі."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Немає залучень, що очікують на початок або призупинені."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Немає закритих залучень."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Немає залучень, що відповідають цим фільтрам."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Інтерактивне"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Тип залучення"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Результати з конвеєра збірки із зазначенням збірки, коміту та гілки, з яких вони отримані."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Планове тестування, наприклад тест на проникнення або перевірка коду, з відповідальним і стратегією тестування."

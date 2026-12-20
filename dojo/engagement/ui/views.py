@@ -82,6 +82,7 @@ from dojo.forms import (
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.jira import services as jira_services
+from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_import_form_locations
 from dojo.location.utils import save_locations_to_add
@@ -127,6 +128,7 @@ from dojo.utils import (
     get_system_setting,
     handle_uploaded_threat,
     redirect_to_return_url_or_else,
+    status_tab,
 )
 from dojo.utils_spreadsheet import TextCellWriter, store_cells_as_text
 
@@ -193,6 +195,25 @@ def get_filtered_engagements(request, view):
     return filter_class(request.GET, queryset=engagements)
 
 
+def engagement_list_tabs(request, view, current_count):
+    """
+    The switches on the engagement lists: one list or grouped by asset, and (on the list)
+    Active or All with how many engagements the page's filters leave in each.
+    """
+    labels = get_labels()
+    layouts = [
+        status_tab(request, _("List"), reverse("active_engagements" if view == "active" else "all_engagements"), None, active=view != "grouped"),
+        status_tab(request, labels.ASSET_GROUPED_LABEL, reverse("engagements_all"), None, active=view == "grouped"),
+    ]
+    if view == "grouped":
+        return layouts, []
+    statuses = []
+    for name, label in (("active", _("Active")), ("all", _("All"))):
+        count = current_count if name == view else get_filtered_engagements(request, name).qs.count()
+        statuses.append(status_tab(request, label, reverse(f"{name}_engagements"), count, active=name == view))
+    return layouts, statuses
+
+
 def engagements(request, view):
     if not view:
         view = "active"
@@ -215,6 +236,7 @@ def engagements(request, view):
             "product_name_words": product_name_words,
             "engagement_name_words": engagement_name_words,
             "view": view.capitalize(),
+            "list_tabs": engagement_list_tabs(request, view, engs.paginator.count),
         })
 
 
@@ -268,6 +290,7 @@ def engagements_all(request):
             "filter_form": filtered.form,
             "name_words": sorted(set(name_words)),
             "eng_words": sorted(set(eng_words)),
+            "list_tabs": engagement_list_tabs(request, "grouped", None),
             "enable_table_filtering": get_system_setting("enable_ui_table_based_searching"),
         })
 

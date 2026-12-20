@@ -18,6 +18,7 @@ class AssetLabelsKeys:
     ASSET_OPTIONS_MENU_LABEL = "asset.options_menu_label"
     ASSET_COUNT_LABEL = "asset.count_label"
     ASSET_ENGAGEMENTS_BY_LABEL = "asset.engagements_by_label"
+    ASSET_GROUPED_LABEL = "asset.grouped_label"
     ASSET_LIFECYCLE_LABEL = "asset.lifecycle_label"
     ASSET_TAG_LABEL = "asset.tag_label"
     ASSET_METRICS_TAG_COUNTS_LABEL = "asset.metrics.tag_counts_label"
@@ -122,6 +123,7 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_OPTIONS_MENU_LABEL: _("Asset Options Menu"),
         AssetLabelsKeys.ASSET_COUNT_LABEL: _("Asset Count"),
         AssetLabelsKeys.ASSET_ENGAGEMENTS_BY_LABEL: _("Engagements by Asset"),
+        AssetLabelsKeys.ASSET_GROUPED_LABEL: _("By Asset"),
         AssetLabelsKeys.ASSET_LIFECYCLE_LABEL: _("Asset Lifecycle"),
         AssetLabelsKeys.ASSET_TAG_LABEL: _("Asset Tag"),
         AssetLabelsKeys.ASSET_METRICS_TAG_COUNTS_LABEL: _("Asset Tag Counts"),
@@ -237,6 +239,7 @@ else:
         AssetLabelsKeys.ASSET_OPTIONS_MENU_LABEL: _("Product Options Menu"),
         AssetLabelsKeys.ASSET_COUNT_LABEL: _("Product Count"),
         AssetLabelsKeys.ASSET_ENGAGEMENTS_BY_LABEL: _("Engagements by Product"),
+        AssetLabelsKeys.ASSET_GROUPED_LABEL: _("By Product"),
         AssetLabelsKeys.ASSET_LIFECYCLE_LABEL: _("Product Lifecycle"),
         AssetLabelsKeys.ASSET_TAG_LABEL: _("Product Tag"),
         AssetLabelsKeys.ASSET_METRICS_TAG_COUNTS_LABEL: _("Product Tag Counts"),

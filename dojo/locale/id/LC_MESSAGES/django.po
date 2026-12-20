@@ -10774,3 +10774,87 @@ msgstr "Menurut bulan ditambahkan, 6 bulan terakhir"
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "Tidak ada temuan sejak %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Host"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Rentan"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Endpoint atau host"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Status endpoint"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Tata letak"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Status penugasan"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Daftar"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Menurut Aset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Menurut Produk"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Sedang Berlangsung"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Dalam Antrean"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Belum ada penugasan. Tambahkan satu untuk merencanakan pengujian, atau impor hasil scan untuk membuatnya."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Tidak ada penugasan yang sedang berlangsung."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Tidak ada penugasan yang menunggu dimulai atau dijeda."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Tidak ada penugasan yang ditutup."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Tidak ada penugasan yang cocok dengan filter ini."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interaktif"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Jenis penugasan"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Hasil dari pipeline build, beserta build, commit, dan branch asalnya."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Pengujian terencana, seperti uji penetrasi atau tinjauan kode, dengan penanggung jawab dan strategi pengujian."

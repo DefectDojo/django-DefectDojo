@@ -10651,3 +10651,87 @@ msgstr "ตามเดือนที่เพิ่ม 6 เดือนที
 #, python-format
 msgid "No findings since %(start)s."
 msgstr "ไม่มีสิ่งที่ตรวจพบตั้งแต่ %(start)s"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "โฮสต์"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "มีช่องโหว่"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "เอนด์พอยต์หรือโฮสต์"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "สถานะเอนด์พอยต์"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "เค้าโครง"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "สถานะการมีส่วนร่วม"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "รายการ"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "ตามสินทรัพย์"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "ตามผลิตภัณฑ์"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "กำลังดำเนินการ"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "รอคิว"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "ยังไม่มีการมีส่วนร่วม เพิ่มรายการเพื่อวางแผนการทดสอบ หรือนำเข้าผลการสแกนเพื่อสร้างรายการใหม่"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "ไม่มีการมีส่วนร่วมที่กำลังดำเนินการ"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "ไม่มีการมีส่วนร่วมที่รอเริ่มหรือหยุดชั่วคราว"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "ไม่มีการมีส่วนร่วมที่ปิดแล้ว"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "ไม่มีการมีส่วนร่วมที่ตรงกับตัวกรองเหล่านี้"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "แบบโต้ตอบ"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "ประเภทการมีส่วนร่วม"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "ผลลัพธ์จากไปป์ไลน์บิลด์ พร้อมบิลด์ คอมมิต และแบรนช์ที่เป็นที่มา"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "การทดสอบตามแผน เช่น การทดสอบเจาะระบบหรือการตรวจสอบโค้ด พร้อมผู้รับผิดชอบและกลยุทธ์การทดสอบ"
