@@ -12,6 +12,27 @@ logger = logging.getLogger(__name__)
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "dojo.settings.settings")
 
 
+def scheduled_task_names() -> set[str]:
+    """The names of the tasks beat runs: ``CELERY_BEAT_SCHEDULE`` plus entries added with ``add_periodic_task``."""
+    schedule = {**settings.CELERY_BEAT_SCHEDULE, **(app.conf.beat_schedule or {})}
+    return {entry["task"] for entry in schedule.values()}
+
+
+def paused_by_read_only_mode(task_name: str) -> bool:
+    """
+    True when read-only mode is on and ``task_name`` is a scheduled task it pauses.
+
+    Every scheduled task is paused, except the ones named in ``READ_ONLY_MODE_ALLOWED_TASKS``.
+    The setting is read only for a scheduled task, so other tasks cost nothing extra.
+    """
+    if task_name in getattr(settings, "READ_ONLY_MODE_ALLOWED_TASKS", ()):
+        return False
+    if task_name not in scheduled_task_names():
+        return False
+    from dojo.utils import get_system_setting  # noqa: PLC0415 circular import
+    return bool(get_system_setting("read_only_mode"))
+
+
 class DojoAsyncTask(Task):
 
     """
@@ -47,10 +68,8 @@ class DojoAsyncTask(Task):
         """
         from dojo.caching import reset_l1_cache  # noqa: PLC0415
         from dojo.request_cache import begin_task_cache, end_task_cache  # noqa: PLC0415
-        from dojo.utils import get_system_setting  # noqa: PLC0415 circular import
         reset_l1_cache()
-        beat_tasks = {entry["task"] for entry in settings.CELERY_BEAT_SCHEDULE.values()}
-        if self.name in beat_tasks and get_system_setting("read_only_mode"):
+        if paused_by_read_only_mode(self.name):
             logger.info("Read-only mode is on: skipped scheduled task %s", self.name)
             return None
         # Install a fresh task-scoped request-cache (begin) and drop it afterwards

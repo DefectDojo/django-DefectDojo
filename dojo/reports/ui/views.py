@@ -4,7 +4,6 @@ from datetime import datetime
 from tempfile import NamedTemporaryFile
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.core.exceptions import PermissionDenied
 from django.db.models import Exists, OuterRef
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
@@ -51,6 +50,7 @@ from dojo.reports.widgets import (
     WYSIWYGContent,
     report_widget_factory,
 )
+from dojo.system_settings.behaviour import team_name as behaviour_team_name
 from dojo.url.filters import URLFilter
 from dojo.utils import (
     Product_Tab,
@@ -318,7 +318,7 @@ def product_endpoint_report(request, pid):
         if get_system_setting("enforce_verified_status", True) or get_system_setting("enforce_verified_status_metrics", True):
             endpoints = endpoints.filter(finding__active=True)
         endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), product=product, user=request.user)
-        endpoints = EndpointReportFilter(request.GET, queryset=endpoints)
+        endpoints = EndpointReportFilter(request.GET, queryset=endpoints, product=product)
 
     paged_endpoints = get_page_items(request, endpoints.qs, 25)
     report_format = request.GET.get("report_type", "HTML")
@@ -452,7 +452,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -484,7 +484,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "endpoints": endpoints,
                    "host": report_url_resolver(request),
@@ -518,7 +518,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id,
@@ -542,7 +542,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -638,7 +638,7 @@ def generate_report(request, obj, *, host_view=False):
                    "include_disclaimer": include_disclaimer,
                    "disclaimer": disclaimer,
                    "user": user,
-                   "team_name": settings.TEAM_NAME,
+                   "team_name": behaviour_team_name(),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -668,7 +668,7 @@ def generate_report(request, obj, *, host_view=False):
                            "include_disclaimer": include_disclaimer,
                            "disclaimer": disclaimer,
                            "user": user,
-                           "team_name": settings.TEAM_NAME,
+                           "team_name": behaviour_team_name(),
                            "title": report_title,
                            "user_id": request.user.id,
                            "host": "",
@@ -835,7 +835,7 @@ class QuickReportView(View):
                         "test": test,
                         "findings": findings,
                         "user": request.user,
-                        "team_name": settings.TEAM_NAME,
+                        "team_name": behaviour_team_name(),
                         "title": "Finding Report",
                         "user_id": request.user.id,
                   })
@@ -854,6 +854,49 @@ def get_foreign_keys():
 
 def get_attributes():
     return ["sla_age", "sla_deadline", "sla_days_remaining"]
+
+
+def get_finding_fields(finding_or_class=None):
+    if finding_or_class is None:
+        finding_or_class = Finding
+    allowed_attributes = get_attributes()
+    excludes_list = get_excludes()
+    fields = []
+    for key in dir(finding_or_class):
+        try:
+            if (
+                key not in excludes_list
+                and not key.isupper()
+                and not key.startswith("_")
+                and (not callable(getattr(finding_or_class, key)) or key in allowed_attributes)
+            ):
+                if callable(getattr(finding_or_class, key)) and key not in allowed_attributes:
+                    continue
+                fields.append(key)
+        except Exception as exc:
+            logger.error("Error in attribute: " + str(exc))
+            fields.append(key)
+            continue
+    return fields
+
+
+def get_export_finding_fields(findings):
+    """
+    The finding columns of a CSV or Excel export: the model's fields and allowed attributes, plus every
+    annotation the export's queryset carries (a subclass's add_findings_data may annotate computed values).
+
+    Read from the class and the query rather than from the first row, so an export with no rows still gets
+    its header. Sorted as dir() sorts, so the column order matches the per-row attribute walk it replaced.
+    """
+    fields = get_finding_fields(Finding)
+    query = getattr(findings, "query", None)
+    annotations = getattr(query, "annotations", None) or {}
+    excludes_list = get_excludes()
+    extra = [
+        name for name in annotations
+        if name not in fields and name not in excludes_list and not name.startswith("_") and not name.isupper()
+    ]
+    return sorted(fields + extra) if extra else fields
 
 
 class CSVExportView(View):
@@ -878,123 +921,107 @@ class CSVExportView(View):
         response["Content-Disposition"] = f"attachment; filename={filename}"
         writer = TextCellWriter(response)
         allowed_attributes = get_attributes()
-        excludes_list = get_excludes()
         allowed_foreign_keys = get_foreign_keys()
-        first_row = True
+        finding_keys = get_export_finding_fields(findings)
+        headers = list(finding_keys)
+        headers.extend((
+            "test",
+            "found_by",
+            "engagement_id",
+            "engagement",
+            "product_id",
+            "product",
+            "endpoints",
+            "vulnerability_ids",
+            "tags",
+            "status",
+            "notes",
+        ))
+        self.fields = headers
+        self.add_extra_headers()
+        writer.writerow(self.fields)
 
         for finding in findings:
             self.finding = finding
-            if first_row:
-                fields = []
-                self.fields = fields
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if callable(getattr(finding, key)) and key not in allowed_attributes:
-                                continue
-                            fields.append(key)
-                    except Exception as exc:
-                        logger.error("Error in attribute: " + str(exc))
-                        fields.append(key)
-                        continue
-                fields.extend((
-                    "test",
-                    "found_by",
-                    "engagement_id",
-                    "engagement",
-                    "product_id",
-                    "product",
-                    "endpoints",
-                    "vulnerability_ids",
-                    "tags",
-                    "status",
-                    "notes",
-                ))
-                self.fields = fields
-                self.add_extra_headers()
+            fields = []
+            for key in finding_keys:
+                try:
+                    if not callable(getattr(finding, key)):
+                        value = finding.__dict__.get(key)
+                    if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
+                        if callable(getattr(finding, key)):
+                            func = getattr(finding, key)
+                            result = func()
+                            value = result
+                        else:
+                            value = str(getattr(finding, key))
+                    if value and isinstance(value, str):
+                        value = value.replace("\n", " NEWLINE ").replace("\r", "")
+                    fields.append(value)
+                except Exception as exc:
+                    logger.error("Error in attribute: " + str(exc))
+                    fields.append("Value not supported")
+                    continue
+            fields.extend((
+                finding.test.title,
+                finding.test.test_type.name,
+                finding.test.engagement.id,
+                finding.test.engagement.name,
+                finding.test.engagement.product.id,
+                finding.test.engagement.product.name,
+            ))
 
-                writer.writerow(fields)
+            endpoint_value = ""
+            if locations_enabled():
+                for location_ref in finding.locations.all():
+                    endpoint_value += f"{location_ref.location}; "
+            else:
+                for endpoint in finding.endpoints.all():
+                    endpoint_value += f"{endpoint}; "
+            endpoint_value = endpoint_value.removesuffix("; ")
+            if len(endpoint_value) > EXCEL_CHAR_LIMIT:
+                endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            fields.append(endpoint_value)
 
-                first_row = False
-            if not first_row:
-                fields = []
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if not callable(getattr(finding, key)):
-                                value = finding.__dict__.get(key)
-                            if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
-                                if callable(getattr(finding, key)):
-                                    func = getattr(finding, key)
-                                    result = func()
-                                    value = result
-                                else:
-                                    value = str(getattr(finding, key))
-                            if value and isinstance(value, str):
-                                value = value.replace("\n", " NEWLINE ").replace("\r", "")
-                            fields.append(value)
-                    except Exception as exc:
-                        logger.error("Error in attribute: " + str(exc))
-                        fields.append("Value not supported")
-                        continue
-                fields.append(finding.test.title)
-                fields.append(finding.test.test_type.name)
-                fields.append(finding.test.engagement.id)
-                fields.append(finding.test.engagement.name)
-                fields.append(finding.test.engagement.product.id)
-                fields.append(finding.test.engagement.product.name)
+            vulnerability_ids_value = ""
+            for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
+                if num_vulnerability_ids > 5:
+                    vulnerability_ids_value += "..."
+                    break
+                vulnerability_ids_value += f"{vulnerability_id}; "
+            if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
+                vulnerability_ids_value += finding.cve
+            vulnerability_ids_value = vulnerability_ids_value.removesuffix("; ")
+            fields.append(vulnerability_ids_value)
+            # Tags
+            tags_value = ""
+            for num_tags, tag in enumerate(finding.tags.all()):
+                if num_tags > 5:
+                    tags_value += "..."
+                    break
+                tags_value += f"{tag}; "
+            tags_value = tags_value.removesuffix("; ")
+            fields.append(tags_value)
 
-                endpoint_value = ""
-                if locations_enabled():
-                    for location_ref in finding.locations.all():
-                        endpoint_value += f"{location_ref.location}; "
-                else:
-                    for endpoint in finding.endpoints.all():
-                        endpoint_value += f"{endpoint}; "
-                endpoint_value = endpoint_value.removesuffix("; ")
-                if len(endpoint_value) > EXCEL_CHAR_LIMIT:
-                    endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                fields.append(endpoint_value)
+            # Status
+            status_value = finding.status()
+            fields.append(status_value)
 
-                vulnerability_ids_value = ""
-                for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
-                    if num_vulnerability_ids > 5:
-                        vulnerability_ids_value += "..."
-                        break
-                    vulnerability_ids_value += f"{vulnerability_id}; "
-                if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
-                    vulnerability_ids_value += finding.cve
-                vulnerability_ids_value = vulnerability_ids_value.removesuffix("; ")
-                fields.append(vulnerability_ids_value)
-                # Tags
-                tags_value = ""
-                for num_tags, tag in enumerate(finding.tags.all()):
-                    if num_tags > 5:
-                        tags_value += "..."
-                        break
-                    tags_value += f"{tag}; "
-                tags_value = tags_value.removesuffix("; ")
-                fields.append(tags_value)
+            # Notes
+            notes_value = ""
+            for note in finding.notes.filter(private=False):
+                note_entry = note.entry.replace("\n", " NEWLINE ").replace("\r", "")
+                notes_value += f"{note_entry}; "
+            notes_value = notes_value.removesuffix("; ")
+            if len(notes_value) > EXCEL_CHAR_LIMIT:
+                notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            fields.append(notes_value)
 
-                # Status
-                status_value = finding.status()
-                fields.append(status_value)
+            self.fields = fields
+            self.finding = finding
+            self.add_extra_values()
 
-                # Notes
-                notes_value = ""
-                for note in finding.notes.filter(private=False):
-                    note_entry = note.entry.replace("\n", " NEWLINE ").replace("\r", "")
-                    notes_value += f"{note_entry}; "
-                notes_value = notes_value.removesuffix("; ")
-                if len(notes_value) > EXCEL_CHAR_LIMIT:
-                    notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                fields.append(notes_value)
-
-                self.fields = fields
-                self.finding = finding
-                self.add_extra_values()
-
-                writer.writerow(fields)
+            writer.writerow(fields)
 
         return response
 
@@ -1026,148 +1053,121 @@ class ExcelExportView(View):
         font_bold = Font(bold=True)
         self.font_bold = font_bold
         allowed_attributes = get_attributes()
-        excludes_list = get_excludes()
         allowed_foreign_keys = get_foreign_keys()
 
+        finding_keys = get_export_finding_fields(findings)
         row_num = 1
+        col_num = 1
+        for key in finding_keys:
+            cell = worksheet.cell(row=row_num, column=col_num, value=key)
+            cell.font = font_bold
+            col_num += 1
+        for extra in (
+            "found_by",
+            "engagement_id",
+            "engagement",
+            "product_id",
+            "product",
+            "endpoints",
+            "vulnerability_ids",
+            "tags",
+            "status",
+            "notes",
+        ):
+            cell = worksheet.cell(row=row_num, column=col_num, value=extra)
+            cell.font = font_bold
+            col_num += 1
+        self.row_num = row_num
+        self.col_num = col_num
+        self.add_extra_headers()
+
+        row_num = 2
         for finding in findings:
             logger.debug(f"processing finding: {finding.id}")
-            if row_num == 1:
-                col_num = 1
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if callable(getattr(finding, key)) and key not in allowed_attributes:
-                                continue
-                            cell = worksheet.cell(row=row_num, column=col_num, value=key)
-                            cell.font = font_bold
-                            col_num += 1
-                    except Exception as exc:
-                        logger.warning(f"Error in attribute: {key}" + str(exc))
-                        cell = worksheet.cell(row=row_num, column=col_num, value=key)
-                        col_num += 1
-                        continue
-                cell = worksheet.cell(row=row_num, column=col_num, value="found_by")
-                cell.font = font_bold
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value="engagement_id")
-                cell = cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="engagement")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="product_id")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="product")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="endpoints")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="vulnerability_ids")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="tags")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="status")
-                cell.font = font_bold
-                col_num += 1
-                cell = worksheet.cell(row=row_num, column=col_num, value="notes")
-                cell.font = font_bold
-                col_num += 1
-                self.row_num = row_num
-                self.col_num = col_num
-                self.add_extra_headers()
+            col_num = 1
+            for key in finding_keys:
+                try:
+                    if not callable(getattr(finding, key)):
+                        value = finding.__dict__.get(key)
+                    if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
+                        if callable(getattr(finding, key)):
+                            func = getattr(finding, key)
+                            result = func()
+                            value = result
+                        else:
+                            value = str(getattr(finding, key))
+                    if value and isinstance(value, datetime):
+                        value = value.replace(tzinfo=None)
+                    worksheet.cell(row=row_num, column=col_num, value=value)
+                    col_num += 1
+                except Exception as exc:
+                    logger.warning(f"Error in attribute: {key}" + str(exc))
+                    worksheet.cell(row=row_num, column=col_num, value="Value not supported")
+                    col_num += 1
+                    continue
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.test_type.name)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.id)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.name)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.id)
+            col_num += 1
+            worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.name)
+            col_num += 1
 
-                row_num = 2
-            if row_num > 1:
-                col_num = 1
-                for key in dir(finding):
-                    try:
-                        if key not in excludes_list and (not callable(getattr(finding, key)) or key in allowed_attributes) and not key.startswith("_"):
-                            if not callable(getattr(finding, key)):
-                                value = finding.__dict__.get(key)
-                            if (key in allowed_foreign_keys or key in allowed_attributes) and getattr(finding, key):
-                                if callable(getattr(finding, key)):
-                                    func = getattr(finding, key)
-                                    result = func()
-                                    value = result
-                                else:
-                                    value = str(getattr(finding, key))
-                            if value and isinstance(value, datetime):
-                                value = value.replace(tzinfo=None)
-                            worksheet.cell(row=row_num, column=col_num, value=value)
-                            col_num += 1
-                    except Exception as exc:
-                        logger.warning(f"Error in attribute: {key}" + str(exc))
-                        worksheet.cell(row=row_num, column=col_num, value="Value not supported")
-                        col_num += 1
-                        continue
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.test_type.name)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.id)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.name)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.id)
-                col_num += 1
-                worksheet.cell(row=row_num, column=col_num, value=finding.test.engagement.product.name)
-                col_num += 1
+            endpoint_value = ""
+            if locations_enabled():
+                for location_ref in finding.locations.all():
+                    endpoint_value += f"{location_ref.location}; \n"
+            else:
+                for endpoint in finding.endpoints.all():
+                    endpoint_value += f"{endpoint}; \n"
+            endpoint_value = endpoint_value.removesuffix("; \n")
+            if len(endpoint_value) > EXCEL_CHAR_LIMIT:
+                endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            worksheet.cell(row=row_num, column=col_num, value=endpoint_value)
+            col_num += 1
 
-                endpoint_value = ""
-                if locations_enabled():
-                    for location_ref in finding.locations.all():
-                        endpoint_value += f"{location_ref.location}; \n"
-                else:
-                    for endpoint in finding.endpoints.all():
-                        endpoint_value += f"{endpoint}; \n"
-                endpoint_value = endpoint_value.removesuffix("; \n")
-                if len(endpoint_value) > EXCEL_CHAR_LIMIT:
-                    endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                worksheet.cell(row=row_num, column=col_num, value=endpoint_value)
-                col_num += 1
+            vulnerability_ids_value = ""
+            for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
+                if num_vulnerability_ids > 5:
+                    vulnerability_ids_value += "..."
+                    break
+                vulnerability_ids_value += f"{vulnerability_id}; \n"
+            if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
+                vulnerability_ids_value += finding.cve
+            vulnerability_ids_value = vulnerability_ids_value.removesuffix("; \n")
+            worksheet.cell(row=row_num, column=col_num, value=vulnerability_ids_value)
+            col_num += 1
+            # tags
+            tags_value = ""
+            for tag in finding.tags.all():
+                tags_value += f"{tag}; \n"
+            tags_value = tags_value.removesuffix("; \n")
+            worksheet.cell(row=row_num, column=col_num, value=tags_value)
+            col_num += 1
 
-                vulnerability_ids_value = ""
-                for num_vulnerability_ids, vulnerability_id in enumerate(finding.vulnerability_ids):
-                    if num_vulnerability_ids > 5:
-                        vulnerability_ids_value += "..."
-                        break
-                    vulnerability_ids_value += f"{vulnerability_id}; \n"
-                if finding.cve and vulnerability_ids_value.find(finding.cve) < 0:
-                    vulnerability_ids_value += finding.cve
-                vulnerability_ids_value = vulnerability_ids_value.removesuffix("; \n")
-                worksheet.cell(row=row_num, column=col_num, value=vulnerability_ids_value)
-                col_num += 1
-                # tags
-                tags_value = ""
-                for tag in finding.tags.all():
-                    tags_value += f"{tag}; \n"
-                tags_value = tags_value.removesuffix("; \n")
-                worksheet.cell(row=row_num, column=col_num, value=tags_value)
-                col_num += 1
+            # Status
+            status_value = finding.status()
+            worksheet.cell(row=row_num, column=col_num, value=status_value)
+            col_num += 1
 
-                # Status
-                status_value = finding.status()
-                worksheet.cell(row=row_num, column=col_num, value=status_value)
-                col_num += 1
+            # Notes
+            notes_value = ""
+            for note in finding.notes.filter(private=False):
+                note_entry = note.entry.replace("\r", "")
+                notes_value += f"{note_entry}; \n"
+            notes_value = notes_value.removesuffix("; \n")
+            if len(notes_value) > EXCEL_CHAR_LIMIT:
+                notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
+            worksheet.cell(row=row_num, column=col_num, value=notes_value)
+            col_num += 1
 
-                # Notes
-                notes_value = ""
-                for note in finding.notes.filter(private=False):
-                    note_entry = note.entry.replace("\r", "")
-                    notes_value += f"{note_entry}; \n"
-                notes_value = notes_value.removesuffix("; \n")
-                if len(notes_value) > EXCEL_CHAR_LIMIT:
-                    notes_value = notes_value[:EXCEL_CHAR_LIMIT - 3] + "..."
-                worksheet.cell(row=row_num, column=col_num, value=notes_value)
-                col_num += 1
-
-                self.col_num = col_num
-                self.row_num = row_num
-                self.finding = finding
-                self.add_extra_values()
+            self.col_num = col_num
+            self.row_num = row_num
+            self.finding = finding
+            self.add_extra_values()
             row_num += 1
 
         store_cells_as_text(workbook)

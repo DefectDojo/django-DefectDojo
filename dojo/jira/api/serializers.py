@@ -4,13 +4,20 @@ from django.urls import reverse
 from rest_framework import serializers
 
 from dojo.jira import services as jira_services
-from dojo.jira.models import sla_notification_conflict, sla_notification_conflict_message
+from dojo.jira.models import (
+    is_valid_transition_fields,
+    sla_notification_conflict,
+    sla_notification_conflict_message,
+    transition_fields_message,
+)
 from dojo.jira.queries import get_authorized_jira_projects
 from dojo.models import (
     JIRA_Instance,
     JIRA_Issue,
     JIRA_Project,
 )
+from dojo.system_settings.behaviour import jira_issue_type_choices
+from dojo.utils import parse_json_string
 
 
 class JIRAIssueSerializer(serializers.ModelSerializer):
@@ -75,6 +82,16 @@ class JIRAInstanceSerializer(serializers.ModelSerializer):
             "password": {"write_only": True},
         }
 
+    def get_fields(self):
+        fields = super().get_fields()
+        # The issue types are this instance's, read per request (jira_issue_type_choices).
+        fields["default_issue_type"] = serializers.ChoiceField(
+            choices=jira_issue_type_choices(),
+            required=False,
+            help_text=JIRA_Instance._meta.get_field("default_issue_type").help_text,
+        )
+        return fields
+
     def validate(self, data):
         # Keep the stored password only while the URL stays the same, as the UI does.
         if self.instance is not None and "url" in data and not data.get("password") and not jira_services.url_unchanged(self.instance, data["url"]):
@@ -102,9 +119,13 @@ class JIRAProjectSerializer(serializers.ModelSerializer):
         for json_field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
             if json_field in data and isinstance(data[json_field], str):
                 try:
-                    data[json_field] = json.loads(data[json_field])
+                    data[json_field] = parse_json_string(data[json_field])
                 except json.JSONDecodeError as e:
                     raise serializers.ValidationError({json_field: f"Invalid JSON: {e}"}) from e
+
+        for json_field in ("close_transition_fields", "reopen_transition_fields"):
+            if json_field in data and not is_valid_transition_fields(data[json_field]):
+                raise serializers.ValidationError({json_field: transition_fields_message()})
 
         # A field the request leaves out keeps its stored value (or its default on create).
         send, suppress = (

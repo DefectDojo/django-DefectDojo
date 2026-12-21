@@ -40,6 +40,7 @@ from dojo.finding.helper import (
     VERIFIED_FINDINGS_QUERY,
     WAS_ACCEPTED_FINDINGS_QUERY,
 )
+from dojo.finding.queries import get_authorized_findings
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.models import (
@@ -372,21 +373,24 @@ class ProductSLAFilter(ChoiceFilter):
     def any(self, qs, name):
         return qs
 
-    def sla_satisifed(self, qs, name):
-        for product in qs:
-            if product.violates_sla():
-                qs = qs.exclude(id=product.id)
-        return qs
+    @staticmethod
+    def _has_overdue_finding():
+        # Match Product.violates_sla() without loading every product before pagination.
+        return Exists(Finding.objects.filter(
+            test__engagement__product_id=OuterRef("pk"),
+            active=True,
+            sla_expiration_date__lt=now().date(),
+        ))
+
+    def sla_satisfied(self, qs, name):
+        return qs.filter(~self._has_overdue_finding())
 
     def sla_violated(self, qs, name):
-        for product in qs:
-            if not product.violates_sla():
-                qs = qs.exclude(id=product.id)
-        return qs
+        return qs.filter(self._has_overdue_finding())
 
     options = {
         None: (_("Any"), any),
-        0: (_("False"), sla_satisifed),
+        0: (_("False"), sla_satisfied),
         1: (_("True"), sla_violated),
     }
 
@@ -548,7 +552,54 @@ def get_tags_label_from_model(model):
     return "Tags (Unknown)"
 
 
-def get_finding_filterset_fields(*, metrics=False, similar=False, filter_string_matching=False):
+# The finding filters a system setting switches on. A filterset class declares them whatever the settings
+# say, and each instance drops the ones its settings have off (``drop_disabled_finding_filters``): a class
+# body runs once per process, so a setting read there would be whatever the first database to answer said.
+FINDING_JIRA_FILTERS = ("has_jira_issue", "jira_creation", "jira_change", "jira_issue__jira_key", "has_any_jira_issue")
+FINDING_GROUP_FILTERS = ("has_finding_group", "finding_group", "finding_group__name", "finding_group__name_contains")
+FINDING_GROUP_JIRA_FILTERS = ("has_jira_group_issue",)
+
+
+def drop_disabled_finding_filters(filterset):
+    """
+    Remove the finding filters whose system setting is off from ``filterset.filters`` and from its form.
+
+    Both are the instance's own copies. The filters and form fields left, and their order, are what declaring
+    the filters only while the setting is on produced.
+    """
+    jira = get_system_setting("enable_jira")
+    groups = is_finding_groups_enabled()
+    disabled = []
+    if not jira:
+        disabled.extend(FINDING_JIRA_FILTERS)
+    if not groups:
+        disabled.extend(FINDING_GROUP_FILTERS)
+    if not (jira and groups):
+        disabled.extend(FINDING_GROUP_JIRA_FILTERS)
+    to_end = []
+    if jira and not groups:
+        # Meta.fields lists has_any_jira_issue only when finding groups are on too. Without them it is a
+        # declared filter outside Meta.fields, and those follow the Meta.fields ones in declaration order.
+        in_meta = set(type(filterset).get_fields()) - {"has_any_jira_issue"}
+        to_end = [name for name in filterset.declared_filters if name not in in_meta]
+    # DojoFilter.__init__ has built the form from the filters already, so it needs the same treatment.
+    for names in (filterset.filters, filterset.form.fields):
+        for name in disabled:
+            names.pop(name, None)
+        for name in to_end:
+            if name in names:
+                names[name] = names.pop(name)
+
+
+def get_finding_filterset_fields(*, metrics=False, similar=False, filter_string_matching=False, all_features=False):
+    """
+    The ``Meta.fields`` of the finding filtersets.
+
+    ``all_features`` lists every setting-gated field without reading a setting, for a class body; the instance
+    then drops what its settings turn off (``drop_disabled_finding_filters``).
+    """
+    jira = all_features or get_system_setting("enable_jira")
+    groups = all_features or is_finding_groups_enabled()
     fields = []
 
     if similar:
@@ -636,7 +687,7 @@ def get_finding_filterset_fields(*, metrics=False, similar=False, filter_string_
         "risk_acceptance",
     ])
 
-    if get_system_setting("enable_jira"):
+    if jira:
         fields.extend([
             "has_jira_issue",
             "jira_creation",
@@ -644,7 +695,7 @@ def get_finding_filterset_fields(*, metrics=False, similar=False, filter_string_
             "jira_issue__jira_key",
         ])
 
-    if is_finding_groups_enabled():
+    if groups:
         if filter_string_matching:
             fields.extend([
                 "has_finding_group",
@@ -656,7 +707,7 @@ def get_finding_filterset_fields(*, metrics=False, similar=False, filter_string_
                 "finding_group",
             ])
 
-        if get_system_setting("enable_jira"):
+        if jira:
             fields.extend([
                 "has_jira_group_issue",
                 "has_any_jira_issue",
@@ -1566,6 +1617,17 @@ class EndpointReportFilter(DojoFilter):
 
     not_tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Not tag name contains", exclude=True)
 
+    def __init__(self, *args, **kwargs):
+        # The product endpoint report covers one product, so only that product's
+        # findings are useful choices. Filtering on the product id keeps the
+        # option query to one product instead of every finding the user can view.
+        self.product = kwargs.pop("product", None)
+        super().__init__(*args, **kwargs)
+        findings = get_authorized_findings("view")
+        if self.product is not None:
+            findings = findings.filter(test__engagement__product=self.product)
+        self.form.fields["findings"].queryset = findings
+
     class Meta:
         model = Endpoint
         exclude = ["product"]
@@ -1628,7 +1690,6 @@ import importlib  # noqa: E402
 # creates circular imports. Instead expose them lazily via PEP 562 __getattr__,
 # which only resolves the target module when the name is actually accessed.
 from dojo.auditlog.filters import LogEntryFilter, PgHistoryFilter  # noqa: E402, F401 -- backward compat
-from dojo.models import Product_API_Scan_Configuration  # noqa: E402, F401 -- backward compat re-export
 
 _LAZY_FILTER_EXPORTS = {
     "ApiEndpointFilter":                        "dojo.endpoint.api.filters",

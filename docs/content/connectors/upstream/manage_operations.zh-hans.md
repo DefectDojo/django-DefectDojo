@@ -69,7 +69,7 @@ DefectDojo 每天都会检查每一条**已映射记录（Mapped Record）**是�
 * 如果检测到新的发现项，会将其作为新的发现项添加到该 Test 中。
 * 如果有发现项未在最新扫描中被检测到，会在该 Test 中将其标记为“不活动（Inactive）”。
 
-要进一步了解 Product、Engagement、Test 与发现项，请参见我们的 [Product 层级结构概览](/asset_modelling/os_hierarchy/product_hierarchy/)。
+要进一步了解 Product、Engagement、Test 与发现项，请参见我们的 [Product 层级结构概览](/asset_modelling/os_hierarchy/os__asset_hierarchy/)。
 
 ### 手动运行同步
 

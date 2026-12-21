@@ -9,7 +9,7 @@ aliases:
 
 Chaque Produit dans DefectDojo peut avoir sa propre configuration d'accord de niveau de service (SLA), qui représente le nombre de jours dont dispose votre organisation pour remédier à une Constatation ou la gérer autrement.
 
-Le SLA peut être défini en fonction de la **[Sévérité de la Constatation](/asset_modelling/os_hierarchy/product_hierarchy/#findings)** ou du **[Risque de la Constatation](/asset_modelling/pro_hierarchy/priority_sla/)** (dans DefectDojo Pro).
+Le SLA peut être défini en fonction de la **[Sévérité de la Constatation](/asset_modelling/os_hierarchy/os__asset_hierarchy/#findings)** ou du **[Risque de la Constatation](/asset_modelling/pro_hierarchy/priority_sla/)** (dans DefectDojo Pro).
 
 ![image](images/sla_multiple.png)
 
