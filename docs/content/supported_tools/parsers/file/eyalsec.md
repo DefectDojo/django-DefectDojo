@@ -52,6 +52,8 @@ The export is a JSON object with an `events` list. Every field of an event is a 
 
 A file that is not such an object is refused with an error.
 
+An export holds at most `max_rows` events (50,000 in the sample files). When there are more, EyalSec sets `truncated` to `true`, and the parser refuses the file with an error: a reimport closes every Finding that is missing from the report, so importing a partial export would close real findings. Narrow the export, for example with `--severity` or `--machine`, until `truncated` is `false`, and import that file.
+
 ### Field Mapping Details
 Each event becomes one Finding.
 

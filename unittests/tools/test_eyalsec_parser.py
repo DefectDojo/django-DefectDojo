@@ -24,6 +24,21 @@ class TestEyalsecParser(DojoTestCase):
     def test_parse_no_findings(self):
         self.assertEqual(0, len(self.parse("no_vuln.json")))
 
+    def test_truncated_export_is_refused(self):
+        # A reimport of a partial export would close every Finding past the cap.
+        payload = {
+            "count": 1,
+            "events": [{"id": "90213", "severity": "critical", "sink": "os system"}],
+            "max_rows": 1,
+            "truncated": True,
+        }
+        with self.assertRaisesRegex(ValueError, "EyalSec export is truncated at max_rows"):
+            self.parse_payload(payload)
+
+    def test_untruncated_export_is_imported(self):
+        payload = {"count": 0, "events": [], "max_rows": 50000, "truncated": False}
+        self.assertEqual(0, len(self.parse_payload(payload)))
+
     def test_parse_one_finding(self):
         findings = self.parse("one_vuln.json")
         self.assertEqual(1, len(findings))

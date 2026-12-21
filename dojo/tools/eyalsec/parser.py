@@ -159,7 +159,13 @@ class EyalsecParser:
         data = json.load(filename)
         events = self.events(data)
         if isinstance(data, dict) and data.get("truncated") is True:
-            logger.info("EyalSec export is marked as truncated: it holds the first %d events of a larger set", len(events))
+            # A reimport closes every Finding missing from the report, so importing a partial export would close
+            # real findings past the cap. Refuse it instead.
+            msg = (
+                f"EyalSec export is truncated at max_rows ({data.get('max_rows')}): it holds the first {len(events)} "
+                "events of a larger set. Narrow it with --severity/--machine and export again."
+            )
+            raise ValueError(msg)
         if not events:
             logger.info("EyalSec export holds no events")
         return [self.build_finding(event, test) for event in events]
