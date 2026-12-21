@@ -45,6 +45,9 @@ class Cyclonedxhelper:
         # A VEX kept apart from its SBOM points at components through BOM-links
         # (urn:cdx:<serial>/<version>#<bom-ref>). Scanners such as Trivy use the
         # purl as bom-ref, so the component name and version are in the ref.
+        if not isinstance(reference, str):
+            # an empty XML <ref/> gives None
+            return None
         bom_ref = reference
         if reference.startswith("urn:cdx:") and "#" in reference:
             bom_ref = unquote(reference.split("#", 1)[1])

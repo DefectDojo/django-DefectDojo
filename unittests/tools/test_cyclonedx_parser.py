@@ -563,3 +563,16 @@ class TestCyclonedxParser(DojoTestCase):
                 self.assertEqual("passwd", finding.component_name)
                 self.assertEqual("1:4.17.4-2", finding.component_version)
                 self.assertEqual("High", finding.severity)
+
+    def test_cyclonedx_xml_empty_affects_ref(self):
+        """An empty <ref/> in a vulnerability's affects does not crash the parser and gives no component"""
+        with (get_unit_tests_scans_path("cyclonedx") / "empty_affects_ref.xml").open(encoding="utf-8") as file:
+            parser = CycloneDXParser()
+            findings = parser.get_findings(file, Test())
+            self.assertEqual(1, len(findings))
+            finding = findings[0]
+            finding.clean()
+            self.assertEqual("None:None | CVE-2021-0001", finding.title)
+            self.assertIsNone(finding.component_name)
+            self.assertIsNone(finding.component_version)
+            self.assertEqual("High", finding.severity)
