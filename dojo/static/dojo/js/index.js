@@ -446,9 +446,13 @@ document.addEventListener('DOMContentLoaded', function () {
     // CSS one, so it becomes the CSS tooltip's first line instead.
     document.querySelectorAll('.has-popover[data-content][title], .has-popover[data-content][data-original-title]').forEach(function (el) {
         var heading = (el.getAttribute('title') || el.getAttribute('data-original-title') || '');
-        var holder = document.createElement('div');
+        // Parse into a <template>, never a plain element: a title can hold
+        // user-supplied markup (finding template titles, for one), and markup
+        // parsed into a document-owned element runs handlers such as
+        // <img onerror>. Template content is inert, so this only strips tags.
+        var holder = document.createElement('template');
         holder.innerHTML = heading;
-        heading = holder.textContent.replace(/\s+/g, ' ').trim();
+        heading = holder.content.textContent.replace(/\s+/g, ' ').trim();
         el.removeAttribute('title');
         el.removeAttribute('data-original-title');
         if (!heading) return;

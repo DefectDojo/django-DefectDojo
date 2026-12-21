@@ -14,7 +14,7 @@ from datetime import date
 from django.urls import reverse
 from openpyxl import load_workbook
 
-from dojo.models import Engagement, Finding, User
+from dojo.models import Engagement, Finding, Finding_Template, Test, User
 from dojo.survey.ui.filters import QuestionFilter
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
@@ -106,3 +106,17 @@ class UiAuditFixesTest(DojoTestCase):
         self.assertTrue(response.context["period_empty"])
         self.assertLess(response.context["start_date"].date(), date.today())
         self.assertContains(response, "dd-period-empty")
+
+    def test_template_titles_stay_escaped_in_the_popover_title(self):
+        # index.js reads this title back to build the popover heading. It parses it inertly,
+        # and the attribute itself must stay escaped so the markup is never live in the page.
+        payload = "<img src=x onerror=alert(1)>"
+        Finding_Template.objects.create(title=payload, severity="Low", description="desc")
+        test = Test.objects.first()
+
+        response = self.client.get(reverse("search", args=(test.id,)))
+
+        self.assertEqual(response.status_code, 200)
+        html = response.content.decode()
+        self.assertIn('title="&lt;img src=x onerror=alert(1)&gt;"', html)
+        self.assertNotIn(payload, html)

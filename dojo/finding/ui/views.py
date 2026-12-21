@@ -449,6 +449,13 @@ class ListFindings(View, BaseListFindings):
             statuses.insert(1, current)
         slugs = dict(FINDING_STATUS_TABS) | FINDING_EXTRA_STATUSES
         urls = {name: url for name in statuses if (url := self.status_url(slugs[name])) is not None}
+        if not self.get_product_id() and not self.get_engagement_id():
+            # The global list spans every finding the user can see, so counting each status
+            # would scan all of them on every render. Its switch is shown without counts.
+            return [
+                status_tab(request, finding_status_label(name), url, None, active=name == current)
+                for name, url in urls.items()
+            ]
         counts = self.count_statuses(request, page_filter, [name for name in urls if name != current])
         counts[current] = current_count
         return [

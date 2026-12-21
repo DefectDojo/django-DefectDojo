@@ -2,7 +2,8 @@
 Findings and finding group lists show their status and their filters on the page.
 
 A switch with counts moves between Open, Accepted, Closed and All (Open, Closed and All for
-finding groups) and keeps the page's filters. Each filter in force is a chip that removes just
+finding groups) and keeps the page's filters. The global findings list shows the switch
+without counts, since counting there scans every finding. Each filter in force is a chip that removes just
 that filter, and a filtered list that comes back empty says so and offers to clear the filters.
 """
 
@@ -84,30 +85,55 @@ class ListScopePagesTest(DojoTestCase):
     def tabs(self, response):
         return [(str(tab["label"]), tab["count"], tab["active"]) for tab in response.context["status_tabs"]]
 
-    def test_all_findings_lists_have_a_status_switch_with_counts(self):
+    def product_with_findings(self):
+        return Product.objects.filter(engagement__test__finding__isnull=False).order_by("id").first()
+
+    def test_the_global_findings_list_has_a_status_switch_without_counts(self):
+        # Counting every status over every finding on each render is a full scan on a large
+        # instance, so only scoped lists count.
         response = self.get(reverse("open_findings"))
         tabs = self.tabs(response)
         self.assertEqual([label for label, _count, _active in tabs], ["Open", "Accepted", "Closed", "All"])
         self.assertEqual([active for *_rest, active in tabs], [True, False, False, False])
-        self.assertEqual(tabs[0][1], response.context["findings"].paginator.count)
-        self.assertEqual(tabs[3][1], self.get(reverse("all_findings")).context["findings"].paginator.count)
-        self.assertGreaterEqual(tabs[3][1], tabs[0][1])
+        self.assertEqual([count for _label, count, _active in tabs], [None, None, None, None])
         html = response.content.decode()
         self.assertIn('class="dd-status-tab active" aria-current="page"', html)
+        self.assertNotIn("dd-status-count", html)
+
+    def test_asset_findings_lists_have_a_status_switch_with_counts(self):
+        product = self.product_with_findings()
+        response = self.get(reverse("product_open_findings", args=(product.id,)))
+        tabs = self.tabs(response)
+        self.assertEqual([label for label, _count, _active in tabs], ["Open", "Accepted", "Closed", "All"])
+        self.assertEqual([active for *_rest, active in tabs], [True, False, False, False])
+        self.assertEqual(tabs[0][1], response.context["findings"].paginator.count)
+        self.assertEqual(tabs[3][1], self.get(reverse("product_all_findings", args=(product.id,))).context["findings"].paginator.count)
+        self.assertGreaterEqual(tabs[3][1], tabs[0][1])
+        self.assertIn('class="dd-status-tab active" aria-current="page"', response.content.decode())
 
     def test_switch_counts_and_links_follow_the_filters(self):
-        response = self.get(reverse("open_findings"), {"severity": "Critical", "page": "2"})
+        product = self.product_with_findings()
+        response = self.get(reverse("product_open_findings", args=(product.id,)), {"severity": "Critical", "page": "2"})
         closed = response.context["status_tabs"][2]
-        self.assertEqual(closed["url"], reverse("closed_findings") + "?severity=Critical")
-        self.assertEqual(closed["count"], self.get(reverse("closed_findings"), {"severity": "Critical"}).context["findings"].paginator.count)
+        closed_url = reverse("product_closed_findings", args=(product.id,))
+        self.assertEqual(closed["url"], closed_url + "?severity=Critical")
+        self.assertEqual(closed["count"], self.get(closed_url, {"severity": "Critical"}).context["findings"].paginator.count)
 
-    def list_count(self, url_name, params):
-        return self.get(reverse(url_name), params).context["findings"].paginator.count
+    def list_count(self, url_name, params, args=()):
+        return self.get(reverse(url_name, args=args), params).context["findings"].paginator.count
 
     def assert_tabs_match_their_lists(self, params):
-        tabs = self.tabs(self.get(reverse("open_findings"), params))
-        lists = {"Open": "open_findings", "Accepted": "accepted_findings", "Closed": "closed_findings", "All": "all_findings"}
-        self.assertEqual({label: count for label, count, _active in tabs}, {label: self.list_count(name, params) for label, name in lists.items()})
+        products = Product.objects.filter(engagement__test__finding__isnull=False).distinct().order_by("id")
+        self.assertTrue(products)
+        lists = {"Open": "product_open_findings", "Accepted": "product_accepted_findings", "Closed": "product_closed_findings", "All": "product_all_findings"}
+        for product in products:
+            args = (product.id,)
+            tabs = self.tabs(self.get(reverse("product_open_findings", args=args), params))
+            self.assertEqual(
+                {label: count for label, count, _active in tabs},
+                {label: self.list_count(name, params, args) for label, name in lists.items()},
+                product.id,
+            )
 
     def test_switch_counts_equal_each_status_list(self):
         finding = Finding.objects.filter(is_mitigated=True).first()
