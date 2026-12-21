@@ -2,7 +2,7 @@
 from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
-from dojo.tools.trivy_operator.service import build_service
+from dojo.tools.trivy_operator.service import build_replicaset_note, build_resource_name, build_service
 
 TRIVY_SEVERITIES = {
     "CRITICAL": "Critical",
@@ -23,9 +23,10 @@ class TrivySecretsHandler:
         findings = []
         resource_namespace = labels.get("trivy-operator.resource.namespace", "")
         resource_kind = labels.get("trivy-operator.resource.kind", "")
-        resource_name = labels.get("trivy-operator.resource.name", "")
+        resource_name = build_resource_name(labels)
         container_name = labels.get("trivy-operator.container.name", "")
         service = build_service(labels)
+        replicaset_note = build_replicaset_note(labels)
         for secret in secrets:
             secret_title = secret.get("title")
             secret_category = secret.get("category")
@@ -55,6 +56,7 @@ class TrivySecretsHandler:
                 static_finding=True,
                 dynamic_finding=False,
                 service=service,
+                steps_to_reproduce=replicaset_note,
                 fix_available=True,
             )
             if locations_enabled() and secret_target:

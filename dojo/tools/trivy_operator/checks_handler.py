@@ -1,5 +1,5 @@
 from dojo.models import Finding
-from dojo.tools.trivy_operator.service import build_service
+from dojo.tools.trivy_operator.service import build_replicaset_note, build_resource_name, build_service
 from dojo.tools.trivy_operator.uniform_vulnid import UniformTrivyVulnID
 
 TRIVY_SEVERITIES = {
@@ -16,9 +16,10 @@ class TrivyChecksHandler:
         findings = []
         resource_namespace = labels.get("trivy-operator.resource.namespace", "")
         resource_kind = labels.get("trivy-operator.resource.kind", "")
-        resource_name = labels.get("trivy-operator.resource.name", "")
+        resource_name = build_resource_name(labels)
         container_name = labels.get("trivy-operator.container.name", "")
         service = build_service(labels)
+        replicaset_note = build_replicaset_note(labels)
         for check in checks:
             check_title = check.get("title")
             check_severity = TRIVY_SEVERITIES[check.get("severity")]
@@ -55,6 +56,7 @@ class TrivyChecksHandler:
                 static_finding=True,
                 dynamic_finding=False,
                 service=service,
+                steps_to_reproduce=replicaset_note,
                 fix_available=True,
             )
             finding_tags = [resource_namespace, check_category]

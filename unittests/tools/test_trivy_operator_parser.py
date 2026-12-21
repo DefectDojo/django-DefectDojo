@@ -1,10 +1,12 @@
+import io
+import json
 from datetime import date
 
 from django.test import SimpleTestCase
 
 from dojo.models import Test
 from dojo.tools.trivy_operator.parser import TrivyOperatorParser
-from dojo.tools.trivy_operator.service import build_service
+from dojo.tools.trivy_operator.service import build_replicaset_note, build_service
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
@@ -76,6 +78,37 @@ class TestTrivyOperatorParser(DojoTestCase):
                 findings[0].service,
                 "service should not contain the ReplicaSet hash, which changes on every rollout",
             )
+
+    def parse_with_resource_name(self, file_name, resource_name):
+        with sample_path(file_name).open(encoding="utf-8") as test_file:
+            report = json.load(test_file)
+        report["metadata"]["labels"]["trivy-operator.resource.name"] = resource_name
+        return TrivyOperatorParser().get_findings(io.StringIO(json.dumps(report)), Test())
+
+    def test_replicaset_rollouts_give_identical_description_and_service(self):
+        for file_name in (
+            "vulnerabilityreport_single_vuln.json",
+            "configauditreport_single_vuln.json",
+            "exposedsecretreport_single_vuln.json",
+        ):
+            with self.subTest(file_name=file_name):
+                before = self.parse_with_resource_name(file_name, "nginx-deployment-965685897")
+                after = self.parse_with_resource_name(file_name, "nginx-deployment-c868466d4")
+                self.assertEqual(len(before), len(after))
+                self.assertGreater(len(after), 0)
+                for old, new in zip(before, after, strict=True):
+                    self.assertEqual(old.service, new.service)
+                    self.assertEqual(old.description, new.description)
+                    self.assertIn("**resource.name:** nginx-deployment\n", new.description)
+                    self.assertNotIn("c868466d4", new.description)
+                    self.assertNotIn("c868466d4", new.service)
+                    self.assertEqual("**replicaset:** nginx-deployment-c868466d4", new.steps_to_reproduce)
+
+    def test_resource_name_kept_when_not_a_replicaset_hash(self):
+        findings = self.parse_with_resource_name("vulnerabilityreport_single_vuln.json", "nginx-app")
+        self.assertIn("**resource.name:** nginx-app\n", findings[0].description)
+        self.assertEqual("default/ReplicaSet/nginx-app/nginx", findings[0].service)
+        self.assertIsNone(findings[0].steps_to_reproduce)
 
     def test_vulnerabilityreport_many(self):
         with sample_path("vulnerabilityreport_many.json").open(encoding="utf-8") as test_file:
@@ -279,3 +312,22 @@ class TestTrivyOperatorService(SimpleTestCase):
             build_service(self.labels("ReplicaSet", "nginx-deployment-965685897", container="")),
             "container is only appended when the report names one",
         )
+
+    def test_service_keeps_suffix_shorter_than_a_pod_template_hash(self):
+        self.assertEqual(
+            "default/ReplicaSet/web-7d4f8b6/nginx",
+            build_service(self.labels("ReplicaSet", "web-7d4f8b6")),
+            "a pod-template-hash has 8 to 10 characters",
+        )
+        self.assertEqual(
+            "default/ReplicaSet/web/nginx",
+            build_service(self.labels("ReplicaSet", "web-7d4f8b6c")),
+        )
+
+    def test_replicaset_note(self):
+        self.assertEqual(
+            "**replicaset:** nginx-deployment-965685897",
+            build_replicaset_note(self.labels("ReplicaSet", "nginx-deployment-965685897")),
+        )
+        self.assertIsNone(build_replicaset_note(self.labels("ReplicaSet", "nginx-app")))
+        self.assertIsNone(build_replicaset_note(self.labels("Pod", "ubuntu-7f456874f4")))
