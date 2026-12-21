@@ -6,11 +6,13 @@ finding groups) and keeps the page's filters. Each filter in force is a chip tha
 that filter, and a filtered list that comes back empty says so and offers to clear the filters.
 """
 
+from crum import impersonate
 from django import forms
 from django.test import RequestFactory
 from django.urls import reverse
 
-from dojo.models import Engagement, Product, User
+from dojo.finding.ui.views import ListFindings
+from dojo.models import Engagement, Finding, Product, System_Settings, User
 from dojo.templatetags.filter_tags import active_filters
 from dojo.utils import status_tab
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
@@ -98,6 +100,48 @@ class ListScopePagesTest(DojoTestCase):
         closed = response.context["status_tabs"][2]
         self.assertEqual(closed["url"], reverse("closed_findings") + "?severity=Critical")
         self.assertEqual(closed["count"], self.get(reverse("closed_findings"), {"severity": "Critical"}).context["findings"].paginator.count)
+
+    def list_count(self, url_name, params):
+        return self.get(reverse(url_name), params).context["findings"].paginator.count
+
+    def assert_tabs_match_their_lists(self, params):
+        tabs = self.tabs(self.get(reverse("open_findings"), params))
+        lists = {"Open": "open_findings", "Accepted": "accepted_findings", "Closed": "closed_findings", "All": "all_findings"}
+        self.assertEqual({label: count for label, count, _active in tabs}, {label: self.list_count(name, params) for label, name in lists.items()})
+
+    def test_switch_counts_equal_each_status_list(self):
+        finding = Finding.objects.filter(is_mitigated=True).first()
+        finding.tags.add("perf-tag")
+        Finding.objects.filter(active=True).first().tags.add("perf-tag")
+        for params in ({}, {"severity": "High"}, {"tag": "perf"}, {"tags": "perf-tag"}):
+            with self.subTest(params=params):
+                self.assert_tabs_match_their_lists(params)
+
+    def test_risk_acceptance_filters_count_the_accepted_tab_as_its_list_does(self):
+        # The Open list ignores the Accepted list's own fields; its Accepted tab must not.
+        self.assert_tabs_match_their_lists({"risk_acceptance__created__date": "1"})
+
+    def test_switch_counts_with_string_matching_filters(self):
+        settings = System_Settings.objects.get(no_cache=True)
+        settings.filter_string_matching = True
+        settings.save()
+        for params in ({"severity": "High"}, {"risk_acceptance__created__date": "1"}, {"risk_acceptance__name_contains": "zzz"}):
+            with self.subTest(params=params):
+                self.assert_tabs_match_their_lists(params)
+
+    def test_the_other_tabs_cost_one_aggregate(self):
+        request = RequestFactory().get(reverse("open_findings"), {"severity": "High"})
+        request.user = User.objects.get(username="admin")
+        view = ListFindings()
+        view.filter_name = "Open"
+        with impersonate(request.user):
+            page_filter = view.get_fully_filtered_findings(request)
+            page_filter.qs.count()
+            # One aggregate, plus the earliest-finding lookup the date filter makes on every use.
+            with self.assertNumQueries(2):
+                counts = view.count_statuses(request, page_filter, ["Accepted", "Closed", "All"])
+        self.assertEqual(counts["All"], self.list_count("all_findings", {"severity": "High"}))
+        self.assertGreater(counts["All"], 0)
 
     def test_asset_and_engagement_lists_link_within_their_scope(self):
         product = Product.objects.first()

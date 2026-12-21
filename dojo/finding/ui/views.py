@@ -4,6 +4,7 @@ import contextlib
 import copy
 import logging
 import mimetypes
+import re
 from collections import OrderedDict, defaultdict
 from pathlib import Path
 
@@ -13,7 +14,7 @@ from django.contrib import messages
 from django.core import serializers
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models, transaction
-from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
+from django.db.models import Case, Count, F, IntegerField, Min, Q, QuerySet, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Length, TruncDate
 from django.db.models.query import Prefetch
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
@@ -281,14 +282,13 @@ class BaseListFindings:
             "tid": self.get_test_id(),
         }
 
-        filter_string_matching = get_system_setting("filter_string_matching", False)
-        finding_filter_class = FindingFilterWithoutObjectLookups if filter_string_matching else FindingFilter
-        accepted_finding_filter_class = AcceptedFindingFilterWithoutObjectLookups if filter_string_matching else AcceptedFindingFilter
-        return (
-            accepted_finding_filter_class(*args, **kwargs)
-            if self.get_filter_name() == "Accepted"
-            else finding_filter_class(*args, **kwargs)
-        )
+        return self.finding_filter_class(accepted=self.get_filter_name() == "Accepted")(*args, **kwargs)
+
+    def finding_filter_class(self, *, accepted: bool):
+        """The filter a findings list uses: the Accepted list adds the risk acceptance fields."""
+        if get_system_setting("filter_string_matching", False):
+            return AcceptedFindingFilterWithoutObjectLookups if accepted else FindingFilterWithoutObjectLookups
+        return AcceptedFindingFilter if accepted else FindingFilter
 
     def get_filtered_findings(self):
         findings = get_authorized_findings("view")
@@ -318,6 +318,17 @@ class BaseListFindings:
 FINDING_STATUS_TABS = (("Open", "open"), ("Accepted", "accepted"), ("Closed", "closed"), ("All", "all"))
 # A status reached from an asset's or engagement's Findings menu that the switch does not
 # offer: it is shown, selected, after Open, so the page still says where the person is.
+# Which findings each status holds, as the list for that status filters them.
+FINDING_STATUS_QUERIES = {
+    "Open": finding_helper.OPEN_FINDINGS_QUERY,
+    "Verified": finding_helper.VERIFIED_FINDINGS_QUERY,
+    "Out of Scope": finding_helper.OUT_OF_SCOPE_FINDINGS_QUERY,
+    "False Positive": finding_helper.FALSE_POSITIVE_FINDINGS_QUERY,
+    "Inactive": finding_helper.INACTIVE_FINDINGS_QUERY,
+    "Accepted": finding_helper.ACCEPTED_FINDINGS_QUERY,
+    "Closed": finding_helper.CLOSED_FINDINGS_QUERY,
+    "All": None,
+}
 FINDING_EXTRA_STATUSES = {
     "Verified": "verified",
     "Out of Scope": "out_of_scope",
@@ -369,15 +380,65 @@ class ListFindings(View, BaseListFindings):
         except NoReverseMatch:
             return None
 
-    def count_for_status(self, request: HttpRequest, filter_name: str) -> int:
+    def status_filterset(self, request: HttpRequest, page_filter, base: QuerySet[Finding], *, accepted: bool):
+        """
+        The filter that counts one status's tab: the filter that status's own list would use.
+
+        The Accepted list's filter is the others' plus the risk acceptance fields, so the page's
+        own filter, already validated, does for every tab unless one of those extra fields has a
+        value. Only then is the other filter built, since building one reads the database.
+        """
+        page_class = type(page_filter)
+        tab_class = self.finding_filter_class(accepted=accepted)
+        if tab_class is page_class:
+            return page_filter
+        extra = set(tab_class.base_filters).symmetric_difference(page_class.base_filters)
+        if not any(
+            value
+            for key in request.GET
+            if any(re.fullmatch(rf"{re.escape(name)}(_min|_max|_after|_before|_\d+)?", key) for name in extra)
+            for value in request.GET.getlist(key)
+        ):
+            return page_filter
+        filterset = tab_class(
+            request.GET,
+            base,
+            user=request.user,
+            pid=self.get_product_id(),
+            eid=self.get_engagement_id(),
+            tid=self.get_test_id(),
+        )
+        filterset.is_valid()
+        return filterset
+
+    def count_statuses(self, request: HttpRequest, page_filter, statuses) -> dict[str, int]:
+        """
+        How many findings the page's filters leave in each status: one aggregate per filter
+        (one in all but the rarest case), instead of a count and a new filter form per status.
+        """
         current = self.filter_name
-        self.filter_name = filter_name
+        self.filter_name = "All"
         try:
-            return self.get_fully_filtered_findings(request).qs.count()
+            base = self.get_filtered_findings()
         finally:
             self.filter_name = current
+        groups = {}
+        for name in statuses:
+            filterset = self.status_filterset(request, page_filter, base, accepted=name == "Accepted")
+            groups.setdefault(id(filterset), (filterset, []))[1].append(name)
+        counts = {}
+        for filterset, names in groups.values():
+            # Count over the matching ids, not the filtered queryset itself: that one is
+            # DISTINCT, which would make the aggregate copy every finding column first.
+            ids = filterset.filter_queryset(base.all()).order_by().values("id")
+            totals = Finding.objects.filter(id__in=ids).aggregate(**{
+                f"status_{index}": Count("id", filter=FINDING_STATUS_QUERIES[name])
+                for index, name in enumerate(names)
+            })
+            counts |= {name: totals[f"status_{index}"] for index, name in enumerate(names)}
+        return counts
 
-    def get_status_tabs(self, request: HttpRequest, current_count: int):
+    def get_status_tabs(self, request: HttpRequest, page_filter, current_count: int):
         """
         The page's status switch: each status in this scope with how many findings the
         page's filters leave in it. The current status reuses the count the page already has.
@@ -387,14 +448,13 @@ class ListFindings(View, BaseListFindings):
         if current in FINDING_EXTRA_STATUSES:
             statuses.insert(1, current)
         slugs = dict(FINDING_STATUS_TABS) | FINDING_EXTRA_STATUSES
-        tabs = []
-        for name in statuses:
-            url = self.status_url(slugs[name])
-            if url is None:
-                continue
-            count = current_count if name == current else self.count_for_status(request, name)
-            tabs.append(status_tab(request, finding_status_label(name), url, count, active=name == current))
-        return tabs
+        urls = {name: url for name in statuses if (url := self.status_url(slugs[name])) is not None}
+        counts = self.count_statuses(request, page_filter, [name for name in urls if name != current])
+        counts[current] = current_count
+        return [
+            status_tab(request, finding_status_label(name), url, counts[name], active=name == current)
+            for name, url in urls.items()
+        ]
 
     def get_empty_state(self, request: HttpRequest, product_tab):
         """
@@ -507,7 +567,7 @@ class ListFindings(View, BaseListFindings):
         context |= {
             "findings": paged_findings,
             "filtered": filtered_findings,
-            "status_tabs": self.get_status_tabs(request, paged_findings.paginator.count),
+            "status_tabs": self.get_status_tabs(request, filtered_findings, paged_findings.paginator.count),
         }
         if not paged_findings.paginator.count:
             context["empty_state"] = self.get_empty_state(request, context["product_tab"])
