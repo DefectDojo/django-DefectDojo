@@ -581,10 +581,14 @@ def install_tag_add_dedupe():
     goes up. Resolving the names to their rows first lets that check compare by pk.
     """
     original_add = TagRelatedManagerMixin.add
+    if getattr(original_add, "_dojo_dedupe", False):
+        # Already installed (ready() ran twice, e.g. in tests): do not wrap the wrapper.
+        return
 
     @functools.wraps(original_add)
     def add(self, *objs, **kwargs):
         tags = self._ensure_tags_in_db([self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs])
         return original_add(self, *dict.fromkeys(tags), **kwargs)
 
+    add._dojo_dedupe = True
     TagRelatedManagerMixin.add = add
