@@ -1,10 +1,12 @@
 ---
 title: "Reimport"
-description: "Learn how to import data manually, through the API, or via a connector"
+description: "Reimport sends each new scan of the same target into one DefectDojo Test, so it can close Findings that are fixed and reopen ones that come back."
 weight: 2
 aliases:
   - /en/connecting_your_tools/import_scan_files/using_reimport
 ---
+Reimport is how DefectDojo keeps one current picture of a target that you scan again and again. Each new scan file goes into the same Test. DefectDojo matches it against what is already there, adds new Findings, can close Findings the scanner no longer reports, and reopens Findings that come back, so your team works from one list instead of a new pile of results after every run.
+
 When a Test is created in DefectDojo (either in advance or by importing a scan file), the Test can be extended with new Finding data.
 
 For example, let’s say you have a CI/CD pipeline, which is designed to send a new report to DefectDojo every day. Rather than create a new Test or Engagement for each ‘run’ of the pipeline, you could have each report flow into the same Test using **Reimport**.
@@ -175,3 +177,8 @@ Note that the /reimport API endpoint can both **extend an existing Test** (apply
 When a `/reimport-scan` call also creates the Engagement (with `auto_create_context`), `deduplication_on_engagement` sets that new Engagement's deduplication scope. It never changes an existing Engagement, which is why the Reimport form does not offer it. To change the scope of an existing Engagement, edit **Deduplication on Engagement** on the Engagement itself.
 
 To learn more about creating an automated CI/CD pipeline using DefectDojo, see our guide [here](/automation/api/api-v2-docs/).
+
+## Build a pipeline with an AI assistant
+
+<!-- The prompt lives in content/prompts/ci-reimport.md. Edit it there: the Prompt Recipes page shows it too. -->
+{{< prompt "ci-reimport" >}}

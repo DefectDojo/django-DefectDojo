@@ -21,6 +21,10 @@ DefectDojo picks the format from the file name: a name ending in `.csv` is read 
 
 Use JSON when you can. A JSON report can also set its own Test Type, which matters for deduplication (see below).
 
+## Exploitation fields
+
+Both formats accept `known_exploited` and `ransomware_used`. In DefectDojo Pro, these values are recorded as the tool's own claim: the finding shows them as **Vendor Reported Exploited** and **Vendor Reported Ransomware**, with the Test Type name as the **Vendor Reported Source**. In Pro the report cannot set **Known Exploited (CISA KEV)**, **Ransomware Used (CISA KEV)** or the KEV date, which come only from the CISA KEV catalog, and enrichment never changes the tool's claim. On reimport, a claim the report no longer makes is withdrawn; a claim someone set by hand stays. See [Findings](/asset_modelling/engagements_tests/pro__findings/#metadata).
+
 ## Importing a report
 
 Choose the scan type **Generic Findings Import**, then upload the file:
@@ -64,6 +68,8 @@ Deduplication settings are looked up by Test Type name, so a JSON report with it
 
 - **Open source:** in the `HASHCODE_FIELDS_PER_SCANNER` and `DEDUPLICATION_ALGORITHM_PER_PARSER` settings. See [Deduplication Tuning](/triage_findings/finding_deduplication/os__deduplication_tuning/).
 - **Pro:** in the Deduplication Tuning settings. See [Deduplication Tuning (Pro)](/triage_findings/finding_deduplication/pro__deduplication_tuning/).
+
+A finding from a cloud security posture tool can name the cloud resource it is about (an AWS ARN, an Azure resource ID or a GCP full resource name). In DefectDojo Pro with Locations enabled it then gets a cloud resource location, and the same check on two resources stays two findings through import and reimport. See [Cloud resources](/supported_tools/parsers/file/generic/#cloud-resources).
 
 If the tool gives each finding a stable identifier, send it as `unique_id_from_tool` and consider a deduplication algorithm that uses it. An identifier that repeats inside one report is dropped from those findings.
 

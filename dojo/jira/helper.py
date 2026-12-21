@@ -9,6 +9,7 @@ import requests
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
+from django.db import IntegrityError, transaction
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -543,6 +544,14 @@ def jira_get_resolution_id(jira, issue, status):
 def jira_transition(jira, issue, transition_id, fields=None):
     try:
         if issue and transition_id:
+            if fields and not isinstance(fields, dict):
+                # The transition ID is not part of `fields`; JIRA rejects anything but an object there.
+                logger.warning(
+                    "Ignoring transition fields %r for jira issue %s: expected a JSON object",
+                    fields,
+                    issue.key,
+                )
+                fields = None
             if fields:
                 jira.transition_issue(issue, transition_id, fields=fields)
             else:
@@ -988,6 +997,27 @@ def prepare_jira_issue_fields(
     return fields
 
 
+def _jira_issue_linked_in_db(obj) -> JIRA_Issue | None:
+    """Read the object's JIRA_Issue link from the database, ignoring any cached relation."""
+    link_field = {Finding: "finding", Finding_Group: "finding_group", Engagement: "engagement"}.get(type(obj))
+    if link_field is None:
+        return None
+    # set_obj cached the unsaved JIRA_Issue on obj; drop it so later reads see the saved link.
+    obj._state.fields_cache.pop("jira_issue", None)
+    return JIRA_Issue.objects.filter(**{link_field: obj}).first()
+
+
+def _discard_duplicate_jira_issue(new_issue, obj, winner: JIRA_Issue) -> None:
+    logger.warning(
+        "%s was linked to %s by a concurrent push; deleting duplicate JIRA issue %s",
+        to_str_typed(obj), winner.jira_key, new_issue.key,
+    )
+    try:
+        new_issue.delete()
+    except Exception:
+        logger.exception("could not delete duplicate JIRA issue %s for %s", new_issue.key, to_str_typed(obj))
+
+
 def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     def failure_to_add_message(message: str, exception: Exception, _: Any) -> tuple[str, bool]:
         if exception:
@@ -1097,7 +1127,18 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         j_issue.set_obj(obj)
         j_issue.jira_creation = timezone.now()
         j_issue.jira_change = timezone.now()
-        j_issue.save()
+        try:
+            # A savepoint, so a lost race below leaves the caller's transaction usable.
+            with transaction.atomic():
+                j_issue.save()
+        except IntegrityError:
+            winner = _jira_issue_linked_in_db(obj)
+            if winner is None:
+                raise
+            # Another push linked this object between our "has no Jira issue" check and this
+            # save. Keep its link and remove the ticket we just filed so Jira holds one ticket.
+            _discard_duplicate_jira_issue(new_issue, obj, winner)
+            return True, f"JIRA issue {winner.jira_key} was already linked by a concurrent push."
         jira.issue(new_issue.id)
         logger.info("Created the following jira issue for %d:%s", obj.id, to_str_typed(obj))
         # The configuration works, so a previously remembered failure is stale.
@@ -1159,6 +1200,15 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     return True, "JIRA issue created successfully."
 
 
+def _jira_project_readable(jira, project_key) -> bool:
+    """Whether the configured account can read the Jira project ``project_key`` (a 404 on an issue is then a deletion)."""
+    try:
+        jira.project(project_key)
+    except Exception:
+        return False
+    return True
+
+
 def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
     def failure_to_update_message(message: str, exception: Exception, obj: Any) -> tuple[str, bool]:
         if exception:
@@ -1189,15 +1239,40 @@ def update_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         return False, remembered_failure
 
     j_issue = obj.jira_issue
+    instance_name = jira_instance.configuration_name or jira_instance.url
     try:
         JIRAError.log_to_tempfile = False
         jira = get_jira_connection(jira_instance)
         if not jira:
             message = f"Object {obj.id} cannot be pushed to JIRA as the JIRA connection could not be established."
             return failure_to_update_message(message, None, obj)
-        issue = jira.issue(j_issue.jira_id)
     except Exception as e:
-        message = f"The following jira instance could not be connected: {jira_instance} - {e}"
+        message = f"The following jira instance could not be connected: {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    try:
+        issue = jira.issue(j_issue.jira_id)
+    except JIRAError as e:
+        if e.status_code == 404:
+            # Jira answers 404 both for an issue that was deleted and for one the configured account may not see.
+            # Only when the account can still read the issue's project is the issue taken as deleted, and the stale
+            # link dropped so the next push creates a new issue; otherwise the link stays, so a credential or
+            # permission change never turns every push into a duplicate issue.
+            if _jira_project_readable(jira, jira_project.project_key):
+                message = (
+                    f"Jira issue {j_issue.jira_key} was not found in {instance_name}: it may have been deleted in "
+                    "Jira. The link to it was removed, so the next push creates a new issue."
+                )
+                j_issue.delete()
+                return failure_to_update_message(message, e, obj)
+            message = (
+                f"Jira issue {j_issue.jira_key} was not found in {instance_name}, or the configured account may not "
+                "see it. The link to it was kept."
+            )
+            return failure_to_update_message(message, e, obj)
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
+        return failure_to_update_message(message, e, obj)
+    except Exception as e:
+        message = f"Jira issue {j_issue.jira_key} could not be read from {instance_name} - {e}"
         return failure_to_update_message(message, e, obj)
     # Set the list of labels to set on the jira issue
     labels = get_labels(obj) + get_tags(obj)
@@ -1614,7 +1689,7 @@ def close_epic(engagement_id, push_to_jira, **kwargs):
                 req_url = jira_instance.url + "/rest/api/latest/issue/" + \
                     jissue.jira_id + "/transitions"
                 json_data = {"transition": {"id": jira_instance.close_status_key}}
-                if jira_project.close_transition_fields:
+                if jira_project.close_transition_fields and isinstance(jira_project.close_transition_fields, dict):
                     json_data["fields"] = jira_project.close_transition_fields
                 r = requests.post(
                     url=req_url,

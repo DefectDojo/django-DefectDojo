@@ -75,7 +75,7 @@
             var isFormValid = true;
 
             $("textarea#req").each(function () {
-                if ($.trim($(this).val()).length == 0) {
+                if (String($(this).val() || '').trim().length == 0) {
                     $(this).addClass("highlight");
                     isFormValid = false;
                 }

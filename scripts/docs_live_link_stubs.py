@@ -19,15 +19,19 @@ docs.defectdojo.com URLs the same way.
 
 import re
 import sys
+import time
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.error import HTTPError, URLError
+from urllib.error import HTTPError
 from urllib.parse import quote, unquote, urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 SITE = "https://docs.defectdojo.com"
 ABSOLUTE = re.compile(r"https://docs\.defectdojo\.com/[^\s\"'<>)\]]*")
+# One failed request out of the ~200 sent in parallel used to fail the whole link
+# check on a page the live site has. Ask again before giving up on a path.
+ATTEMPTS = 3
 
 
 class Links(HTMLParser):
@@ -68,14 +72,22 @@ def resolves(root: Path, path: str) -> bool:
 def live(path: str) -> bool:
     # Always the fixed https site, never a scheme taken from the page.
     request = Request(SITE + quote(path), method="HEAD", headers={"User-Agent": "defectdojo-docs-ci"})  # noqa: S310
-    try:
-        with urlopen(request, timeout=15) as response:  # noqa: S310
-            return response.status == 200
-    except HTTPError:
-        return False
-    except URLError as error:
-        print(f"could not reach {SITE}: {error.reason}", file=sys.stderr)
-        return False
+    last = None
+    for attempt in range(ATTEMPTS):
+        if attempt:
+            time.sleep(2**attempt)
+        try:
+            with urlopen(request, timeout=15) as response:  # noqa: S310
+                if response.status == 200:
+                    return True
+                last = response.status
+        except HTTPError as error:
+            last = error.code
+        except OSError as error:
+            # URLError, and the dropped connections and read timeouts urlopen raises as plain OSErrors.
+            last = getattr(error, "reason", error)
+    print(f"{SITE}{path}: no 200 after {ATTEMPTS} tries (last: {last})", file=sys.stderr)
+    return False
 
 
 def main() -> None:
