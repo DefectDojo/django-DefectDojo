@@ -10,9 +10,11 @@ and in the API stayed stale while the report reported a different one.
 import json
 import tempfile
 from pathlib import Path
+from unittest.mock import patch
 
 from django.test import override_settings
 
+from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.models import Finding, User
 from unittests.dojo_test_case import (
     DojoAPITestCase,
@@ -66,5 +68,20 @@ class ReimportNbOccurencesTest(DojoAPITestCase):
 
         self.reimport_scan_with_params(test_id, self._scan_with_total_count(None), scan_type=SCAN_TYPE)
 
+        finding.refresh_from_db()
+        self.assertEqual(10, finding.nb_occurences)
+
+    def test_reimport_of_an_unchanged_report_does_not_save_the_finding(self):
+        # StackHawk hands the count over as a string ("totalCount": "10"). Comparing that
+        # string with the stored int must not count as a change, or every matched finding is
+        # rewritten on every reimport of an unchanged report.
+        test_id = self.import_scan_with_params(str(SCAN), scan_type=SCAN_TYPE)["test"]
+        finding = Finding.objects.get(test_id=test_id)
+        self.assertEqual(10, finding.nb_occurences)
+
+        with patch.object(DefaultReImporter, "save_matched_finding", autospec=True, return_value=True) as save:
+            self.reimport_scan_with_params(test_id, str(SCAN), scan_type=SCAN_TYPE)
+
+        save.assert_not_called()
         finding.refresh_from_db()
         self.assertEqual(10, finding.nb_occurences)
