@@ -8,7 +8,7 @@ from rest_framework.response import Response
 
 from dojo.api_v2 import serializers as api_v2_serializers
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
-from dojo.api_v2.views import PrefetchDojoModelViewSet, REPORT_GENERATE_RESPONSES, report_generate_response
+from dojo.api_v2.views import REPORT_GENERATE_RESPONSES, PrefetchDojoModelViewSet, report_generate_response
 from dojo.authorization import api_permissions as permissions
 from dojo.jira import services as jira_services
 from dojo.location.feature import locations_enabled

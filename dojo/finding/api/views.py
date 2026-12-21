@@ -35,8 +35,8 @@ from dojo.api_v2 import (
 )
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
-    DojoModelViewSet,
     REPORT_GENERATE_RESPONSES,
+    DojoModelViewSet,
     get_request_boolean,
     report_generate_response,
 )
