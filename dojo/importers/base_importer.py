@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from functools import wraps
 from itertools import batched
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -411,7 +412,7 @@ class BaseImporter(ImporterOptions):
             raise ValidationError(msg)
         try:
             findings = parser.get_findings(scan, self.test)
-        except ValueError as e:
+        except (ValueError, ParseError) as e:
             logger.warning(e)
             raise ValidationError(e)
         return self.finalize_parsed_findings(findings)
@@ -447,7 +448,7 @@ class BaseImporter(ImporterOptions):
         """Use the API configuration object to get the tests to be used by the parser"""
         try:
             return parser.get_tests(self.scan_type, scan)
-        except ValueError as e:
+        except (ValueError, ParseError) as e:
             logger.warning(e)
             raise ValidationError(e)
 
@@ -1766,4 +1767,4 @@ class BaseImporter(ImporterOptions):
             },
             url=reverse("view_test", args=(test.id,)),
             url_api=reverse("test-detail", args=(test.id,)),
-        )
+                )

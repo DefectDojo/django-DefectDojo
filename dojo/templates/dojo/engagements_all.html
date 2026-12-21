@@ -229,7 +229,7 @@
             var fileDated = 'Engagements_List_' + date;
             var buttonCommon = {
                 exportOptions: {
-                    columns: ':not(:eq(7))',
+                    columns: function (idx) { return idx !== 7; },
                     stripHtml: true,
                     stripNewlines: true,
                     trim: true,

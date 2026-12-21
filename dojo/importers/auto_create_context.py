@@ -6,6 +6,7 @@ from django.core.files import File
 from django.db import transaction
 from django.http.request import QueryDict
 from django.utils import timezone
+from rest_framework.fields import BooleanField
 
 from dojo.importers.test_type_names import accepted_test_type_names
 from dojo.models import (
@@ -489,5 +490,8 @@ class AutoCreateContextManager:
         for key in ("product_type_name", "product_name", "engagement_name", "test_title"):
             if isinstance(copy.get(key), str):
                 copy[key] = copy[key].strip()
+        # The serializers read this flag with BooleanField, where the string "false" is False
+        if "auto_create_context" in copy:
+            copy["auto_create_context"] = BooleanField().to_internal_value(copy["auto_create_context"])
         # Convert to a regular dict
         return copy

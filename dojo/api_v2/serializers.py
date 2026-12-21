@@ -22,6 +22,7 @@ from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
+from dojo.importers.name_aliases import normalize_import_name_aliases
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
@@ -420,6 +421,56 @@ from dojo.test.api.serializer import (  # noqa: E402, F401 -- backward compat re
 )
 
 
+class DeferredChoiceField(serializers.ChoiceField):
+
+    """
+    A ChoiceField whose choices come from ``choices_source``, a callable, read the first time they are needed.
+
+    The scan type choices leave out the inactive ``Test_Type`` rows, which live in the database. Built in the
+    class body they were read once, when the module was imported, so every later request saw whatever the
+    database said then. Deferred, each serializer instance reads them when it first validates or describes the
+    field (DRF deep-copies the declared field for every instance). Setting ``choices`` directly, as a subclass
+    may in ``__init__``, replaces them without calling ``choices_source``.
+    """
+
+    def __init__(self, choices_source, **kwargs):
+        self._choices_source = choices_source
+        super().__init__(choices=(), **kwargs)
+        self._deferred = True
+
+    def _resolve(self):
+        if self._deferred:
+            self.choices = self._choices_source()
+
+    def _get_choices(self):
+        self._resolve()
+        return self._choices
+
+    def _set_choices(self, choices):
+        self._deferred = False
+        super()._set_choices(choices)
+
+    choices = property(_get_choices, _set_choices)
+
+    @property
+    def grouped_choices(self):
+        self._resolve()
+        return self._grouped_choices
+
+    @grouped_choices.setter
+    def grouped_choices(self, value):
+        self._grouped_choices = value
+
+    @property
+    def choice_strings_to_values(self):
+        self._resolve()
+        return self._choice_strings_to_values
+
+    @choice_strings_to_values.setter
+    def choice_strings_to_values(self, value):
+        self._choice_strings_to_values = value
+
+
 class CommonImportScanSerializer(serializers.Serializer):
     scan_date = serializers.DateField(
         required=False,
@@ -455,6 +506,18 @@ class CommonImportScanSerializer(serializers.Serializer):
     product_name = serializers.CharField(
         required=False,
         help_text=_("Also referred to as 'Asset' name."),
+    )
+    # Aliases, translated to product_type_name / product_name before the request reaches the
+    # permission classes (dojo.importers.name_aliases). Declared so the API schema lists them.
+    organization_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_type_name. Send one or the other, or both with the same value."),
+    )
+    asset_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_name. Send one or the other, or both with the same value."),
     )
     engagement_name = serializers.CharField(required=False)
     engagement_end_date = serializers.DateField(
@@ -626,6 +689,11 @@ class CommonImportScanSerializer(serializers.Serializer):
         except ValueError as ve:
             raise Exception(ve)
 
+    def to_internal_value(self, data):
+        # The import views translate the aliases before their permission checks; this covers callers
+        # that use the serializer directly, and keeps the aliases out of validated_data.
+        return super().to_internal_value(normalize_import_name_aliases(data))
+
     def validate(self, data: dict) -> dict:
         scan_type = data.get("scan_type")
         file = data.get("file")
@@ -716,7 +784,7 @@ class CommonImportScanSerializer(serializers.Serializer):
 
 
 class ImportScanSerializer(CommonImportScanSerializer):
-    scan_type = serializers.ChoiceField(choices=get_choices_sorted())
+    scan_type = DeferredChoiceField(get_choices_sorted)
     engagement = serializers.PrimaryKeyRelatedField(
         queryset=Engagement.objects.all(), required=False,
     )
@@ -739,6 +807,11 @@ class ImportScanSerializer(CommonImportScanSerializer):
                     "if no service is set, only findings without a service will be closed. "
                     "This only affects findings within the same product."
                     "By default, it is false meaning that only old findings of the same type in the engagement are in scope."),
+    )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
     )
     version = serializers.CharField(
         required=False, help_text=_("Version that was scanned."),
@@ -801,9 +874,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     do_not_reactivate = serializers.BooleanField(
         default=False, required=False, help_text=help_do_not_reactivate,
     )
-    scan_type = serializers.ChoiceField(
-        choices=get_choices_sorted(), required=True,
-    )
+    scan_type = DeferredChoiceField(get_choices_sorted, required=True)
     test = serializers.PrimaryKeyRelatedField(
         required=False, queryset=Test.objects.all(),
     )
@@ -822,6 +893,11 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         required=False,
         default=False,
         help_text=_("This has no effect on reimport"),
+    )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
     )
     version = serializers.CharField(
         required=False,

@@ -14,7 +14,7 @@ dependencies:
     repository: "oci://us-docker.pkg.dev/os-public-container-registry/defectdojo"
     condition: postgresql.enabled
   - name: valkey
-    version: 0.25.13
+    version: 0.25.16
     repository: "oci://registry-1.docker.io/cloudpirates"
     condition: valkey.enabled
 # For correct syntax, check https://artifacthub.io/docs/topics/annotations/helm/
@@ -35,5 +35,13 @@ dependencies:
 annotations:
   artifacthub.io/prerelease: "true"
   artifacthub.io/changes: |
+    - kind: changed
+      description: chore(deps)_ update valkey docker tag from 0.25.13 to v0.25.15 (helm/defectdojo/chart.yaml)
+    - kind: fixed
+      description: Default PYTHONUTF8, LANG and LC_ALL to UTF-8 in the configmap; values set in extraConfigs take precedence, and LC_ALL follows a LANG set there
+    - kind: changed
+      description: values.schema.json descriptions keep values.yaml comment lines that contain "--"
+    - kind: changed
+      description: chore(deps)_ update gcr.io/cloudsql-docker/gce-proxy docker tag from 1.38.3 to v1.38.8 (helm/defectdojo/values.yaml)
     - kind: added
       description: Add django.uwsgi.appSettings.http to set the uWSGI probe bind address, for IPv6-only clusters
