@@ -10844,3 +10844,27 @@ msgstr "لا توجد إعدادات GitHub بعد."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "اربط GitHub لدفع النتائج إلى مستودع كمشكلات."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "عرض"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "المسؤول"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "غير مُسند"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "تطبيق"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "مسؤولين"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "إظهار النتائج المشابهة أو إخفاؤها"

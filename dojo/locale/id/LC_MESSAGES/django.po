@@ -11001,3 +11001,27 @@ msgstr "Belum ada konfigurasi GitHub."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Hubungkan GitHub untuk mendorong temuan ke repositori sebagai isu."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Tampilkan"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Penanggung jawab"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Belum ditugaskan"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Terapkan"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "penanggung jawab"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Tampilkan atau sembunyikan temuan serupa"

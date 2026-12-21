@@ -12283,3 +12283,27 @@ msgstr "Конфигураций GitHub пока нет."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Подключите GitHub, чтобы отправлять обнаружения в репозиторий в виде задач."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Показать"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Руководитель"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Не назначено"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Применить"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "руководителей"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Показать или скрыть похожие обнаружения"

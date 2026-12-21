@@ -11117,3 +11117,27 @@ msgstr "இன்னும் GitHub கட்டமைப்புகள் இ
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "கண்டறிதல்களை ஒரு களஞ்சியத்திற்கு சிக்கல்களாக அனுப்ப GitHub ஐ இணைக்கவும்."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "காட்டு"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "பொறுப்பாளர்"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "ஒதுக்கப்படவில்லை"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "பயன்படுத்து"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "பொறுப்பாளர்கள்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "ஒத்த கண்டறிதல்களைக் காட்டு அல்லது மறை"

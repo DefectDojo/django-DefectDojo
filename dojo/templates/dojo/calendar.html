@@ -4,47 +4,62 @@
 
 {% block content %}
     {{ block.super }}
-    <form method="GET" id="calfilter" action="/calendar">
-        <div class="container-fluid chosen-container side-by-side">
-            <div class="row">
-                <div style="display: inline-block;">
-                    <select data-placeholder="{% trans 'Calendar type' %}" id="caltype" class="chosen-select">
-                        <option value="engagements">Engagements</option>
-                        <option value="tests">Tests</option>
-                    </select>
+    {% url 'engagement_calendar' as engagement_calendar_url %}{% url 'test_calendar' as test_calendar_url %}
+    <form method="GET" id="calfilter" class="dd-cal-filter" action="{% if caltype == 'tests' %}{{ test_calendar_url }}{% else %}{{ engagement_calendar_url }}{% endif %}">
+        <div class="btn-group dd-cal-type" role="group" aria-label="{% trans 'Show' %}">
+            <a class="btn btn-default{% if caltype != 'tests' %} active{% endif %}" href="{{ engagement_calendar_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"{% if caltype != 'tests' %} aria-current="page"{% endif %}>{% trans "Engagements" %}</a>
+            <a class="btn btn-default{% if caltype == 'tests' %} active{% endif %}" href="{{ test_calendar_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}"{% if caltype == 'tests' %} aria-current="page"{% endif %}>{% trans "Tests" %}</a>
+        </div>
+        <div class="dropdown dd-cal-lead">
+            <button type="button" id="lead-menu" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-solid fa-user" aria-hidden="true"></i>
+                {% trans "Lead" %}: <span id="lead-summary">{% trans "All users" %}</span> <span class="caret"></span>
+            </button>
+            <div class="dropdown-menu dd-cal-lead-menu" aria-labelledby="lead-menu">
+                <div class="dd-cal-lead-options">
+                    <label class="checkbox-inline"><input type="checkbox" name="lead" value="0" data-all="1"{% if not leads or '0' in leads %} checked{% endif %}> {% trans "All users" %}</label>
+                    <label class="checkbox-inline"><input type="checkbox" name="lead" value="-1"{% if '-1' in leads %} checked{% endif %}> {% trans "Unassigned" %}</label>
+                    {% for u in users %}
+                        <label class="checkbox-inline"><input type="checkbox" name="lead" value="{{ u.id }}"{% for lead in leads %}{% if lead == u.id|stringformat:"s" %} checked{% endif %}{% endfor %}> {{ u.username }}</label>
+                    {% endfor %}
                 </div>
-                <div style="display: inline-block;">
-                    <select data-placeholder="{% trans 'All users' %}" multiple id="lead" name="lead" class="chosen-select">
-                        <option value="0">All users</option>
-                        <option value="-1">Unassigned</option>
-                        {% for u in users %}
-                            <option value="{{ u.id }}">{{ u.username }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div style="display: inline-block;">
-                    <input class="btn btn-primary" type="submit" value="Apply" />
+                <div class="dd-cal-lead-actions">
+                    <button type="submit" class="btn btn-primary btn-sm">{% trans "Apply" %}</button>
                 </div>
             </div>
         </div>
     </form>
-    <br/><br/>
     <div id="calendar"></div>
-    <br/><br/>
 {% endblock %}
 {% block postscript %}
     {{ block.super }}
     <script src="{% static "fullcalendar/index.global.min.js" %}"></script>
     <script>
         $(function () {
-            $('#caltype').change(function() {
-                $('#calfilter').attr('action', '/calendar/' + $(this).val());
-            });
-            if (caltype) {
-                $('#caltype').val('{{ caltype|escapejs }}');
-                $('#caltype').trigger('change');
+            // Lead: "All users" and a named lead exclude each other, and the button says what is picked.
+            var $leads = $('#calfilter input[name="lead"]');
+            function summarizeLeads() {
+                var picked = $leads.filter(':checked').not('[data-all]');
+                if (!picked.length) {
+                    $leads.filter('[data-all]').prop('checked', true);
+                    $('#lead-summary').text('{{ _("All users")|escapejs }}');
+                } else if (picked.length === 1) {
+                    $('#lead-summary').text($.trim(picked.parent().text()));
+                } else {
+                    $('#lead-summary').text(picked.length + ' {{ _("leads")|escapejs }}');
+                }
             }
-            $('#lead').val([{% for lead in leads %} '{{ lead|escapejs }}', {% endfor %}]);
+            $leads.on('change', function() {
+                if ($(this).is('[data-all]') && this.checked) {
+                    $leads.not(this).prop('checked', false);
+                } else if (this.checked) {
+                    $leads.filter('[data-all]').prop('checked', false);
+                }
+                summarizeLeads();
+            });
+            // Keep the menu open while boxes are ticked.
+            $('.dd-cal-lead-menu').on('click', function(e) { e.stopPropagation(); });
+            summarizeLeads();
             // A seven-column month is too narrow to read on a phone: open there as a list of the month.
             var narrow = window.innerWidth < 576;
             var calendar = new FullCalendar.Calendar(document.getElementById('calendar'), {

@@ -10941,3 +10941,27 @@ msgstr "अद्याप कोणतेही GitHub कॉन्फिगर
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "निष्कर्ष एखाद्या रेपॉजिटरीमध्ये समस्या म्हणून पाठवण्यासाठी GitHub कनेक्ट करा."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "दाखवा"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "नियुक्त नाही"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "लागू करा"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "समान निष्कर्ष दाखवा किंवा लपवा"

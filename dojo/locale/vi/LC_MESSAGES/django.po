@@ -10984,3 +10984,27 @@ msgstr "Chưa có cấu hình GitHub nào."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Kết nối GitHub để đẩy các phát hiện lên kho mã dưới dạng vấn đề."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Hiển thị"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Người phụ trách"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Chưa giao"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Áp dụng"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "người phụ trách"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Hiện hoặc ẩn các phát hiện tương tự"

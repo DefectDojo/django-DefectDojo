@@ -10558,3 +10558,27 @@ msgstr "아직 GitHub 구성이 없습니다."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "GitHub를 연결하여 발견 항목을 리포지토리에 이슈로 푸시하세요."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "표시"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "담당자"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "미지정"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "적용"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "명의 담당자"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "유사한 발견 항목 표시 또는 숨기기"

@@ -11118,3 +11118,27 @@ msgstr "Non ci sono ancora configurazioni GitHub."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Collega GitHub per inviare i riscontri a un repository come issue."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Mostra"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Responsabile"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Non assegnato"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Applica"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "responsabili"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Mostra o nascondi i riscontri simili"

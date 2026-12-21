@@ -11165,3 +11165,27 @@ msgstr "Wala pang pagsasaayos ng GitHub."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Ikonekta ang GitHub para i-push ang mga natuklasan sa isang repository bilang mga issue."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Ipakita"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Lead"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Hindi nakatalaga"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Ilapat"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "lead"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Ipakita o itago ang magkakatulad na natuklasan"

@@ -11079,3 +11079,27 @@ msgstr "Nog geen GitHub-configuraties."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Koppel GitHub om bevindingen als issues naar een repository te pushen."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Weergeven"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Verantwoordelijke"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Toepassen"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "verantwoordelijken"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Vergelijkbare bevindingen tonen of verbergen"

@@ -10920,3 +10920,27 @@ msgstr "ابھی تک کوئی GitHub ترتیب نہیں۔"
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "نتائج کو کسی ریپوزیٹری میں مسائل کے طور پر بھیجنے کے لیے GitHub منسلک کریں۔"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "دکھائیں"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "ذمہ دار"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "غیر تفویض شدہ"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "لاگو کریں"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "ذمہ دار"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "ملتے جلتے نتائج دکھائیں یا چھپائیں"

@@ -11002,3 +11002,27 @@ msgstr "ఇంకా GitHub ఆకృతీకరణలు లేవు."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "కనుగొన్నవాటిని ఒక రిపోజిటరీకి ఇష్యూలుగా పంపడానికి GitHubను కనెక్ట్ చేయండి."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "చూపించు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "బాధ్యుడు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "కేటాయించబడలేదు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "వర్తింపజేయి"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "బాధ్యులు"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "సారూప్య కనుగొన్నవాటిని చూపించు లేదా దాచు"

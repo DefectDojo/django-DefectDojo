@@ -10992,3 +10992,27 @@ msgstr "अभी तक कोई GitHub कॉन्फ़िगरेशन �
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "निष्कर्षों को किसी रिपॉजिटरी में समस्याओं के रूप में पुश करने के लिए GitHub कनेक्ट करें।"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "दिखाएँ"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "असाइन नहीं"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "लागू करें"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "समान निष्कर्ष दिखाएँ या छिपाएँ"

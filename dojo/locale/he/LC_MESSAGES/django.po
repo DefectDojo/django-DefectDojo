@@ -10724,3 +10724,27 @@ msgstr "עדיין אין תצורות GitHub."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "חבר את GitHub כדי לדחוף ממצאים למאגר כבעיות."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "הצג"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "אחראי"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "לא מוקצה"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "החל"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "אחראים"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "הצג או הסתר ממצאים דומים"

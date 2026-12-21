@@ -10982,3 +10982,27 @@ msgstr "এখনও কোনো GitHub কনফিগারেশন নে�
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "অনুসন্ধানগুলো একটি রিপোজিটরিতে ইস্যু হিসেবে পুশ করতে GitHub সংযুক্ত করুন।"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "দেখান"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "দায়িত্বপ্রাপ্ত"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "অনির্ধারিত"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "প্রয়োগ করুন"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "দায়িত্বপ্রাপ্ত"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "অনুরূপ অনুসন্ধানগুলো দেখান বা লুকান"

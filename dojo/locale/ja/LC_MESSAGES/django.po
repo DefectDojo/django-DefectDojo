@@ -10523,3 +10523,27 @@ msgstr "GitHub設定はまだありません。"
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "GitHubを接続すると、検出事項をリポジトリに課題としてプッシュできます。"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "表示"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "リード"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "未割り当て"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "適用"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "人のリード"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "類似の検出事項を表示または非表示"

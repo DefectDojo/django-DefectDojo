@@ -10878,3 +10878,27 @@ msgstr "ยังไม่มีการกำหนดค่า GitHub"
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "เชื่อมต่อ GitHub เพื่อส่งสิ่งที่ตรวจพบไปยังที่เก็บโค้ดเป็นปัญหา"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "แสดง"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "ผู้รับผิดชอบ"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "ยังไม่ได้มอบหมาย"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "นำไปใช้"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "ผู้รับผิดชอบ"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "แสดงหรือซ่อนสิ่งที่ตรวจพบที่คล้ายกัน"

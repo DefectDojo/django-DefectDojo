@@ -10982,3 +10982,27 @@ msgstr "Henüz GitHub yapılandırması yok."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "Bulguları bir depoya sorun olarak göndermek için GitHub'ı bağlayın."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Göster"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Sorumlu"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Atanmamış"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Uygula"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "sorumlu"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Benzer bulguları göster veya gizle"

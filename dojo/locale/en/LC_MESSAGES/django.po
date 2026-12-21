@@ -10404,3 +10404,27 @@ msgstr ""
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr ""
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr ""
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr ""
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr ""
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr ""
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr ""
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr ""

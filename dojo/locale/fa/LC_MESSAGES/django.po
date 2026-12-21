@@ -10875,3 +10875,27 @@ msgstr "هنوز پیکربندی GitHub وجود ندارد."
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "GitHub را متصل کنید تا یافته‌ها به‌صورت مسئله به یک مخزن ارسال شوند."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "نمایش"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "مسئول"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "تخصیص‌نیافته"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "اعمال"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "مسئول"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "نمایش یا پنهان کردن یافته‌های مشابه"

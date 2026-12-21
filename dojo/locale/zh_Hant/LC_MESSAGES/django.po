@@ -10487,3 +10487,27 @@ msgstr "尚無 GitHub 設定。"
 #: dojo/github/templates/dojo/github.html
 msgid "Connect GitHub to push findings to a repository as issues."
 msgstr "連接 GitHub，即可將發現項作為問題推送至儲存庫。"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "顯示"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "負責人"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "未指派"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "套用"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "位負責人"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "顯示或隱藏相似發現項"

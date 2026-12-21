@@ -3973,3 +3973,34 @@ input[type="file"].form-control { max-width: 100%; min-width: 0; }
 /* The dismiss button on warning banners reads at full strength. */
 .alert .close { opacity: 1; color: currentColor; text-shadow: none; }
 .alert .close:hover, .alert .close:focus { opacity: 1; }
+
+/* Calendar: one compact row (what to show, whose work), and FullCalendar's buttons drawn like the app's. */
+.dd-cal-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 1rem; }
+.dd-cal-type .btn:not(:first-child) { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.dd-cal-type .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dd-cal-type .btn.active { background: var(--color-dd-interactive-700); border-color: var(--color-dd-interactive-700); color: #fff; box-shadow: none; }
+.dd-cal-lead-menu { min-width: 240px; padding: 0; }
+.dd-cal-lead-options { max-height: 280px; overflow-y: auto; padding: 0.5rem 0; }
+.dd-cal-lead-options label.checkbox-inline { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 1rem; font-weight: 400; cursor: pointer; }
+.dd-cal-lead-options label.checkbox-inline:hover { background: var(--color-dd-interactive-50, #f1f5f9); }
+.dd-cal-lead-options input[type="checkbox"] { position: static; margin: 0; }
+.dd-cal-lead-actions { display: flex; justify-content: flex-end; padding: 0.5rem 1rem; border-top: 1px solid rgb(185, 168, 136); }
+#calendar { margin-bottom: 1.5rem; }
+#calendar.fc {
+    --fc-button-text-color: rgb(61, 81, 85);
+    --fc-button-bg-color: #fff;
+    --fc-button-border-color: rgb(185, 168, 136);
+    --fc-button-hover-bg-color: var(--color-dd-interactive-50, #f1f5f9);
+    --fc-button-hover-border-color: rgb(185, 168, 136);
+    --fc-button-active-bg-color: var(--color-dd-interactive-700);
+    --fc-button-active-border-color: var(--color-dd-interactive-700);
+}
+#calendar.fc .fc-button { font-size: 14px; font-weight: 600; padding: 0.4rem 0.85rem; border-radius: 6px; text-transform: capitalize; box-shadow: none; }
+#calendar.fc .fc-button-group > .fc-button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#calendar.fc .fc-button-group > .fc-button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#calendar.fc .fc-button-primary:hover { color: rgb(61, 81, 85); }
+#calendar.fc .fc-button-primary:not(:disabled).fc-button-active,
+#calendar.fc .fc-button-primary:not(:disabled):active { color: #fff; }
+#calendar.fc .fc-button-primary:disabled { opacity: 0.55; color: rgb(61, 81, 85); }
+#calendar.fc .fc-button:focus-visible { outline: 3px solid var(--color-dd-interactive-500, #3b82f6); outline-offset: 2px; box-shadow: none; }
+#calendar.fc .fc-toolbar-title { font-size: 1.5rem; font-weight: 700; }
