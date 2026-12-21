@@ -103,3 +103,58 @@ class MetricsPeriodPagesTest(DojoTestCase):
         html = self.html(reverse("dashboard")).content.decode()
         self.assertIn("All findings, open and closed", html)
         self.assertIn("By the month they were added, last 6 months", html)
+
+
+class MetricsEmptyPeriodTest(DojoTestCase):
+
+    """
+    Every period, empty, gives a range the database can filter on.
+
+    "Current month" and "Current year" used to record their start with a bare ``tzinfo()``,
+    which cannot report an offset, so an empty period ended in a 500 once the page used it.
+    """
+
+    def test_every_empty_period_gives_a_usable_range(self):
+        for value in ["", "1", "2", "3", "4", "5", "6", "7"]:
+            with self.subTest(date=value):
+                period_filter = PeriodFilter({"date": value}, queryset=Finding.objects.none())
+                period_filter.qs  # noqa: B018 - evaluating qs runs the filter, which records the period
+                start, end = get_date_range(Finding.objects.none(), period_filter.filters["date"])
+                self.assertIsNotNone(start.utcoffset())
+                self.assertIsNotNone(end.utcoffset())
+                self.assertLessEqual(start, end)
+                self.assertEqual(Finding.objects.filter(date__range=[start, end]).count(), 0)
+
+    def test_the_current_month_starts_on_its_first_day(self):
+        period_filter = PeriodFilter({"date": "3"}, queryset=Finding.objects.none())
+        period_filter.qs  # noqa: B018 - evaluating qs runs the filter, which records the period
+        start, _ = get_date_range(Finding.objects.none(), period_filter.filters["date"])
+        today = timezone.localdate()
+        self.assertEqual(start.date(), today.replace(day=1))
+
+
+@versioned_fixtures
+class MetricsPagesAnswerEveryPeriodTest(DojoTestCase):
+
+    """No metrics page returns a 500 for any period, view or ``type`` value."""
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        self.client.force_login(User.objects.get(username="admin"))
+
+    def test_every_period_and_view_renders(self):
+        pages = [reverse("metrics"), reverse("metrics_all"), reverse("metrics_product_type"),
+                 reverse("product_type_metrics", args=(Product_Type.objects.first().id,))]
+        for url in pages:
+            for params in ({"date": d} for d in ["1", "2", "3", "4", "5", "6", "7"]):
+                for extra in ({}, {"view": "dashboard"}, {"type": "Endpoint"}):
+                    with self.subTest(url=url, **params, **extra):
+                        response = self.client.get(url, {**params, **extra})
+                        self.assertEqual(response.status_code, 200)
+
+    def test_an_unknown_type_falls_back_to_findings(self):
+        for value in ["Dashboard", "nonsense", "finding"]:
+            with self.subTest(type=value):
+                response = self.client.get(reverse("metrics"), {"type": value, "date": "3"})
+                self.assertEqual(response.status_code, 200)

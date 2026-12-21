@@ -420,8 +420,11 @@ def identify_view(
     """
     get_data = request.GET
     view = get_data.get("type", None)
-    if view:
+    # Only two views exist; anything else in ``type`` (an old bookmark, a typo) means findings.
+    if view in {"Finding", "Endpoint"}:
         return view
+    if view:
+        return "Finding"
 
     finding_severity = get_data.get("finding__severity", None)
     false_positive = get_data.get("false_positive", None)
