@@ -3,6 +3,7 @@ from dataclasses import dataclass
 from datetime import date
 
 from django.utils import translation
+from django.utils.translation import gettext_lazy as _
 
 # Copied from the release milestones. A deprecation names its removal release, and its
 # day always comes from here.
@@ -81,3 +82,13 @@ def active_deprecations() -> list[Deprecation]:
 def overdue_deprecations(version: str) -> list[Deprecation]:
     current = _release(version)
     return [entry for entry in active_deprecations() if _release(entry.removal_version) < current]
+
+
+register_deprecation(
+    Deprecation(
+        key="github_integration",
+        title=_("GitHub Integrations"),
+        removal_version="3.8.0",
+        notice_url="https://docs.defectdojo.com/releases/os_upgrading/3.6/#deprecation-github-issue-integration",
+    ),
+)

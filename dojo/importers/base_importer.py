@@ -7,6 +7,7 @@ from contextlib import contextmanager
 from functools import wraps
 from itertools import batched
 from pathlib import Path
+from xml.etree.ElementTree import ParseError
 
 from django.conf import settings
 from django.core.exceptions import ValidationError
@@ -201,6 +202,11 @@ def _lock_test_tag_rows(test, tag_names):
         .order_by("pk")
         .values_list("pk", flat=True),
     )
+
+
+def _finding_written_fields() -> list:
+    """Every Finding column a row write can carry: the concrete fields but the primary key."""
+    return [f for f in Finding._meta.concrete_fields if not f.primary_key]
 
 
 class BaseImporter(ImporterOptions):
@@ -406,7 +412,7 @@ class BaseImporter(ImporterOptions):
             raise ValidationError(msg)
         try:
             findings = parser.get_findings(scan, self.test)
-        except ValueError as e:
+        except (ValueError, ParseError) as e:
             logger.warning(e)
             raise ValidationError(e)
         return self.finalize_parsed_findings(findings)
@@ -442,7 +448,7 @@ class BaseImporter(ImporterOptions):
         """Use the API configuration object to get the tests to be used by the parser"""
         try:
             return parser.get_tests(self.scan_type, scan)
-        except ValueError as e:
+        except (ValueError, ParseError) as e:
             logger.warning(e)
             raise ValidationError(e)
 
@@ -1531,11 +1537,7 @@ class BaseImporter(ImporterOptions):
         if not findings:
             return
         db = router.db_for_write(Finding)
-        written = [f for f in Finding._meta.concrete_fields if not f.primary_key]
-        loaded = [
-            {f.attname: finding.__dict__[f.attname] for f in written if f.attname in finding.__dict__}
-            for finding in findings
-        ]
+        loaded = [self.loaded_finding_columns(finding) for finding in findings]
         # mitigate_finding() decides the JIRA push before it saves, so decide it here too
         push_to_jira = []
         for finding in findings:
@@ -1564,26 +1566,12 @@ class BaseImporter(ImporterOptions):
                     source="reimport", reason="the scan no longer reports this finding",
                 )
             self.location_handler.record_mitigations_for_findings(findings, self.user)
-
-            # What Finding.save() derives before writing the row
-            ids_with_locations = self._finding_ids_with_locations([f.id for f in findings if f.file_path is not None])
-            for finding in findings:
-                finding.derive_persisted_fields(dedupe_option=False, is_new_finding=False)
-                if finding.file_path is not None:
-                    finding.static_finding = True
-                    if finding.id not in ids_with_locations:
-                        finding.dynamic_finding = False
-                finding.set_sla_expiration_date()
-            for finding in findings:
-                pre_save.send(sender=Finding, instance=finding, raw=False, using=db, update_fields=None)
-            now = timezone.now()
-            changed = {"active", "is_mitigated", "mitigated", "mitigated_by", "risk_accepted", "last_status_update", "updated"}
-            for finding, before in zip(findings, loaded, strict=True):
-                finding.updated = now  # auto_now, which bulk_update does not apply
-                changed.update(f.name for f in written if f.attname in before and finding.__dict__.get(f.attname) != before[f.attname])
-            Finding.objects.bulk_update(findings, sorted(changed), batch_size=self.MITIGATE_FINDINGS_BATCH_SIZE)
-            for finding in findings:
-                post_save.send(sender=Finding, instance=finding, created=False, update_fields=None, raw=False, using=db)
+            self.write_findings_as_saved(
+                findings,
+                loaded,
+                {"active", "is_mitigated", "mitigated", "mitigated_by", "risk_accepted"},
+                db,
+            )
 
         # Finding.save()'s post-processing (post_process_finding_save with dedupe off)
         system_settings = System_Settings.objects.get()
@@ -1608,6 +1596,43 @@ class BaseImporter(ImporterOptions):
 
     # Rows per UPDATE when mitigate_findings() writes the findings back.
     MITIGATE_FINDINGS_BATCH_SIZE = 500
+
+    @staticmethod
+    def loaded_finding_columns(finding: Finding) -> dict:
+        """The finding's column values as they stand, to tell write_findings_as_saved() which ones a caller changed."""
+        return {f.attname: finding.__dict__[f.attname] for f in _finding_written_fields() if f.attname in finding.__dict__}
+
+    def write_findings_as_saved(self, findings: list[Finding], loaded: list[dict], changed: set[str], db: str) -> None:
+        """
+        Write already-stored findings as Finding.save_no_options() writes each one, with one bulk_update.
+
+        Each finding gets what save() derives before its row is written (the persisted fields, the
+        static/dynamic flags and the SLA expiration date) and the same pre_save and post_save signals,
+        so Finding.save()'s own receivers, the status bookkeeping and any plugin's still run per finding.
+        ``loaded`` holds each finding's columns before the caller changed them
+        (loaded_finding_columns()): the row write carries ``changed``, ``updated``, and every column
+        that differs from them once the pre_save receivers have run. Call it inside a transaction, so
+        no finding is left written without its post_save.
+        """
+        ids_with_locations = self._finding_ids_with_locations([f.id for f in findings if f.file_path is not None])
+        for finding in findings:
+            finding.derive_persisted_fields(dedupe_option=False, is_new_finding=False)
+            if finding.file_path is not None:
+                finding.static_finding = True
+                if finding.id not in ids_with_locations:
+                    finding.dynamic_finding = False
+            finding.set_sla_expiration_date()
+        for finding in findings:
+            pre_save.send(sender=Finding, instance=finding, raw=False, using=db, update_fields=None)
+        now = timezone.now()
+        changed = {*changed, "last_status_update", "updated"}
+        written = _finding_written_fields()
+        for finding, before in zip(findings, loaded, strict=True):
+            finding.updated = now  # auto_now, which bulk_update does not apply
+            changed.update(f.name for f in written if f.attname in before and finding.__dict__.get(f.attname) != before[f.attname])
+        Finding.objects.bulk_update(findings, sorted(changed), batch_size=self.MITIGATE_FINDINGS_BATCH_SIZE)
+        for finding in findings:
+            post_save.send(sender=Finding, instance=finding, created=False, update_fields=None, raw=False, using=db)
 
     def _add_note_to_findings(self, findings: list[Finding], note_message: str, db: str) -> None:
         """
@@ -1742,4 +1767,4 @@ class BaseImporter(ImporterOptions):
             },
             url=reverse("view_test", args=(test.id,)),
             url_api=reverse("test-detail", args=(test.id,)),
-        )
+                )
