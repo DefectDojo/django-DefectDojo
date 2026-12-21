@@ -197,8 +197,9 @@ class Product(BaseModel):
                     from dojo.models import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
                         SLA_Configuration,
                     )
+                    # Set the lock alone: a full save would write back every field as loaded
                     sla_config.async_updating = True
-                    super(SLA_Configuration, sla_config).save()
+                    SLA_Configuration.objects.filter(id=sla_config.id).update(async_updating=True)
                 # launch the async task to update all finding sla expiration dates
                 from dojo.sla_config.helpers import async_update_sla_expiration_dates_sla_config_sync  # noqa: I001, PLC0415 circular import
                 from dojo.celery_dispatch import dojo_dispatch_task  # noqa: PLC0415 circular import

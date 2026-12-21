@@ -29,7 +29,7 @@ from dojo.engagement.api_v3.schemas import EngagementSlim
 from dojo.models import Development_Environment, Test, Test_Type
 from dojo.product.api_v3.schemas import AssetSlim
 from dojo.product_type.api_v3.schemas import OrganizationSlim
-from dojo.user.api_v3.schemas import UserStub
+from dojo.user.api_v3.schemas import UserRef, UserStub, to_user_ref
 
 
 class TestTypeSlim(Schema):
@@ -66,7 +66,7 @@ class TestSlim(Schema):
     asset: Ref
     organization: Ref
     environment: Ref | None
-    lead: Ref | None
+    lead: UserRef | None
     target_start: datetime | None
     target_end: datetime | None
     percent_complete: int | None
@@ -100,7 +100,7 @@ class TestSlim(Schema):
 
     @staticmethod
     def resolve_lead(obj) -> dict | None:
-        return to_ref(obj.lead)
+        return to_user_ref(obj.lead)
 
     @staticmethod
     def resolve_tags(obj) -> list[str]:
@@ -190,7 +190,11 @@ class TestWrite(Schema):
 
 class TestUpdate(Schema):
 
-    """Partial update payload (PATCH). ``engagement`` is not writable (editable=False, mirrors v2)."""
+    """
+    Partial update payload (PATCH). ``engagement`` is not writable (editable=False, mirrors v2), and
+    neither is ``scan_type``: reimport finds its target Test by an exact ``scan_type`` match, so it is
+    set at create (``TestWrite``) and never changed after (mirrors v2's ``TestSerializer``).
+    """
 
     model_config = {"extra": "forbid"}
 
@@ -199,7 +203,6 @@ class TestUpdate(Schema):
     target_end: datetime | None = None
     title: str | None = None
     description: str | None = None
-    scan_type: str | None = None
     lead: int | None = None
     percent_complete: int | None = None
     environment: int | None = None
@@ -217,6 +220,8 @@ class TestReplace(Schema):
     serve full-replace semantics: ``engagement`` is ``editable=False`` on the model and therefore
     **not** writable on update (mirrors PATCH / v2's ``TestSerializer`` which treats it read-only),
     yet ``TestWrite`` requires it. So PUT, like PATCH, never reassigns the parent engagement (§12).
+    ``scan_type`` is left out the same way (set at create only, see ``TestUpdate``), so a PUT that
+    omits it keeps the stored value rather than clearing it.
 
     ``test_type``/``target_start``/``target_end`` stay required (create-shaped); the rest are
     optional and reset to ``None`` when omitted (all are nullable columns -- there is no non-null
@@ -230,7 +235,6 @@ class TestReplace(Schema):
     target_end: datetime
     title: str | None = None
     description: str | None = None
-    scan_type: str | None = None
     lead: int | None = None
     percent_complete: int | None = None
     environment: int | None = None

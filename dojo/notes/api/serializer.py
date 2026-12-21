@@ -9,8 +9,8 @@ from dojo.user.api.serializer import UserStubSerializer
 
 
 class NoteHistorySerializer(serializers.ModelSerializer):
-    current_editor = UserStubSerializer(read_only=True)
-    note_type = NoteTypeSerializer(read_only=True, many=False)
+    current_editor = UserStubSerializer(read_only=True, allow_null=True)
+    note_type = NoteTypeSerializer(read_only=True, many=False, allow_null=True)
 
     class Meta:
         model = NoteHistory
@@ -31,7 +31,7 @@ class NoteSerializer(serializers.ModelSerializer):
     author = UserStubSerializer(many=False, read_only=True)
     editor = UserStubSerializer(read_only=True, many=False, allow_null=True)
     history = NoteHistorySerializer(read_only=True, many=True)
-    note_type = NoteTypeSerializer(read_only=True, many=False)
+    note_type = NoteTypeSerializer(read_only=True, many=False, allow_null=True)
 
     def update(self, instance, validated_data):
         # A partial (PATCH) update may omit "entry" entirely -- e.g. a body that

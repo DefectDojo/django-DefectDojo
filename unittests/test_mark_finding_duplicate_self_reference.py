@@ -350,3 +350,46 @@ class MarkFindingDuplicateSelfReferenceTest(DojoTestCase):
                 OTHER: (False, None, False),
             },
         )
+
+    # Regression (#16990): the similar-findings menu offered Mark as Duplicate under a mitigated cluster root, and
+    # Set as Original onto a mitigated row, and both routes refused them because an open finding would be hidden.
+    def _mitigate(self, *ids):
+        Finding.objects.filter(pk__in=ids).update(active=False, is_mitigated=True, mitigated=timezone.now())
+
+    def test_a_row_under_a_mitigated_root_offers_no_mark(self):
+        self._mitigate(ROOT)
+        self.assertEqual(self._actions(MEMBERS[0], OTHER), ["set_finding_as_original"])
+        self._assert_refused(OTHER, MEMBERS[0], f"Finding {ROOT} is mitigated, so marking finding {OTHER}")
+
+    def test_a_duplicate_row_under_a_mitigated_root_offers_only_the_reset(self):
+        self._mitigate(ROOT)
+        Finding.objects.filter(pk=OTHER).update(duplicate=True, duplicate_finding=124)
+        self.assertEqual(self._actions(MEMBERS[0], OTHER), ["reset_finding_duplicate_status"])
+        self._assert_refused(OTHER, MEMBERS[0], f"Finding {ROOT} is mitigated, so marking finding {OTHER}")
+
+    def test_a_mitigated_row_under_a_mitigated_root_still_offers_the_mark(self):
+        # Control: a mitigated finding is not hidden by the mark, so the menu offers it and the route accepts it.
+        self._mitigate(ROOT, OTHER)
+        self.assertIn("mark_finding_duplicate", self._actions(MEMBERS[0], OTHER))
+        self.assertEqual(self._mark(OTHER, MEMBERS[0]), [])
+        self.assertEqual(self._state(OTHER), {OTHER: (True, ROOT, False)})
+
+    def test_the_view_finding_page_hides_the_mark_under_a_mitigated_root(self):
+        self._mitigate(ROOT)
+        page = MEMBERS[0]
+        response = self.client.get(f"/finding/{page}")
+        self.assertEqual(response.status_code, 200)
+        content = response.content.decode()
+        self.assertIn(f"/finding/{page}/original/{OTHER}", content)
+        self.assertNotIn(f"/finding/{OTHER}/duplicate/{page}", content)
+
+    def test_a_mitigated_row_offers_no_set_as_original_from_an_open_root(self):
+        # Setting the mitigated finding 7 as the original would put the open root, finding 2, under it.
+        self._mitigate(OTHER)
+        self.assertEqual(self._actions(ROOT, OTHER), ["mark_finding_duplicate"])
+        before = self._state(ROOT, *MEMBERS, OTHER)
+        response = self.client.post(f"/finding/{ROOT}/original/{OTHER}")
+        self.assertEqual(response.status_code, 302)
+        texts = [str(m) for m in get_messages(response.wsgi_request)]
+        self.assertTrue(any(f"Finding {OTHER} is mitigated, so marking finding {ROOT}" in t for t in texts), texts)
+        self.assertEqual(self._state(ROOT, *MEMBERS, OTHER), before)
