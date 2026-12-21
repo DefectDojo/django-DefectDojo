@@ -1,5 +1,6 @@
 import datetime
 import io
+import json
 
 from dateutil.tz import tzlocal
 
@@ -125,7 +126,24 @@ class TestBanditParser(DojoTestCase):
         self.assertIn(finding.severity, Finding.SEVERITIES)
         self.assertIsNone(getattr(finding, "scanner_confidence", None))
 
-    def test_bandit_parser_non_object_and_empty_results(self):
-        self.assertEqual([], BanditParser().get_findings(io.StringIO('{"results": null}'), Test()))
-        with self.assertRaises(TypeError):
-            BanditParser().get_findings(io.StringIO("[]"), Test())
+    def test_bandit_parser_non_string_confidence(self):
+        issue = {
+            "test_name": "example",
+            "test_id": "B101",
+            "filename": "app.py",
+            "line_number": 1,
+            "issue_text": "Example issue",
+            "issue_confidence": 123,
+        }
+        payload = json.dumps({"results": [issue]})
+        finding, = BanditParser().get_findings(io.StringIO(payload), Test())
+        self.assertIn("**Issue Confidence:** ``", finding.description)
+        self.assertIsNone(finding.scanner_confidence)
+
+    def test_bandit_parser_rejects_invalid_reports(self):
+        for payload in ("[]", "{}", '{"results": null}', '{"results": {}}', '{"results": false}', '{"results": ""}'):
+            with self.subTest(payload=payload), self.assertRaises(TypeError):
+                BanditParser().get_findings(io.StringIO(payload), Test())
+
+    def test_bandit_parser_empty_results(self):
+        self.assertEqual([], BanditParser().get_findings(io.StringIO('{"results": []}'), Test()))

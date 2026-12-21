@@ -72,13 +72,20 @@ class BanditParser:
             msg = f"Invalid Bandit JSON report: expected a top-level JSON object, got {type(data).__name__}"
             raise TypeError(msg)
 
+        issues = data.get("results")
+        if not isinstance(issues, list):
+            msg = "Invalid Bandit JSON report: expected 'results' to be an array"
+            raise TypeError(msg)
+
         results = []
         find_date = None
         if data.get("generated_at"):
             find_date = dateutil.parser.parse(data["generated_at"])
 
-        for item in data.get("results") or []:
-            issue_confidence = item.get("issue_confidence") or ""
+        for item in issues:
+            issue_confidence = item.get("issue_confidence")
+            if not isinstance(issue_confidence, str):
+                issue_confidence = ""
             issue_severity = item.get("issue_severity")
             severity = issue_severity.title() if isinstance(issue_severity, str) else "Info"
             if severity not in Finding.SEVERITIES:
@@ -119,7 +126,7 @@ class BanditParser:
                 if not isinstance(cwe_id, bool) and isinstance(cwe_id, int) and cwe_id > 0:
                     finding.cwe = cwe_id
             # manage confidence
-            confidence = self.convert_confidence(item.get("issue_confidence"))
+            confidence = self.convert_confidence(issue_confidence)
             if confidence:
                 finding.scanner_confidence = confidence
             if "more_info" in item:
