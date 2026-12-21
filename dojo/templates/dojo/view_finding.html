@@ -786,14 +786,15 @@
                         mentioned above.">
                     </i>
                     <span class="pull-right">
-                        <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters-wrapper" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
+                        <button id="show-similar-filters" aria-label="{% trans 'Filters' %}" aria-controls="the-filters" aria-expanded="false" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         &nbsp;
-                        <a data-toggle="collapse" href="#the-filters-wrapper"><i class="fa-solid fa-chevron-down"></i></a>
+                        <a data-toggle="collapse" href="#the-filters-wrapper" aria-controls="the-filters-wrapper" aria-label="{% trans 'Show or hide similar findings' %}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
                     </span>
                 </h4>
             </div>
-            <span id="the-filters-wrapper" class="collapse {% if similar_findings_filter.has_changed %}in{% endif %}">
-                <div id="the-filters" class="is-filters panel-body similar-filters">
+            <div id="the-filters-wrapper" class="collapse {% if similar_findings_filter.has_changed %}in{% endif %}">
+                {% comment %} The filters stay closed on every load, including after a filter or a page change: the Filters button opens them. {% endcomment %}
+                <div id="the-filters" class="is-filters panel-body similar-filters collapse">
                     {% url 'view_finding' finding.id as finding_url %}
                     {% include "dojo/filter_snippet.html" with form=similar_findings_filter.form form_id="similar" clear_js=True restart_link=finding_url %}
                 </div>
@@ -802,7 +803,7 @@
                         {% include "dojo/finding_related_list.html" with finding_context=finding finding_list=similar_findings prefix='similar' %}
                     </div>
                 {% endif %}
-            </span>
+            </div>
         </div>
     {% endif %}
     {% comment %} Add a form to (ab)use to submit any actions related to similar/duplicates as POST requests {% endcomment %}
@@ -1173,6 +1174,19 @@
         var canEditFinding = {% if finding|has_object_permission:"edit" %}true{% else %}false{% endif %};
         var findingIsMitigated = {% if finding.mitigated %}true{% else %}false{% endif %};
         var findingIsVerified = {% if finding.verified %}true{% else %}false{% endif %};
+        // Similar Findings: the Filters button also opens the section when it is closed,
+        // and keeps its aria-expanded in step with the filter panel.
+        $('#show-similar-filters').on('click', function() {
+            var wrapper = document.getElementById('the-filters-wrapper');
+            if (wrapper && !wrapper.classList.contains('in') && !wrapper.classList.contains('collapsing')) {
+                document.querySelector('a[href="#the-filters-wrapper"]').click();
+            }
+        });
+        $('#the-filters').on('shown.bs.collapse hidden.bs.collapse', function(e) {
+            if (e.target === this) {
+                $('#show-similar-filters').attr('aria-expanded', e.type === 'shown' ? 'true' : 'false');
+            }
+        });
         if(currentID != firstID)
         {
             $('.PrevAndNext_Buttons').append('<a href="{% url 'view_finding' prev_finding_id %}" class="btn btn-primary">Previous Finding</a> ');
