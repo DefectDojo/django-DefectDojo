@@ -1,7 +1,7 @@
 """Behavioral coverage for product-local engagement references."""
 
 from django.core.exceptions import ValidationError
-from django.db import IntegrityError
+from django.db import IntegrityError, connection
 from django.test import TestCase
 from django.utils import timezone
 from rest_framework.test import APIClient
@@ -69,6 +69,39 @@ class EngagementNumberingTest(TestCase):
         stale_product.description = "Edited while stale"
         stale_product.save()
         self.assertEqual(self.create_engagement().engagement_number, "ENG-0002")
+
+    def test_deferred_product_save_writes_only_loaded_fields(self):
+        product = Product.objects.only("id", "name").get(pk=self.product.pk)
+        product.name = "Renamed while deferred"
+        seen = []
+
+        def record_product_update(execute, sql, params, many, context):
+            if sql.startswith('UPDATE "dojo_product"'):
+                seen.append((sql, product.get_deferred_fields()))
+            return execute(sql, params, many, context)
+
+        # skip_validation: full_clean() reads every field, which loads deferred ones by design.
+        with connection.execute_wrapper(record_product_update):
+            product.save(skip_validation=True)
+        self.assertTrue(seen)
+        sql, deferred_at_update = seen[0]
+        self.assertIn('"name"', sql)
+        for column in ("description", "engagement_number_counter"):
+            self.assertNotIn(f'"{column}"', sql)
+            # Still deferred when the UPDATE ran: save() did not fetch it.
+            self.assertIn(column, deferred_at_update)
+        self.product.refresh_from_db()
+        self.assertEqual("Renamed while deferred", self.product.name)
+        self.assertEqual("Test", self.product.description)
+
+    def test_product_with_cleared_pk_is_inserted(self):
+        product = Product.objects.get(pk=self.product.pk)
+        product.pk = None
+        product._state.adding = True
+        product.name = "Copy of numbered product"
+        product.save()
+        self.assertNotEqual(self.product.pk, product.pk)
+        self.assertTrue(Product.objects.filter(pk=product.pk, name="Copy of numbered product").exists())
 
     def test_failed_creation_does_not_consume_a_number(self):
         with self.assertRaises((IntegrityError, ValidationError)):

@@ -175,20 +175,10 @@ class Product(BaseModel):
         return self.name
 
     def save(self, *args, **kwargs):
-        if self.engagement_number_format is None:
-            self.engagement_number_format = ""
-        validate_engagement_number_format(self.engagement_number_format)
-        # The allocator updates this column under a row lock. A Product instance
-        # loaded before an engagement was created must not write its stale counter.
-        if not self._state.adding:
-            fields = kwargs.get("update_fields")
-            if fields is None:
-                kwargs["update_fields"] = {
-                    field.name for field in self._meta.concrete_fields
-                    if not field.primary_key and field.name != "engagement_number_counter"
-                }
-            else:
-                kwargs["update_fields"] = set(fields) - {"engagement_number_counter"}
+        if "engagement_number_format" not in self.get_deferred_fields():
+            if self.engagement_number_format is None:
+                self.engagement_number_format = ""
+            validate_engagement_number_format(self.engagement_number_format)
         # get the product's sla config before saving (if this is an existing product)
         initial_sla_config = None
         if self.pk is not None:
@@ -197,7 +187,7 @@ class Product(BaseModel):
             if initial_sla_config and self.async_updating:
                 self.sla_configuration = initial_sla_config
 
-        super().save(*args, **kwargs)
+        super().save(*args, **self._protect_engagement_number_counter(kwargs))
 
         # if the initial sla config exists and async finding update is not running
         if initial_sla_config is not None and not self.async_updating:
@@ -207,7 +197,7 @@ class Product(BaseModel):
             if new_sla_config and (initial_sla_config != new_sla_config):
                 # set the async updating flag to true for this product
                 self.async_updating = True
-                super().save(*args, **kwargs)
+                super().save(*args, **self._protect_engagement_number_counter(kwargs))
                 # set the async updating flag to true for the sla config assigned to this product
                 sla_config = getattr(self, "sla_configuration", None)
                 if sla_config:
@@ -232,6 +222,27 @@ class Product(BaseModel):
                 self.async_updating = False
                 if sla_config:
                     sla_config.async_updating = False
+
+    def _protect_engagement_number_counter(self, kwargs):
+        """
+        Keep an update from writing engagement_number_counter.
+
+        allocate_engagement_number() bumps the counter under a row lock, so a
+        Product loaded before an engagement was created must not write its stale
+        value back. Inserts are left alone. When update_fields is not given, only
+        the loaded fields are written, as Django does for deferred instances, so
+        deferred fields are not fetched just to be saved.
+        """
+        if self._state.adding or self.pk is None or kwargs.get("force_insert"):
+            return kwargs
+        fields = kwargs.get("update_fields")
+        if fields is None:
+            deferred = self.get_deferred_fields()
+            fields = {
+                field.name for field in self._meta.concrete_fields
+                if not field.primary_key and field.attname not in deferred
+            }
+        return {**kwargs, "update_fields": set(fields) - {"engagement_number_counter"}}
 
     def get_absolute_url(self):
         return reverse("view_product", args=[str(self.id)])

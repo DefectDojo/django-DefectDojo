@@ -11,7 +11,7 @@ from django.utils.translation import gettext as _
 from django_tagulous.models import TagField
 
 from dojo.base_models.base import BaseManager, BaseModel
-from dojo.product.numbering import format_engagement_number
+from dojo.product.numbering import allocate_engagement_number
 from dojo.query_hooks import HookedBaseManager, HookedManager, UnfilteredManager
 
 logger = logging.getLogger(__name__)
@@ -194,14 +194,7 @@ class Engagement(BaseModel):
         if not product_changed:
             return
 
-        from dojo.product.models import Product  # noqa: PLC0415 -- lazy import, avoids circular dependency
-
-        product = Product.unfiltered.select_for_update().only("engagement_number_format", "engagement_number_counter").get(pk=self.product_id)
-        self.engagement_number = None
-        if product.engagement_number_format:
-            next_number = product.engagement_number_counter + 1
-            self.engagement_number = format_engagement_number(product.engagement_number_format, next_number)
-            Product.unfiltered.filter(pk=product.pk).update(engagement_number_counter=next_number)
+        self.engagement_number = allocate_engagement_number(self.product_id)
 
     def copy(self):
         from dojo.models import Test, copy_model_util  # noqa: PLC0415 -- lazy import, avoids circular dependency
