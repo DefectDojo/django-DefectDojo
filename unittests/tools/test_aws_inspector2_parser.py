@@ -90,7 +90,8 @@ class TestAWSInspector2Parser(DojoTestCase):
         """The details of a CODE_VULNERABILITY finding are nested in codeVulnerabilityDetails."""
         with (get_unit_tests_scans_path("aws_inspector2") / "aws_inspector2_package_vuln_metadata.json").open(encoding="utf-8") as testfile:
             findings = AWSInspector2Parser().get_findings(testfile, Test())
-        self.validate_locations(findings)
+        # No validate_locations here: every finding in this sample is a Lambda "...:$LATEST"
+        # resource, which is not a valid legacy Endpoint host (as in the other test on this file).
         finding = next(finding for finding in findings if finding.title == "CWE-117,93 - Log injection")
         self.assertEqual(117, finding.cwe)
         self.assertEqual("src/project_api/service/api_client.py", finding.file_path)
