@@ -1,5 +1,6 @@
 # Regression: two tag names that Postgres UPPER() folds together linked the tag once and counted it twice
 from django.contrib.auth.models import User
+from django.db import connection
 from django.test import override_settings
 from django.urls import reverse
 
@@ -91,6 +92,13 @@ class TagListDedupeTests(DojoAPITestCase):
 
     def test_field_folds_non_ascii_in_one_query(self):
         tags = [f"{DOTLESS_I}tag-x", "itag-x", f"{LONG_S}tag-y", "STAG-Y", f"{SHARP_S}tag", f"{CAPITAL_SHARP_S}tag"]
-        expected = [f"{DOTLESS_I}tag-x", f"{LONG_S}tag-y", f"{SHARP_S}tag", f"{CAPITAL_SHARP_S}tag"]
+        # Whether ß and ẞ fold together depends on the database collation, exactly as
+        # iexact does, so read the answer from the server instead of hard-coding it.
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT UPPER(%s) = UPPER(%s)", [f"{SHARP_S}tag", f"{CAPITAL_SHARP_S}tag"])
+            sharp_s_folds = cursor.fetchone()[0]
+        expected = [f"{DOTLESS_I}tag-x", f"{LONG_S}tag-y", f"{SHARP_S}tag"]
+        if not sharp_s_folds:
+            expected.append(f"{CAPITAL_SHARP_S}tag")
         with self.assertNumQueries(1):
             self.assertEqual(expected, TagListSerializerField().to_internal_value(tags))
