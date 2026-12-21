@@ -4,6 +4,7 @@ from django.db import connection
 from django.test.utils import CaptureQueriesContext
 from django.utils.timezone import now
 from rest_framework.generics import GenericAPIView
+from rest_framework.request import Request
 from rest_framework.test import APIRequestFactory, APITestCase, force_authenticate
 
 from dojo.finding.api.views import FindingViewSet
@@ -151,3 +152,38 @@ class TestFindingListQueryCount(APITestCase):
         self.assertEqual(len(small), 2)
         self.assertEqual(len(large), self.PAGE_SIZE)
         self.assertEqual(large_count, small_count)
+
+    def test_subclass_can_opt_out_of_id_first_pagination(self):
+        self._create_findings(3, "optout")
+        calls = []
+
+        class OptOutViewSet(FindingViewSet):
+            id_first_list_pagination = False
+
+            def _paginate_findings(self, queryset):
+                calls.append(queryset)
+                return super()._paginate_findings(queryset)
+
+        rows, _ = self._get_page(OptOutViewSet, o="id")
+        self.assertEqual(calls, [])
+        self.assertEqual(
+            [row["id"] for row in rows],
+            list(Finding.objects.filter(test=self.test_obj).order_by("id").values_list("id", flat=True)),
+        )
+
+    def test_id_first_page_hydrates_from_only_queryset(self):
+        self._create_findings(3, "only")
+        viewset = FindingViewSet()
+        viewset.action = "list"
+        viewset.format_kwarg = None
+        viewset.request = Request(APIRequestFactory().get("/api/v2/findings/", {"limit": 2}))
+        queryset = Finding.objects.filter(test=self.test_obj).order_by("-id").only("id", "title")
+
+        # select_related on a relation left out of .only() would raise FieldError here.
+        page = viewset._paginate_findings(queryset)
+
+        expected = list(queryset.values_list("id", flat=True)[:2])
+        self.assertEqual([finding.pk for finding in page], expected)
+        for finding in page:
+            self.assertEqual(finding.get_deferred_fields() & {"id", "title"}, set())
+            self.assertIn("test_id", finding.get_deferred_fields())

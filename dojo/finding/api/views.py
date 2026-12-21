@@ -189,6 +189,9 @@ class FindingViewSet(
         IsAuthenticated,
         permissions.UserHasFindingPermission,
     )
+    # Paginate the list by ID, then hydrate the page. Subclasses that paginate the
+    # list their own way opt out by setting this to False.
+    id_first_list_pagination = True
 
     # Overriding mixins.UpdateModeMixin perform_update() method to grab push_to_jira
     # data and add that as a parameter to .save()
@@ -232,7 +235,12 @@ class FindingViewSet(
 
     def paginate_queryset(self, queryset):
         # Subclass actions may paginate other models. Only the findings list needs the ID pass.
-        if getattr(self, "action", None) == "list" and getattr(queryset, "model", None) is Finding:
+        # Subclasses with their own ID-based pagination set id_first_list_pagination = False.
+        if (
+            getattr(self, "id_first_list_pagination", False)
+            and getattr(self, "action", None) == "list"
+            and getattr(queryset, "model", None) is Finding
+        ):
             page = self._paginate_findings(queryset)
         else:
             page = super().paginate_queryset(queryset)
@@ -248,17 +256,22 @@ class FindingViewSet(
         if not page_ids:
             return page_ids
 
-        # Reuse the authorized queryset and any plugin prefetches. Django skips
-        # prefetches already satisfied by the joins on these page-sized results.
-        findings = self.get_queryset().filter(pk__in=page_ids).order_by().select_related(
-            "test",
-            "test__test_type",
-            "test__engagement",
-            "test__environment",
-            "test__engagement__product",
-            "test__engagement__product__prod_type",
-            "jira_issue",
-        )
+        # Hydrate from the queryset passed in: it is already authorized and filtered, and it
+        # keeps any annotations, prefetches and .only()/.defer() a subclass applied. Django
+        # skips prefetches already satisfied by the joins on these page-sized results.
+        findings = queryset.filter(pk__in=page_ids).order_by()
+        # deferred_loading is (field names, defer flag); any names mean .only() or .defer()
+        # was applied, and select_related on a deferred relation raises FieldError.
+        if not queryset.query.deferred_loading[0]:
+            findings = findings.select_related(
+                "test",
+                "test__test_type",
+                "test__engagement",
+                "test__environment",
+                "test__engagement__product",
+                "test__engagement__product__prod_type",
+                "jira_issue",
+            )
         by_id = {finding.pk: finding for finding in findings}
         # Keep the exact order from the filtered query, including annotated orderings.
         # A finding deleted between queries may no longer be present.
