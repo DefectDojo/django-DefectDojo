@@ -43,10 +43,7 @@ class BlackduckImporter(Importer):
         )
 
     def _process_zipfile(self, report):
-        """
-        Will take a zip file, look for security.csv and files.csv and union them on project id.
-        This allows to have the file component for a vulnerability.
-        """
+        """Read findings from security.csv and attach matching file locations when present."""
         files = {}
         security_issues = {}
 
@@ -62,7 +59,7 @@ class BlackduckImporter(Importer):
                     with io.TextIOWrapper(zipf.open(full_file_name), encoding="utf-8") as f:
                         security_issues = self.__partition_by_key(f)
 
-        project_ids = set(files.keys()) & set(security_issues.keys())
+        project_ids = set(security_issues.keys())
         return self._process_project_findings(
             project_ids, security_issues, files,
         )
@@ -76,7 +73,7 @@ class BlackduckImporter(Importer):
         for project_id in sorted(project_ids):
             locations = set()
             if files is not None:
-                for file_entry in files[project_id]:
+                for file_entry in files.get(project_id, ()):
                     file_entry_dict = dict(file_entry)
                     path = file_entry_dict.get("Path")
                     archive_context = file_entry_dict.get("Archive context")

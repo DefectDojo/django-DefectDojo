@@ -249,7 +249,7 @@ class ListFindingGroups(View):
         if order_field_param:
             reverse_order = order_field_param.startswith("-")
             order_field_param = order_field_param[1:] if reverse_order else order_field_param
-            if order_field_param in {"name", "creator", "findings_count", "sla_deadline"}:
+            if order_field_param in {"name", "creator", "findings_count", "numerical_severity", "sla_deadline"}:
                 prefix = "-" if reverse_order else ""
                 return group_findings_queryset.order_by(f"{prefix}{order_field_param}")
         return group_findings_queryset.order_by("id")
@@ -283,6 +283,8 @@ class ListFindingGroups(View):
         finding_groups_queryset = finding_groups_queryset.filter(request_filters_q).distinct()
         finding_groups_queryset = finding_groups_queryset.annotate(
             findings_count=Count("findings", distinct=True),
+            # S0 is Critical, so the lowest value is the group's highest severity
+            numerical_severity=Min("findings__numerical_severity"),
             sla_deadline=Min("findings__sla_expiration_date"),
         )
         return self.order_field(request, finding_groups_queryset)

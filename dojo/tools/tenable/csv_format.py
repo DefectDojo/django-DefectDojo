@@ -22,7 +22,7 @@ class TenableCSVParser:
         Return the list of fields used in the Tenable CSV Parser
 
         Fields:
-        - title: Made using the name, plugin name, and asset name from Tenable scanner.
+        - title: Made using the name, plugin name, definition name, and asset name from Tenable scanner.
         - description: Made by combining synopsis and plugin output from Tenable Scanner.
         - severity: Set to severity from Tenable Scanner converted to Defect Dojo format.
         - mitigation: Set to solution from Tenable Scanner.
@@ -47,7 +47,7 @@ class TenableCSVParser:
         Return the list of dedupe fields used in the Tenable CSV Parser
 
         Fields:
-        - title: Made using the name, plugin name, and asset name from Tenable scanner.
+        - title: Made using the name, plugin name, definition name, and asset name from Tenable scanner.
         - severity: Set to severity from Tenable Scanner converted to Defect Dojo format.
         - description: Made by combining synopsis and plugin output from Tenable Scanner.
 
@@ -131,8 +131,8 @@ class TenableCSVParser:
         dupes = {}
         # Iterate over each line and create findings
         for row in reader:
-            # title: Could come from "Name" or "Plugin Name"
-            title = row.get("Name", row.get("Plugin Name", row.get("asset.name")))
+            # title: "Name" or "Plugin Name"; a Tenable.io export names the plugin "definition.name"
+            title = row.get("Name", row.get("Plugin Name", row.get("definition.name", row.get("asset.name"))))
             if title is None or not title:
                 continue
             # severity: Could come from "Severity" or "Risk"

@@ -8,10 +8,10 @@ cascade:
 - type: "blog"
   # set to false to include a blog section in the section nav along with docs
   toc_root: true
-  _target:
+  target:
     path: "/blog/**"
 - type: "docs"
-  _target:
+  target:
     path: "/**"
 exclude_search: true
 aliases:

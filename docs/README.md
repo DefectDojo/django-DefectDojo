@@ -14,6 +14,10 @@ When developing documentation, there are steps to take before submitting a pull 
 1. Writing your documentation with [hot reloading](#development-with-hot-reloading) live in your browser
 2. Verifying your changes with a [production build](#mimic-production-environment) to ensure Hugo will minify everything correctly
 
+## Prerequisites
+
+The site needs Hugo extended (the version in `.github/workflows/validate_docs_build.yml`) and the [Dart Sass](https://github.com/sass/dart-sass/releases) `sass` binary on your `PATH`, because Hugo no longer bundles a Sass compiler. Use Dart Sass 1.x: Bootstrap 5 does not compile on Dart Sass 2.
+
 ## Development with Hot Reloading
 
 This method performs the following from the `django-DefectDojo/docs` directory:

@@ -124,7 +124,7 @@
             {% endif %}
 
             <form method="POST" autocomplete="off"> {% csrf_token %}
-                {% include "dojo/form_fields.html" with form=form %}
+                {% include "dojo/form_fields.html" with form=form hide_required_notice=True %}
 
                 {% if CLASSIC_AUTH_ENABLED %}
                     <div class="form-group" style="margin-top: 0.25rem; margin-bottom: 0.75rem;">

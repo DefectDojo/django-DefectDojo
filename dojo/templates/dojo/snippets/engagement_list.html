@@ -288,7 +288,7 @@
             var fileDated = 'Engagements_List_' + date;
             var buttonCommon = {
                 exportOptions: {
-                    columns: ':not(:eq(8))',
+                    columns: function (idx) { return idx !== 8; },
                     stripHtml: true,
                     stripNewlines: true,
                     trim: true,

@@ -6,10 +6,10 @@ type: docs
 cascade:
 - type: blog
   toc_root: true
-  _target:
+  target:
     path: /blog/**
 - type: docs
-  _target:
+  target:
     path: /**
 exclude_search: true
 ---

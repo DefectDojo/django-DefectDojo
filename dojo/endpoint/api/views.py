@@ -24,6 +24,7 @@ from dojo.endpoint.queries import (
     get_authorized_endpoint_status,
     get_authorized_endpoints,
 )
+from dojo.importers.name_aliases import ENDPOINT_META_IMPORT_NAME_ALIASES, ImportNameAliasesMixin
 from dojo.models import Finding
 from dojo.product.queries import get_authorized_products
 from dojo.query_utils import build_count_subquery
@@ -130,14 +131,14 @@ class EndpointStatusViewSet(
 
 # Authorization: authenticated users, DjangoModelPermissions
 class EndpointMetaImporterView(
-    mixins.CreateModelMixin, viewsets.GenericViewSet,
+    ImportNameAliasesMixin, mixins.CreateModelMixin, viewsets.GenericViewSet,
 ):
 
     """
     Imports a CSV file into a product to propagate arbitrary meta and tags on endpoints.
 
     By Names:
-    - Provide `product_name` of existing product
+    - Provide `product_name` (or `asset_name`) of existing product
 
     By ID:
     - Provide the id of the product in the `product` parameter
@@ -146,6 +147,7 @@ class EndpointMetaImporterView(
     """
 
     serializer_class = EndpointMetaImporterSerializer
+    import_name_aliases = ENDPOINT_META_IMPORT_NAME_ALIASES
     parser_classes = [MultiPartParser]
     queryset = Finding.objects.none()
     permission_classes = (

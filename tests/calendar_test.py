@@ -30,18 +30,24 @@ class CalendarTest(BaseTestCase):
         driver = self.driver
         driver.get(self.base_url + "calendar/engagements")
         self.assertTrue(self.is_text_present_on_page(text="Calendar"))
+        # FullCalendar draws its toolbar only once it has initialised.
+        self.assertTrue(self.is_element_by_css_selector_present(".fc-toolbar-title"))
 
     @on_exception_html_source_logger
     def test_test_calendar_loads(self):
         driver = self.driver
         driver.get(self.base_url + "calendar/tests")
         self.assertTrue(self.is_text_present_on_page(text="Calendar"))
+        # FullCalendar draws its toolbar only once it has initialised.
+        self.assertTrue(self.is_element_by_css_selector_present(".fc-toolbar-title"))
 
     @on_exception_html_source_logger
     def test_calendar_default_loads(self):
         driver = self.driver
         driver.get(self.base_url + "calendar")
         self.assertTrue(self.is_text_present_on_page(text="Calendar"))
+        # FullCalendar draws its toolbar only once it has initialised.
+        self.assertTrue(self.is_element_by_css_selector_present(".fc-toolbar-title"))
 
     @on_exception_html_source_logger
     def test_calendar_filter_apply(self):

@@ -24,6 +24,7 @@ from dojo.labels import get_labels
 from dojo.models import Dojo_User, Endpoint, Finding, Product, Product_Type
 from dojo.product.queries import get_authorized_products
 from dojo.product.ui.filters import ProductFilter, ProductFilterWithoutObjectLookups
+from dojo.product.ui.views import annotate_product_findings_count
 from dojo.product_type.queries import (
     get_authorized_product_types,
 )
@@ -114,10 +115,21 @@ def view_product_type(request, ptid):
     pt = get_object_or_404(Product_Type, pk=ptid)
     authorized_users = pt.authorized_users.order_by("first_name", "last_name", "username")
     products = get_authorized_products("view").filter(prod_type=pt)
+    # findings_count is offered as an ordering option by ProductFilter and shown in the template,
+    # so it has to be annotated before filtering (same as the product list view)
+    products = annotate_product_findings_count(products)
     filter_string_matching = get_system_setting("filter_string_matching", False)
     filter_class = ProductFilterWithoutObjectLookups if filter_string_matching else ProductFilter
     prod_filter = filter_class(request.GET, queryset=products, user=request.user)
     products = get_page_items(request, prod_filter.qs, 25)
+    verified_findings = Finding.objects.filter(
+        test__engagement__product_id=OuterRef("pk"), active=True, verified=True,
+    )
+    products.object_list = products.object_list.annotate(
+        findings_active_verified_count=Coalesce(
+            build_count_subquery(verified_findings, group_field="test__engagement__product_id"), Value(0),
+        ),
+    )
 
     add_breadcrumb(title=page_name, top_level=False, request=request)
     return render(request, "dojo/view_product_type.html", {

@@ -99,156 +99,100 @@ class SSLyzeJSONParser:
 
         for node in tree["server_scan_results"]:
             location = get_location(node)
-            if "scan_commands_results" in node:
-                scr_node = node["scan_commands_results"]
-                item = get_heartbleed(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_ccs(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_renegotiation(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "ssl_2_0_cipher_suites",
-                    "SSL 2.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "ssl_3_0_cipher_suites",
-                    "SSL 3.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "tls_1_0_cipher_suites",
-                    "TLS 1.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "tls_1_1_cipher_suites",
-                    "TLS 1.1",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_strong_protocol(
-                    "tls_1_2_cipher_suites",
-                    "TLS 1.2",
-                    TLS12_RECOMMENDED_CIPHERS,
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_strong_protocol(
-                    "tls_1_3_cipher_suites",
-                    "TLS 1.3",
-                    TLS13_RECOMMENDED_CIPHERS,
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_certificate_information(scr_node, test, location)
-                if item:
-                    items.append(item)
-
-            elif "scan_result" in node:
-                scr_node = node["scan_result"]
-                item = get_heartbleed(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_ccs(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_renegotiation(scr_node, test, location)
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "ssl_2_0_cipher_suites",
-                    "SSL 2.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "ssl_3_0_cipher_suites",
-                    "SSL 3.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "tls_1_0_cipher_suites",
-                    "TLS 1.0",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_weak_protocol(
-                    "tls_1_1_cipher_suites",
-                    "TLS 1.1",
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_strong_protocol(
-                    "tls_1_2_cipher_suites",
-                    "TLS 1.2",
-                    TLS12_RECOMMENDED_CIPHERS,
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_strong_protocol(
-                    "tls_1_3_cipher_suites",
-                    "TLS 1.3",
-                    TLS13_RECOMMENDED_CIPHERS,
-                    scr_node,
-                    test,
-                    location,
-                )
-                if item:
-                    items.append(item)
-                item = get_certificate_information(scr_node, test, location)
-                if item:
-                    items.append(item)
+            # sslyze 5+ writes scan_result: null for a server it could not scan
+            scr_node = node.get("scan_commands_results", node.get("scan_result"))
+            if scr_node is None:
+                continue
+            item = get_heartbleed(scr_node, test, location)
+            if item:
+                items.append(item)
+            item = get_ccs(scr_node, test, location)
+            if item:
+                items.append(item)
+            item = get_renegotiation(scr_node, test, location)
+            if item:
+                items.append(item)
+            item = get_weak_protocol(
+                "ssl_2_0_cipher_suites",
+                "SSL 2.0",
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_weak_protocol(
+                "ssl_3_0_cipher_suites",
+                "SSL 3.0",
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_weak_protocol(
+                "tls_1_0_cipher_suites",
+                "TLS 1.0",
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_weak_protocol(
+                "tls_1_1_cipher_suites",
+                "TLS 1.1",
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_strong_protocol(
+                "tls_1_2_cipher_suites",
+                "TLS 1.2",
+                TLS12_RECOMMENDED_CIPHERS,
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_strong_protocol(
+                "tls_1_3_cipher_suites",
+                "TLS 1.3",
+                TLS13_RECOMMENDED_CIPHERS,
+                scr_node,
+                test,
+                location,
+            )
+            if item:
+                items.append(item)
+            item = get_certificate_information(scr_node, test, location)
+            if item:
+                items.append(item)
 
         return list(items)
 
 
+def get_scan_command(node, name):
+    """
+    Return the node of a scan command, or None if it did not complete.
+
+    sslyze 5+ marks each command with a status, and a failed command has
+    "status": "ERROR" and "result": null. Older reports have no status.
+    """
+    command = node.get(name)
+    if command is None or command.get("status", "COMPLETED") != "COMPLETED":
+        return None
+    if "result" in command and command["result"] is None:
+        return None
+    return command
+
+
 def get_heartbleed(node, test, location):
-    if "heartbleed" in node and node["heartbleed"] is not None:
-        heartbleed = node["heartbleed"]
-        if heartbleed.get("status") == "NOT_SCHEDULED":
-            return None
+    heartbleed = get_scan_command(node, "heartbleed")
+    if heartbleed is not None:
         vulnerable = False
         if "is_vulnerable_to_heartbleed" in heartbleed:
             vulnerable = heartbleed["is_vulnerable_to_heartbleed"]
@@ -284,11 +228,9 @@ def get_heartbleed(node, test, location):
 
 
 def get_ccs(node, test, location):
-    if "openssl_ccs_injection" in node:
-        ccs_injection = node["openssl_ccs_injection"]
+    ccs_injection = get_scan_command(node, "openssl_ccs_injection")
+    if ccs_injection is not None:
         vulnerable = False
-        if ccs_injection.get("status") == "NOT_SCHEDULED":
-            return None
         if "is_vulnerable_to_ccs_injection" in ccs_injection:
             vulnerable = ccs_injection["is_vulnerable_to_ccs_injection"]
             if vulnerable:
@@ -326,10 +268,8 @@ def get_ccs(node, test, location):
 
 
 def get_renegotiation(node, test, location):
-    if "session_renegotiation" in node:
-        renegotiation = node["session_renegotiation"]
-        if renegotiation.get("status") == "NOT_SCHEDULED":
-            return None
+    renegotiation = get_scan_command(node, "session_renegotiation")
+    if renegotiation is not None:
         if (
             "accepts_client_renegotiation" in renegotiation
             and "supports_secure_renegotiation" in renegotiation
@@ -391,10 +331,8 @@ def get_renegotiation(node, test, location):
 
 
 def get_weak_protocol(cipher, text, node, test, location):
-    if cipher in node:
-        weak_node = node[cipher]
-        if weak_node.get("status") == "NOT_SCHEDULED":
-            return None
+    weak_node = get_scan_command(node, cipher)
+    if weak_node is not None:
         if (
             "accepted_cipher_suites" in weak_node
             and len(weak_node["accepted_cipher_suites"]) > 0
@@ -424,11 +362,8 @@ def get_weak_protocol(cipher, text, node, test, location):
 
 
 def get_strong_protocol(cipher, text, suites, node, test, location):
-    if cipher in node:
-        strong_node = node[cipher]
-        if strong_node.get("status") == "NOT_SCHEDULED":
-            return None
-
+    strong_node = get_scan_command(node, cipher)
+    if strong_node is not None:
         if (
             "accepted_cipher_suites" in strong_node
             and len(strong_node["accepted_cipher_suites"]) > 0
@@ -483,10 +418,8 @@ def get_strong_protocol(cipher, text, suites, node, test, location):
 
 
 def get_certificate_information(node, test, location):
-    if "certificate_info" in node:
-        ci_node = node["certificate_info"]
-        if ci_node.get("status") == "NOT_SCHEDULED":
-            return None
+    ci_node = get_scan_command(node, "certificate_info")
+    if ci_node is not None:
         if "certificate_deployments" in ci_node:
             for cd_node in ci_node["certificate_deployments"]:
                 title = "Problems in certificate deployments"

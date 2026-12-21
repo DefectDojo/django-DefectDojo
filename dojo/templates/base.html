@@ -26,8 +26,12 @@
         {% block add_css_before %}
         {% endblock %}
 
-        <!-- jQuery (required by DataTables, jQuery UI, fullcalendar) -->
+        <!-- jQuery (required by DataTables, jQuery UI, Chosen) -->
         <script src="{% static "jquery/dist/jquery.min.js" %}"></script>
+        <script>
+            // jQuery 4 removed $.trim; Chosen 1.8.7 still calls it.
+            if (!jQuery.trim) { jQuery.trim = function (s) { return s == null ? '' : String(s).trim(); }; }
+        </script>
         <!-- jQuery UI (autocomplete, accordion) -->
         <script src="{% static "jquery-ui/dist/jquery-ui.min.js" %}"></script>
         <!-- Flatpickr (modern datepicker replacement) -->
@@ -36,9 +40,8 @@
 
         <script src="{% static "chosen-js/chosen.jquery.min.js" %}"></script>
 
-        <!-- Calendar -->
+        <!-- Moment (chartjs-adapter-moment) -->
         <script src="{% static "moment/min/moment.min.js" %}"></script>
-        <script src="{% static "fullcalendar/dist/fullcalendar.min.js" %}"></script>
         <!-- DataTables -->
         <!-- Core DataTables only — the Bootstrap styling integrations were
              dropped; markup is styled by datatables-dd.css against DataTables'
@@ -74,7 +77,6 @@
         <link rel="icon" type="image/svg+xml" href="{% static "dojo/img/favicon.svg" %}"/>
         <link rel="alternate icon" type="image/png" href="{% static "dojo/img/favicon.png" %}"/>
         <link rel="stylesheet" href="{% static "chosen-bootstrap/chosen.bootstrap.min.css" %}">
-        <link rel="stylesheet" href="{% static "fullcalendar/dist/fullcalendar.min.css" %}">
         {% block dojo_css %}
             <link rel="stylesheet" href="{% static "dojo/css/dojo.css" %}?v={% static_v "dojo/css/dojo.css" %}">
         {% endblock %}

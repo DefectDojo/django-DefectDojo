@@ -150,6 +150,11 @@ preview = true
 [lint.flake8-boolean-trap]
 extend-allowed-calls = ["dojo.utils.get_system_setting"]
 
+[lint.flake8-import-conventions.extend-aliases]
+# Ruff 0.17 added `datetime = "dt"` to the default aliases. The code base imports `datetime` under its
+# own name throughout, so override that one alias and keep every other default.
+datetime = "datetime"
+
 [lint.pylint]
 max-statements = 234
 
