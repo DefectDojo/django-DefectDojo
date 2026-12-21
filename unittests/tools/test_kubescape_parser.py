@@ -91,3 +91,31 @@ class TestKubescapeParser(DojoTestCase):
     def test_parse_file_non_object_json_raises_type_error(self):
         with self.assertRaises(TypeError):
             KubescapeParser().get_findings(io.StringIO("[]"), Test())
+
+    def test_invalid_ids_and_summary_do_not_discard_failed_rules(self):
+        payload = """{
+            "resources": [{"resourceID": ["bad"]}, {"resourceID": "Pod/app"}],
+            "results": [{"resourceID": {}}, {"resourceID": "Pod/app", "controls": [
+                {"controlID": ["bad"], "name": "First", "rules": [{"status": "failed"}]},
+                {"controlID": "C-0001", "name": "Second", "rules": [{"status": "failed"}]}
+            ]}],
+            "summaryDetails": {"controls": {"C-0001": []}}
+        }"""
+        findings = KubescapeParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual([finding.title for finding in findings], ["First - Pod app", "Second - Pod app"])
+        self.assertIsNone(findings[0].unsaved_vulnerability_ids)
+        self.assertEqual(findings[1].severity, "Info")
+
+    def test_rules_without_status_are_not_failures(self):
+        payload = """{
+            "resources": [{"resourceID": "Pod/app"}],
+            "results": [{"resourceID": "Pod/app", "controls": [
+                {"name": "Incomplete", "rules": [{}, {"status": null}]}
+            ]}]
+        }"""
+        self.assertEqual(KubescapeParser().get_findings(io.StringIO(payload), Test()), [])
+
+    def test_invalid_scores_are_informational(self):
+        for score in (float("nan"), -1, 11, "9", True, None):
+            with self.subTest(score=score):
+                self.assertEqual(KubescapeParser().severity_mapper(score), "Info")

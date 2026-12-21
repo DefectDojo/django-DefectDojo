@@ -24,7 +24,8 @@ class KubescapeParser:
         controls = summary_details.get("controls")
         if not isinstance(controls, dict):
             return None
-        return controls.get(control_id)
+        summary = controls.get(control_id)
+        return summary if isinstance(summary, dict) else None
 
     @staticmethod
     def __hyperlink(link: str) -> str:
@@ -33,7 +34,7 @@ class KubescapeParser:
     def severity_mapper(self, severity_input):
         if isinstance(severity_input, bool) or not isinstance(severity_input, (int, float)):
             return "Info"
-        if severity_input < 0 or severity_input > 10:
+        if not 0 <= severity_input <= 10:
             return "Info"
         if severity_input <= 4:
             return "Low"
@@ -60,14 +61,14 @@ class KubescapeParser:
 
         results_by_resource = {}
         for result in data.get("results") or []:
-            if isinstance(result, dict) and result.get("resourceID") is not None:
+            if isinstance(result, dict) and isinstance(result.get("resourceID"), str):
                 results_by_resource.setdefault(result["resourceID"], result)
 
         for resource in data.get("resources") or []:
             if not isinstance(resource, dict):
                 continue
             resourceid = resource.get("resourceID")
-            if not resourceid:
+            if not isinstance(resourceid, str) or not resourceid:
                 continue
             result = results_by_resource.get(resourceid)
             if not result:
@@ -81,7 +82,7 @@ class KubescapeParser:
                 rules = control.get("rules") or []
                 control_status = control.get("status")
                 for rule in rules:
-                    if not isinstance(rule, dict) or rule.get("status") == "passed":
+                    if not isinstance(rule, dict) or not rule.get("status") or rule["status"] == "passed":
                         continue
                     # This condition is true if the result doesn't contain the status for each control (old format)
                     retrocompatibility_condition = not isinstance(control_status, dict) or "status" not in control_status
@@ -92,6 +93,8 @@ class KubescapeParser:
                         else:
                             title = f"{control_name} - {resourceid}"
                         controlID = control.get("controlID")
+                        if not isinstance(controlID, str) or not controlID:
+                            controlID = None
 
                         # Find control details
                         controlSummary = self.find_control_summary_by_id(data, controlID)
@@ -121,7 +124,7 @@ class KubescapeParser:
                         steps_to_reproduce = "The following rules have failed :" + "\n"
                         steps_to_reproduce += "\t**Rules:** " + str(json.dumps(rules, indent=4)) + "\n"
 
-                        references = f"https://hub.armosec.io/docs/{controlID.lower()}" if isinstance(controlID, str) and controlID else ""
+                        references = f"https://hub.armosec.io/docs/{controlID.lower()}" if controlID else ""
 
                         find = Finding(
                             title=textwrap.shorten(title, 150),
