@@ -142,7 +142,7 @@ class MobSFapireport:
                 mobsf_item = {
                     "category": "Manifest Analysis",
                     "title": details["title"],
-                    "severity": details["severity"].title(),
+                    "severity": details.get("severity"),
                     "description": details["description"] + "\n\n " + details["name"],
                     "file_path": None,
                 }
@@ -152,7 +152,7 @@ class MobSFapireport:
                 mobsf_item = {
                     "category": "Manifest Analysis",
                     "title": details["title"],
-                    "severity": details["stat"].title(),
+                    "severity": details.get("stat"),
                     "description": details["desc"] + "\n\n " + details["name"],
                     "file_path": None,
                 }

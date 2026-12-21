@@ -1,4 +1,5 @@
 import io
+import json
 
 from dojo.models import Engagement, Finding, Product, Test
 from dojo.tools.mobsf.parser import MobSFParser
@@ -327,6 +328,17 @@ class TestMobSFParser(DojoTestCase):
         self.assertEqual("Medium", findings[2].severity)
         for finding in findings:
             self.assertIn(finding.severity, Finding.SEVERITIES)
+
+    def test_manifest_non_string_severity_defaults_to_info(self):
+        for rating in (None, 1):
+            legacy = [{"title": "Legacy", "stat": rating, "desc": "desc", "name": "comp"}]
+            current = {"manifest_findings": [{"title": "Current", "severity": rating, "description": "desc", "name": "comp"}]}
+            for manifest in (legacy, current):
+                with self.subTest(manifest=manifest):
+                    payload = json.dumps({"manifest_analysis": manifest})
+                    findings = MobSFParser().get_findings(io.StringIO(payload), Test())
+                    self.assertEqual(1, len(findings))
+                    self.assertEqual("Info", findings[0].severity)
 
     def test_parse_mobsfscan_missing_optional_metadata(self):
         payload = (
