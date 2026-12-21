@@ -72,6 +72,9 @@ CLASS_NAMES = {
 
 # impact_tags is "label:severity" pairs separated by a space; a label can itself contain spaces.
 IMPACT_SEVERITIES = ("critical", "high", "medium", "low", "info")
+# A real event carries a handful of impact tags; cap them so a hostile report cannot fan one finding out
+# into thousands of tags.
+MAX_IMPACT_TAGS = 20
 
 # One frame of a call path: `File "/srv/app/views.py", line 58, in diagnostics` or `/srv/app/views.py:58 diagnostics`.
 TRACEBACK_FRAME_PATTERN = re.compile(r'File "(?P<file>[^"]+)", line (?P<line>\d+)(?:, in (?P<function>\S+))?')
@@ -247,6 +250,8 @@ class EyalsecParser:
                 label.append(name)
                 tags.append((" ".join(label).strip(), severity))
                 label = []
+                if len(tags) >= MAX_IMPACT_TAGS:
+                    break
             else:
                 label.append(token)
         return tags
@@ -263,9 +268,11 @@ class EyalsecParser:
         agent_kind = self.text(event, "agent_kind")
         if agent_kind:
             tags.append(PRODUCT_BY_AGENT_KIND.get(agent_kind, f"es-{agent_kind}"))
+        seen = set(tags)
         for label, _severity in impact_tags:
             tag = label.replace(" ", "-")
-            if tag not in tags:
+            if tag not in seen:
+                seen.add(tag)
                 tags.append(tag)
         return tags
 

@@ -4,7 +4,7 @@ import json
 import time
 
 from dojo.models import Finding, Test
-from dojo.tools.eyalsec.parser import EyalsecParser
+from dojo.tools.eyalsec.parser import MAX_IMPACT_TAGS, EyalsecParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -48,9 +48,21 @@ class TestEyalsecParser(DojoTestCase):
         # The earlier regex backtracked cubically on whitespace: 2,000 spaces took ~10 s.
         parser = EyalsecParser()
         start = time.monotonic()
-        self.assertEqual([], parser.impact_tags({"impact_tags": " " * 100_000}))
+        self.assertEqual([], parser.impact_tags({"impact_tags": "a" + " " * 100_000 + "a"}))
         self.assertEqual([], parser.impact_tags({"impact_tags": "a" * 100_000}))
         self.assertLess(time.monotonic() - start, 1)
+
+    def test_impact_tags_are_capped(self):
+        parser = EyalsecParser()
+        many = " ".join(f"l{i}:high" for i in range(50_000))
+        start = time.monotonic()
+        self.assertEqual(MAX_IMPACT_TAGS, len(parser.impact_tags({"impact_tags": many})))
+        self.assertLess(time.monotonic() - start, 1)
+
+    def test_truncated_flag_as_text_is_refused(self):
+        payload = {"count": 1, "events": [{"id": "1", "severity": "low"}], "max_rows": 1, "truncated": "true"}
+        with self.assertRaisesRegex(ValueError, "EyalSec export is truncated"):
+            self.parse_payload(payload)
 
     def test_count_is_clamped_to_the_column_range(self):
         self.assertEqual(2**31 - 1, EyalsecParser().count({"count": "99999999999"}))
