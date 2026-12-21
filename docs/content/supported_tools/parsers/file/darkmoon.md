@@ -9,7 +9,7 @@ Darkmoon is an autonomous AI penetration testing platform: an LLM orchestrates s
 Compared with importing Darkmoon's generic SARIF export, this parser preserves the fields SARIF cannot carry:
 
 - the exploitation status (`exploited`, `confirmed`, `unconfirmed`) - an exploited finding is imported as active and verified; a finding Darkmoon has seen fixed (`remediated`, `resolved`, `closed`, `fixed`) is imported as inactive and mitigated
-- the full CVSS vector (mapped to the CVSSv3 field)
+- the full CVSS vector (a CVSS 3.x vector goes to the CVSSv3 field, a CVSS 4.0 vector to the CVSSv4 field)
 - the specialist agent that discovered the finding
 - the MITRE ATT&CK technique and ISO 27001 control
 - the raw request and response, and the evidence commands/logs used to prove the finding
@@ -29,4 +29,4 @@ Sample Darkmoon scans can be found [here](https://github.com/DefectDojo/django-D
 See [Dark-Moon on GitHub](https://github.com/ASCIT31/Dark-Moon).
 
 ### Deduplication
-This parser uses the hash_code [deduplication algorithm](/triage_findings/finding_deduplication/about_deduplication/), computed from `title`, `severity`, `component_name` and the finding's endpoints, so the same issue reported on two URLs stays two findings.
+This parser uses the hash_code [deduplication algorithm](/triage_findings/finding_deduplication/about_deduplication/), computed from `title`, `component_name` and the finding's endpoints, so the same issue reported on two URLs stays two findings. Severity is left out of the hash because Darkmoon's LLM can rate the same issue differently from one run to the next.

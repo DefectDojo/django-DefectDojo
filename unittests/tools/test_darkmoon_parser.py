@@ -155,3 +155,8 @@ class TestDarkmoonParser(DojoTestCase):
         self.assertEqual(9.8, v3_finding.cvssv3_score)
         self.assertIsNone(v3_finding.cvssv4_score)
         self.assertEqual(5.0, bare_finding.cvssv3_score)
+
+    def test_rejects_non_darkmoon_json(self):
+        sarif = {"version": "2.1.0", "runs": []}
+        with self.assertRaises(ValueError):
+            DarkmoonParser().get_findings(io.StringIO(json.dumps(sarif)), Test())

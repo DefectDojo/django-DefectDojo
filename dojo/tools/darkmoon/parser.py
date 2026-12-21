@@ -60,10 +60,17 @@ class DarkmoonParser:
 
         # Darkmoon writes each campaign's findings as a bare JSON array
         # (vulnerabilities/<campaign_id>.json). Also accept an object that
-        # wraps them under "findings" for convenience.
-        raw_findings = data if isinstance(data, list) else (data.get("findings") or [])
+        # wraps them under "findings" for convenience. Anything else (a SARIF
+        # export, another tool's JSON) is rejected rather than imported as empty.
+        if isinstance(data, list):
+            raw_findings = data
+        elif isinstance(data, dict) and isinstance(data.get("findings"), list):
+            raw_findings = data["findings"]
+        else:
+            msg = "Not a Darkmoon findings report: expected a JSON array of findings (vulnerabilities/<campaign_id>.json)"
+            raise ValueError(msg)  # noqa: TRY004 -- the importer reports ValueError to the user as a bad file
 
-        return [self._build_finding(item, test) for item in raw_findings]
+        return [self._build_finding(item, test) for item in raw_findings if isinstance(item, dict)]
 
     def _build_finding(self, item, test):
         title = item.get("title") or "Darkmoon finding"
@@ -73,7 +80,7 @@ class DarkmoonParser:
             self.DEFAULT_SEVERITY,
         )
 
-        status = str(item.get("status", "")).lower()
+        status = str(item.get("status") or "").lower()
         exploited = status == "exploited"
         mitigated = status in self.MITIGATED_STATUSES
 
