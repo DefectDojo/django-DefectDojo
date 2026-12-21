@@ -54,14 +54,14 @@ from dojo.models import (
     Endpoint,
     FileUpload,
     Finding_Group,
-    Product_API_Scan_Configuration,
     Product_Type,
     SLA_Configuration,
     Test_Type,
     User,
 )
 from dojo.product_type.queries import get_authorized_product_types
-from dojo.tools.factory import get_choices_sorted, requires_file, requires_tool_type
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
+from dojo.tools.factory import get_choices_sorted, requires_file
 from dojo.user.utils import get_configuration_permissions_fields
 from dojo.utils import (
     get_password_requirements_string,
@@ -156,7 +156,7 @@ class MonthYearWidget(Widget):
         return data.get(name, None)
 
 
-from dojo.product_type.ui.forms import Add_Product_Type_AuthorizedUsersForm, Delete_Product_TypeForm, Product_TypeForm  # noqa: E402, F401, I001
+from dojo.product_type.ui.forms import Add_Product_Type_AuthorizedUsersForm, Delete_Product_TypeForm, Product_TypeForm  # noqa: E402, F401
 
 
 class Test_TypeForm(forms.ModelForm):
@@ -269,12 +269,10 @@ class ImportScanForm(forms.Form):
     verified = forms.ChoiceField(required=True, choices=active_verified_choices,
                                help_text=_("Force findings to be verified/not verified, or default to the original tool"))
 
-    # help_do_not_reactivate = 'Select if the import should ignore active findings from the report, useful for triage-less scanners. Will keep existing findings closed, without reactivating them. For more information check the docs.'
-    # do_not_reactivate = forms.BooleanField(help_text=help_do_not_reactivate, required=False)
     scan_type = forms.ChoiceField(required=True, choices=get_choices_sorted)
     environment = forms.ModelChoiceField(
         queryset=Development_Environment.objects.all().order_by("name"))
-    endpoints = forms.ModelMultipleChoiceField(Location.objects, required=False, label=_("Systems / Endpoints"))
+    endpoints = forms.ModelMultipleChoiceField(Location.objects.none(), required=False, label=_("Systems / Endpoints"))
     endpoints_to_add = forms.CharField(max_length=5000, required=False, label=_("Endpoints to add"),
                                        help_text="The IP address, host name or full URL. You may enter one endpoint per line. "
                                                  "Each must be valid.",
@@ -283,7 +281,6 @@ class ImportScanForm(forms.Form):
     branch_tag = forms.CharField(max_length=100, required=False, help_text=_("Branch or Tag that was scanned."))
     commit_hash = forms.CharField(max_length=100, required=False, help_text=_("Commit that was scanned."))
     build_id = forms.CharField(max_length=100, required=False, help_text=_("ID of the build that was scanned."))
-    api_scan_configuration = forms.ModelChoiceField(Product_API_Scan_Configuration.objects, required=False, label=_("API Scan Configuration"))
     service = forms.CharField(max_length=200, required=False,
         help_text="A service is a self-contained piece of functionality within a Product. "
                   "This is an optional field which is used in deduplication and closing of old findings when set.")
@@ -328,7 +325,6 @@ class ImportScanForm(forms.Form):
     def __init__(self, *args, **kwargs):
         environment = kwargs.pop("environment", None)
         endpoints = kwargs.pop("endpoints", None)
-        api_scan_configuration = kwargs.pop("api_scan_configuration", None)
         super().__init__(*args, **kwargs)
         # Finding-group fields depend on a DB-backed system setting. Add them here
         # rather than in the class body so that importing this module never issues
@@ -341,13 +337,11 @@ class ImportScanForm(forms.Form):
         self.fields["verified"].initial = self.active_verified_choices[0]
         if environment:
             self.fields["environment"].initial = environment
-        if endpoints:
+        if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
         elif not locations_enabled():
             # TODO: Delete this after the move to Locations
-            self.fields["endpoints"].queryset = Endpoint.objects
-        if api_scan_configuration:
-            self.fields["api_scan_configuration"].queryset = api_scan_configuration
+            self.fields["endpoints"].queryset = Endpoint.objects.none()
         # couldn't find a cleaner way to add empty default
         if "group_by" in self.fields:
             choices = self.fields["group_by"].choices
@@ -360,18 +354,12 @@ class ImportScanForm(forms.Form):
         cleaned_data = super().clean()
         scan_type = cleaned_data.get("scan_type")
         file = cleaned_data.get("file")
-        tool_type = requires_tool_type(scan_type)
         if requires_file(scan_type) and not file:
             msg = _("Uploading a Report File is required for %s") % scan_type
             raise forms.ValidationError(msg)
         if file and is_scan_file_too_large(file):
-            msg = _("Report file is too large. Maximum supported size is %d MB") % settings.SCAN_FILE_MAX_SIZE
+            msg = _("Report file is too large. Maximum supported size is %d MB") % get_behaviour_setting("SCAN_FILE_MAX_SIZE")
             raise forms.ValidationError(msg)
-        if tool_type:
-            api_scan_configuration = cleaned_data.get("api_scan_configuration")
-            if api_scan_configuration and tool_type != api_scan_configuration.tool_configuration.tool_type.name:
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise forms.ValidationError(msg)
 
         if locations_enabled():
             endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
@@ -418,9 +406,12 @@ class ReImportScanForm(forms.Form):
     verified = forms.ChoiceField(required=True, choices=active_verified_choices,
                              help_text=_("Force findings to be verified/not verified, or default to the original tool"))
 
-    help_do_not_reactivate = "Select if the import should ignore active findings from the report, useful for triage-less scanners. Will keep existing findings closed, without reactivating them. For more information check the docs."
+    help_do_not_reactivate = _(
+        "Keep closed findings closed when they appear in the report again, instead of reactivating them. "
+        "New findings are still created, and open findings are processed as usual.",
+    )
     do_not_reactivate = forms.BooleanField(help_text=help_do_not_reactivate, required=False)
-    endpoints = forms.ModelMultipleChoiceField(Location.objects, required=False, label=_("Systems / Endpoints"))
+    endpoints = forms.ModelMultipleChoiceField(Location.objects.none(), required=False, label=_("Systems / Endpoints"))
     tags = TagField(required=False, help_text="Modify existing tags that help describe this scan.  "
                     "Choose from the list or add new tags. Press Enter key to add.")
     file = forms.FileField(
@@ -432,11 +423,10 @@ class ReImportScanForm(forms.Form):
     )
     close_old_findings = forms.BooleanField(help_text=_("Select if old findings in the same test that are no longer present in the report get closed as mitigated when importing."),
                                             required=False, initial=True)
-    version = forms.CharField(max_length=100, required=False, help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."))
+    version = forms.CharField(max_length=100, required=False, help_text=_("Version that will be set on existing Test object. Starts with the stored value; clear it to clear the stored value."))
     branch_tag = forms.CharField(max_length=100, required=False, help_text=_("Branch or Tag that was scanned."))
     commit_hash = forms.CharField(max_length=100, required=False, help_text=_("Commit that was scanned."))
     build_id = forms.CharField(max_length=100, required=False, help_text=_("ID of the build that was scanned."))
-    api_scan_configuration = forms.ModelChoiceField(Product_API_Scan_Configuration.objects, required=False, label=_("API Scan Configuration"))
     service = forms.CharField(max_length=200, required=False, help_text=_("A service is a self-contained piece of functionality within a Product. This is an optional field which is used in deduplication of findings when set."))
     source_code_management_uri = forms.URLField(max_length=600, required=False, help_text=_("Resource link to source code"))
     apply_tags_to_findings = forms.BooleanField(
@@ -454,8 +444,6 @@ class ReImportScanForm(forms.Form):
 
     def __init__(self, *args, test=None, **kwargs):
         endpoints = kwargs.pop("endpoints", None)
-        api_scan_configuration = kwargs.pop("api_scan_configuration", None)
-        api_scan_configuration_queryset = kwargs.pop("api_scan_configuration_queryset", None)
         super().__init__(*args, **kwargs)
         # Finding-group fields depend on a DB-backed system setting. Add them here
         # rather than in the class body so that importing this module never issues
@@ -470,15 +458,15 @@ class ReImportScanForm(forms.Form):
         if test:
             self.scan_type = test.test_type.name
             self.fields["tags"].initial = test.tags.all()
-        if endpoints:
+            # Start from the stored values: the reimport writes back what the boxes hold, so an
+            # untouched box keeps the value and a cleared one clears it.
+            for field_name in ("version", "branch_tag", "build_id", "commit_hash"):
+                self.fields[field_name].initial = getattr(test, field_name)
+        if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
         elif not locations_enabled():
             # TODO: Delete this after the move to Locations
-            self.fields["endpoints"].queryset = Endpoint.objects
-        if api_scan_configuration:
-            self.initial["api_scan_configuration"] = api_scan_configuration
-        if api_scan_configuration_queryset:
-            self.fields["api_scan_configuration"].queryset = api_scan_configuration_queryset
+            self.fields["endpoints"].queryset = Endpoint.objects.none()
         # couldn't find a cleaner way to add empty default
         if "group_by" in self.fields:
             choices = self.fields["group_by"].choices
@@ -492,14 +480,8 @@ class ReImportScanForm(forms.Form):
             msg = _("Uploading a report file is required for re-uploading findings.")
             raise forms.ValidationError(msg)
         if file and is_scan_file_too_large(file):
-            msg = _("Report file is too large. Maximum supported size is %d MB") % settings.SCAN_FILE_MAX_SIZE
+            msg = _("Report file is too large. Maximum supported size is %d MB") % get_behaviour_setting("SCAN_FILE_MAX_SIZE")
             raise forms.ValidationError(msg)
-        tool_type = requires_tool_type(self.scan_type)
-        if tool_type:
-            api_scan_configuration = cleaned_data.get("api_scan_configuration")
-            if api_scan_configuration and tool_type != api_scan_configuration.tool_configuration.tool_type.name:
-                msg = f"API scan configuration must be of tool type {tool_type}"
-                raise forms.ValidationError(msg)
 
         return cleaned_data
 

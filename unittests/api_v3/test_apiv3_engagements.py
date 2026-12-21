@@ -6,10 +6,15 @@ from unittest import mock
 
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
+from django.utils import timezone
 
+from dojo.authorization.authorization import user_has_permission
+from dojo.authorization.roles_permissions import Permissions
 from dojo.engagement.api_v3.schemas import EngagementSlim
 from dojo.finding.api_v3 import schemas as finding_schemas
-from dojo.models import Dojo_User, Engagement, Product, User
+from dojo.location.models import LocationProductReference
+from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type, User
+from dojo.url.models import URL
 
 from .base import ApiV3TestCase
 
@@ -339,3 +344,100 @@ class TestApiV3EngagementsRbac(ApiV3TestCase):
         self.get_json(f"engagements/{self.engagement.id}", client=client)
         response = client.delete(self.v3_url(f"engagements/{self.engagement.id}"))
         self.assertEqual(403, response.status_code, response.content[:300])
+
+
+class TestApiV3EngagementsMove(ApiV3TestCase):
+
+    """
+    Moving an engagement to another asset (PATCH or PUT ``asset``) does what the v2 update does.
+
+    v2's ``EngagementViewSet.perform_update`` requires ``edit`` on the destination asset as well as
+    ``add``, re-homes the locations of the engagement's findings onto the destination and regrades
+    both assets. v3 used to check only ``add`` and change the link.
+    """
+
+    def setUp(self):
+        super().setUp()
+        self.product_type = Product_Type.objects.create(name="v3 move pt")
+        self.source = Product.objects.create(name="v3 move source", description="s", prod_type=self.product_type)
+        self.destination = Product.objects.create(name="v3 move destination", description="d", prod_type=self.product_type)
+        now = timezone.now()
+        self.engagement = Engagement.objects.create(
+            name="v3 move engagement", product=self.source, target_start=now.date(), target_end=now.date(),
+        )
+        test = Test.objects.create(
+            engagement=self.engagement, test_type=Test_Type.objects.first(), target_start=now, target_end=now,
+        )
+        self.finding = Finding.objects.create(test=test, reporter=self.admin, title="v3 move finding", severity="High")
+        url = URL(host="v3-move.example.com")
+        url.save()
+        self.location = url.location
+        self.location.associate_with_finding(finding=self.finding)
+
+    def _move(self, method):
+        if method == "patch":
+            return self.client.patch(
+                self.v3_url(f"engagements/{self.engagement.id}"), {"asset": self.destination.id}, format="json",
+            )
+        return self.client.put(
+            self.v3_url(f"engagements/{self.engagement.id}"),
+            {"asset": self.destination.id, "name": "v3 move engagement",
+             "target_start": self.engagement.target_start.isoformat(),
+             "target_end": self.engagement.target_end.isoformat()},
+            format="json",
+        )
+
+    def _assert_rehomed(self):
+        self.assertTrue(
+            LocationProductReference.objects.filter(location=self.location, product=self.destination).exists(),
+        )
+        self.assertFalse(
+            LocationProductReference.objects.filter(location=self.location, product=self.source).exists(),
+        )
+
+    def test_patch_move_rehomes_locations_and_regrades_both_assets(self):
+        with mock.patch("dojo.engagement.services.schedule_product_grade") as grade:
+            response = self._move("patch")
+        self.assertEqual(200, response.status_code, response.content[:500])
+        self.engagement.refresh_from_db()
+        self.assertEqual(self.destination.id, self.engagement.product_id)
+        self._assert_rehomed()
+        self.assertEqual({self.source.id, self.destination.id}, {c.args[0] for c in grade.call_args_list})
+
+    def test_put_move_rehomes_locations_and_regrades_both_assets(self):
+        with mock.patch("dojo.engagement.services.schedule_product_grade") as grade:
+            response = self._move("put")
+        self.assertEqual(200, response.status_code, response.content[:500])
+        self._assert_rehomed()
+        self.assertEqual({self.source.id, self.destination.id}, {c.args[0] for c in grade.call_args_list})
+
+    def test_edit_without_a_move_does_no_rehoming(self):
+        with mock.patch("dojo.engagement.api_v3.routes.reassign_engagement_product_endpoints") as reassign:
+            response = self.client.patch(
+                self.v3_url(f"engagements/{self.engagement.id}"),
+                {"asset": self.source.id, "name": "renamed, not moved"}, format="json",
+            )
+        self.assertEqual(200, response.status_code, response.content[:500])
+        reassign.assert_not_called()
+
+    def _deny_destination_edit(self):
+        # Legacy authorization grants add and edit together, so the destination edit check is driven by
+        # denying only Product_Edit on the destination, as a role with add but not edit would.
+        real = user_has_permission
+
+        def check(user, obj, permission):
+            if obj == self.destination and permission == Permissions.Product_Edit:
+                return False
+            return real(user, obj, permission)
+
+        return mock.patch("dojo.engagement.api_v3.routes.user_has_permission", side_effect=check)
+
+    def test_move_needs_edit_on_the_destination(self):
+        for method in ("patch", "put"):
+            with self.subTest(method=method), self._deny_destination_edit(), \
+                    mock.patch("dojo.engagement.api_v3.routes.reassign_engagement_product_endpoints") as reassign:
+                response = self._move(method)
+                self.assertEqual(403, response.status_code, response.content[:500])
+                reassign.assert_not_called()
+                self.engagement.refresh_from_db()
+                self.assertEqual(self.source.id, self.engagement.product_id)

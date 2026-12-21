@@ -1,29 +1,30 @@
 {
   "name": "defectdojo",
-  "version": "3.3.300",
+  "version": "3.7.0-dev",
   "license": "BSD-3-Clause",
   "private": true,
   "dependencies": {
-    "@fontsource-variable/work-sans": "^5.3",
-    "@scalar/api-reference": "1.67.0",
+    "@fontsource-variable/inter": "^5.3",
+    "@fontsource-variable/jetbrains-mono": "^5.3",
+    "@scalar/api-reference": "1.88.0",
     "bootstrap-wysiwyg": "^2.0.0",
-    "chart.js": "^4.4",
+    "chart.js": "^4.6",
     "chartjs-adapter-moment": "^1.0",
     "chosen-bootstrap": "https://github.com/dbtek/chosen-bootstrap",
     "chosen-js": "^1.8.7",
     "clipboard": "^2.0.11",
-    "datatables.net": "^2.3.8",
-    "datatables.net-buttons": "^3.2.6",
-    "datatables.net-colreorder": "^2.1.2",
+    "datatables.net": "^3.1.8",
+    "datatables.net-buttons": "^4.1.4",
+    "datatables.net-colreorder": "^3.1.3",
     "easymde": "^2.21.0",
     "flatpickr": "^4.6",
-    "fullcalendar": "^3.10.2",
-    "jquery": "^3.7.1",
+    "fullcalendar": "^6.1.22",
+    "jquery": "^4.1.0",
     "jquery-ui": "1.14.2",
     "jquery.hotkeys": "jeresig/jquery.hotkeys#master",
-    "jszip": "^3.10.1",
-    "moment": "^2.30.1",
-    "pdfmake": "^0.3.11"
+    "jszip": "^3.10.2",
+    "moment": "^2.31.0",
+    "pdfmake": "^0.3.16"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3",
@@ -31,7 +32,7 @@
     "tailwindcss": "^4.3"
   },
   "scripts": {
-    "copy:fonts": "mkdir -p ../dojo/static/dojo/css/files && cp node_modules/@fontsource-variable/work-sans/files/work-sans-*-wght-normal.woff2 ../dojo/static/dojo/css/files/",
+    "copy:fonts": "mkdir -p ../dojo/static/dojo/css/files && rm -f ../dojo/static/dojo/css/files/*.woff2 && cp node_modules/@fontsource-variable/inter/files/inter-*-wght-normal.woff2 node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-*-wght-normal.woff2 ../dojo/static/dojo/css/files/",
     "build:css": "npm run copy:fonts && npx @tailwindcss/cli -i tailwind.css -o ../dojo/static/dojo/css/tailwind-out.css --minify",
     "watch:css": "npm run copy:fonts && npx @tailwindcss/cli -i tailwind.css -o ../dojo/static/dojo/css/tailwind-out.css --watch"
   },

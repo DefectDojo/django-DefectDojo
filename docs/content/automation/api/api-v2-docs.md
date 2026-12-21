@@ -9,8 +9,9 @@ aliases:
 DefectDojo\'s API is created using [Django Rest
 Framework](http://www.django-rest-framework.org/). The documentation of
 each endpoint is available within each DefectDojo installation at
-[`/api/v2/oa3/swagger-ui`](https://demo.defectdojo.org/api/v2/oa3/swagger-ui/) and can be accessed by choosing the API v2
-Docs link on the user drop down menu in the header.
+[`/api/v2/oa3/swagger-ui`](https://demo.defectdojo.org/api/v2/oa3/swagger-ui/) and can be accessed from the **API v2 Docs**
+link in the user menu. In DefectDojo Pro, the user menu opens from your username at the bottom of the sidebar; in the
+Open Source UI, it is in the header.
 
 > **Naming:** The UI labels these objects **Assets** and **Organizations**. The API v2 wire surface keeps the original names — an Asset is `product` and an Organization is `product_type`. Endpoint paths, field names and event names are unchanged.
 
@@ -20,8 +21,9 @@ The documentation is generated using [drf-spectacular](https://drf-spectacular.r
 interactive. On the top of API v2 docs is a link that generates an OpenAPI v3 spec.
 
 To interact with the documentation, a valid Authorization header value
-is needed. Visit the `/api/key-v2` view to generate your
-API Key (`Token <api_key>`) and copy the header value provided.
+is needed. Open **API v2 Token** from the same menu (**API v2 Key** in the Open Source UI), or go to `/api/key-v2`,
+to see your API Key (`Token <api_key>`), and copy the header value provided.
+In DefectDojo Pro the page reads the key again whenever its browser tab comes back into view, so a key replaced in another tab or by an administrator shows up there with an **API Key Changed** notice, rather than a key that no longer works.
 
 ![image](images/api_v2_2.png)
 
@@ -43,11 +45,19 @@ For example:
 
     Authorization: Token c8572a5adf107a693aa6c72584da31f4d1f1dcff
 
+### Service user tokens
+
+In DefectDojo Pro, a [service user](/admin/user_management/pro__service_users/) holds a token that starts with `ddsu_`. It is sent the same way, `Authorization: Token ddsu_<token>`, and can also be exchanged for a one-hour access token with the OAuth 2.0 client credentials grant at `POST /api/v2/oauth/token/`, sent as `Authorization: Bearer <access_token>`.
+
 ### Alternative authentication method
 
 If you use [an alternative authentication method](/admin/sso/) for users, you may want to disable DefectDojo API tokens because it could bypass your authentication concept. \
 Using of DefectDojo API tokens can be disabled by specifying the environment variable `DD_API_TOKENS_ENABLED` to `False`.
-Or only `api/v2/api-token-auth/` endpoint can be disabled by setting `DD_API_TOKEN_AUTH_ENDPOINT_ENABLED` to `False`.
+Or only `api/v2/api-token-auth/` endpoint can be disabled by setting `DD_API_TOKEN_AUTH_ENDPOINT_ENABLED` to `False`; the endpoint then answers `404`.
+Both are kept in System Settings (`api_tokens_enabled` and `api_token_auth_endpoint_enabled` on `/api/v2/system_settings/`), which take the environment variables' values the first time they are read and then keep their own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
+
+With API tokens disabled, DefectDojo Pro hides the token controls: **API v2 Token** leaves the account menu (an old link to the page shows Not Found), **Force Token Reset** leaves each user's menu, **Reset API Tokens** leaves the Users list's bulk actions, the API Access walkthrough cannot be started, and the **MCP Service** page says that an AI provider cannot connect, because the MCP server signs in with an API token.
+With only the `api/v2/api-token-auth/` endpoint disabled, the **API v2 Token** page leaves out the instructions for that endpoint and keeps everything else.
 
 ### Token management
 
@@ -65,7 +75,7 @@ Content-Type: application/json
 {"key": "<token_to_revoke>"}
 ```
 
-Returns 204 on success. The token is deleted, any per-user expiry override is cleared, and the owner is notified that their token was revoked. The owner will need to generate a new token via the UI (`/api/key-v2`) or via `POST /api/v2/users/{id}/reset_api_token/` before they can authenticate again.
+Returns 204 on success. The token is deleted, any per-user expiry override is cleared, and the owner is notified that their token was revoked. The owner will need to generate a new token from the **API v2 Token** page (`/api/key-v2`) or via `POST /api/v2/users/{id}/reset_api_token/` before they can authenticate again.
 
 Returns 404 if no token matches the supplied key, 400 if `key` is missing, and 403 for non-superusers.
 
@@ -97,91 +107,87 @@ DD_API_TOKEN_DEFAULT_EXPIRY_DAYS=90
 
 When set to a value greater than `0`, every token expires that many days after it was created. This is measured from the token's own creation time and is evaluated when the token is used, so it applies to every token on the instance, including ones that already exist and ones obtained through `POST /api/v2/api-token-auth/` or the UI key page. The default is `0`, meaning tokens do not expire unless a per-user expiry is set.
 
+The default is kept in System Settings (`api_token_default_expiry_days`), which takes the environment variable's value the first time it is read and then keeps its own (see [Configuration](/get_started/open_source/configuration/#environment-settings-that-system-settings-can-override)).
+
 A per-user `token_expiry` takes precedence over this default, in either direction: it can pin a shorter life for one user, or grant a longer one.
 
 Resetting or revoking a token clears the per-user override, because that value described the token being replaced. The instance default still applies to the new token, measured from its creation.
 
 **Switching this setting on is retroactive.** Because expiry is evaluated when a token is used rather than recorded when it is issued, raising the value above `0` immediately invalidates every token on the instance that is already older than the window. That includes your own API token and any token driving a CI/CD pipeline.
 
-Plan the change before making it: pick a window, ask token owners to rotate first, then enable the setting. If you do lock yourself out of the API, the UI is unaffected because it uses session authentication, and you can issue a new token from `/api/key-v2`.
+Plan the change before making it: pick a window, ask token owners to rotate first, then enable the setting. If you do lock yourself out of the API, the UI is unaffected because it uses session authentication, and you can issue a new token from the **API v2 Token** page (`/api/key-v2`).
 
 ## Sample Code
 
-Here are some simple python examples and their results produced against
-the `/users` endpoint:
+Here are two simple Python examples against the `/findings` endpoint. Any user with an API token can run them: the response holds only the findings that user has permission to view.
+
+The first lists findings and prints each one's id and title:
 
 {{< highlight python >}}
 import requests
 
-url = 'http://127.0.0.1:8000/api/v2/users'
-headers = {'content-type': 'application/json',
-            'Authorization': 'Token c8572a5adf107a693aa6c72584da31f4d1f1dcff'}
-r = requests.get(url, headers=headers, verify=True) # set verify to False if ssl cert is self-signed
+url = 'https://defectdojo.example.com/api/v2/findings/'
+headers = {
+    'content-type': 'application/json',
+    'Authorization': 'Token <Your API Token>',
+}
+r = requests.get(url, headers=headers, verify=True)  # set verify to False if the SSL certificate is self-signed
+r.raise_for_status()
 
-for key, value in r.__dict__.items():
-  print(f"'{key}': '{value}'")
-  print('------------------')
+for finding in r.json()['results']:
+    print(finding['id'], finding['title'])
 {{< /highlight >}}
 
-This code will return the list of all the users defined in DefectDojo.
-The json object result looks like:
+The output is one line per finding:
+
+{{< highlight text >}}
+101 Example SQL Injection
+102 Example Cross-Site Scripting
+{{< /highlight >}}
+
+The second filters the list to active findings of High severity, using query parameters. Severity values are case-sensitive: use `Critical`, `High`, `Medium`, `Low` or `Info`.
+
+{{< highlight python >}}
+import requests
+
+url = 'https://defectdojo.example.com/api/v2/findings/'
+headers = {
+    'content-type': 'application/json',
+    'Authorization': 'Token <Your API Token>',
+}
+params = {'severity': 'High', 'active': 'true'}
+r = requests.get(url, headers=headers, params=params, verify=True)  # set verify to False if the SSL certificate is self-signed
+r.raise_for_status()
+
+print(r.json())
+{{< /highlight >}}
+
+List endpoints are paginated. The response holds the total `count`, the URLs of the `next` and `previous` pages (`null` when there are none), and the current page of findings in `results`. `prefetch` stays empty unless you ask for related objects with the `prefetch` parameter. Each finding carries every field of the Finding model; the example below is trimmed to a few of them:
 
 {{< highlight json >}}
-    [
+{
+    "count": 2,
+    "next": null,
+    "previous": null,
+    "prefetch": {},
+    "results": [
         {
-          "first_name": "Tyagi",
-          "id": 22,
-          "last_login": "2019-06-18T08:05:51.925743",
-          "last_name": "Paz",
-          "username": "dev7958"
+            "id": 101,
+            "title": "Example SQL Injection",
+            "severity": "High",
+            "active": true
         },
         {
-          "first_name": "saurabh",
-          "id": 31,
-          "last_login": "2019-06-06T11:44:32.533035",
-          "last_name": "",
-          "username": "saurabh.paz"
+            "id": 103,
+            "title": "Example Server-Side Request Forgery",
+            "severity": "High",
+            "active": true
         }
     ]
+}
 {{< /highlight >}}
 
-Here is another example against the `/users` endpoint, this
-time we will filter the results to include only the users whose user
-name includes `jay`:
-
-{{< highlight python >}}
-import requests
-
-url = 'http://127.0.0.1:8000/api/v2/users/?username__contains=jay'
-headers = {'content-type': 'application/json',
-            'Authorization': 'Token c8572a5adf107a693aa6c72584da31f4d1f1dcff'}
-r = requests.get(url, headers=headers, verify=True) # set verify to False if ssl cert is self-signed
-
-for key, value in r.__dict__.items():
-  print(f"'{key}': '{value}'")
-  print('------------------')
-{{< /highlight >}}
-
-The json object result is:
-
-{{< highlight json >}}
-[
-    {
-        "first_name": "Jay",
-        "id": 22,
-        "last_login": "2015-10-28T08:05:51.925743",
-        "last_name": "Paz",
-        "username": "jay7958"
-    },
-    {
-        "first_name": "",
-        "id": 31,
-        "last_login": "2015-10-13T11:44:32.533035",
-        "last_name": "",
-        "username": "jay.paz"
-    }
-]
-{{< /highlight >}}
+A page holds 25 results by default. Set `limit` to change the page size and `offset` to start further in, or follow the `next` URL until it is `null` to read every page.
 
 See [Django Rest Framework\'s documentation on interacting with an
 API](https://www.django-rest-framework.org/) for
@@ -247,7 +253,7 @@ Some of the api wrappers contain quite a bit of logic to ease scanning and impor
 ## Import
 Importing via the API is performed via the [import-scan](https://demo.defectdojo.org/api/v2/doc/) endpoint.
 
-As described in the [Asset Hierarchy](/asset_modelling/os_hierarchy/product_hierarchy/), Test gets created inside an Engagement, inside an Asset, inside an Organization.
+As described in the [Asset Hierarchy](/asset_modelling/os_hierarchy/os__asset_hierarchy/), Test gets created inside an Engagement, inside an Asset, inside an Organization.
 
 An import can be performed by specifying the names of these entities in the API request:
 
@@ -267,6 +273,8 @@ An import can be performed by specifying the names of these entities in the API 
 ```
 
 When `auto_create_context` is `True`, the Asset, engagement, and environment will be created if needed. Make sure your user has sufficient [permissions](/admin/user_management/about_perms_and_roles/) to do this.
+
+Import and reimport also accept the Asset and Organization names for these fields: `asset_name` for `product_name`, `organization_name` for `product_type_name`, and `close_old_findings_asset_scope` for `close_old_findings_product_scope`. `endpoint_meta_import` accepts `asset_name`. Send either spelling of a field. Sending both with different values returns 400. Responses keep the `product_*` field names.
 
 A classic way of importing a scan is by specifying the ID of the engagement instead:
 
@@ -304,9 +312,11 @@ A reimport can be performed by specifying the names of these entities in the API
 
 When `auto_create_context` is `True`, the Organization, Asset and Engagement will be created if they do not already exist. Make sure your user has sufficient [permissions](/admin/user_management/about_perms_and_roles/) to create an Asset/Organization.
 
-When `do_not_reactivate` is `True`, the importing/reimporting will ignore uploaded active findings and not reactivate previously closed findings, while still creating new findings if there are new ones. You will get a note on the finding to explain that it was not reactivated for that reason.
+When `do_not_reactivate` is `True`, a reimport keeps a closed finding closed when it appears in the report again, instead of reactivating it, and adds a note to that finding saying it was not reactivated. New findings in the report are still created, and findings that are already open are processed as usual. A first import has no existing findings to reactivate, so the option only changes a reimport.
 
 A reimport will automatically select the latest test inside the provided engagement that satisfies the provided `scan_type` and (optionally) provided `test_title`.
+
+Some scan types carry reports from more than one tool, and DefectDojo names the test type after the tool the report declares: a GitLab SAST report from Semgrep becomes a `Semgrep Scan (GitLab SAST Report)` test, and SARIF and Generic Findings Import reports work the same way. For these scan types a reimport by `test_title` only selects a test of the report's tool. Reports from two tools can share a `test_title` in one engagement, and each reimports into its own test. A test whose type is the bare scan type names no tool, and takes a report from any tool.
 
 If no existing Test is found, the reimport endpoint will use the import function to import the provided report into a new Test. This means a (CI/CD) script using the API doesn't need to know if a Test already exists, or if it is a first time upload for this Asset / Engagement.
 
@@ -321,6 +331,23 @@ A classic way of reimporting a scan is by specifying the ID of the test instead:
     "test": 123,
 }
 ```
+
+## Finding the Findings an import touched (`test_import_id`)
+
+A synchronous import or reimport response includes `test_import_id`: the ID of the Test Import record that request
+created. That record lists every Finding the request created, closed, reactivated or left untouched, so a pipeline can
+report on exactly what one scan changed:
+
+```
+POST /api/v2/reimport-scan/                  -> test_id, test_import_id, statistics, ...
+GET  /api/v2/test_imports/{test_import_id}/  -> test_import_finding_action_set: [{"finding": 12, "action": "N"}, ...]
+```
+
+The `action` of each entry is `N` (created), `C` (closed), `R` (reactivated) or `U` (untouched).
+
+`test_import_id` is `null` when import history tracking is turned off (`DD_TRACK_IMPORT_HISTORY=False`), because no
+Test Import record is created. Reading the newest Test Import of the Test instead is not a safe substitute: when two
+imports into the same Test run at the same time, the newest record can belong to the other one.
 
 ## Generating Reports
 
@@ -337,7 +364,7 @@ A report is generated with a `POST` request to a `generate_report/` action. The 
 | `POST /api/v2/product_types/{id}/generate_report/` | One Organization |
 | `POST /api/v2/endpoints/{id}/generate_report/` | One endpoint |
 
-The Pro object aliases expose the same action: `/api/v2/assets/{id}/generate_report/`, `/api/v2/organizations/{id}/generate_report/`, and `/api/v2/location/{id}/generate_report/`.
+The Pro object aliases expose the same action: `/api/v2/assets/{id}/generate_report/` and `/api/v2/organizations/{id}/generate_report/`.
 
 ### Request options
 
@@ -433,7 +460,7 @@ A background response contains:
 - `message` — the same information as `status` and `findings_parsed`, in prose. Prefer
   the structured fields.
 
-It does **not** contain `statistics`, and it does not contain `deduplication_complete`.
+It does **not** contain `statistics`, `deduplication_complete` or `test_import_id`.
 Those keys are absent rather than zero, because at that point no findings have been
 created and reporting zeros would misdescribe the import. A client that reads
 `response["statistics"]` unconditionally will fail on a background import — read
@@ -450,6 +477,16 @@ Repeat the `GET` until `status` is `Processed` (the import finished, and the tes
 finding counts are now meaningful) or `Failed` (the import did not complete). While the
 import is running, `processing` is `true` and `status` reports which phase it is in. Use
 a few seconds between polls; a large report can spend minutes in post-processing.
+
+A background import whose worker stops before it records a result (the worker was
+restarted or ran out of memory, or the queued job was lost) does not stay `Processing`
+forever. In DefectDojo Pro the test records when the import must have ended, and a
+scheduled check marks it `Failed` once that time has passed, with an `error` that says to
+submit the scan again. That time is 24 hours after the request while the job waits in the
+queue (`DD_IMPORT_PROCESSING_QUEUE_ALLOWANCE_HOURS`), and the worker time limit
+(`DD_CELERY_TASK_TIME_LIMIT`, 12 hours by default) plus 5 minutes once a worker starts it.
+A client that sees `Failed` resubmits the scan. Administrators can also clear stuck
+imports straight away; see [Diagnostics](/admin/diagnostics/pro__diagnostics/#stuck-imports).
 
 A synchronous import (`background_import` omitted or `false`) is unchanged: it returns
 once the findings have been written, includes `statistics`, and does not include `status`

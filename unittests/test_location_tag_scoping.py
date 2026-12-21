@@ -1,3 +1,7 @@
+import re
+
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -194,3 +198,111 @@ class LocationTagScopingTest(DojoTestCase):
             f"tags__name_includes={OWN_TAG}",
         ):
             self.assertEqual(self._get(f"/api/v2/location/?{query}")["count"], 2, query)
+
+    # Regression: with Locations on, both list endpoints ran about four queries per row (the row's
+    # Location and URL, one readability EXISTS per tag set, and each tag set) where the Locations-off
+    # endpoints list runs a fixed handful, so a 500-row page cost about 2,000 queries.
+    def _count_list_queries(self, url, token):
+        self._get(url, token)  # warm per-process caches so both sizes compare only per-row work
+        with CaptureQueriesContext(connection) as ctx:
+            self._get(url, token)
+        return len(ctx.captured_queries)
+
+    def _add_own_locations(self, count):
+        added = getattr(self, "_added", 0)
+        for idx in range(added, added + count):
+            loc = URL.get_or_create_from_values(protocol="https", host=f"tagscope-n{idx}.example.test", path="x").location
+            loc.associate_with_product(self.mine, status=ProductLocationStatus.Active)
+            loc.tags.set([OWN_TAG])
+        self._added = added + count
+
+    def test_list_query_count_does_not_scale_with_rows(self):
+        for url in ("/api/v2/location/", "/api/v2/endpoints/"):
+            for who, token in (("alice", self.alice_token), ("admin", self.admin_token)):
+                with self.subTest(url=url, user=who):
+                    small = self._count_list_queries(url, token)
+                    self._add_own_locations(3)
+                    large = self._count_list_queries(url, token)
+                    self.assertLessEqual(
+                        large, small,
+                        msg=f"{url} as {who}: query count scales with rows (N+1). before={small}, after 3 more rows={large}",
+                    )
+
+    # Regression: the Locations-backed endpoints list deduplicated every reference row with DISTINCT,
+    # so the pagination count wrapped a DISTINCT over every row (about 4 s per page on 5M references).
+    # No join in that queryset can repeat a row: the location and URL are one-to-one, and the
+    # authorization and tag filters are semi-joins. The rows must stay unique without it.
+    def test_endpoint_list_count_does_not_dedupe_every_row(self):
+        with CaptureQueriesContext(connection) as ctx:
+            self._get("/api/v2/endpoints/", self.alice_token)
+        counts = [q["sql"] for q in ctx.captured_queries if "COUNT(" in q["sql"].upper()]
+        self.assertTrue(counts, "expected a pagination count query")
+        for sql in counts:
+            self.assertNotIn("DISTINCT", sql.upper(), sql)
+
+    def test_endpoint_list_rows_stay_unique(self):
+        for query in ("", f"tags={OWN_TAG}", "has_tags=true", "o=host", f"product={self.mine.id}", f"not_tags={FOREIGN_TAG}"):
+            for token in (self.alice_token, self.admin_token):
+                with self.subTest(query=query, admin=token == self.admin_token):
+                    body = self._get(f"/api/v2/endpoints/?limit=1000&{query}", token)
+                    ids = [row["id"] for row in body["results"]]
+                    self.assertEqual(len(ids), len(set(ids)), ids)
+                    self.assertEqual(body["count"], len(ids))
+
+    # Regression: the locations list annotated tag readability onto every row with an EXISTS that walks
+    # all of the row's finding references through finding, test and engagement. That ran before
+    # OFFSET/LIMIT, and for a caller who reads every product (a superuser) the anti-join can never stop
+    # early, so a page holding a few heavily shared locations took 5 to 25 s of SQL.
+    def _list_sql(self, url, token):
+        with CaptureQueriesContext(connection) as ctx:
+            body = self._get(url, token)
+        return body, [q["sql"] for q in ctx.captured_queries]
+
+    def test_location_list_skips_readability_for_a_caller_who_reads_every_product(self):
+        body, queries = self._list_sql("/api/v2/location/?limit=1000&ordering=id", self.admin_token)
+        self.assertTrue(body["results"])
+        for sql in queries:
+            self.assertNotIn("dojo_locationfindingreference", sql, sql)
+
+    def test_location_list_checks_readability_for_the_page_only(self):
+        body, queries = self._list_sql("/api/v2/location/?limit=2&offset=1&ordering=id", self.alice_token)
+        page_ids = sorted(row["id"] for row in body["results"])
+        self.assertEqual(len(page_ids), 2)
+        walks = [sql for sql in queries if "dojo_locationfindingreference" in sql]
+        # One readability query, bound to the page's ids, never the COUNT or the page query.
+        self.assertEqual(len(walks), 1, walks)
+        self.assertNotIn("COUNT(", walks[0].upper())
+        self.assertNotIn("OFFSET", walks[0].upper())
+        bound = re.search(r'"dojo_location"\."id" IN \(([\d, ]+)\)', walks[0])
+        self.assertIsNotNone(bound, walks[0])
+        self.assertEqual(sorted(int(pk) for pk in bound.group(1).split(",")), page_ids)
+
+    def test_location_list_readability_holds_on_every_page(self):
+        expected = {FOREIGN: [], INHERIT: [], OWN: [OWN_TAG], BOTH_MINE: [OWN_TAG]}
+        total = self._get("/api/v2/location/?limit=1", self.alice_token)["count"]
+        seen = {}
+        for offset in range(total):
+            row = self._get(f"/api/v2/location/?limit=1&offset={offset}&ordering=id", self.alice_token)["results"][0]
+            host = next((h for h in expected if h in row["location_value"]), None)
+            if host:
+                seen[host] = row["tags"]
+        self.assertEqual(seen, expected)
+
+    def test_location_detail_checks_readability_once(self):
+        # The serializer reads both tag sets; the readability check must not run once per set.
+        for who, token, walks in (("alice", self.alice_token, 1), ("admin", self.admin_token, 0)):
+            with self.subTest(user=who):
+                _, queries = self._list_sql(f"/api/v2/location/{self.foreign.id}/", token)
+                product_checks = [sql for sql in queries if sql.startswith('SELECT 1 AS "a" FROM "dojo_product" WHERE NOT')]
+                self.assertEqual(len(product_checks), 1, product_checks)
+                self.assertEqual(len([sql for sql in queries if "dojo_locationfindingreference" in sql]), walks)
+
+    def test_location_detail_readability(self):
+        cases = (
+            (self.alice_token, self.foreign, []),
+            (self.alice_token, self.own, [OWN_TAG]),
+            (self.admin_token, self.foreign, [FOREIGN_TAG]),
+        )
+        for token, loc, tags in cases:
+            with self.subTest(location=loc.location_value, admin=token == self.admin_token):
+                self.assertEqual(self._get(f"/api/v2/location/{loc.id}/", token)["tags"], tags)

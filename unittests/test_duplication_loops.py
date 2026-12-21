@@ -138,7 +138,14 @@ class TestDuplicationLoops(DojoTestCase):
         set_duplicate(self.finding_c, self.finding_b)
         self.assertEqual(self.finding_b.original_finding.first().id, self.finding_a.id)
         logger.debug("going to delete finding B")
-        b_active = self.finding_b.active
+        # The promoted finding keeps its own status: active unless closed for a reason of its own.
+        self.finding_a.refresh_from_db()
+        a_active = not (
+            self.finding_a.is_mitigated
+            or self.finding_a.false_p
+            or self.finding_a.out_of_scope
+            or self.finding_a.risk_accepted
+        )
         b_id = self.finding_b.id
         self.finding_b.delete()
         logger.debug("deleted finding B")
@@ -147,7 +154,7 @@ class TestDuplicationLoops(DojoTestCase):
         self.assertEqual(self.finding_a.original_finding.first(), self.finding_c)
         self.assertEqual(self.finding_a.duplicate_finding, None)
         self.assertEqual(self.finding_a.duplicate, False)
-        self.assertEqual(self.finding_a.active, b_active)
+        self.assertEqual(self.finding_a.active, a_active)
 
         self.assertEqual(self.finding_c.original_finding.first(), None)
         self.assertEqual(self.finding_c.duplicate_finding, self.finding_a)
@@ -163,7 +170,14 @@ class TestDuplicationLoops(DojoTestCase):
         set_duplicate(self.finding_a, self.finding_b)
         self.assertEqual(self.finding_b.original_finding.first().id, self.finding_a.id)
         logger.debug("going to delete finding B")
-        b_active = self.finding_b.active
+        # The promoted finding keeps its own status: active unless closed for a reason of its own.
+        self.finding_a.refresh_from_db()
+        a_active = not (
+            self.finding_a.is_mitigated
+            or self.finding_a.false_p
+            or self.finding_a.out_of_scope
+            or self.finding_a.risk_accepted
+        )
         b_id = self.finding_b.id
         self.finding_b.delete()
         logger.debug("deleted finding B")
@@ -171,7 +185,7 @@ class TestDuplicationLoops(DojoTestCase):
         self.assertEqual(self.finding_a.original_finding.first(), None)
         self.assertEqual(self.finding_a.duplicate_finding, None)
         self.assertEqual(self.finding_a.duplicate, False)
-        self.assertEqual(self.finding_a.active, b_active)
+        self.assertEqual(self.finding_a.active, a_active)
         with self.assertRaises(Finding.DoesNotExist):
             self.finding_b = Finding.objects.get(id=b_id)
 
@@ -380,6 +394,10 @@ class TestDuplicationLoops(DojoTestCase):
         self.assertEqual(self.finding_b.duplicate_finding_set().count(), 2)
 
     # Test that Delete Duplicate Findings & Maximum Duplicate is correctly deleting olding finding first based off of finding date value
+    # These tests are about which duplicates are excess, not about when they become eligible:
+    # they save their findings just before the delete, so the grace window is switched off
+    # (see test_dedupe_delete_commit_race.TestDupeDeleteRacesInFlightWriter for the window).
+    @override_settings(DUPE_DELETE_GRACE_MINUTES=0)
     def test_delete_duplicate_order(self):
         # Turn on delete duplicates and set the maximum dedupe value to 1
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -411,6 +429,7 @@ class TestDuplicationLoops(DojoTestCase):
         self.finding_a.refresh_from_db()
         self.assertEqual(self.finding_a.duplicate_finding_set().count(), 1)
 
+    @override_settings(DUPE_DELETE_GRACE_MINUTES=0)
     def test_delete_duplicate_excess_with_chained_reference(self):
         """
         A surviving finding that points at an excess duplicate (a chained duplicate, from past
@@ -471,6 +490,7 @@ class TestDuplicationLoops(DojoTestCase):
             if finding_x.id and Finding.objects.filter(id=finding_x.id).exists():
                 finding_x.delete()
 
+    @override_settings(DUPE_DELETE_GRACE_MINUTES=0)
     def test_delete_duplicate_order_same_date_tiebreak_by_id(self):
         """When duplicate findings share the same date, excess deletes use id as tie-break (oldest id first)."""
         system_settings = System_Settings.objects.get(no_cache=True)

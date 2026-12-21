@@ -4,9 +4,9 @@ The docker-compose.yml file in this repository is fully functional to evaluate D
 
 Although Docker Compose is one of the supported installation methods to deploy a containerized DefectDojo in a production environment, the docker-compose.yml file is not intended for production use without first customizing it to your particular situation.
 
-[Running in Production](https://docs.defectdojo.com/en/open_source/installation/running-in-production/) gives advice on which adjustments are useful for performance and operational reliability.
+[Running in Production](https://docs.defectdojo.com/get_started/open_source/running-in-production/) gives advice on which adjustments are useful for performance and operational reliability.
 
-[Configuration](https://docs.defectdojo.com/en/open_source/installation/configuration/) explains the different ways to adjust settings and environment variables.
+[Configuration](https://docs.defectdojo.com/get_started/open_source/configuration/) explains the different ways to adjust settings and environment variables.
 
 Docker images for `linux/amd64` are published to https://hub.docker.com/u/defectdojo. Expiremental builds for `linux/arm64` are available since 2.45.0.
 
@@ -82,7 +82,7 @@ docker compose build nginx
 > **_NOTE:_**  It's possible to add extra fixtures in folder "/docker/extra_fixtures".
 
 ## Run with Docker Compose in release mode
-To run the application based on previously built image (or based on dockerhub images if none was locally built), run:
+To run the application based on previously built image (or based on the published images if none was locally built, see [Image registry](#image-registry)), run:
 
 ```zsh
 docker/setEnv.sh release
@@ -226,6 +226,25 @@ CONTAINER ID        IMAGE                                 COMMAND               
 aedc404d6dee        defectdojo/defectdojo-nginx:1.0.0     "/entrypoint-nginx.sh"   2 minutes ago       Up 2 minutes        80/tcp, 0.0.0.0:8080->8080/tcp       django-defectdojo_nginx_1
 ...
 ```
+
+## Image registry
+`docker-compose.yml` pulls the DefectDojo images through `registry.defectdojo.com`, run by DefectDojo, Inc.,
+so that our images don't count against your Docker Hub rate limits. No image is stored there: layers come
+straight from Docker Hub. Each pull is logged (time, image, Docker client and IP address). The address is used
+to identify the organization or network and then deleted within three days, and the rest of the record is
+kept for up to 13 months. DefectDojo uses these logs to see which organizations download DefectDojo and may
+reach out to them about its products or to ask for feedback. Details, including how to opt out of contact or
+have your data removed, are in section 1.4 of the [privacy policy](https://defectdojo.com/privacy-policy).
+
+To pull straight from Docker Hub, or from your own mirror, set `DD_IMAGE_REGISTRY` before running Docker
+Compose (in your shell or in `.env`):
+
+```zsh
+export DD_IMAGE_REGISTRY=docker.io            # Docker Hub
+export DD_IMAGE_REGISTRY=mirror.example.com   # or your own registry mirror
+```
+
+Images you build locally are tagged with the same name, so building and running works the same either way.
 
 ## Clean up Docker Compose
 
