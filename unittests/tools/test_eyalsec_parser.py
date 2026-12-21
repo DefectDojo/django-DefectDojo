@@ -1,6 +1,7 @@
 import datetime
 import io
 import json
+import time
 
 from dojo.models import Finding, Test
 from dojo.tools.eyalsec.parser import EyalsecParser
@@ -34,6 +35,25 @@ class TestEyalsecParser(DojoTestCase):
         }
         with self.assertRaisesRegex(ValueError, "EyalSec export is truncated at max_rows"):
             self.parse_payload(payload)
+
+    def test_impact_tags_are_split_into_label_and_severity(self):
+        parser = EyalsecParser()
+        self.assertEqual(
+            [("Data loss", "critical"), ("Service outage", "high")],
+            parser.impact_tags({"impact_tags": "Data loss:critical Service outage:high"}),
+        )
+        self.assertEqual([], parser.impact_tags({"impact_tags": ""}))
+
+    def test_long_impact_tags_parse_in_linear_time(self):
+        # The earlier regex backtracked cubically on whitespace: 2,000 spaces took ~10 s.
+        parser = EyalsecParser()
+        start = time.monotonic()
+        self.assertEqual([], parser.impact_tags({"impact_tags": " " * 100_000}))
+        self.assertEqual([], parser.impact_tags({"impact_tags": "a" * 100_000}))
+        self.assertLess(time.monotonic() - start, 1)
+
+    def test_count_is_clamped_to_the_column_range(self):
+        self.assertEqual(2**31 - 1, EyalsecParser().count({"count": "99999999999"}))
 
     def test_untruncated_export_is_imported(self):
         payload = {"count": 0, "events": [], "max_rows": 50000, "truncated": False}

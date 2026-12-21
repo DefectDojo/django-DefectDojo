@@ -71,7 +71,7 @@ CLASS_NAMES = {
 }
 
 # impact_tags is "label:severity" pairs separated by a space; a label can itself contain spaces.
-IMPACT_TAG_PATTERN = re.compile(r"\s*(.+?):(critical|high|medium|low|info)(?=\s|$)")
+IMPACT_SEVERITIES = ("critical", "high", "medium", "low", "info")
 
 # One frame of a call path: `File "/srv/app/views.py", line 58, in diagnostics` or `/srv/app/views.py:58 diagnostics`.
 TRACEBACK_FRAME_PATTERN = re.compile(r'File "(?P<file>[^"]+)", line (?P<line>\d+)(?:, in (?P<function>\S+))?')
@@ -158,7 +158,7 @@ class EyalsecParser:
     def get_findings(self, filename, test):
         data = json.load(filename)
         events = self.events(data)
-        if isinstance(data, dict) and data.get("truncated") is True:
+        if isinstance(data, dict) and str(data.get("truncated")).lower() == "true":
             # A reimport closes every Finding missing from the report, so importing a partial export would close
             # real findings past the cap. Refuse it instead.
             msg = (
@@ -233,14 +233,23 @@ class EyalsecParser:
             count = int(self.text(event, "count"))
         except ValueError:
             return 1
-        return max(count, 1)
+        # nb_occurences is a 32-bit integer column; a hostile count must not fail the save.
+        return min(max(count, 1), 2**31 - 1)
 
     def impact_tags(self, event):
         """Return the event's impact tags as (label, severity) pairs, worst first, as the export lists them."""
-        return [
-            (match.group(1).strip(), match.group(2))
-            for match in IMPACT_TAG_PATTERN.finditer(self.text(event, "impact_tags"))
-        ]
+        # A linear token scan: a lazy regex over this attacker-controlled field backtracks
+        # cubically on long whitespace runs (2,000 spaces took about 10 seconds).
+        tags, label = [], []
+        for token in self.text(event, "impact_tags").split():
+            name, sep, severity = token.rpartition(":")
+            if sep and severity in IMPACT_SEVERITIES and (name or label):
+                label.append(name)
+                tags.append((" ".join(label).strip(), severity))
+                label = []
+            else:
+                label.append(token)
+        return tags
 
     def title(self, event_class, sink):
         sink = sink or "an operation"
