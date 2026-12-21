@@ -3726,6 +3726,8 @@ h4.has-filters > small { min-width: 0; }
     box-shadow: 0 -6px 10px -8px rgb(0 48 56 / 0.25);
 }
 .dd-form-actions .btn { margin: 0; }
+/* Whatever the page scrolls to (a focused field, a link to it) stops above the save bar, not under it. */
+html:has(.dd-form-actions) { scroll-padding-bottom: 5rem; }
 
 /* A markdown editor starts at three lines and grows with its text. */
 .EasyMDEContainer .CodeMirror,

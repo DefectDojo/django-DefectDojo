@@ -97,7 +97,7 @@ class SystemSettingsView(View):
         self.permission_check(request)
         # Set up the initial context
         context = self.get_context(request)
-        request, _ = self.validate_form(request, context)
+        request, _saved = self.validate_form(request, context)
         # Add some breadcrumbs
         add_breadcrumb(title=_("System settings"), top_level=True, request=request)
         # Render the page

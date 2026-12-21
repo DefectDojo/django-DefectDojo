@@ -166,7 +166,7 @@
         </div>
         <div class="bulk-edit-foot">
             <button type="button" class="btn btn-sm btn-default" data-bulk-cancel>{% trans "Cancel" %}</button>
-            <button type="submit" class="btn btn-sm {{ submit_class|default:'btn-primary' }}">{% trans "Apply to selected" %}</button>
+            <input type="submit" class="btn btn-sm {{ submit_class|default:'btn-primary' }}" value="{% trans 'Apply to selected' %}"/>
         </div>
     </form>
 </li>

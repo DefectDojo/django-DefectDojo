@@ -53,7 +53,7 @@
                 {% include "dojo/form_fields.html" with form=jira_epic_form %}
             {% endif %}
         <div class="dd-form-actions">
-            <button class="btn btn-primary" type="submit" id="id_save_engagement">{% trans "Save engagement" %}</button>
+            <input class="btn btn-primary" type="submit" id="id_save_engagement" value="{% trans 'Save engagement' %}"/>
             <button class="btn btn-default" type="submit" name="_Add Tests">{% trans "Save and add tests" %}</button>
             <button class="btn btn-default" type="submit" name="_Import Scan Results">{% trans "Save and import scan results" %}</button>
         </div>

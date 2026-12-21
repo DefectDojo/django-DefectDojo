@@ -9,7 +9,7 @@
     <form class="" method="post">{% csrf_token %}
         {% include "dojo/form_fields.html" with form=form %}
         <div class="dd-form-actions">
-            <button class="btn btn-primary" type="submit" name="edit_test">{% trans "Save test" %}</button>
+            <input class="btn btn-primary" type="submit" name="edit_test" value="{% trans 'Save test' %}"/>
         </div>
     </form>
 {% endblock %}

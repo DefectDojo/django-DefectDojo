@@ -21,7 +21,7 @@
             {% include "dojo/form_fields.html" with form=gform %}
         {% endif %}
         <div class="dd-form-actions">
-            <button class="btn btn-primary" type="submit">{{ labels.ASSET_SAVE_LABEL }}</button>
+            <input class="btn btn-primary" type="submit" value="{{ labels.ASSET_SAVE_LABEL }}"/>
         </div>
     </form>
 {% endblock %}

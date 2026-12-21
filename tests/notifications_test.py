@@ -134,7 +134,8 @@ class NotificationTest(BaseTestCase):
         wait = WebDriverWait(driver, 5)
         # The sidebar's Configuration section expands on click, not on hover.
         driver.find_element(By.ID, "menu_configuration").click()
-        wait.until(expected_conditions.visibility_of_element_located((By.LINK_TEXT, "Notifications"))).click()
+        # By address, not text: a settings page's section links can also read "Notifications".
+        wait.until(expected_conditions.visibility_of_element_located((By.CSS_SELECTOR, "a[href$='/notifications']"))).click()
 
         originally_selected = {
             "product_added": driver.find_element(By.XPATH,

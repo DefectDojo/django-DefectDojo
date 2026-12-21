@@ -127,7 +127,7 @@ class LongFormPagesTest(DojoTestCase):
         label = str(get_labels().ASSET_SAVE_LABEL)
         for url in (reverse("new_product"), reverse("edit_product", args=(Product.objects.first().id,))):
             with self.subTest(url=url):
-                self.assertIn(f">{label}</button>", action_bar(self.page(url)))
+                self.assertIn(f'type="submit" value="{label}"', action_bar(self.page(url)))
 
     def test_other_forms_name_their_save_button(self):
         for url, text in (

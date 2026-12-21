@@ -24,7 +24,7 @@ class TestCopyTest(BaseTestCase):
         Select(driver.find_element(By.ID, "id_status")).select_by_visible_text("In Progress")
         # Click "Add Tests" submit button which creates the engagement and
         # redirects directly to the add tests page
-        self.click_submit(driver, "input.btn.btn-primary[value='Add Tests']")
+        self.click_submit(driver, "button[name='_Add Tests']")
         self.assertTrue(self.is_success_message_present(text="Engagement added successfully"))
         Select(driver.find_element(By.ID, "id_test_type")).select_by_visible_text("Pen Test")
         Select(driver.find_element(By.ID, "id_environment")).select_by_visible_text("Development")
