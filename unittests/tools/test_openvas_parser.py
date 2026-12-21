@@ -58,9 +58,22 @@ class TestOpenVASParserV2(DojoTestCase):
         # location tests
         self.assertEqual(1, len(self.get_unsaved_locations(finding)))
         self.assertEqual("server99", self.get_unsaved_locations(finding)[0].host)
+        self.assertIn("**IP Address**: 10.99.99.99", finding.description)
         # this is example data normaly tested finding does not include this
         self.assertEqual(42, self.get_unsaved_locations(finding)[0].port)
         self.assertEqual("tcp", self.get_unsaved_locations(finding)[0].protocol)
+
+    def test_openvas_xml_report_only(self):
+        """Ensure the inner <report> alone, as gvmd alerts send it, parses like GSA's download"""
+        with openvas_open("one_vuln.xml") as f:
+            findings_download = self.setup_openvas_v2_test(f)
+        with openvas_open("one_vuln_report_only.xml") as f:
+            findings_report_only = self.setup_openvas_v2_test(f)
+        self.assertEqual(1, len(findings_report_only))
+        self.assertEqual(
+            [(f.title, f.severity, f.vuln_id_from_tool) for f in findings_download],
+            [(f.title, f.severity, f.vuln_id_from_tool) for f in findings_report_only],
+        )
 
     def test_openvas_parser_xml_detail(self):
         """Ensure finding contains report data as expected"""
@@ -71,6 +84,8 @@ class TestOpenVASParserV2(DojoTestCase):
         self.assertEqual(len(findings), 1)
         finding = findings[0]
         self.assertEqual(9.8, finding.cvssv3_score)
+        self.assertEqual("server99", self.get_unsaved_locations(finding)[0].host)
+        self.assertIn("**IP Address**: 10.99.99.99", finding.description)
 
     def test_openvas_parser_csv_xml_parity(self):
         """Ensure xml and csv parser parse data that is the same between report in the same way"""
@@ -221,6 +236,23 @@ class TestOpenVASParser(DojoTestCase):
                 )
                 self.assertEqual("High", finding.severity)
 
+    def test_openvas_xml_one_vuln_report_only(self):
+        with (get_unit_tests_scans_path("openvas") / "one_vuln_report_only.xml").open(encoding="utf-8") as f:
+            test = Test()
+            test.engagement = Engagement()
+            test.engagement.product = Product()
+            parser = OpenVASParser()
+            findings = parser.get_findings(f, test)
+            self.validate_locations(findings)
+            self.assertEqual(1, len(findings))
+            with self.subTest(i=0):
+                finding = findings[0]
+                self.assertEqual(
+                    "Mozilla Firefox Security Update (mfsa_2023-32_2023-36) - Windows_10.0.101.2_general/tcp",
+                    finding.title,
+                )
+                self.assertEqual("High", finding.severity)
+
     def test_openvas_xml_many_vuln(self):
         with (get_unit_tests_scans_path("openvas") / "many_vuln.xml").open(encoding="utf-8") as f:
             test = Test()
@@ -232,3 +264,4 @@ class TestOpenVASParser(DojoTestCase):
             self.assertEqual(44, len([location for finding in findings for location in self.get_unsaved_locations(finding)]))
             self.validate_locations(findings)
             self.assertEqual("tcp://192.168.1.1001:512", str(self.get_unsaved_locations(findings[0])[0]))
+            self.assertIn("**Hostname**: b6b9f466d63", findings[0].description)

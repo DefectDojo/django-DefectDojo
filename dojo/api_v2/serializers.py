@@ -22,6 +22,7 @@ from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
+from dojo.importers.name_aliases import normalize_import_name_aliases
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
@@ -61,7 +62,7 @@ from dojo.tools.factory import (
     get_choices_sorted,
     requires_file,
 )
-from dojo.utils import is_scan_file_too_large
+from dojo.utils import is_scan_file_too_large, parse_json_string
 from dojo.validators import ImporterFileExtensionValidator, tag_validator
 
 logger = logging.getLogger(__name__)
@@ -132,6 +133,7 @@ class TagListSerializerField(serializers.ListField):
             " form must be valid json.",
         ),
         "not_a_str": _("All list items must be of string type."),
+        "tag_too_long": _("Ensure each tag has no more than {max_length} characters."),
     }
     order_by = None
 
@@ -154,7 +156,7 @@ class TagListSerializerField(serializers.ListField):
             if not data.strip():
                 return []
             try:
-                data = json.loads(data)
+                data = parse_json_string(data)
             except ValueError:
                 self.fail("invalid_json")
 
@@ -173,8 +175,14 @@ class TagListSerializerField(serializers.ListField):
             # Split the tags up in any way we need to
             substrings = re.findall(r'(?:"[^"]*"|[^",]+)', s)
             # Validate the tag to ensure it doesn't contain invalid characters
+            max_length = Finding.tags.tag_model._meta.get_field("name").max_length
             for sub in substrings:
                 tag_validator(sub, exception_class=RestFrameworkValidationError)
+                # The tag table's name column is varchar(max_length) and every tag field
+                # lowercases before saving, so measure the lowercased tag: a longer one
+                # fails the INSERT with a DataError (a 500) instead of a 400 here.
+                if len(sub.lower()) > max_length:
+                    self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
         logger.debug("result after rendering tags: %s", data_safe)
@@ -379,9 +387,6 @@ from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat r
     JIRAProjectSerializer,
 )
 from dojo.regulations.api.serializer import RegulationSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
-from dojo.tool_config.api.serializer import ToolConfigurationSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_product.api.serializer import ToolProductSettingsSerializer  # noqa: E402, F401 -- re-export
-from dojo.tool_type.api.serializer import ToolTypeSerializer  # noqa: E402, F401 -- re-export; prefetcher discovery
 
 
 class SonarqubeIssueSerializer(serializers.ModelSerializer):
@@ -414,6 +419,56 @@ from dojo.test.api.serializer import (  # noqa: E402, F401 -- backward compat re
     TestTypeCreateSerializer,
     TestTypeSerializer,
 )
+
+
+class DeferredChoiceField(serializers.ChoiceField):
+
+    """
+    A ChoiceField whose choices come from ``choices_source``, a callable, read the first time they are needed.
+
+    The scan type choices leave out the inactive ``Test_Type`` rows, which live in the database. Built in the
+    class body they were read once, when the module was imported, so every later request saw whatever the
+    database said then. Deferred, each serializer instance reads them when it first validates or describes the
+    field (DRF deep-copies the declared field for every instance). Setting ``choices`` directly, as a subclass
+    may in ``__init__``, replaces them without calling ``choices_source``.
+    """
+
+    def __init__(self, choices_source, **kwargs):
+        self._choices_source = choices_source
+        super().__init__(choices=(), **kwargs)
+        self._deferred = True
+
+    def _resolve(self):
+        if self._deferred:
+            self.choices = self._choices_source()
+
+    def _get_choices(self):
+        self._resolve()
+        return self._choices
+
+    def _set_choices(self, choices):
+        self._deferred = False
+        super()._set_choices(choices)
+
+    choices = property(_get_choices, _set_choices)
+
+    @property
+    def grouped_choices(self):
+        self._resolve()
+        return self._grouped_choices
+
+    @grouped_choices.setter
+    def grouped_choices(self, value):
+        self._grouped_choices = value
+
+    @property
+    def choice_strings_to_values(self):
+        self._resolve()
+        return self._choice_strings_to_values
+
+    @choice_strings_to_values.setter
+    def choice_strings_to_values(self, value):
+        self._choice_strings_to_values = value
 
 
 class CommonImportScanSerializer(serializers.Serializer):
@@ -452,6 +507,18 @@ class CommonImportScanSerializer(serializers.Serializer):
         required=False,
         help_text=_("Also referred to as 'Asset' name."),
     )
+    # Aliases, translated to product_type_name / product_name before the request reaches the
+    # permission classes (dojo.importers.name_aliases). Declared so the API schema lists them.
+    organization_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_type_name. Send one or the other, or both with the same value."),
+    )
+    asset_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_name. Send one or the other, or both with the same value."),
+    )
     engagement_name = serializers.CharField(required=False)
     engagement_end_date = serializers.DateField(
         required=False,
@@ -481,14 +548,16 @@ class CommonImportScanSerializer(serializers.Serializer):
         "If omitted, falls back to the user's profile setting (deduplication_execution_mode).",
     )
     environment = serializers.CharField(required=False)
+    # allow_blank: on reimport an explicitly sent empty value clears the test's field, while
+    # a field left out keeps it (update_test_meta).
     build_id = serializers.CharField(
-        required=False, help_text=_("ID of the build that was scanned."),
+        required=False, allow_blank=True, help_text=_("ID of the build that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     branch_tag = serializers.CharField(
-        required=False, help_text=_("Branch or Tag that was scanned."),
+        required=False, allow_blank=True, help_text=_("Branch or Tag that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     commit_hash = serializers.CharField(
-        required=False, help_text=_("Commit that was scanned."),
+        required=False, allow_blank=True, help_text=_("Commit that was scanned. On reimport, leave it out to keep the test's stored value or send it empty to clear it."),
     )
     service = serializers.CharField(
         required=False,
@@ -620,6 +689,11 @@ class CommonImportScanSerializer(serializers.Serializer):
         except ValueError as ve:
             raise Exception(ve)
 
+    def to_internal_value(self, data):
+        # The import views translate the aliases before their permission checks; this covers callers
+        # that use the serializer directly, and keeps the aliases out of validated_data.
+        return super().to_internal_value(normalize_import_name_aliases(data))
+
     def validate(self, data: dict) -> dict:
         scan_type = data.get("scan_type")
         file = data.get("file")
@@ -710,7 +784,7 @@ class CommonImportScanSerializer(serializers.Serializer):
 
 
 class ImportScanSerializer(CommonImportScanSerializer):
-    scan_type = serializers.ChoiceField(choices=get_choices_sorted())
+    scan_type = DeferredChoiceField(get_choices_sorted)
     engagement = serializers.PrimaryKeyRelatedField(
         queryset=Engagement.objects.all(), required=False,
     )
@@ -733,6 +807,11 @@ class ImportScanSerializer(CommonImportScanSerializer):
                     "if no service is set, only findings without a service will be closed. "
                     "This only affects findings within the same product."
                     "By default, it is false meaning that only old findings of the same type in the engagement are in scope."),
+    )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
     )
     version = serializers.CharField(
         required=False, help_text=_("Version that was scanned."),
@@ -795,9 +874,7 @@ class ReImportScanSerializer(CommonImportScanSerializer):
     do_not_reactivate = serializers.BooleanField(
         default=False, required=False, help_text=help_do_not_reactivate,
     )
-    scan_type = serializers.ChoiceField(
-        choices=get_choices_sorted(), required=True,
-    )
+    scan_type = DeferredChoiceField(get_choices_sorted, required=True)
     test = serializers.PrimaryKeyRelatedField(
         required=False, queryset=Test.objects.all(),
     )
@@ -817,9 +894,15 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         default=False,
         help_text=_("This has no effect on reimport"),
     )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
+    )
     version = serializers.CharField(
         required=False,
-        help_text=_("Version that will be set on existing Test object. Leave empty to leave existing value in place."),
+        allow_blank=True,
+        help_text=_("Version that will be set on existing Test object. Leave it out to keep the existing value; send it empty to clear it."),
     )
     tags = TagListSerializerField(
         required=False,

@@ -1,4 +1,6 @@
+import csv
 import functools
+import io
 import json
 import logging
 import pathlib
@@ -14,6 +16,7 @@ from unittest.mock import ANY, MagicMock, PropertyMock, call, patch
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db.models import Value
 from django.test import tag as test_tag
 from django.test.utils import override_settings
 from django.urls import reverse
@@ -21,6 +24,7 @@ from django.utils import timezone
 from drf_spectacular.drainage import GENERATOR_STATS
 from drf_spectacular.settings import spectacular_settings
 from drf_spectacular.validation import validate_schema
+from openpyxl import load_workbook
 from parameterized import parameterized
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -85,6 +89,7 @@ from dojo.models import (
     Language_Type,
     Languages,
     Note_Type,
+    NoteHistory,
     Notes,
     Notification_Webhooks,
     Notifications,
@@ -95,23 +100,19 @@ from dojo.models import (
     Sonarqube_Issue_Transition,
     Test,
     Test_Type,
-    Tool_Configuration,
-    Tool_Product_Settings,
-    Tool_Type,
     User,
     UserContactInfo,
 )
+from dojo.notes.api.serializer import NoteSerializer
 from dojo.notifications.api.views import NotificationsViewSet, NotificationWebhooksViewSet
 from dojo.organization.api.views import (
     OrganizationViewSet,
 )
 from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
+from dojo.reports.ui.views import CSVExportView, ExcelExportView
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
-from dojo.tool_config.api.views import ToolConfigurationsViewSet
-from dojo.tool_product.api.views import ToolProductSettingsViewSet
-from dojo.tool_type.api.views import ToolTypesViewSet
 from dojo.url.api.views import URLViewSet
 from dojo.url.models import URL
 from dojo.user.api.views import UserContactInfoViewSet, UsersViewSet
@@ -1088,6 +1089,59 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
             "attachment; filename=product_1_findings.csv",
             response["Content-Disposition"],
         )
+        lines = response.content.decode("utf-8").splitlines()
+        self.assertTrue(len(lines) > 0)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    def test_generate_report_csv_empty_result_has_header_row(self):
+        # Product 3 has no findings in dojo_testdata, so the export has no rows.
+        response = self.client.post(
+            "/api/v2/products/3/generate_report/",
+            {"report_type": "CSV"},
+            format="json",
+        )
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/csv", response["Content-Type"])
+        lines = [line for line in response.content.decode("utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    # An annotation on the export queryset (a subclass's add_findings_data adds computed values this way) is a
+    # column of its own: the column list comes from the class and the query, and dir(Finding) alone cannot see it.
+    def _annotated_findings(self):
+        return Finding.objects.filter(id__in=[2, 3]).order_by("id").annotate(export_extra=Value("annotated"))
+
+    def test_csv_export_includes_queryset_annotations(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(csv.reader(io.StringIO(response.content.decode())))
+        header = rows[0]
+        self.assertEqual(header.count("export_extra"), 1)
+        self.assertEqual(len(rows), 3)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
+
+    def test_csv_export_of_annotated_empty_queryset_keeps_annotation_header(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings().none())
+
+        rows = [row for row in csv.reader(io.StringIO(response.content.decode())) if row]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("export_extra", rows[0])
+
+    def test_excel_export_includes_queryset_annotations(self):
+        view = ExcelExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(load_workbook(io.BytesIO(response.content)).active.iter_rows(values_only=True))
+        header = list(rows[0])
+        self.assertEqual(header.count("export_extra"), 1)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
 
     def test_generate_report_returns_excel(self):
         response = self.client.post(
@@ -1959,11 +2013,42 @@ class FindingRequestResponseTest(DojoAPITestCase):
         self.assertEqual(200, response.status_code, response.content[:1000])
         self.assertEqual(BurpRawRequestResponse.objects.count(), length + 1)
 
+    # Regression: an empty req_resp string answered a 500
+    def test_request_response_post_empty_string_matches_empty_list(self):
+        url = "/api/v2/findings/7/request_response/"
+        empty_list = self.client.post(url, dumps({"req_resp": []}), content_type="application/json")
+        empty_string = self.client.post(url, dumps({"req_resp": ""}), content_type="application/json")
+        self.assertLess(empty_string.status_code, 500, empty_string.content[:1000])
+        self.assertEqual(empty_list.status_code, empty_string.status_code, empty_string.content[:1000])
+
+    # Regression: a deeply nested req_resp list in string form answered a 500 instead of invalid_json
+    def test_request_response_post_deeply_nested_string_is_invalid_json(self):
+        length = BurpRawRequestResponse.objects.count()
+        for depth in (10001, 100000):
+            with self.subTest(depth=depth):
+                payload = {"req_resp": "[" * depth + "]" * depth}
+                response = self.client.post("/api/v2/findings/7/request_response/", dumps(payload), content_type="application/json")
+                self.assertEqual(400, response.status_code, response.content[:1000])
+                self.assertIn("Invalid json list", str(response.data["req_resp"]))
+                self.assertEqual(BurpRawRequestResponse.objects.count(), length)
+
     def test_request_response_get(self):
         response = self.client.get("/api/v2/findings/7/request_response/", format="json")
         # print('response.data:')
         # print(response.data)
         self.assertEqual(200, response.status_code, response.content[:1000])
+
+    # Regression: a deeply nested JSON request body answered a 500 (RecursionError) instead of a parse error.
+    # The depth at which json raises RecursionError follows the stack size (Python 3.14 checks stack use, and
+    # parses 1000000 levels with an unlimited stack), so the decoder is made to raise it.
+    def test_deeply_nested_json_body_is_parse_error(self):
+        title = Finding.objects.get(id=7).title
+        body = '{"title": "changed", "tags": [[[]]]}'
+        with patch("rest_framework.utils.json.load", side_effect=RecursionError("maximum recursion depth exceeded")):
+            response = self.client.patch("/api/v2/findings/7/", body, content_type="application/json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertEqual({"message": "JSON request content is malformed"}, response.data)
+        self.assertEqual(title, Finding.objects.get(id=7).title)
 
 
 @versioned_fixtures
@@ -2758,6 +2843,30 @@ class JiraProjectTest(BaseClass.BaseClassTest):
         self.deleted_objects = 1
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
+    # Regression: a deeply nested JSON string in a JSON field answered a 500 instead of a 400
+    def test_json_field_deeply_nested_string_is_invalid_json(self):
+        count = JIRA_Project.objects.count()
+        for field in ("custom_fields", "close_transition_fields", "reopen_transition_fields"):
+            for depth in (10001, 100000):
+                with self.subTest(field=field, depth=depth):
+                    response = self.client.post(self.url, {**self.payload, field: "[" * depth + "]" * depth}, format="json")
+                    self.assertEqual(400, response.status_code, response.content[:1000])
+                    self.assertIn("Invalid JSON", str(response.data[field]))
+        self.assertEqual(count, JIRA_Project.objects.count())
+
+    # The accepted limit survives a real write: a JSON string nested exactly 10000 levels deep is
+    # stored in the jsonb column and reads back at the same depth.
+    def test_json_field_nested_at_limit_is_stored(self):
+        depth = 10000
+        response = self.client.post(self.url, {**self.payload, "custom_fields": "[" * depth + "]" * depth}, format="json")
+        self.assertEqual(201, response.status_code, response.content[:1000])
+        value = JIRA_Project.objects.get(id=response.data["id"]).custom_fields
+        levels = 0
+        while isinstance(value, list):
+            levels += 1
+            value = value[0] if value else None
+        self.assertEqual(depth, levels)
+
     # A payload written before suppress_sla_notification_comments existed keeps working, and both SLA
     # comment fields stay plain booleans in every response.
     def test_sla_comment_fields_are_booleans_and_old_payloads_still_work(self):
@@ -2932,98 +3041,6 @@ class TestsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
 
 
 @versioned_fixtures
-class ToolConfigurationsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Configuration
-        self.viewname = "tool_configuration"
-        self.endpoint_path = "tool_configurations"
-        self.viewset = ToolConfigurationsViewSet
-        self.payload = {
-            "url": "http://www.example.com",
-            "name": "Tool Configuration",
-            "description": "",
-            "authentication_type": "API",
-            "username": "",
-            "password": "",
-            "auth_title": "",
-            "ssh": "",
-            "api_key": "test key",
-            "tool_type": 1,
-        }
-        self.update_fields = {"ssh": "test string"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 2
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        # The DeprecationNoticeMixin must run in finalize_response, which only
-        # happens if it precedes the base viewset in the MRO (see
-        # dojo/api_v2/views.py:DeprecationNoticeMixin).
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
-
-
-@versioned_fixtures
-class ToolProductSettingsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Product_Settings
-        self.endpoint_path = "tool_product_settings"
-        self.viewname = "tool_product_settings"
-        self.viewset = ToolProductSettingsViewSet
-        self.payload = {
-            "setting_url": "http://www.example.com",
-            "name": "Tool Product Setting",
-            "description": "test tool product setting",
-            "tool_project_id": "1",
-            "tool_configuration": 3,
-            "product": 2,
-        }
-        self.update_fields = {"tool_project_id": "2"}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Product
-        self.permission_create = Permissions.Product_Edit
-        self.permission_update = Permissions.Product_Edit
-        self.permission_delete = Permissions.Product_Edit
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@versioned_fixtures
-class ToolTypesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Tool_Type
-        self.endpoint_path = "tool_types"
-        self.viewname = "tool_type"
-        self.viewset = ToolTypesViewSet
-        self.payload = {
-            "name": "Tool Type",
-            "description": "test tool type",
-        }
-        self.update_fields = {"description": "changed description"}
-        self.test_type = TestType.CONFIGURATION_PERMISSIONS
-        self.deleted_objects = 3
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_deprecation_notice_header(self):
-        response = self.client.get(self.url, format="json")
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.assertTrue(response.has_header("X-Deprecated"))
-        self.assertEqual("True", str(response["X-Deprecated"]))
-        self.assertTrue(response.has_header("X-End-Of-Life-Date"))
-        self.assertTrue(str(response["X-End-Of-Life-Date"]).startswith("2026-12-07"))
-
-
-@versioned_fixtures
 class NoteTypesTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata.json"]
 
@@ -3108,6 +3125,22 @@ class NotesTest(BaseClass.BaseClassTest):
                 note.history.count(), history_before,
                 msg="a partial update that leaves the body unchanged must add no history",
             )
+
+
+# Regression: a note with no type returned "note_type": null, but the schema declared it non-nullable.
+class NoteSchemaNullabilityTest(DojoAPITestCase):
+    def test_a_note_without_type_or_editor_returns_nulls_the_schema_allows(self):
+        note = Notes.objects.create(entry="no type", author=User.objects.create(username="note-schema-author"))
+        note.history.add(NoteHistory.objects.create(data="first", current_editor=None, note_type=None))
+        body = NoteSerializer(note).data
+        self.assertIsNone(body["note_type"])
+        self.assertIsNone(body["history"][0]["note_type"])
+        self.assertIsNone(body["history"][0]["current_editor"])
+        components = get_open_api3_json_schema()["components"]["schemas"]
+        for component, field in (("Note", "note_type"), ("NoteHistory", "note_type"), ("NoteHistory", "current_editor")):
+            with self.subTest(f"{component}.{field}"):
+                declared = components[component]["properties"][field]
+                self.assertTrue(declared.get("nullable"), f"{component}.{field} returns null but the schema declares {declared}")
 
 
 @versioned_fixtures

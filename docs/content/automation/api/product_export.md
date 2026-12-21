@@ -47,7 +47,7 @@ The response is one JSON object with these keys:
 | `login_banner` | The login banner, as `{banner_enable, banner_message}`. `banner_enable` can be `null`. The whole value is `null` when the instance has no login banner row. |
 | `deduplication` | The deduplication rules that the customer set on the instance, as `{algorithm_per_parser, hashcode_fields_per_scanner, hashcode_allows_null_cwe}`. Each one is a map from a scan type to a value. The value is an algorithm or a list of hash fields. In `hashcode_allows_null_cwe` it is `true` or `false`, and says whether the hash accepts a missing CWE. A map holds the scan types whose value differs from the shipped settings. It also holds the scan types that DefectDojo does not ship. A scan type that the customer removed is listed with the value that DefectDojo then uses. That value is the `legacy` algorithm, an empty list of hash fields, or `true`. A removed scan type is not listed when that value is the shipped one. A map is empty when the customer changed nothing. An older instance has no `deduplication` key. |
 | `scan_types` | The scan types of every test on the instance, sorted. |
-| `reference` | The lookup tables that the product export refers to by id. They are `sla_configurations`, `development_environments`, `regulations`, `test_types`, `note_types`, `product_platforms`, `product_lifecycles`, `product_origins`, `tool_types`, `tool_configurations`, `contacts`, `report_types` and `users`. Each user carries its `contact_info`. The product carries its platform, lifecycle and origin as the `value` of an entry in `product_platforms`, `product_lifecycles` and `product_origins`. `finding_templates` holds the finding templates of the instance. `questionnaires`, `general_surveys`, `open_survey_responses` and `benchmark_types` hold the questionnaires and the benchmark catalog. See [Questionnaires and benchmarks](#questionnaires-and-benchmarks) for their fields. See [Tool configurations](#tool-configurations) for the fields of a tool configuration. A test type is `{id, name, static_tool, dynamic_tool, active, dynamically_generated}`, and `dynamically_generated` is true for a test type that an import created. A contact is `{id, name, email, team, is_admin, is_globally_read_only}`. A report type is `{id, name}`. An engagement names them in `requester` and `report_type`. |
+| `reference` | The lookup tables that the product export refers to by id. They are `sla_configurations`, `development_environments`, `regulations`, `test_types`, `note_types`, `product_platforms`, `product_lifecycles`, `product_origins`, `contacts`, `report_types` and `users`. Each user carries its `contact_info`. The product carries its platform, lifecycle and origin as the `value` of an entry in `product_platforms`, `product_lifecycles` and `product_origins`. `finding_templates` holds the finding templates of the instance. `questionnaires`, `general_surveys`, `open_survey_responses` and `benchmark_types` hold the questionnaires and the benchmark catalog. See [Questionnaires and benchmarks](#questionnaires-and-benchmarks) for their fields. A test type is `{id, name, static_tool, dynamic_tool, active, dynamically_generated}`, and `dynamically_generated` is true for a test type that an import created. A contact is `{id, name, email, team, is_admin, is_globally_read_only}`. A report type is `{id, name}`. An engagement names them in `requester` and `report_type`. |
 | `product_types` | One entry per product type, with `id`, `name` and `counts`. Its `counts` also hold `products`. |
 | `products` | One entry per product, with `id`, `name`, `prod_type` (the product type id) and `counts`. It holds `description`, `tags` (a list of names), `business_criticality`, `sla_configuration` (an SLA id) and three user ids: `product_manager`, `technical_contact`, `team_manager`. Each value is the one `/api/v2/products/` returns, and it is `null` where that endpoint returns `null`. |
 | `totals` | The counts of all products added together, plus `product_types` and `products`. |
@@ -80,13 +80,6 @@ A `max_file_bytes` value that is not a whole number from 0 to 104857600 gets a 4
 A `file_counts`, `import_history`, `audit_history`, `product_extras`, `jira` or `external_issues` value that is not a boolean gets a 400.
 To count `files_over_cap`, the server reads the size of every file in storage, with one call for each file. On an instance with many files, or with files on remote storage, the manifest can take some time.
 Pass `file_counts=false` to skip these reads. The `files` count does not need them, so it stays. `files_over_cap` is `null` on every product, product type and in `totals`.
-
-### Tool configurations
-
-Each entry of `reference.tool_configurations` has `id`, `name`, `description`, `url`, `authentication_type`, `username`, `auth_title` and `tool_type`.
-`tool_type` is the id of an entry in `reference.tool_types`.
-An entry never has `password`, `ssh`, `api_key` or `extras`. The instance does not send these fields, even to a superuser.
-The importing side must ask for these values again.
 
 ### Questionnaires and benchmarks
 
@@ -542,7 +535,6 @@ An example `end` line:
 - The GitHub API key. With `external_issues=true`, the GitHub configurations, projects and issue links cross, and the SonarQube issues cross. The API key does not.
 - Product members and product groups.
 - CI/CD infrastructure. Its ids stay on the engagement line: `cicd_scm_server`, `cicd_build_server` and `cicd_orchestration_engine`.
-- The `password`, `ssh`, `api_key` and `extras` fields of a tool configuration. The other fields cross in the manifest. `extras` can hold a token for the tool.
 - Languages and technologies.
 - The audit history of every model that the [audit history lines](#audit-history-lines) do not name, and of any object that is no longer in the product.
 - User passwords and password hashes. A user entry has no `password` field.

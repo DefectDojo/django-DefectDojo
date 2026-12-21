@@ -51,6 +51,7 @@ from dojo.finding.ui.filters import (
     ReportFindingFilterWithoutObjectLookups,
 )
 from dojo.importers.auto_create_context import AutoCreateContextManager
+from dojo.importers.name_aliases import ImportNameAliasesMixin
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
@@ -353,7 +354,7 @@ class DojoMetaViewSet(
 
 
 # Authorization: authenticated users, DjangoModelPermissions
-class ImportScanView(mixins.CreateModelMixin, viewsets.GenericViewSet):
+class ImportScanView(ImportNameAliasesMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
 
     """
     Imports a scan report into an engagement or product.
@@ -368,9 +369,9 @@ class ImportScanView(mixins.CreateModelMixin, viewsets.GenericViewSet):
     By Names:
     - Create a Product (or use an existing product)
     - Create an Engagement inside the product
-    - Provide `product_name`
+    - Provide `product_name` (or `asset_name`)
     - Provide `engagement_name`
-    - Optionally provide `product_type_name`
+    - Optionally provide `product_type_name` (or `organization_name`)
 
     In this scenario Defect Dojo will look up the Engagement by the provided details.
 
@@ -471,7 +472,7 @@ class ImportLanguagesView(mixins.CreateModelMixin, viewsets.GenericViewSet):
 
 
 # Authorization: object-based
-class ReImportScanView(mixins.CreateModelMixin, viewsets.GenericViewSet):
+class ReImportScanView(ImportNameAliasesMixin, mixins.CreateModelMixin, viewsets.GenericViewSet):
 
     """
     Reimports a scan report into an existing test.
@@ -486,7 +487,7 @@ class ReImportScanView(mixins.CreateModelMixin, viewsets.GenericViewSet):
     - Create a Product (or use an existing product)
     - Create an Engagement inside the product
     - Import a report which will create a Test
-    - Provide `product_name`
+    - Provide `product_name` (or `asset_name`)
     - Provide `engagement_name`
     - Optional: Provide `test_title`
 
@@ -1068,9 +1069,6 @@ _LAZY_VIEWSET_EXPORTS = {
     "TestsViewSet":                       "dojo.test.api.views",
     "TestTypesViewSet":                   "dojo.test.api.views",
     "TestImportViewSet":                  "dojo.test.api.views",
-    "ToolConfigurationsViewSet":          "dojo.tool_config.api.views",
-    "ToolProductSettingsViewSet":         "dojo.tool_product.api.views",
-    "ToolTypesViewSet":                   "dojo.tool_type.api.views",
     "DevelopmentEnvironmentViewSet":      "dojo.development_environment.api.views",
     "RegulationsViewSet":                 "dojo.regulations.api.views",
     "UserContactInfoViewSet":             "dojo.user.api.views",

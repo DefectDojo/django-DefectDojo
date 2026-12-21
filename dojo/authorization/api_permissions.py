@@ -320,27 +320,6 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
         return has_permission_result
 
 
-class UserHasToolProductSettingsPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request, Product, "product", "edit",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj.product,
-                "view",
-                "edit",
-                "edit",
-            )
-            and check_update_permission(
-                request, obj, "edit", "product",
-            )
-        )
-
-
 # TODO: Delete this after the move to Locations
 class UserHasEndpointPermission(permissions.BasePermission):
     def has_permission(self, request, view):
@@ -544,6 +523,15 @@ class UserHasBurpRawRequestResponsePermission(permissions.BasePermission):
         )
 
 
+# Shown when parsing an import request trips DATA_UPLOAD_MAX_NUMBER_FIELDS / DATA_UPLOAD_MAX_MEMORY_SIZE.
+SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE = (
+    "The scan import request exceeded the server's upload limits "
+    "(too many form fields, or the request body is too large). Reduce the "
+    "number of fields in the request, or ask your administrator to increase "
+    "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
+)
+
+
 class UserHasImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
@@ -567,13 +555,7 @@ class UserHasImportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -642,13 +624,7 @@ class UserHasMetaImportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -788,13 +764,7 @@ class UserHasReimportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
