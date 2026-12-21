@@ -21,14 +21,14 @@ duplicates across imports, and reimport matching.
 run with:
 
 ./run-unittest.sh --test-case
-    unittests.tools.test_reversinglabs_spectraassure_deduplication.TestReversingLabsSpectraAssureDeduplication
+    unittests.tools.test_reversinglabs_spectraassure_v2_deduplication.TestReversingLabsSpectraAssureV2Deduplication
 
 """
 
-SCAN_TYPE = "ReversingLabs Spectra Assure"
+SCAN_TYPE = "ReversingLabs Spectra Assure v2"
 HASH_CODE_FIELDS = ["unique_id_from_tool", "component_name", "component_version"]
 
-_SCANS = get_unit_tests_scans_path("reversinglabs_spectraassure")
+_SCANS = get_unit_tests_scans_path("reversinglabs_spectraassure_v2")
 AZURE = _SCANS / "azure-cli-2.84.0-x64-report.rl.json"  # 104 CVE + 1 secrets violation
 SYNTHETIC = _SCANS / "synthetic-shared-component-report.rl.json"  # 1 CVE + 4 violations on one component
 
@@ -37,7 +37,7 @@ _THREAT_ML = "b2d8f3a6-4c1e-4b7d-a5f0-1e9c6d3b8a27"  # threats SQ30108
 
 
 # mypy gives:  error: Class cannot subclass "DojoAPITestCase" (has type "Any")  [misc]
-class TestReversingLabsSpectraAssureDeduplication(DojoAPITestCase):  # type: ignore[misc]
+class TestReversingLabsSpectraAssureV2Deduplication(DojoAPITestCase):  # type: ignore[misc]
     def setUp(self) -> None:
         super().setUp()
 

@@ -265,6 +265,12 @@ class RlJsonInfo:
 
         return ""
 
+    def _component_name(self, *, data: dict[str, Any], purl: str | None) -> str:
+        # the package a component belongs to, from its purl: a component's own name is often just the
+        # file that identified it (e.g. METADATA in a Python dist-info), the same for every package.
+        # Without a usable purl, fall back to the component's name (or path).
+        return self._do_purl(purl) or self._use_path_or_name(data=data, purl=purl, name_first=True)
+
     def _get_tags_from_cve(self, this_cve: dict[str, Any]) -> list[str]:
         logger.debug("_get_tags_from_cve")
 
@@ -414,7 +420,7 @@ class RlJsonInfo:
         cve_info_node_instance.component_file_version = version
         cve_info_node_instance.component_file_name = name
         cve_info_node_instance.component_type = "component"
-        cve_info_node_instance.component_name = self._use_path_or_name(data=component, purl=c_purl, name_first=True)
+        cve_info_node_instance.component_name = self._component_name(data=component, purl=c_purl)
         cve_info_node_instance.component_version = version
         cve_info_node_instance.component_purl = c_purl
         cve_info_node_instance.make_title_cin(cve=cve)
@@ -624,8 +630,10 @@ class RlJsonInfo:
                 rr["comp_uuid"] = comp_uuid
                 rr["comp_class_result"] = comp.get("classification", {}).get("result")
                 rr["comp_sha256"] = self._get_sha256(comp)
+                comp_purl = self._get_component_purl(comp)
                 rr["name"] = comp.get("name")
-                rr["version"] = self._version((comp.get("identity") or {}).get("version"), self._get_component_purl(comp))
+                rr["package"] = self._component_name(data=comp, purl=comp_purl)
+                rr["version"] = self._version((comp.get("identity") or {}).get("version"), comp_purl)
                 rr["name_or_path"] = self._use_path_or_name(data=comp)
 
                 dd[f"{k};{comp_uuid}"] = rr
@@ -677,7 +685,7 @@ class RlJsonInfo:
 
         cve_info_node_instance.component_file_name = data["name"]
         cve_info_node_instance.component_type = "component"
-        cve_info_node_instance.component_name = data["name"]
+        cve_info_node_instance.component_name = data["package"]
         cve_info_node_instance.component_file_version = data["version"]
         cve_info_node_instance.component_version = data["version"]  # as for vulnerabilities: the component's version
         cve_info_node_instance.vuln_id_from_tool = my_id

@@ -1574,7 +1574,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # retune their rules' severities between releases.
     "zizmor Scan": ["vuln_id_from_tool", "file_path", "line"],
     "poutine Scan": ["vuln_id_from_tool", "file_path", "line"],
-    "ReversingLabs Spectra Assure": ["unique_id_from_tool", "component_name", "component_version"],
+    "ReversingLabs Spectra Assure v2": ["unique_id_from_tool", "component_name", "component_version"],
 }
 HASHCODE_FIELDS_PER_SCANNER_SHIPPED = copy.deepcopy(HASHCODE_FIELDS_PER_SCANNER)
 
@@ -2036,7 +2036,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "zizmor Scan": DEDUPE_ALGO_HASH_CODE,
     "poutine Scan": DEDUPE_ALGO_HASH_CODE,
-    "ReversingLabs Spectra Assure": DEDUPE_ALGO_HASH_CODE,
+    "ReversingLabs Spectra Assure v2": DEDUPE_ALGO_HASH_CODE,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
