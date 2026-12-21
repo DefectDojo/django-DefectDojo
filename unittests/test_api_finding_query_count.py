@@ -186,4 +186,6 @@ class TestFindingListQueryCount(APITestCase):
         self.assertEqual([finding.pk for finding in page], expected)
         for finding in page:
             self.assertEqual(finding.get_deferred_fields() & {"id", "title"}, set())
-            self.assertIn("test_id", finding.get_deferred_fields())
+            # The .only() restriction survives hydration (test_id is not checked: hydration
+            # attaches the shared Test instance, which sets it).
+            self.assertIn("description", finding.get_deferred_fields())
