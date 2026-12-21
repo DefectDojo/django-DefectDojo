@@ -11,6 +11,42 @@ entries:
           description: values.schema.json descriptions keep values.yaml comment lines that contain "--"
         - kind: changed
           description: chore(deps)_ update gcr.io/cloudsql-docker/gce-proxy docker tag from 1.38.3 to v1.38.8 (helm/defectdojo/values.yaml)
+        - kind: changed
+          description: Bump DefectDojo to 3.6.200
+      artifacthub.io/prerelease: "false"
+    apiVersion: v2
+    appVersion: 3.6.200
+    created: "2026-12-21T21:35:19.521643062Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://us-docker.pkg.dev/os-public-container-registry/defectdojo
+      version: 16.7.27
+    - condition: valkey.enabled
+      name: valkey
+      repository: oci://registry-1.docker.io/cloudpirates
+      version: 0.25.16
+    description: A Helm chart for Kubernetes to install DefectDojo
+    digest: e1a0b2951c3f0ce3ecaebd8ec3d2a7fca048c49f7f85971e5a281b88ea77fa4c
+    icon: https://defectdojo.com/hubfs/DefectDojo_favicon.png
+    maintainers:
+    - email: defectdojo-project@owasp.org
+      name: madchap
+      url: https://github.com/DefectDojo/django-DefectDojo
+    name: defectdojo
+    urls:
+    - https://github.com/DefectDojo/django-DefectDojo/releases/download/3.6.200/defectdojo-1.9.78.tgz
+    version: 1.9.78
+  - annotations:
+      artifacthub.io/changes: |
+        - kind: changed
+          description: chore(deps)_ update valkey docker tag from 0.25.13 to v0.25.15 (helm/defectdojo/chart.yaml)
+        - kind: fixed
+          description: Default PYTHONUTF8, LANG and LC_ALL to UTF-8 in the configmap; values set in extraConfigs take precedence, and LC_ALL follows a LANG set there
+        - kind: changed
+          description: values.schema.json descriptions keep values.yaml comment lines that contain "--"
+        - kind: changed
+          description: chore(deps)_ update gcr.io/cloudsql-docker/gce-proxy docker tag from 1.38.3 to v1.38.8 (helm/defectdojo/values.yaml)
       artifacthub.io/prerelease: "true"
     apiVersion: v2
     appVersion: 3.7.0-dev
@@ -11384,4 +11420,4 @@ entries:
     urls:
     - https://github.com/DefectDojo/django-DefectDojo/releases/download/1.15.0/defectdojo-1.6.1.tgz
     version: 1.6.1
-generated: "2026-12-21T05:09:17.303934543Z"
+generated: "2026-12-21T21:35:19.504718051Z"
