@@ -225,7 +225,7 @@ class ReportBuilderTest(BaseTestCase):
         driver = self.driver
         self.goto_product_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, link_text).click()
-        driver.find_element(By.ID, "dropdownMenu1").click()
+        # Edit is a button on the asset page, not an item in its menu.
         driver.find_element(By.LINK_TEXT, "Edit").click()
         name_field = driver.find_element(By.ID, "id_name")
         name_field.clear()
