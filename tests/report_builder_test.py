@@ -44,6 +44,9 @@ class ReportBuilderTest(BaseTestCase):
             "return arguments[0].map(function (id) {"
             "  var el = document.getElementById(id);"
             "  if (!el) { return false; }"
+            # A chart with nothing to plot shows a note instead of empty axes; a canvas the
+            # table-of-contents rewrite destroyed leaves neither, so the guard still holds.
+            "  if (el.querySelector('.chart-empty')) { return true; }"
             "  var canvases = el.querySelectorAll('canvas');"
             "  for (var i = 0; i < canvases.length; i++) {"
             "    if (!canvases[i].width || !canvases[i].height) { continue; }"
