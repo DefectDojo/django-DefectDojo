@@ -8,6 +8,7 @@ from rest_framework.exceptions import ValidationError as RestFrameworkValidation
 from dojo.endpoint.models import Endpoint, Endpoint_Params, Endpoint_Status
 from dojo.endpoint.utils import endpoint_filter, endpoint_meta_import
 from dojo.importers.auto_create_context import AutoCreateContextManager
+from dojo.importers.name_aliases import ENDPOINT_META_IMPORT_NAME_ALIASES, normalize_import_name_aliases
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.models import Product, get_current_date
@@ -186,6 +187,10 @@ class EndpointMetaImporterSerializer(serializers.Serializer):
     create_tags = serializers.BooleanField(default=True, required=False)
     create_dojo_meta = serializers.BooleanField(default=False, required=False)
     product_name = serializers.CharField(required=False)
+    # Alias, translated to product_name before the permission classes run (dojo.importers.name_aliases)
+    asset_name = serializers.CharField(
+        required=False, write_only=True, help_text="Same as product_name. Send one or the other, or both with the same value.",
+    )
     product = serializers.PrimaryKeyRelatedField(
         queryset=Product.objects.all(), required=False,
     )
@@ -193,6 +198,9 @@ class EndpointMetaImporterSerializer(serializers.Serializer):
     # need to use the _id suffix as without the serializer framework gets
     # confused
     product_id = serializers.IntegerField(read_only=True)
+
+    def to_internal_value(self, data):
+        return super().to_internal_value(normalize_import_name_aliases(data, ENDPOINT_META_IMPORT_NAME_ALIASES))
 
     def validate(self, data):
         file = data.get("file")

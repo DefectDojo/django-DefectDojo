@@ -311,7 +311,7 @@
             var fileDated = '{{ labels.ASSET_READ_LIST_LABEL }}'.replaceAll(" ", "_") + "_" + date;
             var buttonCommon = {
                 exportOptions: {
-                    columns: ':not(:eq(0))',
+                    columns: function (idx) { return idx !== 0; },
                     stripHtml: true,
                     stripNewlines: true,
                     trim: true,

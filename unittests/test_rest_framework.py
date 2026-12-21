@@ -1,4 +1,6 @@
+import csv
 import functools
+import io
 import json
 import logging
 import pathlib
@@ -14,6 +16,7 @@ from unittest.mock import ANY, MagicMock, PropertyMock, call, patch
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db.models import Value
 from django.test import tag as test_tag
 from django.test.utils import override_settings
 from django.urls import reverse
@@ -21,6 +24,7 @@ from django.utils import timezone
 from drf_spectacular.drainage import GENERATOR_STATS
 from drf_spectacular.settings import spectacular_settings
 from drf_spectacular.validation import validate_schema
+from openpyxl import load_workbook
 from parameterized import parameterized
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -85,6 +89,7 @@ from dojo.models import (
     Language_Type,
     Languages,
     Note_Type,
+    NoteHistory,
     Notes,
     Notification_Webhooks,
     Notifications,
@@ -98,12 +103,14 @@ from dojo.models import (
     User,
     UserContactInfo,
 )
+from dojo.notes.api.serializer import NoteSerializer
 from dojo.notifications.api.views import NotificationsViewSet, NotificationWebhooksViewSet
 from dojo.organization.api.views import (
     OrganizationViewSet,
 )
 from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
+from dojo.reports.ui.views import CSVExportView, ExcelExportView
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
 from dojo.url.api.views import URLViewSet
@@ -1082,6 +1089,59 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
             "attachment; filename=product_1_findings.csv",
             response["Content-Disposition"],
         )
+        lines = response.content.decode("utf-8").splitlines()
+        self.assertTrue(len(lines) > 0)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    def test_generate_report_csv_empty_result_has_header_row(self):
+        # Product 3 has no findings in dojo_testdata, so the export has no rows.
+        response = self.client.post(
+            "/api/v2/products/3/generate_report/",
+            {"report_type": "CSV"},
+            format="json",
+        )
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/csv", response["Content-Type"])
+        lines = [line for line in response.content.decode("utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    # An annotation on the export queryset (a subclass's add_findings_data adds computed values this way) is a
+    # column of its own: the column list comes from the class and the query, and dir(Finding) alone cannot see it.
+    def _annotated_findings(self):
+        return Finding.objects.filter(id__in=[2, 3]).order_by("id").annotate(export_extra=Value("annotated"))
+
+    def test_csv_export_includes_queryset_annotations(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(csv.reader(io.StringIO(response.content.decode())))
+        header = rows[0]
+        self.assertEqual(header.count("export_extra"), 1)
+        self.assertEqual(len(rows), 3)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
+
+    def test_csv_export_of_annotated_empty_queryset_keeps_annotation_header(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings().none())
+
+        rows = [row for row in csv.reader(io.StringIO(response.content.decode())) if row]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("export_extra", rows[0])
+
+    def test_excel_export_includes_queryset_annotations(self):
+        view = ExcelExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(load_workbook(io.BytesIO(response.content)).active.iter_rows(values_only=True))
+        header = list(rows[0])
+        self.assertEqual(header.count("export_extra"), 1)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
 
     def test_generate_report_returns_excel(self):
         response = self.client.post(
@@ -1977,6 +2037,18 @@ class FindingRequestResponseTest(DojoAPITestCase):
         # print('response.data:')
         # print(response.data)
         self.assertEqual(200, response.status_code, response.content[:1000])
+
+    # Regression: a deeply nested JSON request body answered a 500 (RecursionError) instead of a parse error.
+    # The depth at which json raises RecursionError follows the stack size (Python 3.14 checks stack use, and
+    # parses 1000000 levels with an unlimited stack), so the decoder is made to raise it.
+    def test_deeply_nested_json_body_is_parse_error(self):
+        title = Finding.objects.get(id=7).title
+        body = '{"title": "changed", "tags": [[[]]]}'
+        with patch("rest_framework.utils.json.load", side_effect=RecursionError("maximum recursion depth exceeded")):
+            response = self.client.patch("/api/v2/findings/7/", body, content_type="application/json")
+        self.assertEqual(400, response.status_code, response.content[:1000])
+        self.assertEqual({"message": "JSON request content is malformed"}, response.data)
+        self.assertEqual(title, Finding.objects.get(id=7).title)
 
 
 @versioned_fixtures
@@ -3053,6 +3125,22 @@ class NotesTest(BaseClass.BaseClassTest):
                 note.history.count(), history_before,
                 msg="a partial update that leaves the body unchanged must add no history",
             )
+
+
+# Regression: a note with no type returned "note_type": null, but the schema declared it non-nullable.
+class NoteSchemaNullabilityTest(DojoAPITestCase):
+    def test_a_note_without_type_or_editor_returns_nulls_the_schema_allows(self):
+        note = Notes.objects.create(entry="no type", author=User.objects.create(username="note-schema-author"))
+        note.history.add(NoteHistory.objects.create(data="first", current_editor=None, note_type=None))
+        body = NoteSerializer(note).data
+        self.assertIsNone(body["note_type"])
+        self.assertIsNone(body["history"][0]["note_type"])
+        self.assertIsNone(body["history"][0]["current_editor"])
+        components = get_open_api3_json_schema()["components"]["schemas"]
+        for component, field in (("Note", "note_type"), ("NoteHistory", "note_type"), ("NoteHistory", "current_editor")):
+            with self.subTest(f"{component}.{field}"):
+                declared = components[component]["properties"][field]
+                self.assertTrue(declared.get("nullable"), f"{component}.{field} returns null but the schema declares {declared}")
 
 
 @versioned_fixtures

@@ -344,20 +344,25 @@ class LocationManager(BaseLocationManager):
         refs_to_refresh: dict[int, LocationFindingReference],
     ) -> None:
         """
-        Queue an existing finding ref for a new reported host when this report names a different one.
+        Queue an existing finding ref whose reported host this report changes.
 
-        Only the reported_host key changes: it is merged into the ref's relationship data, so every other key (written
-        by other code) survives. A report that names no reported host leaves the ref as it is. ``existing_finding_refs``
-        is updated with the merged data so a later report of the same ref in this batch compares against it.
+        Only the reported_host key changes, so every other key in the ref's relationship data (written by other code)
+        survives. A report that names a different reported host replaces it; a report that names none removes the one
+        the ref holds, which describes the host as an earlier report saw it and would otherwise read as current.
+        ``existing_finding_refs`` is updated with the new data so a later report of the same ref in this batch compares
+        against it.
         """
         reported_host = assoc.relationship_data.get(REPORTED_HOST_KEY)
-        if not reported_host:
-            return
         ref_id, relationship_data = existing_finding_refs[finding_ref_key]
         current = relationship_data if isinstance(relationship_data, dict) else {}
-        if current.get(REPORTED_HOST_KEY) == reported_host:
+        if not reported_host:
+            if REPORTED_HOST_KEY not in current:
+                return
+            merged = {key: value for key, value in current.items() if key != REPORTED_HOST_KEY}
+        elif current.get(REPORTED_HOST_KEY) == reported_host:
             return
-        merged = {**current, REPORTED_HOST_KEY: reported_host}
+        else:
+            merged = {**current, REPORTED_HOST_KEY: reported_host}
         existing_finding_refs[finding_ref_key] = (ref_id, merged)
         refs_to_refresh[ref_id] = LocationFindingReference(id=ref_id, relationship_data=merged)
 
