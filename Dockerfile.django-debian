@@ -5,7 +5,7 @@
 # Dockerfile.nginx to use the caching mechanism of Docker.
 
 # Ref: https://devguide.python.org/#branchstatus
-FROM python:3.14.10-slim-trixie@sha256:9aaa474097d094040649f2162a627c0049b408f52138d980916788d80f04802f AS base
+FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS base
 FROM base AS build
 WORKDIR /app
 RUN \
@@ -61,7 +61,7 @@ RUN \
     git \
     # libpq5 is the runtime library psycopg[c] links against
     libpq5 \
-    # only required for the dbshell (used by the initializer job) and dbbackup;
+    # only required for manage.py dbshell (interactive use) and dbbackup;
     # must match the server major version (18) for pg_dump to work
     postgresql-client-18 \
     && \
@@ -91,6 +91,9 @@ RUN \
 	--no-index \
   --find-links=/tmp/wheels \
   -r ./requirements.txt && \
+  # pycryptodome (via stream-unzip) and pycryptodomex ship their own test suites, whose sample
+  # private keys container secret scanners report as leaked secrets. Nothing imports them.
+  rm -rf /usr/local/lib/python3*/site-packages/Crypto/SelfTest /usr/local/lib/python3*/site-packages/Cryptodome/SelfTest && \
   apt-get -y purge --auto-remove git
 # Fail the build if either trust store still carries the root distrusted after the
 # eMudhra key compromise (2026-10-20), so a cached or stale layer can't ship it.

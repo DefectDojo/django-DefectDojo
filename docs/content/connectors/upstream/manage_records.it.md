@@ -60,7 +60,7 @@ Una volta che un record è mappato, DefectDojo sarà pronto a importare le scans
 
 Questo rende possibile inviare dati di scansione da più connettori allo stesso Prodotto. Tutti i dati verranno archiviati nello stesso Engagement, ma ciascun connettore memorizzerà i dati in un Test separato.
 
-Per saperne di più su Prodotti, Engagement e Test, consulta la nostra [Panoramica della gerarchia dei prodotti](/asset_modelling/os_hierarchy/product_hierarchy/).
+Per saperne di più su Prodotti, Engagement e Test, consulta la nostra [Panoramica della gerarchia dei prodotti](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## Glossario degli stati dei record
 

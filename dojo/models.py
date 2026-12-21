@@ -170,7 +170,6 @@ from dojo.notes.models import (  # noqa: E402, F401 -- re-export; Notes used by 
 )
 from dojo.product.models import (  # noqa: E402 -- re-export; class-body FKs below reference these
     Product,
-    Product_API_Scan_Configuration,  # noqa: F401 -- re-export
     Product_Line,  # noqa: F401 -- re-export
 )
 from dojo.product_type.models import Product_Type  # noqa: E402, F401 -- re-export
@@ -390,10 +389,6 @@ class SLA_Configuration(models.Model):
         return f"{self.name} - Critical: {self.critical}, High: {self.high}, Medium: {self.medium}, Low: {self.low}"
 
 
-from dojo.tool_config.models import Tool_Configuration  # noqa: E402, F401 -- re-export
-from dojo.tool_type.models import Tool_Type  # noqa: E402, F401 -- re-export
-
-
 class Network_Locations(models.Model):
     location = models.CharField(max_length=500, help_text=_("Location of network testing: Examples: VPN, Internet or Internal."))
 
@@ -535,7 +530,6 @@ from dojo.notifications.models import (  # noqa: E402, F401  -- backward compat
     Notifications,
 )
 from dojo.risk_acceptance.models import Risk_Acceptance  # noqa: E402, F401 -- re-export
-from dojo.tool_product.models import Tool_Product_History, Tool_Product_Settings  # noqa: E402, F401 -- re-export
 
 
 class Language_Type(models.Model):

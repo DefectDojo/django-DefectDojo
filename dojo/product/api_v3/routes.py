@@ -205,6 +205,10 @@ def build_assets_router(
     update_schema: type = AssetUpdate,
     replace_schema: type = AssetReplace,
     on_write: Callable | None = None,
+    # Called with the asset and the request once the 404/403 checks pass and before the delete is run or
+    # queued. A downstream distribution refuses a delete here by raising (its exception handler renders
+    # the response); the default runs nothing.
+    pre_delete: Callable | None = None,
     auth=NOT_SET,
 ) -> Router:
     """Build the assets router (I5)."""
@@ -364,6 +368,8 @@ def build_assets_router(
             raise not_found_problem(msg)
         if not user_has_permission(request.user, instance, Permissions.Product_Delete):
             raise PermissionDenied
+        if pre_delete is not None:
+            pre_delete(instance, request)
         _destroy(instance)
         response = HttpResponse(status=204)
         response["X-API-Status"] = settings.API_V3_STATUS

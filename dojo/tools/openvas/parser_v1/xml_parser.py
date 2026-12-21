@@ -16,7 +16,10 @@ class OpenVASXMLParser:
         if "report" not in root.tag:
             msg = "This doesn't seem to be a valid Greenbone OpenVAS XML file."
             raise NamespaceErr(msg)
+        # GSA's download nests the report in a second <report>, gvmd alerts send the inner one alone.
         report = root.find("report")
+        if report is None:
+            report = root
         results = report.find("results")
         for result in results:
             script_id = None
@@ -28,15 +31,12 @@ class OpenVASXMLParser:
                 if field.tag == "name":
                     title = field.text
                     description = [f"**Name**: {field.text}"]
-                if field.tag == "hostname":
-                    title = title + "_" + field.text
-                    description.append(f"**Hostname**: {field.text}")
-                    if field.text:
-                        host_val = field.text.strip()  # strip due to https://github.com/greenbone/gvmd/issues/2378
-                        loc_host = host_val
                 if field.tag == "host":
                     title = title + "_" + field.text
                     description.append(f"**Host**: {field.text}")
+                    hostname_field = field.find("hostname")
+                    if hostname_field is not None and hostname_field.text:
+                        description.append(f"**Hostname**: {hostname_field.text.strip()}")
                     if not loc_host and field.text:
                         host_val = field.text.strip()  # strip due to https://github.com/greenbone/gvmd/issues/2378
                         loc_host = host_val

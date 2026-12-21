@@ -9,10 +9,11 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.functional import cached_property
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django_tagulous.models import TagField
 
 from dojo.base_models.base import BaseManager, BaseModel
-from dojo.query_hooks import HookedBaseManager, HookedManager, UnfilteredManager
+from dojo.query_hooks import HookedBaseManager
 
 
 class Product_Line(models.Model):
@@ -76,7 +77,7 @@ class Product(BaseModel):
         (NONE_CRITICALITY, _("None")),
     )
 
-    name = models.CharField(max_length=255, unique=True)
+    name = models.CharField(max_length=255, unique=True, error_messages={"unique": gettext_lazy("An entry with this name already exists.")})
     description = models.CharField(max_length=4000)
 
     product_manager = models.ForeignKey("dojo.Dojo_User", null=True, blank=True,
@@ -196,8 +197,9 @@ class Product(BaseModel):
                     from dojo.models import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
                         SLA_Configuration,
                     )
+                    # Set the lock alone: a full save would write back every field as loaded
                     sla_config.async_updating = True
-                    super(SLA_Configuration, sla_config).save()
+                    SLA_Configuration.objects.filter(id=sla_config.id).update(async_updating=True)
                 # launch the async task to update all finding sla expiration dates
                 from dojo.sla_config.helpers import async_update_sla_expiration_dates_sla_config_sync  # noqa: I001, PLC0415 circular import
                 from dojo.celery_dispatch import dojo_dispatch_task  # noqa: PLC0415 circular import
@@ -318,36 +320,3 @@ class Product(BaseModel):
                                           active=True,
                                           sla_expiration_date__lt=timezone.now().date())
         return findings.count() > 0
-
-
-class Product_API_Scan_Configuration(models.Model):
-    product = models.ForeignKey("dojo.Product", null=False, blank=False, on_delete=models.CASCADE)
-    tool_configuration = models.ForeignKey("dojo.Tool_Configuration", null=False, blank=False, on_delete=models.CASCADE)
-    service_key_1 = models.CharField(max_length=200, null=True, blank=True)
-    service_key_2 = models.CharField(max_length=200, null=True, blank=True)
-    service_key_3 = models.CharField(max_length=200, null=True, blank=True)
-
-    # Read and written only by plugins; open source never sets them.
-    archived_at = models.DateTimeField(null=True, blank=True, editable=False)
-    archive_batch = models.UUIDField(null=True, blank=True, editable=False)
-
-    # objects is declared first, so it is the default manager; see dojo.query_hooks.
-    objects = HookedManager()
-    unfiltered = UnfilteredManager()
-
-    def __str__(self):
-        name = self.tool_configuration.name
-        if self.service_key_1 or self.service_key_2 or self.service_key_3:
-            name += f" ({self.details})"
-        return name
-
-    @property
-    def details(self):
-        details = ""
-        if self.service_key_1:
-            details += f"{self.service_key_1}"
-        if self.service_key_2:
-            details += f" | {self.service_key_2}"
-        if self.service_key_3:
-            details += f" | {self.service_key_3}"
-        return details

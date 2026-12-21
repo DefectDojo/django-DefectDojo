@@ -8,7 +8,6 @@ from django.db import DatabaseError, IntegrityError
 from django.shortcuts import get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import (
     OpenApiParameter,
@@ -34,6 +33,7 @@ from dojo.api_v2 import (
 from dojo.api_v2 import (
     serializers as api_v2_serializers,
 )
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
     DojoModelViewSet,
     get_request_boolean,
@@ -81,6 +81,7 @@ from dojo.utils import (
     get_system_setting,
     process_tag_notifications,
 )
+from dojo.vulnerability.queries import prefetch_vulnerability_ids
 
 logger = logging.getLogger(__name__)
 
@@ -91,7 +92,7 @@ class FindingTemplatesViewSet(
 ):
     serializer_class = FindingTemplateSerializer
     queryset = Finding_Template.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiTemplateFindingFilter
     permission_classes = (permissions.UserHasConfigurationPermissionStaff,)
 
@@ -182,7 +183,7 @@ class FindingViewSet(
 ):
     serializer_class = FindingSerializer
     queryset = Finding.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiFindingFilter
     permission_classes = (
         IsAuthenticated,
@@ -228,6 +229,15 @@ class FindingViewSet(
             raise DRFValidationError({"push_to_jira": error.detail}) from error
         finding_helper.delete_finding_with_conflict_retry(instance, push_to_jira=push_to_jira)
         return Response(status=status.HTTP_204_NO_CONTENT)
+
+    def paginate_queryset(self, queryset):
+        page = super().paginate_queryset(queryset)
+        # vulnerability_ids is serialized on every row; unprefetched it costs a query per finding.
+        # Loaded for the page instead of in get_queryset(), so a subclass that adds its own
+        # vulnerability_id_prefetch() to the queryset doesn't get a duplicate-lookup error.
+        if page is not None:
+            prefetch_vulnerability_ids(page)
+        return page
 
     def get_queryset(self):
         if locations_enabled():
@@ -774,6 +784,26 @@ class FindingViewSet(
 
         return report_generate_response(request, findings, options)
 
+    @staticmethod
+    def _raise_if_metadata_finding_vanished(finding, exc):
+        """
+        Answer 404 when a metadata write lost a race with a delete of its finding.
+
+        The metadata action is not wrapped in a single transaction (ATOMIC_REQUESTS is
+        False), so a concurrent delete of the finding can remove the dojo_finding row
+        between get_object() and the dojo_dojometa insert, which then fails with a
+        foreign-key violation. The finding the caller wrote to no longer exists, so this
+        is a 404, matching perform_update. An FK violation while the finding is still
+        present is a genuine defect and is re-raised unchanged. Any other IntegrityError
+        returns, so the caller keeps its own handling (the unique-name answer).
+        """
+        if not is_foreign_key_conflict(exc):
+            return
+        if not Finding.objects.filter(pk=finding.pk).exists():
+            msg = "This finding was deleted while the request was being processed."
+            raise NotFound(msg) from exc
+        raise exc
+
     def _get_metadata(self, request, finding):
         metadata = DojoMeta.objects.filter(finding=finding)
         serializer = FindingMetaSerializer(
@@ -805,7 +835,8 @@ class FindingViewSet(
             )
 
             return Response(data=metadata_data.data, status=status.HTTP_200_OK)
-        except IntegrityError:
+        except IntegrityError as exc:
+            self._raise_if_metadata_finding_vanished(finding, exc)
             return Response(
                 "Update failed because the new name already exists",
                 status=status.HTTP_400_BAD_REQUEST,
@@ -822,6 +853,9 @@ class FindingViewSet(
             try:
                 metadata.validate_unique()
                 metadata.save()
+            except IntegrityError as exc:
+                self._raise_if_metadata_finding_vanished(finding, exc)
+                raise
             except ValidationError:
                 return Response(
                     "Create failed probably because the name of the metadata already exists",
@@ -944,7 +978,7 @@ class BurpRawRequestResponseViewSet(
 ):
     serializer_class = BurpRawRequestResponseMultiSerializer
     queryset = BurpRawRequestResponse.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = ["finding"]
     permission_classes = (
         IsAuthenticated,

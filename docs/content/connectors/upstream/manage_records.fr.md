@@ -60,7 +60,7 @@ Une fois qu'un enregistrement est mappé, DefectDojo sera prêt à importer les 
 
 Cela permet d'envoyer des données de scan provenant de plusieurs connecteurs vers le même produit. Toutes les données seront stockées dans le même engagement, mais chaque connecteur stockera ses données dans un test distinct.
 
-Pour en savoir plus sur les produits, les engagements et les tests, consultez notre [aperçu de la hiérarchie des produits](/asset_modelling/os_hierarchy/product_hierarchy/).
+Pour en savoir plus sur les produits, les engagements et les tests, consultez notre [aperçu de la hiérarchie des produits](/asset_modelling/os_hierarchy/os__asset_hierarchy/).
 
 ## États des enregistrements - Glossaire
 

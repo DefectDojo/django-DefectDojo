@@ -10,7 +10,7 @@ from jira.exceptions import JIRAError
 import dojo.finding.helper as finding_helper
 import dojo.jira.helper as jira_helper
 from dojo.jira import services as jira_services
-from dojo.models import Finding, JIRA_Instance, JIRA_Issue, JIRA_Project, Test_Type
+from dojo.models import Finding, JIRA_Instance, JIRA_Issue, JIRA_Project, Test_Type, User
 from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
@@ -347,6 +347,94 @@ class JIRADeleteCascadeTest(DojoTestCase):
         self.assertFalse(JIRA_Issue.objects.filter(jira_id="10001").exists())
 
 
+@patch("dojo.jira.helper.get_issuetype_fields", return_value=[])
+@patch("dojo.jira.helper.jira_description", return_value="description")
+@patch("dojo.jira.helper.can_be_pushed_to_jira", return_value=(True, None, None))
+@patch("dojo.jira.helper.get_jira_connection")
+class JIRAConcurrentCreateTest(DojoTestCase):
+
+    """
+    Two push tasks for the same unlinked finding can both pass the "has no Jira issue" check and
+    both create a ticket. The second one to save its JIRA_Issue row hits the unique finding link.
+    These tests run inside the test case's transaction, like a push made from an atomic caller.
+    """
+
+    def setUp(self):
+        self.system_settings(enable_jira=True)
+        product_type = self.create_product_type("JIRA concurrent create")
+        product = self.create_product("JIRA concurrent create product", prod_type=product_type)
+        engagement = self.create_engagement("JIRA concurrent create engagement", product)
+        test_type = Test_Type.objects.create(name="JIRA Concurrent Create Scan")
+        test = self.create_test(engagement=engagement, scan_type=test_type.name, title="JIRA concurrent create test")
+        reporter = User.objects.create(username="jira-concurrent-reporter")
+        self.finding = Finding.objects.create(test=test, title="JIRA concurrent finding", severity="High", reporter=reporter)
+        jira_instance = JIRA_Instance.objects.create(
+            configuration_name="JIRA concurrent create instance",
+            url="https://jira.example.com",
+            username="jira",
+            password="jira",  # noqa: S106 - test fixture credential
+            epic_name_id=1,
+            open_status_key=2,
+            close_status_key=3,
+            info_mapping_severity="Info",
+            low_mapping_severity="Low",
+            medium_mapping_severity="Medium",
+            high_mapping_severity="High",
+            critical_mapping_severity="Critical",
+            finding_jira_sync=True,
+        )
+        self.jira_project = JIRA_Project.objects.create(
+            jira_instance=jira_instance,
+            project_key="DD",
+            product=product,
+            push_all_issues=True,
+            enabled=True,
+        )
+
+    def _jira_where_another_push_links_first(self, get_jira_connection):
+        """Jira whose create_issue lets a concurrent push link the finding before this one saves."""
+        jira = Mock()
+        duplicate = Mock(id="10002", key="DD-2")
+
+        def create_issue(_fields):
+            JIRA_Issue.objects.create(
+                jira_project=self.jira_project, jira_id="10001", jira_key="DD-1", finding_id=self.finding.id,
+            )
+            return duplicate
+
+        jira.create_issue.side_effect = create_issue
+        get_jira_connection.return_value = jira
+        return jira, duplicate
+
+    def test_losing_a_concurrent_create_keeps_the_winning_link_and_the_transaction_usable(self, get_jira_connection, *_mocks):
+        _jira, _duplicate = self._jira_where_another_push_links_first(get_jira_connection)
+        finding = Finding.objects.get(id=self.finding.id)
+
+        success, _message = jira_helper.add_jira_issue(finding)
+
+        self.assertTrue(success)
+        # The transaction is still usable: before the fix this raised TransactionManagementError.
+        links = list(JIRA_Issue.objects.filter(finding_id=self.finding.id).values_list("jira_key", flat=True))
+        self.assertEqual(["DD-1"], links)
+        self.assertEqual("DD-1", jira_helper.get_jira_issue(finding).jira_key)
+
+    def test_losing_a_concurrent_create_deletes_its_own_duplicate_ticket(self, get_jira_connection, *_mocks):
+        _jira, duplicate = self._jira_where_another_push_links_first(get_jira_connection)
+
+        jira_helper.add_jira_issue(Finding.objects.get(id=self.finding.id))
+
+        duplicate.delete.assert_called_once_with()
+
+    def test_failing_to_delete_the_duplicate_ticket_still_succeeds(self, get_jira_connection, *_mocks):
+        _jira, duplicate = self._jira_where_another_push_links_first(get_jira_connection)
+        duplicate.delete.side_effect = JIRAError("no delete permission")
+
+        success, _message = jira_helper.add_jira_issue(Finding.objects.get(id=self.finding.id))
+
+        self.assertTrue(success)
+        self.assertEqual(1, JIRA_Issue.objects.filter(finding_id=self.finding.id).count())
+
+
 class JIRAEpicFormAsyncDispatchTest(TestCase):
 
     """
@@ -552,6 +640,17 @@ class JIRATransitionFieldsTest(TestCase):
 
         jira.transition_issue.assert_called_once_with(issue, 41, fields=self.CLOSE_FIELDS)
 
+    def test_jira_transition_ignores_fields_that_are_not_a_json_object(self):
+        # A transition ID stored by mistake in the fields setting must not reach JIRA as `fields`.
+        for bad_fields in (141, "141", [141]):
+            with self.subTest(fields=bad_fields):
+                jira = Mock()
+                issue = Mock()
+
+                self.assertTrue(jira_helper.jira_transition(jira, issue, 491, fields=bad_fields))
+
+                jira.transition_issue.assert_called_once_with(issue, 491)
+
     @patch("dojo.jira.helper.jira_transition", return_value=True)
     @patch("dojo.jira.helper._safely_get_obj_status_for_jira", return_value=["Mitigated"])
     def test_push_status_to_jira_close_sends_close_transition_fields(self, status_mock, jira_transition):
@@ -667,6 +766,42 @@ class JIRATransitionFieldsTest(TestCase):
         _args, kwargs = requests_post.call_args
         self.assertEqual({"transition": {"id": 41}}, kwargs["json"])
 
+    @patch("dojo.jira.helper.requests.post")
+    @patch("dojo.jira.helper.get_jira_issue")
+    @patch("dojo.jira.helper.get_jira_instance")
+    @patch("dojo.jira.helper.get_jira_project")
+    @patch("dojo.jira.helper.is_jira_configured_and_enabled", return_value=True)
+    @patch("dojo.jira.helper.is_jira_enabled", return_value=True)
+    @patch("dojo.jira.helper.get_object_or_none")
+    def test_close_epic_omits_fields_that_are_not_a_json_object(
+        self,
+        get_object_or_none,
+        is_jira_enabled,
+        is_jira_configured_and_enabled,
+        get_jira_project,
+        get_jira_instance,
+        get_jira_issue,
+        requests_post,
+    ):
+        get_object_or_none.return_value = Mock(id=5)
+        get_jira_project.return_value = Mock(
+            enable_engagement_epic_mapping=True,
+            close_transition_fields=141,
+        )
+        get_jira_instance.return_value = Mock(
+            url="https://jira.example.com",
+            username="user",
+            password="pass",  # noqa: S106 - test fixture credential
+            close_status_key=41,
+        )
+        get_jira_issue.return_value = Mock(jira_id="10001")
+        requests_post.return_value = Mock(status_code=204)
+
+        self.assertTrue(jira_helper.close_epic(5, push_to_jira=True))
+
+        _args, kwargs = requests_post.call_args
+        self.assertEqual({"transition": {"id": 41}}, kwargs["json"])
+
 
 class JIRAConfigFailureBreakerTest(TestCase):
 
@@ -748,3 +883,78 @@ class JIRAConfigFailureBreakerTest(TestCase):
         self.assertEqual("remembered: no project DS", message)
         get_jira_connection.assert_not_called()
         log_jira_alert.assert_not_called()
+
+
+class JIRAUpdateIssueNotFoundTest(TestCase):
+
+    """Updating a Finding whose Jira issue was deleted in Jira says so and drops the stale link."""
+
+    def setUp(self):
+        instance = Mock(configuration_name="Main Jira", url="https://jira.example.com")
+        for target, value in (
+            ("dojo.jira.helper.is_jira_enabled", True),
+            ("dojo.jira.helper.get_jira_project", Mock()),
+            ("dojo.jira.helper.get_jira_instance", instance),
+            ("dojo.jira.helper.get_jira_config_failure", None),
+        ):
+            patcher = patch(target, return_value=value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        alert = patch("dojo.jira.helper.log_jira_alert")
+        self.alert = alert.start()
+        self.addCleanup(alert.stop)
+        self.obj = Mock(id=7)
+        self.obj.jira_issue.jira_key = "PROJ-12"
+        self.obj.jira_issue.jira_id = "10012"
+
+    def _update(self, connection=None, connection_error=None):
+        with patch("dojo.jira.helper.get_jira_connection", return_value=connection, side_effect=connection_error):
+            return jira_helper.update_jira_issue(self.obj)
+
+    def test_a_deleted_issue_is_reported_as_such_and_unlinked(self):
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=404, text="Issue Does Not Exist")
+        connection.project.return_value = Mock()
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 was not found in Main Jira", message)
+        self.assertNotIn("could not be connected", message)
+        self.obj.jira_issue.delete.assert_called_once_with()
+        self.alert.assert_called_once()
+
+    def test_an_issue_the_account_may_not_see_keeps_the_link(self):
+        # Jira answers 404 for an issue the account may not see, too: with the project unreadable as well (a credential
+        # or permission change), the link stays, so the next push does not open a duplicate.
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=404, text="Issue Does Not Exist")
+        connection.project.side_effect = JIRAError(status_code=404, text="No project could be found")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 was not found in Main Jira, or the configured account may not see it", message)
+        self.obj.jira_issue.delete.assert_not_called()
+
+    def test_another_read_failure_keeps_the_link(self):
+        connection = Mock()
+        connection.issue.side_effect = JIRAError(status_code=500, text="boom")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 could not be read from Main Jira", message)
+        self.obj.jira_issue.delete.assert_not_called()
+
+    def test_an_unexpected_read_failure_keeps_the_link(self):
+        connection = Mock()
+        connection.issue.side_effect = ConnectionError("reset")
+        ok, message = self._update(connection)
+
+        self.assertFalse(ok)
+        self.assertIn("PROJ-12 could not be read from Main Jira", message)
+        self.obj.jira_issue.delete.assert_not_called()
+
+    def test_a_connection_failure_names_the_instance_not_its_account(self):
+        ok, message = self._update(connection_error=JIRAError(status_code=401, text="denied"))
+
+        self.assertFalse(ok)
+        self.assertIn("could not be connected: Main Jira", message)

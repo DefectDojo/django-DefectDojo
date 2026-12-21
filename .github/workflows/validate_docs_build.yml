@@ -5,6 +5,15 @@ on:
     paths:
       - 'docs/**'
       - '.github/workflows/*'
+      # The docs checks this workflow runs, and the files whose docs links it checks.
+      - 'scripts/docs_*.py'
+      - 'README.md'
+      - 'readme-docs/**'
+      - '.github/pull_request_template.md'
+      # Where the app links the docs: a change there runs the /en/ link refusal
+      # and the in-app link check on the pull request, not only in the merge queue.
+      - 'dojo/templates/**'
+      - 'dojo/settings/**'
   # Build the docs on the merge queue's speculative merge commit too, so a docs
   # PR shows this check in the queue and a docs break is caught before landing.
   # merge_group does not support paths filters, so this runs on every merge
@@ -28,8 +37,23 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@2752ce1d29631191ea3f27c23495fa06139a5b78 # v3.2.1
         with:
-          hugo-version: '0.153.5'
+          hugo-version: '0.172.3'
           extended: true
+
+      - name: Setup Dart Sass
+        # Hugo 0.170 removed libsass, so the theme's stylesheet needs the Dart
+        # Sass binary. Stay on 1.x: Dart Sass 2 removed the color functions
+        # Bootstrap 5 calls.
+        env:
+          DART_SASS_VERSION: '1.109.0'
+          DART_SASS_SHA256: '0dfa237edc701f59aaaf2799a649ae7cf8f216b05b15fd52dc980fd2ab2910e8'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/dart-sass.tar.gz" \
+            "https://github.com/sass/dart-sass/releases/download/${DART_SASS_VERSION}/dart-sass-${DART_SASS_VERSION}-linux-x64.tar.gz"
+          echo "${DART_SASS_SHA256}  $RUNNER_TEMP/dart-sass.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/dart-sass.tar.gz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/dart-sass" >> "$GITHUB_PATH"
 
       - name: Setup Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -49,6 +73,16 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+
+      - name: Page URLs and links
+        # A page moved or deleted without an alias for its old URL, an alias that is
+        # another page's URL, or a new link to an old /en/ or alias URL. Every click
+        # through an alias is a redirect search engines have to follow; see
+        # .claude/skills/docs-seo/SKILL.md.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: python3 scripts/docs_check_page_urls.py --base "origin/$BASE"
 
       - name: Check front matter titles for (Pro) / (Open Source)
         # Page titles must not hardcode the edition — that's what the

@@ -2,7 +2,6 @@ import logging
 
 from django.db.models import OuterRef, Value
 from django.db.models.functions import Coalesce
-from django_filters.rest_framework import DjangoFilterBackend
 from drf_spectacular.utils import extend_schema
 from rest_framework import mixins, status, viewsets
 from rest_framework.decorators import action
@@ -11,7 +10,8 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
 from dojo.api_v2 import serializers as api_v2_serializers
-from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate
+from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
+from dojo.api_v2.views import PrefetchDojoModelViewSet, report_generate_response
 from dojo.authorization import api_permissions as permissions
 from dojo.endpoint.api.filters import ApiEndpointFilter
 from dojo.endpoint.api.serializer import (
@@ -24,6 +24,7 @@ from dojo.endpoint.queries import (
     get_authorized_endpoint_status,
     get_authorized_endpoints,
 )
+from dojo.importers.name_aliases import ENDPOINT_META_IMPORT_NAME_ALIASES, ImportNameAliasesMixin
 from dojo.models import Finding
 from dojo.product.queries import get_authorized_products
 from dojo.query_utils import build_count_subquery
@@ -40,7 +41,7 @@ class EndPointViewSet(
 ):
     serializer_class = EndpointSerializer
     queryset = Endpoint.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_class = ApiEndpointFilter
 
     permission_classes = (
@@ -89,14 +90,13 @@ class EndPointViewSet(
             options[
                 "include_table_of_contents"
             ] = report_options.validated_data["include_table_of_contents"]
+            options["report_type"] = report_options.validated_data["report_type"]
         else:
             return Response(
                 report_options.errors, status=status.HTTP_400_BAD_REQUEST,
             )
 
-        data = report_generate(request, endpoint, options)
-        report = api_v2_serializers.ReportGenerateSerializer(data)
-        return Response(report.data)
+        return report_generate_response(request, endpoint, options)
 
 
 # Authorization: object-based
@@ -107,7 +107,7 @@ class EndpointStatusViewSet(
 ):
     serializer_class = EndpointStatusSerializer
     queryset = Endpoint_Status.objects.none()
-    filter_backends = (DjangoFilterBackend,)
+    filter_backends = (StrictDjangoFilterBackend,)
     filterset_fields = [
         "mitigated",
         "false_positive",
@@ -131,14 +131,14 @@ class EndpointStatusViewSet(
 
 # Authorization: authenticated users, DjangoModelPermissions
 class EndpointMetaImporterView(
-    mixins.CreateModelMixin, viewsets.GenericViewSet,
+    ImportNameAliasesMixin, mixins.CreateModelMixin, viewsets.GenericViewSet,
 ):
 
     """
     Imports a CSV file into a product to propagate arbitrary meta and tags on endpoints.
 
     By Names:
-    - Provide `product_name` of existing product
+    - Provide `product_name` (or `asset_name`) of existing product
 
     By ID:
     - Provide the id of the product in the `product` parameter
@@ -147,6 +147,7 @@ class EndpointMetaImporterView(
     """
 
     serializer_class = EndpointMetaImporterSerializer
+    import_name_aliases = ENDPOINT_META_IMPORT_NAME_ALIASES
     parser_classes = [MultiPartParser]
     queryset = Finding.objects.none()
     permission_classes = (

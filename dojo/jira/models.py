@@ -1,5 +1,4 @@
 from django import forms
-from django.conf import settings
 from django.contrib import admin
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -14,21 +13,11 @@ class JIRA_Instance(models.Model):
     username = models.CharField(max_length=2000, verbose_name=_("Username/Email"), help_text=_("Username or Email Address, see DefectDojo documentation for more information."))
     password = models.CharField(max_length=2000, verbose_name=_("Password/Token"), help_text=_("Password or API Token, see DefectDojo documentation for more information."))
 
-    if hasattr(settings, "JIRA_ISSUE_TYPE_CHOICES_CONFIG"):
-        default_issue_type_choices = settings.JIRA_ISSUE_TYPE_CHOICES_CONFIG
-    else:
-        default_issue_type_choices = (
-                                        ("Task", "Task"),
-                                        ("Story", "Story"),
-                                        ("Epic", "Epic"),
-                                        ("Spike", "Spike"),
-                                        ("Bug", "Bug"),
-                                        ("Security", "Security"),
-                                    )
+    # No model-level choices: the issue types a configuration may use are per instance
+    # (dojo.system_settings.behaviour.jira_issue_type_choices), checked by the form and the API.
     default_issue_type = models.CharField(max_length=255,
-                                          choices=default_issue_type_choices,
                                           default="Bug",
-                                          help_text=_("You can define extra issue types in settings.py"))
+                                          help_text=_("Extra issue types are set in System Settings (Extra Jira issue types)."))
     issue_template_dir = models.CharField(max_length=255,
                                       null=True,
                                       blank=True,
@@ -167,8 +156,26 @@ class JIRA_Project(models.Model):
         if not self.jira_instance:
             msg = "Cannot save JIRA Project Configuration without JIRA Instance"
             raise ValidationError(msg)
+        errors = {}
         if sla_notification_conflict(self.product_jira_sla_notification, self.suppress_sla_notification_comments):
-            raise ValidationError({"suppress_sla_notification_comments": sla_notification_conflict_message()})
+            errors["suppress_sla_notification_comments"] = sla_notification_conflict_message()
+        for field_name in ("close_transition_fields", "reopen_transition_fields"):
+            if not is_valid_transition_fields(getattr(self, field_name)):
+                errors[field_name] = transition_fields_message()
+        if errors:
+            raise ValidationError(errors)
+
+
+def is_valid_transition_fields(value):
+    """Transition fields are sent as the JIRA `fields` object, so they must be a JSON object (or empty)."""
+    return value is None or (isinstance(value, str) and not value) or isinstance(value, dict)
+
+
+def transition_fields_message():
+    return _(
+        'Must be a JSON object of JIRA fields, e.g. {"resolution": {"name": "Done"}}. '
+        "The transition ID itself is set on the JIRA configuration (Close/Reopen Transition ID), not here.",
+    )
 
 
 def sla_notification_conflict(send, suppress):
