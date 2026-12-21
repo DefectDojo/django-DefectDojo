@@ -67,6 +67,8 @@ class CheckovParser:
         if json_output:
             deserialized = self.parse_json(json_output)
             for tree in deserialized:
+                if not isinstance(tree, dict):
+                    continue
                 check_type = tree.get("check_type", "")
                 findings += self.get_items(tree, test, check_type)
 
@@ -102,12 +104,12 @@ class CheckovParser:
     def get_items(self, tree, test, check_type):
         items = []
 
-        if not isinstance(tree, dict):
-            return items
         results = tree.get("results")
         if not isinstance(results, dict):
             return items
-        failed_checks = results.get("failed_checks") or []
+        failed_checks = results.get("failed_checks")
+        if not isinstance(failed_checks, list):
+            return items
         for node in failed_checks:
             if not isinstance(node, dict):
                 continue
@@ -135,7 +137,7 @@ def get_item(vuln, test, check_type):
     if isinstance(benchmarks, dict) and benchmarks:
         mitigation += "\nBenchmarks:\n"
         for bm, guidelines in benchmarks.items():
-            if guidelines is None:
+            if not isinstance(guidelines, list):
                 continue
             for gl in guidelines:
                 if isinstance(gl, dict):

@@ -1,4 +1,5 @@
 import io
+import json
 
 from dojo.models import Finding, Test
 from dojo.tools.checkov.parser import CheckovParser
@@ -114,3 +115,22 @@ class TestCheckovParser(DojoTestCase):
         self.assertIn(finding.severity, Finding.SEVERITIES)
         self.assertEqual("", finding.references)
         self.assertIn("- CIS # 1.1 :", finding.mitigation)
+
+    def test_skip_malformed_reports_and_checks(self):
+        reports = [
+            None,
+            {"results": {"failed_checks": True}},
+            {"results": {"failed_checks": [None, {"check_name": "Valid check"}]}},
+        ]
+        findings = CheckovParser().get_findings(io.StringIO(json.dumps(reports)), Test())
+        self.assertEqual(["Valid check"], [finding.title for finding in findings])
+
+    def test_skip_malformed_benchmark_groups(self):
+        check = {
+            "check_name": "Sample check",
+            "benchmarks": {"CIS": 1, "NIST": [None, {"name": "AC-1", "description": "Policy"}]},
+        }
+        report = {"results": {"failed_checks": [check]}}
+        findings = CheckovParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertIn("- NIST # AC-1 : Policy", findings[0].mitigation)
