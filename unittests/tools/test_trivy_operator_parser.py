@@ -295,10 +295,15 @@ class TestTrivyOperatorService(DojoTestCase):
         self.set_strip(True)
 
     def set_strip(self, value):
-        # The test's transaction rolls the row back; the cache is refreshed after each change.
+        # Cleanups run before the test's rollback, so put the old value back before refreshing the cache.
+        old_value = System_Settings.objects.get(no_cache=True).trivy_operator_strip_replicaset_hash
         System_Settings.objects.update(trivy_operator_strip_replicaset_hash=value)
         refresh_system_settings_cache()
-        self.addCleanup(refresh_system_settings_cache)
+        self.addCleanup(self.restore_strip, old_value)
+
+    def restore_strip(self, value):
+        System_Settings.objects.update(trivy_operator_strip_replicaset_hash=value)
+        refresh_system_settings_cache()
 
     def labels(self, kind, name, container="nginx"):
         return {
