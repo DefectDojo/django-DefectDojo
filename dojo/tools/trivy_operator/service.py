@@ -1,5 +1,7 @@
 import re
 
+from django.conf import settings
+
 # Kubernetes appends the pod-template-hash to the name of every ReplicaSet a
 # Deployment creates (e.g. "nginx-deployment-965685897"). The hash is a 32-bit
 # number written with the alphabet Kubernetes uses for generated names, so it is
@@ -9,15 +11,17 @@ REPLICASET_HASH_SUFFIX = re.compile(r"-[bcdfghjklmnpqrstvwxz2456789]{8,10}$")
 
 def build_resource_name(labels):
     """
-    Return the resource name from the Trivy Operator report labels, without the
-    pod-template-hash when the resource is a ReplicaSet.
+    Return the resource name from the Trivy Operator report labels. With
+    DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH on, the pod-template-hash is removed
+    when the resource is a ReplicaSet.
 
-    The hash changes on every rollout, so it is kept out of `service` and
-    `description`, which identify the finding.
+    The hash changes on every rollout, and `service` and `description` identify
+    the finding. Removing it changes the identity of findings already stored, so
+    it is opt-in.
     """
     resource_kind = labels.get("trivy-operator.resource.kind", "")
     resource_name = labels.get("trivy-operator.resource.name", "")
-    if resource_kind == "ReplicaSet":
+    if resource_kind == "ReplicaSet" and settings.TRIVY_OPERATOR_STRIP_REPLICASET_HASH:
         resource_name = REPLICASET_HASH_SUFFIX.sub("", resource_name)
     return resource_name
 
@@ -40,8 +44,8 @@ def build_service(labels):
     """
     Build the `service` value for a finding from the Trivy Operator report labels.
 
-    For a ReplicaSet the generated hash suffix is removed, because it changes on every
-    rollout. `service` is part of every hash code, so keeping it would give each
+    With DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH on, the generated hash suffix of a
+    ReplicaSet is removed, because it changes on every rollout. `service` is part of every hash code, so keeping it would give each
     deploy new hash codes, and a reimport would create its findings again instead
     of matching the existing ones.
     """

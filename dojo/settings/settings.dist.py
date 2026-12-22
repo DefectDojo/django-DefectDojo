@@ -330,6 +330,9 @@ env = environ.FileAwareEnv(
     # their identity. Turn it on together with the "Unique ID from tool" deduplication algorithm for the
     # scan type, which matches on the stable unique_id_from_tool the parser sets.
     DD_TRUFFLEHOG_FOLD_COMMITS=(bool, False),
+    # Remove the pod-template-hash from Trivy Operator ReplicaSet names. Off by default: turning it on
+    # changes the hash code of existing ReplicaSet findings once.
+    DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH=(bool, False),
     # When enabled, force the password field to be required for creating/updating users
     DD_REQUIRE_PASSWORD_ON_USER=(bool, True),
     # For HTTP requests, how long connection is open before timeout
@@ -2354,6 +2357,7 @@ AUDITLOG_FLUSH_MAX_BATCHES = env("DD_AUDITLOG_FLUSH_MAX_BATCHES")
 USE_FIRST_SEEN = env("DD_USE_FIRST_SEEN")
 USE_QUALYS_LEGACY_SEVERITY_PARSING = env("DD_QUALYS_LEGACY_SEVERITY_PARSING")
 TRUFFLEHOG_FOLD_COMMITS = env("DD_TRUFFLEHOG_FOLD_COMMITS")
+TRIVY_OPERATOR_STRIP_REPLICASET_HASH = env("DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH")
 MASS_HASH_CODE_USE_SQL_WRITER = env("DD_MASS_HASH_CODE_USE_SQL_WRITER")
 
 # ------------------------------------------------------------------------------

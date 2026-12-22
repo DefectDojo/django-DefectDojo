@@ -2,7 +2,7 @@ import io
 import json
 from datetime import date
 
-from django.test import SimpleTestCase
+from django.test import SimpleTestCase, override_settings
 
 from dojo.models import Test
 from dojo.tools.trivy_operator.parser import TrivyOperatorParser
@@ -69,6 +69,18 @@ class TestTrivyOperatorParser(DojoTestCase):
             self.assertEqual(4.2, finding.cvssv3_score)
             self.assertEqual(True, finding.fix_available)
 
+    def test_vulnerabilityreport_service_keeps_replicaset_hash_by_default(self):
+        with sample_path("vulnerabilityreport_single_vuln.json").open(encoding="utf-8") as test_file:
+            findings = TrivyOperatorParser().get_findings(test_file, Test())
+        self.assertEqual(
+            "default/ReplicaSet/nginx-deployment-965685897/nginx",
+            findings[0].service,
+            "without DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH the service must match earlier releases",
+        )
+        self.assertIn("**resource.name:** nginx-deployment-965685897\n", findings[0].description)
+        self.assertIsNone(findings[0].steps_to_reproduce)
+
+    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
     def test_vulnerabilityreport_service_drops_replicaset_hash(self):
         with sample_path("vulnerabilityreport_single_vuln.json").open(encoding="utf-8") as test_file:
             parser = TrivyOperatorParser()
@@ -85,6 +97,7 @@ class TestTrivyOperatorParser(DojoTestCase):
         report["metadata"]["labels"]["trivy-operator.resource.name"] = resource_name
         return TrivyOperatorParser().get_findings(io.StringIO(json.dumps(report)), Test())
 
+    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
     def test_replicaset_rollouts_give_identical_description_and_service(self):
         for file_name in (
             "vulnerabilityreport_single_vuln.json",
@@ -271,6 +284,7 @@ class TestTrivyOperatorParserImageLocations(DojoTestCase):
         self.assertEqual(41, len(with_image))
 
 
+@override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
 class TestTrivyOperatorService(SimpleTestCase):
 
     def labels(self, kind, name, container="nginx"):
@@ -331,3 +345,9 @@ class TestTrivyOperatorService(SimpleTestCase):
         )
         self.assertIsNone(build_replicaset_note(self.labels("ReplicaSet", "nginx-app")))
         self.assertIsNone(build_replicaset_note(self.labels("Pod", "ubuntu-7f456874f4")))
+
+    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=False)
+    def test_service_keeps_replicaset_hash_when_setting_is_off(self):
+        labels = self.labels("ReplicaSet", "nginx-deployment-965685897")
+        self.assertEqual("default/ReplicaSet/nginx-deployment-965685897/nginx", build_service(labels))
+        self.assertIsNone(build_replicaset_note(labels))
