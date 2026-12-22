@@ -395,7 +395,9 @@ class TestAWaitingImportStartsSoonAfterTheTurnIsFree(SimpleTestCase):
         self.assertEqual(sleeps, [0.05, 0.1, 0.2, 0.25, 0.25, 0.25, 0.25, 0.25])
 
     def test_a_long_wait_stays_at_the_ceiling(self):
-        sleeps = self._wait(refusals=2000)
+        # 2000 refusals at the ceiling are about 500 s of waiting: a deadline well past that, so the wait never gives up.
+        with override_settings(SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=3600):
+            sleeps = self._wait(refusals=2000)
 
         self.assertEqual(len(sleeps), 2000)
         self.assertEqual(max(sleeps), import_lock.TEST_IMPORT_TURN_POLL_SECONDS, msg="a wait grew past the ceiling")
