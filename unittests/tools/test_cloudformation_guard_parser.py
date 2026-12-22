@@ -1,3 +1,5 @@
+import io
+
 from dojo.models import Test
 from dojo.tools.cloudformation_guard.parser import CloudFormationGuardParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -84,3 +86,26 @@ class TestCloudFormationGuardParser(DojoTestCase):
         self.assertEqual(1, len(findings))
         self.assertEqual("some_rule", findings[0].title)
         self.assertEqual("template.yaml", findings[0].file_path)
+
+    def test_parse_multiple_templates(self):
+        """With several templates cfn-guard prints one document each, by default after a summary table."""
+        for filename in ("multiple_templates.json", "multiple_templates_no_summary.json"):
+            with self.subTest(filename), (get_unit_tests_scans_path("cloudformation_guard") / filename).open(encoding="utf-8") as testfile:
+                findings = CloudFormationGuardParser().get_findings(testfile, Test())
+                self.assertEqual(
+                    {
+                        ("s3_bucket_encryption_enabled", "templates/bucket.yaml", "/Resources/LogBucket/Properties", 4),
+                        ("s3_bucket_not_public", "templates/bucket.yaml", "/Resources/LogBucket/Properties", 4),
+                        ("s3_bucket_encryption_enabled", "templates/site.yaml", "/Resources/SiteBucket/Properties", 4),
+                        # each alternative of an `or`
+                        ("s3_bucket_not_public", "templates/site.yaml", "/Resources/SiteBucket/Properties/PublicAccessBlockConfiguration/BlockPublicAcls", 6),
+                        ("s3_bucket_not_public", "templates/site.yaml", "/Resources/SiteBucket/Properties", 4),
+                        # an `in` comparison, its message has no position in the known form
+                        ("s3_bucket_name_allowed", "templates/site.yaml", "/Resources/SiteBucket/Properties/BucketName", None),
+                    },
+                    {(f.vuln_id_from_tool, f.file_path, f.component_name, f.line) for f in findings},
+                )
+
+    def test_parse_not_a_report(self):
+        with self.assertRaises(ValueError):
+            CloudFormationGuardParser().get_findings(io.StringIO("Status = FAIL"), Test())
