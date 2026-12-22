@@ -1,4 +1,5 @@
 import json
+import math
 import textwrap
 
 from dojo.models import Finding
@@ -32,9 +33,9 @@ class KubescapeParser:
         return "[" + link + "](" + link + ")"
 
     def severity_mapper(self, severity_input):
-        if isinstance(severity_input, bool) or not isinstance(severity_input, (int, float)):
-            return "Info"
-        if not 0 <= severity_input <= 10:
+        # Numbers map as in earlier releases (a negative or bool score is Low), so a reimport keeps the
+        # severity of existing findings. Values that failed before (not a number, NaN, above 10) are Info.
+        if not isinstance(severity_input, (int, float)) or math.isnan(severity_input) or severity_input > 10:
             return "Info"
         if severity_input <= 4:
             return "Low"
@@ -60,7 +61,8 @@ class KubescapeParser:
             raise TypeError(msg)
 
         results_by_resource = {}
-        for result in data.get("results") or []:
+        results = data.get("results")
+        for result in results if isinstance(results, list) else []:
             if isinstance(result, dict) and isinstance(result.get("resourceID"), str):
                 results_by_resource.setdefault(result["resourceID"], result)
 
@@ -68,7 +70,8 @@ class KubescapeParser:
             if not isinstance(resource, dict):
                 continue
             resourceid = resource.get("resourceID")
-            if not isinstance(resourceid, str) or not resourceid:
+            # An empty resourceID was reported in earlier releases, so keep it.
+            if not isinstance(resourceid, str):
                 continue
             result = results_by_resource.get(resourceid)
             if not result:
@@ -104,7 +107,7 @@ class KubescapeParser:
                             severity = "Info"
                             mitigation = ""
                         else:
-                            severity = self.severity_mapper(controlSummary.get("scoreFactor"))
+                            severity = self.severity_mapper(controlSummary.get("scoreFactor", 0))
                             # Define mitigation if available
                             mitigation = controlSummary.get("mitigation") or ""
 

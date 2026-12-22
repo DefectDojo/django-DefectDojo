@@ -67,7 +67,8 @@ class TestKubescapeParser(DojoTestCase):
                 self.assertNotIn("**Category:**", findings[2].description)
 
             with self.subTest(case="bool_score"):
-                self.assertEqual(findings[3].severity, "Info")
+                # A bool compares as a number, so it maps as in earlier releases.
+                self.assertEqual(findings[3].severity, "Low")
                 self.assertEqual(findings[3].unsaved_vulnerability_ids, ["C-9004"])
 
     def test_parse_file_null_summary_details(self):
@@ -140,6 +141,28 @@ class TestKubescapeParser(DojoTestCase):
         self.assertEqual(["None - Pod/app"], [f.title for f in findings])
 
     def test_invalid_scores_are_informational(self):
-        for score in (float("nan"), -1, 11, "9", True, None):
+        for score in (float("nan"), 11, "9", None):
             with self.subTest(score=score):
                 self.assertEqual(KubescapeParser().severity_mapper(score), "Info")
+
+    def test_numeric_scores_map_as_in_earlier_releases(self):
+        # Earlier releases compared any number with <=, so negative and bool scores are Low.
+        # Changing them would drop existing findings below a reimport's minimum severity.
+        for score, severity in ((-1, "Low"), (True, "Low"), (0, "Low"), (4, "Low"), (7, "Medium"), (9, "High"), (10, "Critical")):
+            with self.subTest(score=score):
+                self.assertEqual(severity, KubescapeParser().severity_mapper(score))
+
+    def test_missing_score_factor_is_low_and_empty_resource_id_is_reported(self):
+        payload = json.dumps({
+            "resources": [{"resourceID": ""}],
+            "results": [{"resourceID": "", "controls": [
+                {"name": "X", "controlID": "C-0001", "rules": [{"status": "failed"}]},
+            ]}],
+            "summaryDetails": {"controls": {"C-0001": {"name": "X"}}},
+        })
+        findings = KubescapeParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual([("X -", "Low")], [(f.title, f.severity) for f in findings])
+
+    def test_non_list_results_without_resources_give_no_findings(self):
+        payload = json.dumps({"resources": [], "results": 5})
+        self.assertEqual([], KubescapeParser().get_findings(io.StringIO(payload), Test()))
