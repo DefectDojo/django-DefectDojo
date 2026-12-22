@@ -340,3 +340,88 @@ class TestDupeDeleteIgnoresTheImportTurnLock(_SerializedImportMixin, SimpleTestC
             Finding.objects.filter(id__in=duplicates).exists(),
             msg="the delete kept the duplicates of a test that only the turn lock was held on",
         )
+
+
+class _FakeClock:
+
+    """time for import_lock: sleep() moves the clock instead of waiting, and records how long each wait was."""
+
+    def __init__(self):
+        self.now = 1000.0
+        self.sleeps = []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+@override_settings(SERIALIZE_TEST_IMPORTS=True, SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=30)
+class TestAWaitingImportStartsSoonAfterTheTurnIsFree(SimpleTestCase):
+
+    """
+    An import waiting for its turn starts close to when the import ahead of it ends, not up to a second later.
+
+    Parallel CI jobs that reimport into one test queue behind each other. Asking for the turn once a second made the
+    k-th of them sleep about k whole seconds, mostly after the imports ahead had already finished (a small reimport
+    takes a few hundred milliseconds), so small uploads ran seconds over the import time budget with little SQL
+    time. The wait now starts short and doubles, up to the same once-a-second ceiling for a long wait.
+    """
+
+    def _wait(self, *, refusals):
+        clock = _FakeClock()
+        answers = [False] * refusals + [True]
+        with (
+            patch.object(import_lock, "time", clock),
+            patch.object(import_lock, "connection"),
+            patch.object(import_lock, "_try_test_import_turn", side_effect=answers),
+            patch.object(import_lock, "_import_lock_holders", return_value=[]),
+        ):
+            self.assertTrue(import_lock.wait_for_test_import_turn(42))
+        return clock.sleeps
+
+    def test_the_first_wait_is_short(self):
+        sleeps = self._wait(refusals=1)
+
+        self.assertEqual(len(sleeps), 1)
+        self.assertLessEqual(sleeps[0], 0.05, msg="an import ahead that ends at once still cost a long sleep")
+
+    def test_the_wait_doubles_up_to_once_a_second(self):
+        sleeps = self._wait(refusals=8)
+
+        self.assertEqual(sleeps, [0.05, 0.1, 0.2, 0.4, 0.8, 1.0, 1.0, 1.0])
+
+    def test_the_turn_is_taken_soon_after_the_imports_ahead_end(self):
+        # Three imports of about 0.45 s each ahead of this one (as measured on a 7 KB Gitleaks reimport): the turn
+        # is free after 1.35 s. Asked once a second, the import started at 2 s; it now starts within one wait of it.
+        clock = _FakeClock()
+        free_at = clock.now + 1.35
+
+        def turn(*_args):
+            return clock.now >= free_at
+
+        with (
+            patch.object(import_lock, "time", clock),
+            patch.object(import_lock, "connection"),
+            patch.object(import_lock, "_try_test_import_turn", side_effect=turn),
+            patch.object(import_lock, "_import_lock_holders", return_value=[]),
+        ):
+            self.assertTrue(import_lock.wait_for_test_import_turn(42))
+
+        self.assertLess(sum(clock.sleeps), 1.6, msg=f"started {sum(clock.sleeps):.2f}s after the wait began")
+
+    def test_the_wait_never_runs_past_the_deadline(self):
+        clock = _FakeClock()
+        with (
+            override_settings(SERIALIZE_TEST_IMPORTS_WAIT_SECONDS=0.3),
+            patch.object(import_lock, "time", clock),
+            patch.object(import_lock, "connection"),
+            patch.object(import_lock, "_try_test_import_turn", return_value=False),
+            patch.object(import_lock, "_import_lock_holders", return_value=[]),
+            self.assertRaises(TestImportInProgress),
+        ):
+            import_lock.wait_for_test_import_turn(42)
+
+        self.assertAlmostEqual(sum(clock.sleeps), 0.3)
