@@ -386,7 +386,10 @@ def get_punchcard_data(objs, start_date, weeks, view="Finding"):
         # reminder: The first week of a year is the one that contains the year's first Thursday
         # so we could have for 29/12/2019: week=1 and year=2019 :-D. So using week number from db is not practical
         if view == "Finding":
-            severities_by_day = objs.filter(created__date__gte=first_sunday).filter(created__date__lt=last_sunday) \
+            tz = timezone.get_current_timezone()
+            first_sunday_start = timezone.make_aware(datetime.combine(first_sunday, datetime.min.time()), tz)
+            last_sunday_start = timezone.make_aware(datetime.combine(last_sunday, datetime.min.time()), tz)
+            severities_by_day = objs.filter(created__gte=first_sunday_start).filter(created__lt=last_sunday_start) \
                                         .values("created__date") \
                                         .annotate(count=Count("id")) \
                                         .order_by("created__date")
@@ -395,8 +398,9 @@ def get_punchcard_data(objs, start_date, weeks, view="Finding"):
                                         .values("date") \
                                         .annotate(count=Count("id")) \
                                         .order_by("date")
-        # return empty stuff if no findings to be statted
-        if severities_by_day.count() <= 0:
+        # materialize once: count() followed by iteration executes the aggregate query twice
+        rows = list(severities_by_day)
+        if not rows:
             return None, None
 
         # day of the week numbers:
@@ -421,7 +425,7 @@ def get_punchcard_data(objs, start_date, weeks, view="Finding"):
         start_of_week = timezone.make_aware(datetime.combine(first_sunday, datetime.min.time()))
         start_of_next_week = start_of_week + relativedelta(weeks=1)
 
-        for day in severities_by_day:
+        for day in rows:
             if view == "Finding":
                 created = day["created__date"]
             elif view == "Endpoint":
