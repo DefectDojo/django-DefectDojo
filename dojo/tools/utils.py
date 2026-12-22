@@ -1,3 +1,4 @@
+import contextlib
 import io
 import json
 import logging
@@ -93,18 +94,28 @@ def get_npm_cwes(item_node):
         return []
     if isinstance(cwe_node, list):
         entries = cwe_node
+    elif cwe_node.startswith("CWE-"):
+        entries = [cwe_node]
     elif cwe_node.startswith("["):
         entries = json.loads(cwe_node)
     else:
-        entries = [cwe_node]
+        return []
 
     cwes = []
     for entry in entries:
         if not entry:
             continue
+        entry_text = str(entry)
+        if "," not in entry_text:
+            # Read a single CWE exactly as earlier releases did. The CWE is part of the
+            # hash code of some scan types (Yarn Audit), so any input that parsed before
+            # must give the same number.
+            with contextlib.suppress(ValueError):
+                cwes.append(int(entry_text[4:]))
+            continue
         # npm v6 packs several CWEs into one comma-separated string,
-        # e.g. "cwe": "CWE-400, CWE-1333".
-        for token in str(entry).split(","):
+        # e.g. "cwe": "CWE-400, CWE-1333". Earlier releases failed on it.
+        for token in entry_text.split(","):
             number = token.strip().removeprefix("CWE-").strip()
             if number.isdigit():
                 cwes.append(int(number))
