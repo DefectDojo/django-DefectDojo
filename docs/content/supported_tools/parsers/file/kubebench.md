@@ -13,3 +13,6 @@ By default, DefectDojo identifies duplicate Findings using these [hashcode field
 - title
 - vuln id from tool
 - description
+
+### Separating hosts
+kube-bench's report does not name the host it scanned. When you import the results of several hosts into one Product, give each import its own `service` or its own endpoint. DefectDojo hashes the `service` and compares endpoints, so each host keeps its own findings. If the imports have neither, the results of the hosts deduplicate against each other and merge into one set of findings.
