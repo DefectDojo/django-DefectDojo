@@ -117,7 +117,7 @@ def get_npm_cwes(item_node):
         # e.g. "cwe": "CWE-400, CWE-1333". Earlier releases failed on it.
         for token in entry_text.split(","):
             number = token.strip().removeprefix("CWE-").strip()
-            if number.isdigit():
+            if number.isdecimal():
                 cwes.append(int(number))
     return cwes
 

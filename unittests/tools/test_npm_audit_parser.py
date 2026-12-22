@@ -122,3 +122,13 @@ class TestNpmAuditParser(DojoTestCase):
         self.assertEqual(918, get_npm_cwe({"cwe": '["CWE-918","CWE-1333"]'}))
         self.assertEqual([918, 1333], get_npm_cwes({"cwe": ["CWE-918", "CWE-1333"]}))
         self.assertEqual(918, get_npm_cwe({"cwe": ["CWE-918", "CWE-1333"]}))
+
+    def test_single_cwe_is_read_as_in_earlier_releases(self):
+        # The CWE is part of the Yarn Audit hash code, so every value that parsed before keeps its result.
+        self.assertEqual([79], get_npm_cwes({"cwe": ["XXXX79"]}))
+        self.assertEqual([], get_npm_cwes({"cwe": "79"}))
+        self.assertEqual([], get_npm_cwes({"cwe": " CWE-79"}))
+        self.assertEqual([79], get_npm_cwes({"cwe": "CWE-79 "}))
+
+    def test_comma_separated_cwes_skip_tokens_that_are_not_numbers(self):
+        self.assertEqual([79], get_npm_cwes({"cwe": "CWE-79, CWE-\u00b2"}))
