@@ -63,14 +63,10 @@ def get_item_findings(item, test):
         for vulnerability in vulnerabilities:
             vuln_id = vulnerability.get("id")
             vuln_fix_versions = vulnerability.get("fix_versions")
-            vuln_description = vulnerability.get("description")
 
             title = (
                 f"{vuln_id} in {component_name}:{component_version}"
             )
-
-            description = ""
-            description += vuln_description
 
             mitigation = None
             if vuln_fix_versions:
@@ -86,7 +82,7 @@ def get_item_findings(item, test):
                 title=title,
                 cwe=1395,
                 severity="Medium",
-                description=description,
+                description=vulnerability.get("description") or "",
                 mitigation=mitigation,
                 component_name=component_name,
                 component_version=component_version,
