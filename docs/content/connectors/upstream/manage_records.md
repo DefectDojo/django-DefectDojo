@@ -129,14 +129,15 @@ David has just finished setting up a connector for his BurpSuite tool, and runs 
 
 A connector can be told which of the tool's Records to import, instead of handling each Record by hand. Both lists are on the connector's form (**Add Configuration** or **Edit Configuration**), under **Enable Auto-Mapping**:
 
-* **Include Records**: the Records to import. With Auto-Mapping on, only a Record that matches this list is mapped automatically. A Record that does not match stays **New** in the Unmapped Records list, where you can still map it by hand. Leave the list empty to include every Record.
+* **Include Records** (shown while Auto-Mapping is on): the Records to import. With Auto-Mapping on, only a Record that matches this list is mapped automatically. A Record that does not match stays **New** in the Unmapped Records list, where you can still map it by hand. Leave the list empty to include every Record.
 * **Exclude Records**: the Records never to import. A matching Record is set to **Ignored** when Discover finds it, so it gets no Asset and imports no Findings. This also applies to Records the tool reports for the first time after you saved the list. Exclude wins over Include.
 
-Each entry is an exact name or a pattern: `*` matches any run of characters and `?` matches one. Matching ignores case, and is checked against the Record's name and its URL or path (for a Semgrep project, the project name and the project URL). For example, `org/sandbox-*` excludes every Semgrep project whose name starts with `org/sandbox-`, and `https://github.com/org/archive-*` excludes the projects of the repositories whose URL starts that way.
+Each entry is an exact name or a pattern: `*` matches any run of characters and `?` matches one. Matching ignores case, and an entry always matches a name written exactly as it is, even one that holds `[` or `?`. Every entry is checked against the Record's name. An entry written as a URL or a path (it contains `://` or starts with `/`) is also checked against the Record's URL or path (for a Semgrep project, the project URL), so a name pattern such as `*example*` never matches a project just because its URL host holds the word. For example, `org/sandbox-*` excludes every Semgrep project whose name starts with `org/sandbox-`, and `https://github.com/org/archive-*` excludes the projects of the repositories whose URL starts that way.
 
 The lists apply to Records that are not mapped yet:
 
 * Saving the connector sets every **New**, unmapped Record that matches **Exclude Records** to **Ignored**.
+* Removing or narrowing an entry undoes it: when you save the connector, every Record the lists had set to **Ignored** that they no longer exclude goes back to **New** (and, with Auto-Mapping on, is mapped if **Include Records** allows it). A Record that someone set to **Ignored** by hand stays **Ignored**.
 * A Record that is already mapped keeps its mapping, its state and its Findings when you change either list. To stop importing for it, [Ignore it](#ignoring-a-record).
 * An Ignored Record can still be restored by hand (see [Restoring an Ignored Record](#restoring-an-ignored-record)). With Auto-Mapping on, restoring it maps it, and from then on the lists leave it alone. With Auto-Mapping off it goes back to **New**, unmapped, and while it still matches **Exclude Records** it is Ignored again the next time the connector is saved or Discover reports a change to it. To keep it, map it, or take it off the list.
 
