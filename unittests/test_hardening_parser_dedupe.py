@@ -203,6 +203,18 @@ class TestHardeningHostIdentity(DojoAPITestCase):
                 self.assertEqual(findings.count(), before)
                 self.assertEqual(findings.filter(is_mitigated=True).count(), 0)
 
+    def test_no_host_context_still_collapses(self):
+        """Pin the documented limit: the report names no host, so imports with no service and no endpoint merge."""
+        for case in HOST_CASES:
+            scan_type = case[2]
+            with self.subTest(scan_type=scan_type):
+                product = f"P no host {scan_type}"
+                self._import(case, None, f"E no host 1 {scan_type}", product)
+                second = self._import(case, None, f"E no host 2 {scan_type}", product)
+                findings = Finding.objects.filter(test_id=second)
+                self.assertGreater(findings.count(), 0)
+                self.assertEqual(findings.filter(duplicate=True).count(), findings.count())
+
     def test_checks_without_id_stay_distinct(self):
         """Two checks with no CIS id must not collapse onto one hash."""
         scan_type = "docker-bench-security Scan"
