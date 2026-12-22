@@ -71,7 +71,14 @@ PER_PROCESS_WARNING = "the default cache is LocMemCache"
 
 class AsyncDupeDeletePerProcessMarkerWarningTest(SimpleTestCase):
 
-    """With a per-process cache the marker cannot stop two worker processes, and the task says so."""
+    """With a per-process cache the marker cannot stop two worker processes, and the task says so, once per process."""
+
+    def setUp(self):
+        super().setUp()
+        # Each test starts as a fresh worker process would: nothing warned yet.
+        patcher = patch("dojo.tasks._warned_marker_is_per_process", new=False)
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     @override_settings(CACHES=LOCMEM_CACHE, DUPE_DELETE_LOCK_EXPIRE=60)
     @patch("dojo.tasks._async_dupe_delete_impl")
@@ -86,6 +93,19 @@ class AsyncDupeDeletePerProcessMarkerWarningTest(SimpleTestCase):
         warnings = [line for line in logs.output if PER_PROCESS_WARNING in line]
         self.assertEqual(len(warnings), 1, msg=logs.output)
         self.assertIn("DD_CACHE_URL", warnings[0])
+
+    @override_settings(CACHES=LOCMEM_CACHE, DUPE_DELETE_LOCK_EXPIRE=60)
+    @patch("dojo.tasks._async_dupe_delete_impl")
+    def test_warns_once_per_process_not_on_every_run(self, mock_impl):
+        cache.delete(DUPE_DELETE_LOCK_KEY)
+        self.addCleanup(cache.delete, DUPE_DELETE_LOCK_KEY)
+
+        with self.assertLogs("dojo.tasks", level="WARNING"):
+            async_dupe_delete()
+        with self.assertNoLogs("dojo.tasks", level="WARNING"):
+            async_dupe_delete()  # the next scheduled run, a minute later, in the same worker process
+
+        self.assertEqual(mock_impl.call_count, 2)
 
     @override_settings(CACHES=SHARED_CACHE, DUPE_DELETE_LOCK_EXPIRE=60)
     @patch("dojo.tasks._async_dupe_delete_impl")

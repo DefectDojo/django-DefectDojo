@@ -1009,6 +1009,45 @@ class TestDupeDeleteRacesInFlightWriter(_CommittedFindingsMixin, SimpleTestCase)
         )
         Finding.found_by.through.objects.filter(test_type_id=found_by_type.id).delete()
 
+    def test_writer_holding_a_finding_that_is_both_survivor_and_root_does_not_deadlock(self):
+        """
+        A chain S -> D1 -> R -> D2 -> O with both excess duplicates (D1, D2) selected: R is the survivor of D2
+        (it is re-pointed at O) and the root S is re-pointed at. Regression: the lock step counted R as held
+        once it got FOR KEY SHARE on it as a root, which a writer's UPDATE of R does not block, so the delete
+        then waited to re-point R while holding D2, and deadlocked with the writer going on to update D2.
+        """
+        original, doomed_lower, root_and_survivor, doomed_upper, survivor = self._create_findings(
+            "Dupe delete chain original", "Dupe delete chain D2", "Dupe delete chain R",
+            "Dupe delete chain D1", "Dupe delete chain S",
+        )
+        self._commit_as_duplicate(doomed_lower, original)
+        self._commit_as_duplicate(root_and_survivor, doomed_lower)
+        self._commit_as_duplicate(doomed_upper, root_and_survivor)
+        self._commit_as_duplicate(survivor, doomed_upper)
+        self._backdate(finding_ids=[original.id, doomed_lower.id, doomed_upper.id])
+
+        self._run_dupe_delete_while_a_writer_holds(
+            root_and_survivor.id,
+            then=lambda: Finding.objects.filter(id=doomed_lower.id).update(mitigation="written by a concurrent writer"),
+        )
+
+        self.assertFalse(Finding.objects.filter(id=doomed_upper.id).exists(), msg="D1 has nothing busy pointing at it")
+        self.assertEqual(
+            Finding.objects.get(id=survivor.id).duplicate_finding_id, root_and_survivor.id,
+            msg="S is re-pointed at R, which only needed FOR KEY SHARE",
+        )
+        self.assertEqual(
+            Finding.objects.get(id=doomed_lower.id).mitigation, "written by a concurrent writer",
+            msg="D2, which the busy R points at, is left to the writer and a later run",
+        )
+        self.assertEqual(Finding.objects.get(id=root_and_survivor.id).duplicate_finding_id, doomed_lower.id)
+
+        self._run_dupe_delete()  # the next cycle, with the writer gone
+
+        self.assertFalse(Finding.objects.filter(id=doomed_lower.id).exists())
+        self.assertEqual(Finding.objects.get(id=root_and_survivor.id).duplicate_finding_id, original.id)
+        self.assertNoDanglingDuplicateLinks()
+
     def test_writer_updating_the_original_does_not_hold_back_the_delete(self):
         """
         Control: the original is locked FOR KEY SHARE, the lock the re-pointed link's foreign key check
