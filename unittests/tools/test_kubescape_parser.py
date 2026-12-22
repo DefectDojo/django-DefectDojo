@@ -1,4 +1,5 @@
 import io
+import json
 
 from dojo.models import Finding, Test
 from dojo.tools.kubescape.parser import KubescapeParser
@@ -110,10 +111,33 @@ class TestKubescapeParser(DojoTestCase):
         payload = """{
             "resources": [{"resourceID": "Pod/app"}],
             "results": [{"resourceID": "Pod/app", "controls": [
-                {"name": "Incomplete", "rules": [{}, {"status": null}]}
+                {"name": "Incomplete", "rules": [{}]}
             ]}]
         }"""
         self.assertEqual(KubescapeParser().get_findings(io.StringIO(payload), Test()), [])
+
+    def test_rules_with_null_or_empty_status_are_reported_as_before(self):
+        # Earlier releases reported these rules as failures; dropping them would close existing findings.
+        for status in (None, ""):
+            with self.subTest(status=status):
+                payload = json.dumps({
+                    "resources": [{"resourceID": "Pod/app"}],
+                    "results": [{"resourceID": "Pod/app", "controls": [
+                        {"name": "Incomplete", "controlID": "C-0001", "rules": [{"status": status}]},
+                    ]}],
+                })
+                findings = KubescapeParser().get_findings(io.StringIO(payload), Test())
+                self.assertEqual(["Incomplete - Pod app"], [f.title for f in findings])
+
+    def test_null_control_name_keeps_the_title_of_earlier_releases(self):
+        payload = """{
+            "resources": [{"resourceID": "Pod/app"}],
+            "results": [{"resourceID": "Pod/app", "controls": [
+                {"name": null, "controlID": "C-0001", "rules": [{"status": "failed"}]}
+            ]}]
+        }"""
+        findings = KubescapeParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(["None - Pod/app"], [f.title for f in findings])
 
     def test_invalid_scores_are_informational(self):
         for score in (float("nan"), -1, 11, "9", True, None):

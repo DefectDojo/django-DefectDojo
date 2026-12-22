@@ -82,12 +82,14 @@ class KubescapeParser:
                 rules = control.get("rules") or []
                 control_status = control.get("status")
                 for rule in rules:
-                    if not isinstance(rule, dict) or not rule.get("status") or rule["status"] == "passed":
+                    # A rule with an empty status was reported in earlier releases, so keep it.
+                    if not isinstance(rule, dict) or "status" not in rule or rule["status"] == "passed":
                         continue
                     # This condition is true if the result doesn't contain the status for each control (old format)
                     retrocompatibility_condition = not isinstance(control_status, dict) or "status" not in control_status
                     if retrocompatibility_condition or control_status.get("status") == "failed":
-                        control_name = control.get("name") or ""
+                        # A null name stays None so the title (part of the hash code) matches earlier releases.
+                        control_name = control.get("name")
                         if resource_type and resource_name and control_name:
                             title = f"{control_name} - {resource_type} {resource_name}"
                         else:
