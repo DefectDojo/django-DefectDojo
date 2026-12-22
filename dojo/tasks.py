@@ -17,7 +17,11 @@ from django.utils import timezone
 
 from dojo.auditlog import run_flush_auditlog
 from dojo.celery import app
-from dojo.finding.helper import bulk_delete_findings, fix_loop_duplicates
+from dojo.finding.helper import (
+    bulk_delete_findings,
+    fix_loop_duplicates,
+    lock_inbound_duplicate_references_or_skip,
+)
 from dojo.importers.import_lock import tests_under_import_now, tests_with_import_lock_held
 from dojo.management.commands.jira_status_reconciliation import jira_status_reconciliation
 from dojo.models import Finding, System_Settings, Test
@@ -137,16 +141,31 @@ def async_dupe_delete(*args, **kwargs):
     # mid-run (and never reaches the finally) cannot block deletion forever: it expires and the
     # next cycle proceeds. It is set well above a normal run's duration so it never releases the
     # lock out from under an in-flight run. With the LocMem cache (no DD_CACHE_URL) the marker is
-    # per process, which is harmless: that configuration is single-process and cannot overlap.
+    # per process: each Celery worker process has its own, so two processes can both take it and run
+    # at once. That is warned about below and otherwise left as it is.
     if not cache.add(DUPE_DELETE_LOCK_KEY, value=True, timeout=settings.DUPE_DELETE_LOCK_EXPIRE):
         logger.info("async_dupe_delete: a previous run is still in progress; skipping this cycle")
         return
+    _warn_if_marker_is_per_process()
     try:
         # Wrap with pghistory context for audit trail
         with pghistory.context(source="dupe_delete_task"):
             _async_dupe_delete_impl()
     finally:
         cache.delete(DUPE_DELETE_LOCK_KEY)
+
+
+LOCMEM_CACHE_BACKEND = "django.core.cache.backends.locmem.LocMemCache"
+
+
+def _warn_if_marker_is_per_process():
+    """Warn, once per run, when the singleton marker lives in a per-process cache and so does not stop concurrent runs."""
+    if settings.CACHES.get("default", {}).get("BACKEND") == LOCMEM_CACHE_BACKEND:
+        logger.warning(
+            "async_dupe_delete: the default cache is LocMemCache, which is per process, so the marker that keeps "
+            "this task to one run at a time does not reach other worker processes and runs can overlap. "
+            "Set DD_CACHE_URL to a shared cache (for example Redis) to make it instance-wide.",
+        )
 
 
 def _async_dupe_delete_impl():
@@ -290,6 +309,12 @@ def _delete_excess_duplicates(ids_to_delete):
     detected ... while locking tuple ... in relation dojo_finding"), and this statement is outside the
     per-chunk retry in bulk_delete_findings, so the whole task failed.
 
+    The findings the delete rewrites are taken the same way: a surviving finding that points at a
+    selected one, and the finding it is re-pointed at (lock_inbound_duplicate_references_or_skip).
+    The delete waited for such a survivor while holding the selected finding, and a writer holding
+    the survivor that then wanted the selected finding deadlocked with it ("deadlock detected ...
+    while updating tuple ... in relation dojo_finding").
+
     Returns the ids of the findings deleted.
     """
     deleted_ids = []
@@ -302,6 +327,10 @@ def _delete_excess_duplicates(ids_to_delete):
             if settings.DUPE_DELETE_GRACE_MINUTES > 0:
                 candidates = candidates.filter(_settled_duplicates())
             still_settled = list(candidates.order_by("id").select_for_update(skip_locked=True).values_list("id", flat=True)) if free else []
+            # The delete rewrites the findings that point at these (see resolve_inbound_duplicate_references);
+            # lock those too, without waiting, and leave a duplicate whose referrer is busy for a later run.
+            if still_settled:
+                still_settled = lock_inbound_duplicate_references_or_skip(still_settled)
             if skipped := len(chunk) - len(still_settled):
                 logger.info("skipping %s excess duplicates that an import is writing, that another transaction holds, or that were saved or deleted since they were selected", skipped)
             if still_settled:
