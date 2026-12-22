@@ -32,6 +32,14 @@ cyclonedx-py
 ### CPE locations (Pro)
 With Locations enabled, a finding also carries a [CPE location](/asset_modelling/locations/pro__cpe_locations/) for the `cpe` of the component its vulnerability affects. Components without a vulnerability do not get one.
 
+### VEX Kept Apart From its SBOM
+A VEX document kept apart from its SBOM points at components it does not contain, often through
+BOM-links (`urn:cdx:<serial>/<version>#<bom-ref>`). By default such a finding imports with an empty
+component name and version, titled `None:None | <vulnerability id>`. When the reference, or the bom-ref
+inside a BOM-link, is a purl, set `DD_CYCLONEDX_COMPONENT_FROM_PURL_REF=True` to take the component name
+and version from it. The component name and version are part of the hash code, so turning it on changes
+the identity of these findings once: the first reimport after the switch creates them again.
+
 ### Sample Scan Data
 Sample CycloneDX scans can be found [here](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/cyclonedx).
 

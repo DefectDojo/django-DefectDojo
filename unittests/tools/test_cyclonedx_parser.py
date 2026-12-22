@@ -1,5 +1,7 @@
 import datetime
 
+from django.test import override_settings
+
 from dojo.models import Finding, Test
 from dojo.tools.cyclonedx.parser import CycloneDXParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v2, skip_unless_v3
@@ -537,6 +539,17 @@ class TestCyclonedxParser(DojoTestCase):
             # self.assertEqual(10.0, finding.cvssv3_score)
             self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", finding.cvssv3)
 
+    def test_cyclonedx_vex_bom_link_purl_off_by_default(self):
+        """Without DD_CYCLONEDX_COMPONENT_FROM_PURL_REF a reference missing from the BOM keeps an empty component, as in earlier releases"""
+        with (get_unit_tests_scans_path("cyclonedx") / "vex_bom_link_purl.json").open(encoding="utf-8") as file:
+            findings = CycloneDXParser().get_findings(file, Test())
+            self.assertEqual(3, len(findings))
+            for finding in findings:
+                self.assertIsNone(finding.component_name)
+                self.assertIsNone(finding.component_version)
+                self.assertTrue(finding.title.startswith("None:None | "), finding.title)
+
+    @override_settings(CYCLONEDX_COMPONENT_FROM_PURL_REF=True)
     def test_cyclonedx_vex_bom_link_purl(self):
         """A VEX kept apart from its SBOM points at components through BOM-links whose bom-ref is a purl"""
         with (get_unit_tests_scans_path("cyclonedx") / "vex_bom_link_purl.json").open(encoding="utf-8") as file:
@@ -564,6 +577,7 @@ class TestCyclonedxParser(DojoTestCase):
                 self.assertEqual("1:4.17.4-2", finding.component_version)
                 self.assertEqual("High", finding.severity)
 
+    @override_settings(CYCLONEDX_COMPONENT_FROM_PURL_REF=True)
     def test_cyclonedx_xml_empty_affects_ref(self):
         """An empty <ref/> in a vulnerability's affects does not crash the parser and gives no component"""
         with (get_unit_tests_scans_path("cyclonedx") / "empty_affects_ref.xml").open(encoding="utf-8") as file:

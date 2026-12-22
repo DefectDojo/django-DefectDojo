@@ -2,6 +2,7 @@ import logging
 from urllib.parse import unquote
 
 from cvss import CVSS3
+from django.conf import settings
 from packageurl import PackageURL
 
 LOGGER = logging.getLogger(__name__)
@@ -23,7 +24,9 @@ class Cyclonedxhelper:
 
     def _get_component(self, components, reference):
         if reference not in components:
-            purl = self._purl_from_reference(reference)
+            # Opt-in: the component name and version are part of the CycloneDX hash code,
+            # so filling them in from the purl changes the identity of existing findings.
+            purl = self._purl_from_reference(reference) if settings.CYCLONEDX_COMPONENT_FROM_PURL_REF else None
             if purl:
                 # deb and rpm purls carry the epoch as a qualifier, while the
                 # component version keeps it in front, as in 1:2.41-5.
