@@ -13,7 +13,7 @@ environment override and before any plugin settings, so they mean the same in ev
 from django.conf import settings
 from django.test import override_settings
 
-from dojo.models import Test, Test_Type
+from dojo.models import Finding, Test, Test_Type, User, UserContactInfo
 from dojo.tools.aws_prowler.parser import AWSProwlerParser
 from dojo.tools.checkov.parser import CheckovParser
 from dojo.tools.chefinspect.parser import ChefInspectParser
@@ -26,7 +26,7 @@ from dojo.tools.pingcastle.parser import PingCastleParser
 from dojo.tools.prowler.parser import ProwlerParser
 from dojo.tools.wazuh.parser import WazuhParser
 from dojo.tools.whispers.parser import WhispersParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_scans_path
 
 LEGACY_FIELDS = ["title", "cwe", "line", "file_path", "description"]
 
@@ -116,3 +116,105 @@ class TestHardeningParserRegistration(DojoTestCase):
                         for finding in findings:
                             finding.test = scan_test(scan_type)
                             self.assertEqual(finding.compute_hash_code(), finding.compute_hash_code_legacy())
+
+
+# (scans dir, report, scan type) for the two CIS benchmark parsers whose reports name no host.
+HOST_CASES = [
+    ("dockerbench", "docker-bench-report-single-vuln.json", "docker-bench-security Scan"),
+    ("kubebench", "kube-bench-report-one-vuln.json", "kube-bench Scan"),
+]
+
+
+class TestHardeningHostIdentity(DojoAPITestCase):
+
+    """
+    Neither report names a host, so the import's ``service`` is what tells two hosts apart.
+
+    ``service`` is always part of the hash (``HASH_CODE_FIELDS_ALWAYS``), so these scan types must use
+    ``hash_code``. ``unique_id_from_tool`` ignores the service and merges two hosts' results.
+    """
+
+    def setUp(self):
+        super().setUp()
+
+        testuser = User.objects.create(username="admin")
+        testuser.is_superuser = True
+        testuser.is_staff = True
+        testuser.save()
+        # block_execution runs deduplication in-line instead of through celery
+        UserContactInfo.objects.create(user=testuser, block_execution=True)
+
+        self.login_as_admin()
+
+        self.system_settings(enable_product_grade=False)
+        self.system_settings(enable_github=False)
+        self.system_settings(enable_deduplication=True)
+
+    def _import(self, case, service, engagement_name, product_name):
+        scans_dir, report, scan_type = case
+        return self.import_scan_with_params(
+            f"scans/{scans_dir}/{report}",
+            scan_type=scan_type,
+            minimum_severity="Info",
+            engagement=None,
+            product_type_name=f"PT {scan_type}",
+            product_name=product_name,
+            engagement_name=engagement_name,
+            auto_create_context=True,
+            service=service,
+        )["test"]
+
+    def test_two_services_stay_separate(self):
+        for case in HOST_CASES:
+            scan_type = case[2]
+            with self.subTest(scan_type=scan_type):
+                product = f"P separate {scan_type}"
+                self._import(case, "host-a", f"E a {scan_type}", product)
+                second = self._import(case, "host-b", f"E b {scan_type}", product)
+                self.assertGreater(Finding.objects.filter(test_id=second).count(), 0)
+                self.assertEqual(Finding.objects.filter(test_id=second, duplicate=True).count(), 0)
+
+    def test_same_service_second_import_is_duplicate(self):
+        for case in HOST_CASES:
+            scan_type = case[2]
+            with self.subTest(scan_type=scan_type):
+                product = f"P same {scan_type}"
+                self._import(case, "host-a", f"E 1 {scan_type}", product)
+                second = self._import(case, "host-a", f"E 2 {scan_type}", product)
+                findings = Finding.objects.filter(test_id=second)
+                self.assertGreater(findings.count(), 0)
+                self.assertEqual(findings.filter(duplicate=True).count(), findings.count())
+
+    def test_same_service_reimport_matches(self):
+        for scans_dir, report, scan_type in HOST_CASES:
+            with self.subTest(scan_type=scan_type):
+                test_id = self._import((scans_dir, report, scan_type), "host-a", f"E reimport {scan_type}", f"P reimport {scan_type}")
+                before = Finding.objects.filter(test_id=test_id).count()
+                self.assertGreater(before, 0)
+                self.reimport_scan_with_params(
+                    test_id,
+                    str(get_unit_tests_scans_path(scans_dir) / report),
+                    scan_type=scan_type,
+                    minimum_severity="Info",
+                    engagement=None,
+                    service="host-a",
+                )
+                findings = Finding.objects.filter(test_id=test_id)
+                self.assertEqual(findings.count(), before)
+                self.assertEqual(findings.filter(is_mitigated=True).count(), 0)
+
+    def test_checks_without_id_stay_distinct(self):
+        """Two checks with no CIS id must not collapse onto one hash."""
+        scan_type = "docker-bench-security Scan"
+        with (get_unit_tests_scans_path("dockerbench") / "docker-bench-report-no-ids.json").open(encoding="utf-8") as report:
+            findings = list(DockerBenchParser().get_findings(report, Test()))
+        self.assertEqual(len(findings), 2)
+        for finding in findings:
+            self.assertTrue(finding.title.startswith("No test number - "))
+            self.assertIsNone(finding.unique_id_from_tool)
+            finding.test = scan_test(scan_type)
+        with override_settings(
+            HASHCODE_FIELDS_PER_SCANNER=settings.HASHCODE_FIELDS_PER_SCANNER_SHIPPED,
+            FINDING_COMPUTE_HASH_METHOD=None,
+        ):
+            self.assertNotEqual(findings[0].compute_hash_code(), findings[1].compute_hash_code())

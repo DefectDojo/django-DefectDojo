@@ -1335,7 +1335,13 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "Popeye Scan": ["title", "description"],
     "Nuclei Scan": ["title", "cwe", "severity", "component_name"],
     "KubeHunter Scan": ["title", "description"],
+    # kube-bench's report names no host (only `node_type`), so hosts are told apart by the import's
+    # `service` (always hashed) or its endpoint (compared by DEDUPE_ALGO_ENDPOINT_FIELDS).
     "kube-bench Scan": ["title", "vuln_id_from_tool", "description"],
+    # docker-bench's report names no host either, so hosts are told apart the same way: by the import's
+    # `service` (always hashed) or its endpoint (compared by DEDUPE_ALGO_ENDPOINT_FIELDS). `severity` and
+    # `description` are left out because they move between runs (status -> severity, details, actual values).
+    "docker-bench-security Scan": ["title", "unique_id_from_tool"],
     "Threagile risks report": ["title", "cwe", "severity"],
     "Trufflehog Scan": ["title", "description", "line"],
     # Secretlint names a rule at a source position, the same shape as Bandit. The masked value is
@@ -1923,7 +1929,9 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Whispers Scan": DEDUPE_ALGO_HASH_CODE,
     "Blackduck Hub Scan": DEDUPE_ALGO_HASH_CODE,
     "Blackduck Binary Analysis": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
-    "docker-bench-security Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
+    # A host is not in the report, so unique_id_from_tool would merge two hosts' results (it ignores `service`).
+    # hash_code always hashes `service` and compares endpoints. See HASHCODE_FIELDS_PER_SCANNER.
+    "docker-bench-security Scan": DEDUPE_ALGO_HASH_CODE,
     "Twistlock Image Scan": DEDUPE_ALGO_HASH_CODE,
     "NeuVector (REST)": DEDUPE_ALGO_HASH_CODE,
     "NeuVector (compliance)": DEDUPE_ALGO_HASH_CODE,
@@ -1931,6 +1939,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Popeye Scan": DEDUPE_ALGO_HASH_CODE,
     "Nuclei Scan": DEDUPE_ALGO_HASH_CODE,
     "KubeHunter Scan": DEDUPE_ALGO_HASH_CODE,
+    # The report names no host (only `node_type`): hosts are told apart by the import's `service` or endpoint.
     "kube-bench Scan": DEDUPE_ALGO_HASH_CODE,
     "Threagile risks report": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE,
     "Humble Json Importer": DEDUPE_ALGO_HASH_CODE,

@@ -1,0 +1,27 @@
+{
+  "dockerbenchsecurity": "1.3.6",
+  "start": 1659371395,
+  "tests": [
+    {
+      "id": "1",
+      "desc": "Host Configuration",
+      "results": [
+        {
+          "desc": "Ensure a separate partition for containers has been created (Automated)",
+          "result": "WARN",
+          "remediation": "For new installations, you should create a separate partition for the /var/lib/docker mount point.",
+          "remediation-impact": "None."
+        },
+        {
+          "desc": "Ensure only trusted users are allowed to control Docker daemon (Automated)",
+          "result": "WARN",
+          "remediation": "You should remove any untrusted users from the docker group.",
+          "remediation-impact": "Only trust user are allow to build and execute containers as normal user."
+        }
+      ]
+    }
+  ],
+  "checks": 2,
+  "score": 0,
+  "end": 1659371409
+}
