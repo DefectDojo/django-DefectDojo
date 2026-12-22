@@ -142,7 +142,7 @@ def async_dupe_delete(*args, **kwargs):
     # next cycle proceeds. It is set well above a normal run's duration so it never releases the
     # lock out from under an in-flight run. With the LocMem cache (no DD_CACHE_URL) the marker is
     # per process: each Celery worker process has its own, so two processes can both take it and run
-    # at once. That is warned about below and otherwise left as it is.
+    # at once. That is warned about below (once per process) and otherwise left as it is.
     if not cache.add(DUPE_DELETE_LOCK_KEY, value=True, timeout=settings.DUPE_DELETE_LOCK_EXPIRE):
         logger.info("async_dupe_delete: a previous run is still in progress; skipping this cycle")
         return
@@ -156,11 +156,18 @@ def async_dupe_delete(*args, **kwargs):
 
 
 LOCMEM_CACHE_BACKEND = "django.core.cache.backends.locmem.LocMemCache"
+# Set once the warning below has been logged in this process. Once per process, not per run: the task runs
+# every minute, and repeating it each time would only bury it.
+_warned_marker_is_per_process = False
 
 
 def _warn_if_marker_is_per_process():
-    """Warn, once per run, when the singleton marker lives in a per-process cache and so does not stop concurrent runs."""
+    """Warn, once per process, when the singleton marker lives in a per-process cache and so does not stop concurrent runs."""
+    global _warned_marker_is_per_process  # noqa: PLW0603 a once-per-process flag
+    if _warned_marker_is_per_process:
+        return
     if settings.CACHES.get("default", {}).get("BACKEND") == LOCMEM_CACHE_BACKEND:
+        _warned_marker_is_per_process = True
         logger.warning(
             "async_dupe_delete: the default cache is LocMemCache, which is per process, so the marker that keeps "
             "this task to one run at a time does not reach other worker processes and runs can overlap. "

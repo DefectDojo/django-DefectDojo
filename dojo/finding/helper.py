@@ -1390,7 +1390,13 @@ def lock_inbound_duplicate_references_or_skip(doomed_ids):
     set; in the usual case (no finding points at an excess duplicate) the first query returns nothing.
     """
     scope = set(doomed_ids)
-    locked = set(scope)  # The caller holds the doomed findings already.
+    # Two lock strengths, kept apart. A survivor is rewritten, so it counts only once it is held FOR NO KEY
+    # UPDATE (or FOR UPDATE: the caller holds the doomed findings so). A root only needs FOR KEY SHARE, which a
+    # writer's UPDATE does not conflict with, so a finding held as a root is not thereby held as a survivor:
+    # one finding can be both (S -> D1 -> R -> D2 -> O, with D1 and D2 doomed), and counting its KEY SHARE for
+    # its survivor role left the delete waiting on it in resolve_inbound_duplicate_references.
+    held_for_update = set(scope)
+    held_for_key_share = set()
     for _ in range(len(scope) + 1):
         survivors = list(
             Finding.objects
@@ -1404,14 +1410,14 @@ def lock_inbound_duplicate_references_or_skip(doomed_ids):
         root_of = {survivor_id: _resolve_surviving_root(parent_id, parent_of_doomed) for survivor_id, parent_id in survivors}
         survivor_ids = {survivor_id for survivor_id, _ in survivors}
         root_ids = {root_id for survivor_id, root_id in root_of.items() if root_id is not None and root_id != survivor_id}
-        locked |= _lock_skip_locked(survivor_ids - locked, "FOR NO KEY UPDATE")
-        locked |= _lock_skip_locked(root_ids - locked, "FOR KEY SHARE")
+        held_for_update |= _lock_skip_locked(survivor_ids - held_for_update, "FOR NO KEY UPDATE")
+        held_for_key_share |= _lock_skip_locked(root_ids - held_for_update - held_for_key_share, "FOR KEY SHARE")
         # A root that no longer exists is not busy: resolve_inbound_duplicate_references promotes its survivors instead.
-        missing_roots = root_ids - locked
+        missing_roots = root_ids - held_for_update - held_for_key_share
         busy_roots = set(Finding.objects.filter(id__in=missing_roots).values_list("id", flat=True)) if missing_roots else set()
         blocked = {
             parent_id for survivor_id, parent_id in survivors
-            if survivor_id not in locked or root_of[survivor_id] in busy_roots
+            if survivor_id not in held_for_update or root_of[survivor_id] in busy_roots
         }
         if not blocked:
             break
