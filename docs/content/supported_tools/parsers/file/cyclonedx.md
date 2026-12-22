@@ -36,7 +36,7 @@ With Locations enabled, a finding also carries a [CPE location](/asset_modelling
 A VEX document kept apart from its SBOM points at components it does not contain, often through
 BOM-links (`urn:cdx:<serial>/<version>#<bom-ref>`). By default such a finding imports with an empty
 component name and version, titled `None:None | <vulnerability id>`. When the reference, or the bom-ref
-inside a BOM-link, is a purl, set `DD_CYCLONEDX_COMPONENT_FROM_PURL_REF=True` to take the component name
+inside a BOM-link, is a purl, turn on **CycloneDX: component from a purl reference** in System Settings to take the component name
 and version from it. The component name and version are part of the hash code, so turning it on changes
 the identity of these findings once: the first reimport after the switch creates them again.
 
