@@ -367,7 +367,8 @@ class TestAWaitingImportStartsSoonAfterTheTurnIsFree(SimpleTestCase):
     Parallel CI jobs that reimport into one test queue behind each other. Asking for the turn once a second made the
     k-th of them sleep about k whole seconds, mostly after the imports ahead had already finished (a small reimport
     takes a few hundred milliseconds), so small uploads ran seconds over the import time budget with little SQL
-    time. The wait now starts short and doubles, up to the same once-a-second ceiling for a long wait.
+    time. The wait now starts short and doubles up to a quarter of a second, so an import starts at most that long
+    after its turn is free, however many imports were queued ahead of it.
     """
 
     def _wait(self, *, refusals):
@@ -388,16 +389,31 @@ class TestAWaitingImportStartsSoonAfterTheTurnIsFree(SimpleTestCase):
         self.assertEqual(len(sleeps), 1)
         self.assertLessEqual(sleeps[0], 0.05, msg="an import ahead that ends at once still cost a long sleep")
 
-    def test_the_wait_doubles_up_to_once_a_second(self):
+    def test_the_wait_doubles_up_to_a_quarter_second(self):
         sleeps = self._wait(refusals=8)
 
-        self.assertEqual(sleeps, [0.05, 0.1, 0.2, 0.4, 0.8, 1.0, 1.0, 1.0])
+        self.assertEqual(sleeps, [0.05, 0.1, 0.2, 0.25, 0.25, 0.25, 0.25, 0.25])
+
+    def test_a_long_wait_stays_at_the_ceiling(self):
+        sleeps = self._wait(refusals=2000)
+
+        self.assertEqual(len(sleeps), 2000)
+        self.assertEqual(max(sleeps), import_lock.TEST_IMPORT_TURN_POLL_SECONDS, msg="a wait grew past the ceiling")
 
     def test_the_turn_is_taken_soon_after_the_imports_ahead_end(self):
-        # Three imports of about 0.45 s each ahead of this one (as measured on a 7 KB Gitleaks reimport): the turn
-        # is free after 1.35 s. Asked once a second, the import started at 2 s; it now starts within one wait of it.
+        # About three small imports ahead of this one (0.45 s each, as measured on a 7 KB Gitleaks reimport): the
+        # turn is free after 1.3 s. Asked once a second, the import started at 2 s; it now starts within a quarter of
+        # a second of it.
+        self.assertLessEqual(self._started_after(free_after=1.3), 1.3 + 0.25)
+
+    def test_an_import_queued_behind_many_starts_soon_after_its_turn(self):
+        # About eight small imports ahead: the turn is free after 3.65 s. With the waits doubling up to once a second,
+        # the import still started almost a second late (4.55 s); it now starts within a quarter of a second of it.
+        self.assertLessEqual(self._started_after(free_after=3.65), 3.65 + 0.25)
+
+    def _started_after(self, *, free_after):
         clock = _FakeClock()
-        free_at = clock.now + 1.35
+        free_at = clock.now + free_after
 
         def turn(*_args):
             return clock.now >= free_at
@@ -409,8 +425,7 @@ class TestAWaitingImportStartsSoonAfterTheTurnIsFree(SimpleTestCase):
             patch.object(import_lock, "_import_lock_holders", return_value=[]),
         ):
             self.assertTrue(import_lock.wait_for_test_import_turn(42))
-
-        self.assertLess(sum(clock.sleeps), 1.6, msg=f"started {sum(clock.sleeps):.2f}s after the wait began")
+        return sum(clock.sleeps)
 
     def test_the_wait_never_runs_past_the_deadline(self):
         clock = _FakeClock()
