@@ -63,11 +63,12 @@ SETTING_FIELDS = {
     "JIRA_DESCRIPTION_MAX_LENGTH": "jira_description_max_length",
 }
 
-# Settings that already moved to a System_Settings field: the field is the only source, and the
-# setting is no longer read (FEATURE_FINDING_GROUPS seeded enable_finding_groups; TEAM_NAME is
-# the default team_name shows when the field is blank).
+# Settings kept only in a System_Settings field: the field is the only source, and no Django setting
+# is read (FEATURE_FINDING_GROUPS seeded enable_finding_groups; TEAM_NAME is the default team_name
+# shows when the field is blank). A parser option that never had an environment variable goes here too.
 FIELD_ONLY = {
     "FEATURE_FINDING_GROUPS": "enable_finding_groups",
+    "TRIVY_OPERATOR_STRIP_REPLICASET_HASH": "trivy_operator_strip_replicaset_hash",
 }
 
 #: What a resolver returns for a name it does not hold a value for.

@@ -402,6 +402,12 @@ class System_Settings(models.Model):
         null=True, blank=True, default=None,
         verbose_name=_("Qualys WAS weakness is a vulnerability"),
         help_text=_("Import Qualys WAS weaknesses as findings. Empty takes DD_QUALYS_WAS_WEAKNESS_IS_VULN once, on the next read."))
+    # db_default keeps an INSERT that does not name the column (a writer older than it) working.
+    trivy_operator_strip_replicaset_hash = models.BooleanField(
+        default=False, db_default=False,
+        verbose_name=_("Trivy Operator: remove the ReplicaSet hash"),
+        help_text=_("Remove the pod-template-hash Kubernetes adds to ReplicaSet names, so a rollout keeps the same findings. "
+                    "Turning this on changes the identity of existing Trivy Operator ReplicaSet findings once."))
     jira_webhook_allow_finding_group_reopen = models.BooleanField(
         null=True, blank=True, default=None,
         verbose_name=_("Jira webhook reopens finding groups"),

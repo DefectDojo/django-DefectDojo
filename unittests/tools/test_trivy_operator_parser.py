@@ -2,12 +2,16 @@ import io
 import json
 from datetime import date
 
-from django.test import SimpleTestCase, override_settings
-
-from dojo.models import Test
+from dojo.models import System_Settings, Test
 from dojo.tools.trivy_operator.parser import TrivyOperatorParser
 from dojo.tools.trivy_operator.service import build_replicaset_note, build_service
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import (
+    DojoTestCase,
+    get_unit_tests_scans_path,
+    refresh_system_settings_cache,
+    skip_unless_v3,
+    with_system_setting,
+)
 
 
 def sample_path(file_name):
@@ -75,12 +79,12 @@ class TestTrivyOperatorParser(DojoTestCase):
         self.assertEqual(
             "default/ReplicaSet/nginx-deployment-965685897/nginx",
             findings[0].service,
-            "without DD_TRIVY_OPERATOR_STRIP_REPLICASET_HASH the service must match earlier releases",
+            "with the setting off the service must match earlier releases",
         )
         self.assertIn("**resource.name:** nginx-deployment-965685897\n", findings[0].description)
         self.assertIsNone(findings[0].steps_to_reproduce)
 
-    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
+    @with_system_setting("trivy_operator_strip_replicaset_hash", value=True)
     def test_vulnerabilityreport_service_drops_replicaset_hash(self):
         with sample_path("vulnerabilityreport_single_vuln.json").open(encoding="utf-8") as test_file:
             parser = TrivyOperatorParser()
@@ -97,7 +101,7 @@ class TestTrivyOperatorParser(DojoTestCase):
         report["metadata"]["labels"]["trivy-operator.resource.name"] = resource_name
         return TrivyOperatorParser().get_findings(io.StringIO(json.dumps(report)), Test())
 
-    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
+    @with_system_setting("trivy_operator_strip_replicaset_hash", value=True)
     def test_replicaset_rollouts_give_identical_description_and_service(self):
         for file_name in (
             "vulnerabilityreport_single_vuln.json",
@@ -284,8 +288,17 @@ class TestTrivyOperatorParserImageLocations(DojoTestCase):
         self.assertEqual(41, len(with_image))
 
 
-@override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=True)
-class TestTrivyOperatorService(SimpleTestCase):
+class TestTrivyOperatorService(DojoTestCase):
+
+    def setUp(self):
+        super().setUp()
+        self.set_strip(True)
+
+    def set_strip(self, value):
+        # The test's transaction rolls the row back; the cache is refreshed after each change.
+        System_Settings.objects.update(trivy_operator_strip_replicaset_hash=value)
+        refresh_system_settings_cache()
+        self.addCleanup(refresh_system_settings_cache)
 
     def labels(self, kind, name, container="nginx"):
         return {
@@ -346,8 +359,8 @@ class TestTrivyOperatorService(SimpleTestCase):
         self.assertIsNone(build_replicaset_note(self.labels("ReplicaSet", "nginx-app")))
         self.assertIsNone(build_replicaset_note(self.labels("Pod", "ubuntu-7f456874f4")))
 
-    @override_settings(TRIVY_OPERATOR_STRIP_REPLICASET_HASH=False)
     def test_service_keeps_replicaset_hash_when_setting_is_off(self):
+        self.set_strip(False)
         labels = self.labels("ReplicaSet", "nginx-deployment-965685897")
         self.assertEqual("default/ReplicaSet/nginx-deployment-965685897/nginx", build_service(labels))
         self.assertIsNone(build_replicaset_note(labels))
