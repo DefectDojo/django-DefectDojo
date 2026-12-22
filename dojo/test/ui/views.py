@@ -1,17 +1,15 @@
 # #  tests
 import base64
 import logging
-import operator
 import time
 from datetime import datetime, timedelta
-from functools import reduce
 
 import pghistory
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.core.exceptions import ValidationError
 from django.db import DEFAULT_DB_ALIAS
-from django.db.models import Count, Q
+from django.db.models import Count
 from django.http import HttpRequest, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, render
 from django.urls import Resolver404, reverse
@@ -23,6 +21,7 @@ from django.views.decorators.vary import vary_on_cookie
 
 import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_global_permission_or_403, user_has_permission_or_403
+from dojo.endpoint.queries import get_import_form_endpoints
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import prefetch_for_findings
 from dojo.finding.ui.filters import FindingFilter, FindingFilterWithoutObjectLookups, TemplateFindingFilter
@@ -41,16 +40,14 @@ from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.jira import services as jira_services
 from dojo.location.feature import locations_enabled
-from dojo.location.models import Location
+from dojo.location.queries import get_import_form_locations
 from dojo.models import (
     BurpRawRequestResponse,
     Dojo_User,
-    Endpoint,
     Finding,
     Finding_Group,
     Finding_Template,
     Note_Type,
-    Product_API_Scan_Configuration,
     Test,
     Test_Import,
 )
@@ -75,6 +72,7 @@ from dojo.utils import (
     add_success_message_to_response,
     async_delete,
     get_cal_event,
+    get_lead_filter,
     get_page_items,
     get_page_items_and_count,
     get_setting,
@@ -197,7 +195,7 @@ class ViewTest(View):
             # Make a notification for this actions
             url = request.build_absolute_uri(reverse("view_test", args=(test.id,)))
             title = f"Test: {test.test_type.name} on {test.engagement.product.name}"
-            process_tag_notifications(request, new_note, url, title)
+            process_tag_notifications(request, new_note, url, title, parent=test)
             messages.add_message(
                 request,
                 messages.SUCCESS,
@@ -357,16 +355,9 @@ def test_calendar(request):
     if not get_system_setting("enable_calendar"):
         raise Resolver404
 
-    if "lead" not in request.GET or "0" in request.GET.getlist("lead"):
-        tests = get_authorized_tests("view")
-    else:
-        filters = []
-        leads = request.GET.getlist("lead", "")
-        if "-1" in request.GET.getlist("lead"):
-            leads.remove("-1")
-            filters.append(Q(lead__isnull=True))
-        filters.append(Q(lead__in=leads))
-        tests = get_authorized_tests("view").filter(reduce(operator.or_, filters))
+    tests = get_authorized_tests("view")
+    if (lead_filter := get_lead_filter(request.GET.getlist("lead"))) is not None:
+        tests = tests.filter(lead_filter)
 
     tests = tests.prefetch_related("test_type", "lead", "engagement__product")
 
@@ -886,16 +877,14 @@ class ReImportScanResultsView(View):
         product_tab.setEngagement(test.engagement)
         # Get the import form with some initial data in place
         if locations_enabled():
-            endpoints = Location.objects.filter(products__product__id=product_tab.product.id)
+            endpoints = get_import_form_locations(product_tab.product, request.user)
         else:
             # TODO: Delete this after the move to Locations
-            endpoints = Endpoint.objects.filter(product__id=product_tab.product.id)
+            endpoints = get_import_form_endpoints(product_tab.product, request.user)
         form = self.get_form(
             request,
             test,
             endpoints=endpoints,
-            api_scan_configuration=test.api_scan_configuration,
-            api_scan_configuration_queryset=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, test)
@@ -945,11 +934,12 @@ class ReImportScanResultsView(View):
             "minimum_severity": form.cleaned_data.get("minimum_severity"),
             "do_not_reactivate": form.cleaned_data.get("do_not_reactivate"),
             "tags": form.cleaned_data.get("tags"),
-            "version": form.cleaned_data.get("version") or None,
-            "branch_tag": form.cleaned_data.get("branch_tag") or None,
-            "build_id": form.cleaned_data.get("build_id") or None,
-            "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
+            # The boxes start with the test's stored values (ReImportScanForm), so what they hold
+            # is written back as is: an emptied box clears the field.
+            "version": form.cleaned_data.get("version"),
+            "branch_tag": form.cleaned_data.get("branch_tag"),
+            "build_id": form.cleaned_data.get("build_id"),
+            "commit_hash": form.cleaned_data.get("commit_hash"),
             "service": form.cleaned_data.get("service") or None,
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
             "apply_tags_to_endpoints": form.cleaned_data.get("apply_tags_to_endpoints", False),
@@ -974,7 +964,8 @@ class ReImportScanResultsView(View):
                 context["verified"] = False
         # Override the tags and version
         context.get("test").tags = context.get("tags")
-        context.get("test").version = context.get("version")
+        if context.get("version") is not None:
+            context.get("test").version = context.get("version")
         return None
 
     def process_jira_form(

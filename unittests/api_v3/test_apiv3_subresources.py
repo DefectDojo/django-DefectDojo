@@ -15,6 +15,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.db import connection
 from django.test.utils import CaptureQueriesContext
 
+from dojo.file_uploads.models import FileUpload
 from dojo.models import Dojo_User, Engagement, Finding, Product, Test, User
 from dojo.notes.models import Notes
 
@@ -182,15 +183,25 @@ class TestApiV3SubresourcesFiles(_SubResourceBase):
         self.assertEqual("application/problem+json", response["Content-Type"])
         self.assertIn("file", response.json()["fields"])
 
-    def test_duplicate_title_is_400(self):
-        payload = {"title": "os5 dup title", "file": _txt()}
-        first = self.client.post(self.v3_url(f"findings/{self.finding.pk}/files"), payload, format="multipart")
-        self.assertEqual(201, first.status_code)
-        dup = self.client.post(
-            self.v3_url(f"tests/{self.test.pk}/files"),
-            {"title": "os5 dup title", "file": _txt()}, format="multipart",
+    def test_duplicate_title_is_accepted(self):
+        for url in (f"findings/{self.finding.pk}/files", f"tests/{self.test.pk}/files"):
+            for title in ("os5 dup title", ""):
+                response = self.client.post(self.v3_url(url), {"title": title, "file": _txt()}, format="multipart")
+                self.assertEqual(201, response.status_code, response.content[:400])
+        self.assertEqual(2, FileUpload.objects.filter(title="os5 dup title").count())
+
+    # Regression: a title over 100 characters returned a 500 instead of a 400
+    def test_overlong_title_is_400(self):
+        before = FileUpload.objects.count()
+        response = self.client.post(
+            self.v3_url(f"findings/{self.finding.pk}/files"),
+            {"title": "x" * 101, "file": _txt()}, format="multipart",
         )
-        self.assertEqual(400, dup.status_code, dup.content[:400])
+        self.assertEqual(400, response.status_code, response.content[:400])
+        self.assertEqual("application/problem+json", response["Content-Type"])
+        self.assertIn("title", response.json()["fields"])
+        persisted = FileUpload.objects.count()
+        self.assertEqual(before, persisted, msg=f"expected {before} uploads, persisted={persisted}")
 
     def test_download_missing_file_is_404(self):
         response = self.client.get(self.v3_url(f"findings/{self.finding.pk}/files/9999999/download"))
@@ -389,7 +400,9 @@ class TestApiV3NoteSideEffectsFinding(_SubResourceBase):
         self.assertEqual(expected_pk, getattr(add_comment.call_args.args[0], "pk", None))
 
     def test_finding_note_mention_dispatches_user_mentioned_notification(self):
-        Dojo_User.objects.create_user(username="v3_mention_target", password="x")  # noqa: S106
+        target = Dojo_User.objects.create_user(username="v3_mention_target", password="x")  # noqa: S106
+        # Mentions only reach users who can see the finding.
+        self.finding.test.engagement.product.authorized_users.add(target)
         with mock.patch(self._CREATE_NOTIFICATION) as create_notif:
             self._post_note(entry="hey @v3_mention_target please review")
         mention_calls = [c for c in create_notif.call_args_list if c.kwargs.get("event") == "user_mentioned"]
@@ -410,7 +423,10 @@ class TestApiV3NoteSideEffectsEngagementTest(_SubResourceBase):
     _JIRA_ADD_COMMENT = "dojo.jira.services.add_comment"
 
     def _assert_mention_notified(self, resource, parent, username):
-        Dojo_User.objects.create_user(username=username, password="x")  # noqa: S106
+        target = Dojo_User.objects.create_user(username=username, password="x")  # noqa: S106
+        # Mentions only reach users who can see the object the note is on.
+        product = parent.product if resource == "engagements" else parent.engagement.product
+        product.authorized_users.add(target)
         with mock.patch(self._CREATE_NOTIFICATION) as create_notif:
             response = self.client.post(
                 self.v3_url(f"{resource}/{parent.pk}/notes"), {"entry": f"cc @{username}"}, format="json",

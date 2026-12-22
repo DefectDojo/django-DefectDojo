@@ -2,7 +2,6 @@ import logging
 from datetime import timedelta
 
 from celery.utils.log import get_task_logger
-from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -25,6 +24,7 @@ from dojo.notifications.helper import (
     sla_compute_and_notify,
 )
 from dojo.notifications.models import Alerts, Notification_Webhooks
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 
 logger = get_task_logger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
@@ -91,7 +91,7 @@ def add_alerts(self, *args, **kwargs):
 @app.task(bind=True)
 def cleanup_alerts(*args, **kwargs):
     try:
-        max_alerts_per_user = settings.MAX_ALERTS_PER_USER
+        max_alerts_per_user = get_behaviour_setting("MAX_ALERTS_PER_USER")
     except System_Settings.DoesNotExist:
         max_alerts_per_user = -1
 
@@ -198,6 +198,17 @@ def async_create_notification(
         if finding is None:
             return
         kwargs["finding"] = finding
+
+    # Lists of findings the message names (scan_added's new/mitigated/... slices), sent
+    # as ordered ids because instances do not cross the broker. Loaded back in the order
+    # the caller chose, with the fields the templates read.
+    finding_ids = kwargs.pop("finding_ids", None) or {}
+    wanted = {i for ids in finding_ids.values() for i in ids}
+    by_id = Finding.objects.filter(id__in=wanted).only(
+        "id", "title", "severity", "numerical_severity", "duplicate",
+    ).in_bulk() if wanted else {}
+    for key, ids in finding_ids.items():
+        kwargs[key] = [by_id[i] for i in ids if i in by_id]
 
     # Resolve via the helper module so unit tests that patch
     # `dojo.notifications.helper.create_notification` capture this call.

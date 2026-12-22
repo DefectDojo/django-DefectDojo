@@ -4,10 +4,13 @@ import contextlib
 from django.conf import settings
 from django.contrib import messages
 
+from dojo.announcement.github_star import should_show_github_star_prompt
 from dojo.announcement.os_message import OS_MESSAGE_DISMISSED_KEY, get_os_banner
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
+from dojo.middleware import READ_ONLY_MODE_MESSAGE
 from dojo.models import System_Settings, UserAnnouncement
+from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 
 
 def globalize_vars(request):
@@ -17,15 +20,21 @@ def globalize_vars(request):
         "FORGOT_USERNAME": settings.FORGOT_USERNAME,
         "CLASSIC_AUTH_ENABLED": settings.CLASSIC_AUTH_ENABLED,
         "DOCUMENTATION_URL": settings.DOCUMENTATION_URL,
-        "API_TOKENS_ENABLED": settings.API_TOKENS_ENABLED,
-        "API_TOKEN_AUTH_ENDPOINT_ENABLED": settings.API_TOKEN_AUTH_ENDPOINT_ENABLED,
-        "SHOW_PLG_LINK": True,
+        "API_TOKENS_ENABLED": get_behaviour_setting("API_TOKENS_ENABLED"),
+        "API_TOKEN_AUTH_ENDPOINT_ENABLED": get_behaviour_setting("API_TOKEN_AUTH_ENDPOINT_ENABLED"),
+        # The user-menu Pro link follows the same switch as the promo banner, so
+        # DD_OS_MESSAGE_ENABLED=False turns both off.
+        "SHOW_PLG_LINK": settings.OS_MESSAGE_ENABLED,
         # V3 Feature Flags
         "V3_FEATURE_LOCATIONS": locations_enabled(),
         "SHOW_A11Y_REQUIRED_FIELDS_NOTICE": settings.SHOW_A11Y_REQUIRED_FIELDS_NOTICE,
+        "SHOW_GITHUB_STAR_PROMPT": should_show_github_star_prompt(getattr(request, "user", None)),
     }
 
     additional_banners = []
+
+    if System_Settings.objects.get().read_only_mode:
+        additional_banners.append({"source": "read_only_mode", "message": str(READ_ONLY_MODE_MESSAGE), "style": "warning"})
 
     if (os_banner := get_os_banner()) is not None:
         token = os_banner.get("dismiss_token", "")

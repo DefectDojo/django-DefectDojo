@@ -110,7 +110,7 @@ class WhiteHatSentinelParser:
         description_ref = {"description": "", "reference_link": ""}
 
         # The references section is always between <h2> or <strong> tags
-        reference_heading_regex = "<.+>References<.+>"
+        reference_heading_regex = "<[^<>]+>References<[^<>]+>"
 
         description_chunks = re.split(
             reference_heading_regex,
@@ -278,7 +278,6 @@ class WhiteHatSentinelParser:
                 )
 
                 if locations_enabled():
-                    # TODO: Delete this after the move to Locations
                     # Get Locations from Attack Vectors
                     locations = self._convert_attack_vectors_to_locations(
                         whitehat_vuln["attack_vectors"],

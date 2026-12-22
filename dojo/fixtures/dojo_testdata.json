@@ -2255,78 +2255,6 @@
   },
   {
     "pk": 1,
-    "model": "dojo.tool_type",
-    "fields": {
-      "name": "Tool Type 1",
-      "description": "test type"
-    }
-  },
-  {
-    "pk": 2,
-    "model": "dojo.tool_type",
-    "fields": {
-      "name": "Tool Type 2",
-      "description": "test type"
-    }
-  },
-  {
-    "pk": 3,
-    "model": "dojo.tool_type",
-    "fields": {
-      "name": "Tool Type 3",
-      "description": "test type"
-    }
-  },
-  {
-    "pk": 1,
-    "model": "dojo.tool_configuration",
-    "fields": {
-      "username": "user1",
-      "password": "user1",
-      "tool_type": 1,
-      "name": "Tool Configuration 1",
-      "url": "http://www.example.com",
-      "auth_title": "",
-      "authentication_type": "Password",
-      "ssh": "",
-      "api_key": "",
-      "description": "test configuration"
-    }
-  },
-  {
-    "pk": 2,
-    "model": "dojo.tool_configuration",
-    "fields": {
-      "username": "",
-      "password": "",
-      "tool_type": 2,
-      "name": "Tool Configuration 2",
-      "url": "http://www.example.com",
-      "auth_title": "test key",
-      "authentication_type": "API",
-      "ssh": "",
-      "api_key": "test string",
-      "description": "test configuration"
-    }
-  },
-  {
-    "pk": 3,
-    "model": "dojo.tool_configuration",
-    "fields": {
-      "username": "",
-      "password": "",
-      "tool_type": 3,
-      "name": "Tool Configuration 3",
-      "url": "http://www.example.com",
-      "auth_title": "test ssh",
-      "authentication_type": "SSH",
-      "ssh": "test string",
-      "api_key": "",
-      "description": "test configuration"
-    }
-  },
-  {
-    "pk": 1,
     "model": "dojo.sonarqube_issue",
     "fields": {
       "key": "AREwS5n5TxsDNHm31CxP",
@@ -2343,54 +2271,6 @@
       "finding_status": "Active, Verified",
       "sonarqube_status": "OPEN",
       "transitions": "confirm"
-    }
-  },
-  {
-    "pk": 1,
-    "model": "dojo.product_api_scan_configuration",
-    "fields": {
-      "product": 2,
-      "service_key_1": "dojo_sonar_key",
-      "tool_configuration": 3
-    }
-  },
-  {
-    "pk": 1,
-    "model": "dojo.tool_product_settings",
-    "fields": {
-      "product": 1,
-      "name": "Product Setting 1",
-      "tool_configuration": 1,
-      "url": "http://www.example.com",
-      "notes": [],
-      "tool_project_id": "1",
-      "description": "test product setting"
-    }
-  },
-  {
-    "pk": 2,
-    "model": "dojo.tool_product_settings",
-    "fields": {
-      "product": 1,
-      "name": "Product Setting 2",
-      "tool_configuration": 2,
-      "url": "http://www.example.com",
-      "notes": [],
-      "tool_project_id": "2",
-      "description": "test product setting"
-    }
-  },
-  {
-    "pk": 3,
-    "model": "dojo.tool_product_settings",
-    "fields": {
-      "product": 1,
-      "name": "Product Setting 3",
-      "tool_configuration": 3,
-      "url": "http://www.example.com",
-      "notes": [],
-      "tool_project_id": "3",
-      "description": "test product setting"
     }
   },
   {
@@ -3054,7 +2934,6 @@
       "build_id": "",
       "commit_hash": "",
       "branch_tag": "",
-      "api_scan_configuration": null,
       "notes": [],
       "files": [],
       "tags": [],
@@ -3214,7 +3093,6 @@
       "build_id": "",
       "commit_hash": "",
       "branch_tag": "",
-      "api_scan_configuration": null,
       "notes": [],
       "files": [],
       "tags": [],

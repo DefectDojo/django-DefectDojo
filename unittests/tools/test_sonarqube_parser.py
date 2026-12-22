@@ -573,6 +573,7 @@ class TestSonarQubeParser(DojoTestCase):
         item = findings[0]
         self.assertEqual(str, type(item.description))
         self.assertEqual("OWASP:UsingComponentWithKnownVulnerability_fjioefjwoefijo", item.title)
+        self.assertEqual("fjioefjwoefijo", item.unique_id_from_tool)
         self.assertEqual("Medium", item.severity)
         self.assertEqual("CVE-2024-2529", item.unsaved_vulnerability_ids[0])
         self.assertEqual("120", item.cwe)
@@ -582,12 +583,14 @@ class TestSonarQubeParser(DojoTestCase):
         self.assertEqual("2023-10-16", item.date)
         item = findings[1]
         self.assertEqual("Web:TableWithoutCaptionCheck_asdfwfewfwefewf", item.title)
+        self.assertEqual("asdfwfewfwefewf", item.unique_id_from_tool)
         self.assertEqual("Low", item.severity)
         self.assertEqual(0, item.cwe)
         self.assertIsNone(item.cvssv3_score)
         self.assertEqual("2023-07-25", item.date)
         item = findings[2]
         self.assertEqual("typescript:S1533_fjoiewfjoweifjoihugu-", item.title)
+        self.assertEqual("fjoiewfjoweifjoihugu-", item.unique_id_from_tool)
         self.assertEqual("Low", item.severity)
         self.assertEqual("2024-01-29", item.date)
         item = findings[3]
@@ -623,6 +626,7 @@ class TestSonarQubeParser(DojoTestCase):
         item = findings[0]
         self.assertEqual(str, type(item.description))
         self.assertEqual("typescript:7777_fwafewef", item.title)
+        self.assertEqual("fwafewef", item.unique_id_from_tool)
         self.assertEqual("High", item.severity)
         self.assertEqual("2024-02-13", item.date)
         item = findings[1]
@@ -684,4 +688,59 @@ class TestSonarQubeParser(DojoTestCase):
         self.assertEqual("High", item.severity)
         item = findings[2]
         self.assertEqual("Medium", item.severity)
+        my_file_handle.close()
+
+    def test_detailed_parse_json_file_issue_16115_title_from_message(self):
+        my_file_handle, _product, _engagement, test = self.init(
+            get_unit_tests_scans_path("sonarqube") / "issue_16115.json",
+        )
+        parser = SonarQubeParser()
+        parser.set_mode("detailed")
+        findings = parser.get_findings(my_file_handle, test)
+        self.assertEqual(7, len(findings))
+        with self.subTest(case="message"):
+            item = findings[0]
+            self.assertEqual("Revoke and change this password, as it is compromised.", item.title)
+            self.assertEqual("AZb-issue-16115-1", item.unique_id_from_tool)
+            self.assertEqual("High", item.severity)
+        with self.subTest(case="empty message falls back to rule_key"):
+            item = findings[1]
+            self.assertEqual("java:S1192_AZb-issue-16115-2", item.title)
+            self.assertEqual("AZb-issue-16115-2", item.unique_id_from_tool)
+        with self.subTest(case="long message is truncated"):
+            item = findings[2]
+            self.assertEqual(510, len(item.title))
+            self.assertTrue(item.title.startswith("Make sure this long message is truncated "))
+            self.assertTrue(item.title.endswith("..."))
+            self.assertIn("**rule:** java:S2259", item.description)
+        with self.subTest(case="whitespace-only message falls back to rule_key"):
+            self.assertEqual("java:S108_AZb-issue-16115-4", findings[3].title)
+        with self.subTest(case="missing message falls back to rule_key"):
+            self.assertEqual("java:S2068_AZb-issue-16115-5", findings[4].title)
+        with self.subTest(case="hotspot message"):
+            self.assertEqual("Make sure this weak hash algorithm is not used in a sensitive context here.", findings[5].title)
+        with self.subTest(case="null hotspot message falls back to rule_key"):
+            self.assertEqual("java:S2245_AZb-hotspot-16115-2", findings[6].title)
+        my_file_handle.close()
+
+    def test_parse_json_file_issue_16115_keeps_rule_key_title(self):
+        # "SonarQube Scan" hashes findings without a CWE on their title, so changing it would
+        # close and re-create existing findings on reimport
+        my_file_handle, _product, _engagement, test = self.init(
+            get_unit_tests_scans_path("sonarqube") / "issue_16115.json",
+        )
+        parser = SonarQubeParser()
+        findings = parser.get_findings(my_file_handle, test)
+        self.assertEqual(
+            [
+                "java:S2068_AZb-issue-16115-1",
+                "java:S1192_AZb-issue-16115-2",
+                "java:S2259_AZb-issue-16115-3",
+                "java:S108_AZb-issue-16115-4",
+                "java:S2068_AZb-issue-16115-5",
+                "java:S4790_AZb-hotspot-16115-1",
+                "java:S2245_AZb-hotspot-16115-2",
+            ],
+            [item.title for item in findings],
+        )
         my_file_handle.close()

@@ -13,7 +13,7 @@ the API filter classes that look them up via ``get_auth_filter()`` keep
 working without code changes.
 """
 from crum import get_current_user
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 
 from dojo.authorization.query_filters import register_auth_filter
 from dojo.authorization.roles_permissions import Action, permission_to_action
@@ -32,12 +32,10 @@ from dojo.models import (
     JIRA_Project,
     Languages,
     Product,
-    Product_API_Scan_Configuration,
     Product_Type,
     Risk_Acceptance,
     Test,
     Test_Import,
-    Tool_Product_Settings,
 )
 from dojo.request_cache import cache_for_request_or_task
 from dojo.vulnerability.models import FindingVulnerabilityReference, Vulnerability
@@ -267,15 +265,6 @@ def _get_authorized_engagement_presets(permission):
 register_auth_filter("product.get_authorized_engagement_presets", _get_authorized_engagement_presets)
 
 
-def _get_authorized_product_api_scan_configurations(permission):
-    return _filter_by_authorized_products(
-        Product_API_Scan_Configuration.objects.all(), "product", permission,
-    )
-
-
-register_auth_filter("product.get_authorized_product_api_scan_configurations", _get_authorized_product_api_scan_configurations)
-
-
 def _get_authorized_jira_projects(permission, user=None):
     user = _resolve_user(user)
     if user is None or getattr(user, "is_anonymous", False):
@@ -311,13 +300,6 @@ def _get_authorized_jira_issues(permission):
 register_auth_filter("jira_link.get_authorized_jira_issues", _get_authorized_jira_issues)
 
 
-def _get_authorized_tool_product_settings(permission):
-    return _filter_by_authorized_products(Tool_Product_Settings.objects.all(), "product", permission)
-
-
-register_auth_filter("tool_product.get_authorized_tool_product_settings", _get_authorized_tool_product_settings)
-
-
 # ---------------------------------------------------------------------------
 # Locations
 # ---------------------------------------------------------------------------
@@ -334,7 +316,18 @@ def _get_authorized_locations(permission, queryset=None, user=None):
     if _requires_staff(action):
         return qs.none()
     authorized_products = _authorized_product_ids(user)
-    return qs.filter(products__product__id__in=authorized_products).distinct()
+    # Filter through an EXISTS subquery instead of a join plus .distinct():
+    # a plain .distinct() replaces any distinct_fields the caller set (for
+    # example the .distinct("url__host") grouping of the hosts views), which
+    # turned those grouped rows back into one row per location.
+    return qs.filter(
+        Exists(
+            LocationProductReference.objects.filter(
+                location=OuterRef("pk"),
+                product_id__in=authorized_products,
+            ),
+        ),
+    )
 
 
 register_auth_filter("location.get_authorized_locations", _get_authorized_locations)
@@ -477,13 +470,14 @@ register_auth_filter("user.get_authorized_users", _get_authorized_users)
 
 
 def _get_authorized_users_for_product_type(users, product_type, permission):
+    """
+    Narrow ``users`` to the ones authorized on ``product_type``.
+
+    The result describes the candidate users, not the caller: it is used to pick
+    notification recipients and lead/reviewer choices, so it is the same whoever asks.
+    """
     if users is None:
         users = Dojo_User.objects.all()
-    user = get_current_user()
-    if user is None or getattr(user, "is_anonymous", False):
-        return users.none()
-    if _is_unrestricted(user, permission_to_action(permission)) or user.is_staff:
-        return users
     if product_type is None:
         return users.none()
     # OS: users authorized on this product type via authorized_users, plus
@@ -498,21 +492,18 @@ register_auth_filter("user.get_authorized_users_for_product_type", _get_authoriz
 
 
 def _get_authorized_users_for_product_and_product_type(users, product, permission):
+    """Narrow ``users`` to the ones authorized on ``product`` (see ``_get_authorized_users_for_product_type``)."""
     if users is None:
         users = Dojo_User.objects.all()
-    user = get_current_user()
-    if user is None or getattr(user, "is_anonymous", False):
-        return users.none()
-    if _is_unrestricted(user, permission_to_action(permission)) or user.is_staff:
-        return users
     if product is None:
         return users.none()
     # OS: users authorized on this product via authorized_users (directly on
     # the product or via its product type), plus superusers (2.58.4 always
-    # surfaced is_superuser users as candidates).
+    # surfaced is_superuser users as candidates). Subqueries keep the caller's
+    # annotations intact, and prod_type_id avoids loading the product type.
     return users.filter(
-        Q(id__in=product.authorized_users.values("id"))
-        | Q(id__in=product.prod_type.authorized_users.values("id"))
+        Q(id__in=Dojo_User.objects.filter(authorized_products=product).values("id"))
+        | Q(id__in=Dojo_User.objects.filter(authorized_product_types=product.prod_type_id).values("id"))
         | Q(is_superuser=True),
     )
 

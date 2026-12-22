@@ -1,17 +1,13 @@
-import csv
 import logging
 import mimetypes
-import operator
 import re
 import time
 from datetime import datetime, timedelta
-from functools import partial, reduce
-from pathlib import Path
+from functools import partial
 from tempfile import NamedTemporaryFile
 from time import strftime
 
 import pghistory
-from django.conf import settings
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.auth.models import User
@@ -42,6 +38,7 @@ from openpyxl.styles import Font
 
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.authorization.authorization import user_has_permission_or_403
+from dojo.endpoint.queries import get_import_form_endpoints
 from dojo.endpoint.utils import save_endpoints_to_add
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.engagement.services import (
@@ -85,19 +82,17 @@ from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.jira import services as jira_services
 from dojo.location.feature import locations_enabled
-from dojo.location.models import Location
+from dojo.location.queries import get_import_form_locations
 from dojo.location.utils import save_locations_to_add
 from dojo.models import (
     Check_List,
     Development_Environment,
     Dojo_User,
-    Endpoint,
     Engagement,
     Finding,
     Note_Type,
     Notes,
     Product,
-    Product_API_Scan_Configuration,
     Risk_Acceptance,
     System_Settings,
     Test,
@@ -124,6 +119,7 @@ from dojo.utils import (
     async_delete,
     generate_file_response_from_file_path,
     get_cal_event,
+    get_lead_filter,
     get_page_items,
     get_return_url,
     get_setting,
@@ -131,6 +127,7 @@ from dojo.utils import (
     handle_uploaded_threat,
     redirect_to_return_url_or_else,
 )
+from dojo.utils_spreadsheet import TextCellWriter, store_cells_as_text
 
 logger = logging.getLogger(__name__)
 
@@ -142,16 +139,9 @@ def engagement_calendar(request):
     if not get_system_setting("enable_calendar"):
         raise Resolver404
 
-    if "lead" not in request.GET or "0" in request.GET.getlist("lead"):
-        engagements = get_authorized_engagements("view")
-    else:
-        filters = []
-        leads = request.GET.getlist("lead", "")
-        if "-1" in request.GET.getlist("lead"):
-            leads.remove("-1")
-            filters.append(Q(lead__isnull=True))
-        filters.append(Q(lead__in=leads))
-        engagements = get_authorized_engagements("view").filter(reduce(operator.or_, filters))
+    engagements = get_authorized_engagements("view")
+    if (lead_filter := get_lead_filter(request.GET.getlist("lead"))) is not None:
+        engagements = engagements.filter(lead_filter)
 
     engagements = engagements.select_related("lead")
     engagements = engagements.prefetch_related("product")
@@ -807,17 +797,16 @@ class ImportScanResultsView(View):
         product_tab, custom_breadcrumb = self.get_product_tab(product, engagement)
 
         if locations_enabled():
-            endpoints = Location.objects.filter(products__product_id=product_tab.product.id)
+            endpoints = get_import_form_locations(product_tab.product, user)
         else:
             # TODO: Delete this after the move to Locations
-            endpoints = Endpoint.objects.filter(product__id=product_tab.product.id)
+            endpoints = get_import_form_endpoints(product_tab.product, user)
 
         # Get the import form with some initial data in place
         form = self.get_form(
             request,
             environment=environment,
             endpoints=endpoints,
-            api_scan_configuration=Product_API_Scan_Configuration.objects.filter(product__id=product_tab.product.id),
         )
         # Get the jira form
         jira_form, push_all_jira_issues = self.get_jira_form(request, engagement_or_product)
@@ -957,7 +946,6 @@ class ImportScanResultsView(View):
             "branch_tag": form.cleaned_data.get("branch_tag") or None,
             "build_id": form.cleaned_data.get("build_id") or None,
             "commit_hash": form.cleaned_data.get("commit_hash") or None,
-            "api_scan_configuration": form.cleaned_data.get("api_scan_configuration") or None,
             "service": form.cleaned_data.get("service") or None,
             "close_old_findings": form.cleaned_data.get("close_old_findings", None),
             "apply_tags_to_findings": form.cleaned_data.get("apply_tags_to_findings", False),
@@ -1222,13 +1210,13 @@ def add_risk_acceptance(request, eid, fid=None):
     eng = get_object_or_404(Engagement, id=eid)
     finding = None
     if fid:
-        finding = get_object_or_404(Finding, id=fid)
+        finding = get_object_or_404(Finding, id=fid, test__engagement=eng)
 
     if not eng.product.enable_full_risk_acceptance:
         raise PermissionDenied
 
     if request.method == "POST":
-        form = RiskAcceptanceForm(request.POST, request.FILES)
+        form = RiskAcceptanceForm(request.POST, request.FILES, engagement=eng)
         if form.is_valid():
             # first capture notes param as it cannot be saved directly as m2m
             notes = None
@@ -1270,7 +1258,7 @@ def add_risk_acceptance(request, eid, fid=None):
             return redirect_to_return_url_or_else(request, reverse("view_engagement", args=(eid, )))
     else:
         risk_acceptance_title_suggestion = f"Accept: {finding}"
-        form = RiskAcceptanceForm(initial={"owner": request.user, "name": risk_acceptance_title_suggestion})
+        form = RiskAcceptanceForm(initial={"owner": request.user, "name": risk_acceptance_title_suggestion}, engagement=eng)
 
     finding_choices = Finding.objects.filter(duplicate=False, test__engagement=eng).filter(NOT_ACCEPTED_FINDINGS_QUERY).prefetch_related("test", "finding_group_set").order_by("test__id", "numerical_severity", "title")
 
@@ -1310,10 +1298,12 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
     errors = False
 
     if request.method == "POST":
+        # The page itself only needs view access; changing the risk acceptance needs edit.
+        user_has_permission_or_403(request.user, risk_acceptance, "edit")
         # deleting before instantiating the form otherwise django messes up and we end up with an empty path value
         if len(request.FILES) > 0:
             logger.debug("new proof uploaded")
-            risk_acceptance.path.delete()
+            ra_helper.delete_proof(risk_acceptance)
 
         if "decision" in request.POST:
             old_expiration_date = risk_acceptance.expiration_date
@@ -1350,7 +1340,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
                     extra_tags="alert-success")
 
         if "delete_note" in request.POST:
-            note = get_object_or_404(Notes, pk=request.POST["delete_note_id"])
+            note = get_object_or_404(risk_acceptance.notes, pk=request.POST["delete_note_id"])
             if note.author.username == request.user.username:
                 risk_acceptance.notes.remove(note)
                 note.delete()
@@ -1397,7 +1387,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
 
         if "add_findings" in request.POST:
             add_findings_form = AddFindingsRiskAcceptanceForm(
-                request.POST, request.FILES, instance=risk_acceptance)
+                request.POST, request.FILES, instance=risk_acceptance, engagement=eng)
             errors = errors or not add_findings_form.is_valid()
             if not errors:
                 findings = add_findings_form.cleaned_data["accepted_findings"]
@@ -1419,7 +1409,7 @@ def view_edit_risk_acceptance(request, eid, raid, *, edit_mode=False):
 
     note_form = NoteForm()
     replace_form = ReplaceRiskAcceptanceProofForm(instance=risk_acceptance)
-    add_findings_form = AddFindingsRiskAcceptanceForm(instance=risk_acceptance)
+    add_findings_form = AddFindingsRiskAcceptanceForm(instance=risk_acceptance, engagement=eng)
 
     accepted_findings = risk_acceptance.accepted_findings.order_by("numerical_severity")
     fpage = get_page_items(request, accepted_findings, 15)
@@ -1506,10 +1496,10 @@ def download_risk_acceptance(request, eid, raid):
     # ValueError/FileNotFoundError, which surfaces as a 500 rather than a missing file.
     if not risk_acceptance.path:
         raise Http404
-    proof_path = Path(settings.MEDIA_ROOT) / risk_acceptance.path.name
-    if not proof_path.is_file():
+    proof = risk_acceptance.path
+    if not proof.storage.exists(proof.name):
         raise Http404
-    file_handle = proof_path.open(mode="rb")
+    file_handle = proof.storage.open(proof.name, "rb")
     response = StreamingHttpResponse(FileIterWrapper(file_handle))
     if hasattr(response, "_resource_closers"):
         response._resource_closers.append(file_handle.close)
@@ -1646,7 +1636,7 @@ def csv_export(request):
     response = HttpResponse(content_type="text/csv")
     response["Content-Disposition"] = "attachment; filename=engagements.csv"
 
-    writer = csv.writer(response)
+    writer = TextCellWriter(response)
 
     first_row = True
     for engagement in engagements:
@@ -1712,6 +1702,7 @@ def excel_export(request):
             worksheet.cell(row=row_num, column=col_num, value=getattr(engagement, "test_count", 0))
         row_num += 1
 
+    store_cells_as_text(workbook)
     with NamedTemporaryFile() as tmp:
         workbook.save(tmp.name)
         tmp.seek(0)

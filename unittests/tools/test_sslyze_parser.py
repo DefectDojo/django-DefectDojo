@@ -154,6 +154,30 @@ class TestSslyzeJSONParser(DojoTestCase):
             self.assertEqual("example2.com", location.host)
             self.assertEqual(443, location.port)
 
+    def test_parse_json_file_with_failed_scan_commands(self):
+        # sslyze 5+ writes "status": "ERROR" and "result": null for a scan command that failed
+        with (get_unit_tests_scans_path("sslyze") / "two_targets_scan_command_error.json").open(encoding="utf-8") as testfile:
+            parser = SslyzeParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(
+                [
+                    "TLS 1.0 not recommended (example2.com:443)",
+                    "TLS 1.1 not recommended (example2.com:443)",
+                    "Unrecommended cipher suites for TLS 1.3 (example2.com:443)",
+                ],
+                [finding.title for finding in findings],
+            )
+
+    def test_parse_json_file_with_unreachable_server(self):
+        # sslyze 5+ writes "scan_result": null for a server it could not connect to
+        with (get_unit_tests_scans_path("sslyze") / "two_targets_no_connectivity.json").open(encoding="utf-8") as testfile:
+            parser = SslyzeParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(
+                ["Unrecommended cipher suites for TLS 1.2 (example.com:443)"],
+                [finding.title for finding in findings],
+            )
+
 
 class TestSSLyzeXMLParser(DojoTestCase):
     def test_parse_file_with_one_target_has_three_vuln(self):

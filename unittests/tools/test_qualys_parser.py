@@ -1,13 +1,85 @@
+import csv
 import datetime
+import io
+import re
+from unittest import mock
+from xml.etree import ElementPath
 
 from django.test import override_settings
 
 from dojo.models import Test
 from dojo.tools.qualys.parser import QualysParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+
+
+def _report_with_hosts(count):
+    """The sample report with its hosts repeated to ``count`` hosts, each with its own address."""
+    sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
+    head, rest = sample.split("<HOST_LIST>", 1)
+    hosts, tail = rest.split("</HOST_LIST>", 1)
+    blocks = re.findall(r"<HOST>.*?</HOST>", hosts, flags=re.DOTALL)
+    repeated = [
+        re.sub(r"<IP>[^<]*</IP>", f"<IP>192.0.2.{index + 1}</IP>", blocks[index % len(blocks)], count=1)
+        for index in range(count)
+    ]
+    return _named(f"{head}<HOST_LIST>{''.join(repeated)}</HOST_LIST>{tail}")
+
+
+def _named(content, name="report.xml"):
+    report = io.BytesIO(content.encode())
+    report.name = name
+    return report
+
+
+def _csv_report_with_first_row(**columns):
+    """The sample CSV report cut to its first row, with ``columns`` overriding that row's values."""
+    sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.csv").read_text(encoding="utf-8")
+    reader = csv.DictReader(io.StringIO(sample))
+    row = {**next(reader), **columns}
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=reader.fieldnames, quoting=csv.QUOTE_ALL)
+    writer.writeheader()
+    writer.writerow(row)
+    return _named(out.getvalue(), "report.csv")
 
 
 class TestQualysParser(DojoTestCase):
+
+    def test_glossary_is_searched_once_per_report_not_once_per_finding(self):
+        # Every finding used to look its QID up with a search from the document root, which walks
+        # all the hosts before it reaches the glossary: the parse was findings x document size.
+        # Every find, findall, findtext and iterfind, on an element or on the whole tree, resolves its
+        # path through ElementPath.iterfind, so a per-QID lookup from any starting point is counted.
+        searches = []
+        original = ElementPath.iterfind
+
+        def counting(elem, path, namespaces=None):
+            if "VULN_DETAILS" in path:
+                searches.append(path)
+            return original(elem, path, namespaces)
+
+        patcher = mock.patch.object(ElementPath, "iterfind", counting)
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+        small = QualysParser().get_findings(_report_with_hosts(2), Test())
+        small_searches = len(searches)
+        searches.clear()
+        large = QualysParser().get_findings(_report_with_hosts(14), Test())
+
+        self.assertGreater(len(large), len(small))
+        self.assertEqual(small_searches, len(searches))
+
+    def test_repeated_glossary_entry_keeps_the_first(self):
+        sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
+        details = re.search(r"<VULN_DETAILS id=\"qid_6\">.*?</VULN_DETAILS>", sample, flags=re.DOTALL).group(0)
+        shadow = re.sub(r"<TITLE><!\[CDATA\[[^\]]*\]\]></TITLE>", "<TITLE><![CDATA[Shadowed]]></TITLE>", details, count=1)
+        report = _named(sample.replace("</VULN_DETAILS_LIST>", f"{shadow}</VULN_DETAILS_LIST>", 1))
+
+        titles = {finding.title for finding in QualysParser().get_findings(report, Test())}
+
+        self.assertIn("QID-6 | DNS Host Name", titles)
+        self.assertNotIn("QID-6 | Shadowed", titles)
 
     @override_settings(USE_FIRST_SEEN=True)
     def test_parse_file_with_no_vuln_has_no_findings_first_seen(self):
@@ -86,6 +158,31 @@ class TestQualysParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
             self.validate_locations(findings)
             self.assertEqual(0, len(findings))
+
+    def test_finding_with_missing_glossary_entry_is_skipped(self):
+        # A QID that matches no GLOSSARY VULN_DETAILS has neither severity nor title to
+        # import; the parser used to raise AttributeError on it and abort the whole import.
+        sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
+        without_qid_6_entry = re.sub(
+            r"<VULN_DETAILS id=\"qid_6\">.*?</VULN_DETAILS>",
+            "",
+            sample,
+            count=1,
+            flags=re.DOTALL,
+        )
+        report = io.BytesIO(without_qid_6_entry.encode())
+        report.name = "report.xml"
+
+        with self.assertLogs("dojo.tools.qualys.parser", level="WARNING") as logged:
+            findings = QualysParser().get_findings(report, Test())
+
+        # Seven findings report QID 6 in the full sample's 301; each is skipped
+        # while everything else still imports.
+        self.validate_locations(findings)
+        self.assertEqual(294, len(findings))
+        titles = {finding.title for finding in findings}
+        self.assertNotIn("QID-6 | DNS Host Name", titles)
+        self.assertTrue(any("qid_6" in message for message in logged.output))
 
     @override_settings(USE_FIRST_SEEN=True)
     def test_parse_file_with_multiple_vuln_has_multiple_findings_csv_first_seen(self):
@@ -239,3 +336,75 @@ class TestQualysParser(DojoTestCase):
             }
 
             self.assertEqual(expected_counts, counts)
+
+    @skip_unless_v3
+    def test_xml_host_with_dns_and_ip_keeps_the_ip_on_the_reference(self):
+        with (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").open(encoding="utf-8") as testfile:
+            findings = QualysParser().get_findings(testfile, Test())
+        location = self.get_unsaved_locations(findings[0])[0]
+        # The location's host is the DNS name, as before.
+        self.assertEqual("demo13.s02.sjc01.qualys.com", location.host)
+        self.assertEqual(
+            {"reported_host": {"hostname": "demo13.s02.sjc01.qualys.com", "ip": ["64.41.200.243"]}},
+            location.get_association_data().relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_xml_host_with_only_an_ip_has_no_association(self):
+        sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
+        without_dns = re.sub(r"<DNS><!\[CDATA\[demo13\.[^\]]*\]\]></DNS>", "", sample, count=1)
+        self.assertNotEqual(sample, without_dns)
+
+        findings = QualysParser().get_findings(_named(without_dns), Test())
+
+        location = self.get_unsaved_locations(findings[0])[0]
+        self.assertEqual("64.41.200.243", location.host)
+        self.assertFalse(location.get_association_data())
+
+    @skip_unless_v3
+    def test_csv_host_with_dns_and_ip_keeps_the_ip_on_the_reference(self):
+        with (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.csv").open(encoding="utf-8") as testfile:
+            findings = QualysParser().get_findings(testfile, Test())
+        location = self.get_unsaved_locations(findings[0])[0]
+        # The location's host is the DNS name, as before (the sample has no FQDN).
+        self.assertEqual("ip-10-98-57-180.eu-west-1.compute.internal", location.host)
+        self.assertEqual(
+            {
+                "reported_host": {
+                    "hostname": "ip-10-98-57-180.eu-west-1.compute.internal",
+                    "ip": ["10.98.57.180"],
+                },
+            },
+            location.get_association_data().relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_csv_host_with_fqdn_and_ip_keeps_the_fqdn_location(self):
+        report = _csv_report_with_first_row(FQDN="host-a.example.com", DNS="host-a", IP="192.0.2.10")
+
+        findings = QualysParser().get_findings(report, Test())
+
+        location = self.get_unsaved_locations(findings[0])[0]
+        self.assertEqual("host-a.example.com", location.host)
+        self.assertEqual(
+            {"reported_host": {"hostname": "host-a.example.com", "ip": ["192.0.2.10"]}},
+            location.get_association_data().relationship_data,
+        )
+
+    @skip_unless_v3
+    def test_csv_host_with_only_an_ip_has_no_association(self):
+        report = _csv_report_with_first_row(FQDN="", DNS="", IP="192.0.2.10")
+
+        findings = QualysParser().get_findings(report, Test())
+
+        location = self.get_unsaved_locations(findings[0])[0]
+        self.assertEqual("192.0.2.10", location.host)
+        self.assertFalse(location.get_association_data())
+
+    @skip_unless_v3
+    def test_pci_csv_without_a_dns_name_has_no_association(self):
+        with (get_unit_tests_scans_path("qualys") / "monthly_pci_issue6932.csv").open(encoding="utf-8") as testfile:
+            findings = QualysParser().get_findings(testfile, Test())
+        location = self.get_unsaved_locations(findings[0])[0]
+        self.assertEqual("192.168.0.1", location.host)
+        self.assertFalse(location.get_association_data())

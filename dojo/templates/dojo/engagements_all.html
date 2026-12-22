@@ -11,7 +11,7 @@
             <div class="panel panel-default">
                 <div class="panel-heading tight">
                     <h3 class="has-filters">
-                        Engagements
+                        <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>Engagements
                         <div class="dropdown pull-right">
                             <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
                         </div>
@@ -229,7 +229,7 @@
             var fileDated = 'Engagements_List_' + date;
             var buttonCommon = {
                 exportOptions: {
-                    columns: ':not(:eq(7))',
+                    columns: function (idx) { return idx !== 7; },
                     stripHtml: true,
                     stripNewlines: true,
                     trim: true,

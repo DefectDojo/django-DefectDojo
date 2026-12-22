@@ -7,7 +7,6 @@ from django_tagulous.forms import TagField
 
 from dojo.endpoint.utils import validate_endpoints_to_add
 from dojo.finding.cwe import cwe_number, parse_cwes
-from dojo.finding.queries import get_authorized_findings
 from dojo.jira import services as jira_services
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
@@ -211,9 +210,11 @@ class AddFindingsRiskAcceptanceForm(forms.ModelForm):
         model = Risk_Acceptance
         fields = ["accepted_findings"]
 
-    def __init__(self, *args, **kwargs):
+    def __init__(self, *args, engagement=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["accepted_findings"].queryset = get_authorized_findings("edit")
+        from dojo.risk_acceptance.ui.forms import accepted_findings_choices  # noqa: PLC0415 -- lazy import, avoids circular dependency
+
+        self.fields["accepted_findings"].queryset = accepted_findings_choices(engagement)
 
 
 class AddFindingForm(CweFormMixin, forms.ModelForm):
@@ -313,7 +314,8 @@ class AddFindingForm(CweFormMixin, forms.ModelForm):
     class Meta:
         model = Finding
         exclude = ("reporter", "url", "numerical_severity", "under_review", "reviewers", "cve", "cwe", "inherited_tags",
-                   "review_requested_by", "is_mitigated", "jira_creation", "jira_change", "endpoints", "sla_start_date")
+                   "review_requested_by", "is_mitigated", "jira_creation", "jira_change", "endpoints", "sla_start_date",
+                   "sonarqube_issue")
 
 
 class AdHocFindingForm(CweFormMixin, forms.ModelForm):
@@ -420,7 +422,7 @@ class AdHocFindingForm(CweFormMixin, forms.ModelForm):
         model = Finding
         exclude = ("reporter", "url", "numerical_severity", "under_review", "reviewers", "cve", "cwe", "inherited_tags",
                    "review_requested_by", "is_mitigated", "jira_creation", "jira_change", "endpoints", "sla_start_date",
-                   "sla_expiration_date")
+                   "sla_expiration_date", "sonarqube_issue")
 
 
 class PromoteFindingForm(CweFormMixin, forms.ModelForm):
@@ -503,7 +505,8 @@ class PromoteFindingForm(CweFormMixin, forms.ModelForm):
     class Meta:
         model = Finding
         exclude = ("reporter", "url", "numerical_severity", "active", "false_p", "verified", "endpoint_status", "cve", "cwe", "inherited_tags",
-                   "duplicate", "out_of_scope", "under_review", "reviewers", "review_requested_by", "is_mitigated", "jira_creation", "jira_change", "planned_remediation_date", "planned_remediation_version", "effort_for_fixing")
+                   "duplicate", "out_of_scope", "under_review", "reviewers", "review_requested_by", "is_mitigated", "jira_creation", "jira_change", "planned_remediation_date", "planned_remediation_version", "effort_for_fixing",
+                   "sonarqube_issue")
 
 
 class FindingForm(CweFormMixin, forms.ModelForm):
@@ -892,7 +895,7 @@ class FindingBulkUpdateForm(forms.ModelForm):
     finding_group_by_option = forms.CharField(required=False)
 
     push_to_jira = forms.BooleanField(required=False)
-    # unlink_from_jira = forms.BooleanField(required=False)
+    unlink_from_jira = forms.BooleanField(required=False)
     push_to_github = forms.BooleanField(required=False)
     tags = TagField(required=False, autocomplete_tags=Finding.tags.tag_model.objects.all().order_by("name"))
     notes = forms.CharField(required=False, max_length=1024, widget=forms.TextInput(attrs={"class": "form-control"}))

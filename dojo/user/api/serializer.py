@@ -5,11 +5,11 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
-from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.serializers import AuthTokenSerializer
 
 from dojo.models import Dojo_User, UserContactInfo
 from dojo.user.authentication import token_expires_at
+from dojo.user.email_ownership import api_self_change_refusal, taken_email_error
 from dojo.user.utils import get_configuration_permissions_codenames
 
 User = get_user_model()
@@ -28,11 +28,11 @@ class UserSerializer(serializers.ModelSerializer):
         required=False,
         validators=[validate_password],
     )
+    # The queryset is set per instance in get_fields(): which permissions count follows System_Settings
+    # (enable_github, enable_jira, enable_questionnaires), which a class-body query read only once, at import.
     configuration_permissions = serializers.PrimaryKeyRelatedField(
         allow_null=True,
-        queryset=Permission.objects.filter(
-            codename__in=get_configuration_permissions_codenames(),
-        ),
+        queryset=Permission.objects.none(),
         many=True,
         required=False,
         source="user_permissions",
@@ -58,6 +58,20 @@ class UserSerializer(serializers.ModelSerializer):
             "configuration_permissions",
         )
 
+    def get_fields(self):
+        # Not __init__: a serializer declared as a field of another serializer is constructed in that
+        # class body, so its __init__ runs at import. get_fields() runs the first time self.fields is read.
+        fields = super().get_fields()
+        field = fields.get("configuration_permissions")
+        # A subclass may declare its own configuration_permissions (the export manifest's is a method field).
+        if isinstance(field, serializers.ManyRelatedField):
+            # many=True makes a ManyRelatedField that resolves each id through its child_relation, so the
+            # queryset goes on both.
+            queryset = Permission.objects.filter(codename__in=get_configuration_permissions_codenames())
+            field.queryset = queryset
+            field.child_relation.queryset = queryset
+        return fields
+
     @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_token_last_reset(self, instance):
         uci = getattr(instance, "usercontactinfo", None)
@@ -66,13 +80,33 @@ class UserSerializer(serializers.ModelSerializer):
     @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_token_expiry(self, instance):
         """Effective expiry, including the instance-wide default, not just an explicit override."""
-        token = Token.objects.filter(user=instance).first()
-        return token_expires_at(token) if token else None
+        # Read the token through the reverse one-to-one so a select_related on the
+        # viewset queryset serves it without a per-row query. Point the token back
+        # at the already-loaded instance so token_expires_at() reuses the
+        # select_related usercontactinfo instead of re-fetching user + contact info.
+        token = getattr(instance, "auth_token", None)
+        if token is None:
+            return None
+        token.user = instance
+        return token_expires_at(token)
 
     @extend_schema_field(serializers.DateTimeField(allow_null=True))
     def get_password_last_reset(self, instance):
         uci = getattr(instance, "usercontactinfo", None)
         return getattr(uci, "password_last_reset", None)
+
+    @property
+    def _allowed_configuration_permission_ids(self):
+        # The set of allowed configuration-permission ids is the same for every
+        # row, so resolve it once per serializer instead of running the same
+        # values_list query for each user in a list response.
+        if not hasattr(self, "_allowed_configuration_permission_ids_cache"):
+            self._allowed_configuration_permission_ids_cache = set(
+                self.fields[
+                    "configuration_permissions"
+                ].child_relation.queryset.values_list("id", flat=True),
+            )
+        return self._allowed_configuration_permission_ids_cache
 
     def to_representation(self, instance):
         ret = super().to_representation(instance)
@@ -80,13 +114,8 @@ class UserSerializer(serializers.ModelSerializer):
         # This will show only "configuration_permissions" even if user has also
         # other permissions
         all_permissions = set(ret["configuration_permissions"])
-        allowed_configuration_permissions = set(
-            self.fields[
-                "configuration_permissions"
-            ].child_relation.queryset.values_list("id", flat=True),
-        )
         ret["configuration_permissions"] = list(
-            all_permissions.intersection(allowed_configuration_permissions),
+            all_permissions.intersection(self._allowed_configuration_permission_ids),
         )
 
         return ret
@@ -205,6 +234,14 @@ class UserSerializer(serializers.ModelSerializer):
                 if identity_field in data and data[identity_field] != getattr(self.instance, identity_field):
                     msg = "Only superusers are allowed to change the username or email of another user."
                     raise ValidationError(msg)
+
+        # Your own new email goes through the profile, which proves you own it (dojo.user.email_ownership).
+        if "email" in data and (refusal := api_self_change_refusal(request_user, self.instance, data["email"])):
+            raise ValidationError({"email": [refusal]})
+
+        # A new email is unique, ignoring case (dojo.user.email_ownership); an unchanged one is never refused.
+        if "email" in data and (error := taken_email_error(self.instance, data["email"])):
+            raise ValidationError({"email": [error]})
 
         if self.context["request"].method in {"PATCH", "PUT"} and "password" in data:
             msg = "Update of password though API is not allowed"

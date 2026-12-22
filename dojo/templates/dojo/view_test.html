@@ -27,7 +27,7 @@
         <div class="panel-heading">
             <div class="clearfix">
                 <h3 class="pull-left">
-                    {{ test }}
+                    <i class="fa-solid fa-flask dd-card-icon" aria-hidden="true"></i>{{ test }}
                     {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
                     <small>{% trans "Updated" %} {{ test.updated|naturaltime|default_if_none:"" }}, {% trans "Created" %} {{ test.created|naturaltime|default_if_none:"" }}</small>
                 </h3>
@@ -119,7 +119,6 @@
                             </i>
                         </th>
                     {% endif %}
-                    {% if test.api_scan_configuration %}<th>{% trans "API Scan Configuration" %}</th>{% endif %}
                     {% endblock test_header %}
                 </tr>
                 <tr>
@@ -160,17 +159,6 @@
                     {% if 'TRACK_IMPORT_HISTORY'|setting_enabled and test.total_reimport_count %}
                         <td class="text-end">{{ test.total_reimport_count }}</td>
                     {% endif %}
-                    {% if test.api_scan_configuration %}
-                        <td>
-                            {% if prod|has_object_permission:"edit" %}
-                                <a href="{% url 'edit_api_scan_configuration' prod.id test.api_scan_configuration.id %}">
-                                {% endif %}
-                                {{ test.api_scan_configuration }}
-                                {% if prod|has_object_permission:"edit" %}
-                                </a>
-                            {% endif %}
-                        </td>
-                    {% endif %}
                     {% endblock test_body %}
                 </tr>
             </table>
@@ -182,7 +170,7 @@
                 <div class="panel panel-default">
                     <div class="panel-heading">
                         <h4>
-                            {% trans "Details" %} <span class="pull-right"><a data-toggle="collapse" href="#vuln_desc"><i class="fa-solid fa-chevron-up"></i></a></span>
+                            <i class="fa-solid fa-circle-info dd-card-icon" aria-hidden="true"></i>{% trans "Details" %} <span class="pull-right"><a data-toggle="collapse" href="#vuln_desc"><i class="fa-solid fa-chevron-up"></i></a></span>
                         </h4>
                     </div>
                     <div id="vuln_desc" class="panel-body finding-description collapse in">{{ test.description|markdown_render }}</div>
@@ -197,7 +185,7 @@
             <div class="panel-heading">
                 <div class="clearfix">
                     <h4 class="has-filters">
-                        {% trans "Import History" %} ({{  test.total_reimport_count }})
+                        <i class="fa-solid fa-clock-rotate-left dd-card-icon" aria-hidden="true"></i>{% trans "Import History" %} ({{  test.total_reimport_count }})
                         <i class="fa-solid fa-circle-question has-popover"
                         data-content="List of imports/reimports that created/closed/reactivated any findings in this test.">
                         </i>
@@ -304,7 +292,7 @@
             <div class="panel-heading tight">
                 <div class="clearfix">
                     <h4>
-                        {% trans "Groups" %} ({{ finding_groups|length }})
+                        <i class="fa-solid fa-layer-group dd-card-icon" aria-hidden="true"></i>{% trans "Groups" %} ({{ finding_groups|length }})
                         <div class="dropdown pull-right">
                             <span class="pull-right">
                                 <a data-toggle="collapse" href="#finding_groups_panel">
@@ -529,7 +517,7 @@
         <div class="panel-heading tight">
             <div class="clearfix">
                 <h4 class="has-filters">
-                    {% trans "Findings" %} ({{ findings.total_count }}) <small>{{ test.id|get_severity_count:"test" }}</small>
+                    <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{% trans "Findings" %} ({{ findings.total_count }}) <small>{{ test.id|get_severity_count:"test" }}</small>
                     <div class="dropdown pull-right"></div>
                     <div id="test-pulldown" class="dropdown pull-right">
                         &nbsp;
@@ -852,6 +840,13 @@
                                         type="checkbox"
                                         alt="{% trans 'Select to push to JIRA' %}"
                                         title="{% trans 'Push_To_Jira' %}"/>
+                                    <br />
+                                    <b>{% trans "Unlink from JIRA" %}</b>
+                                    <input id="id_unlink_from_jira"
+                                        name="unlink_from_jira"
+                                        type="checkbox"
+                                        alt="{% trans 'Select to unlink JIRA issues from DefectDojo findings' %}"
+                                        title="{% trans 'Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to JIRA to create new issues in the current Jira project.' %}"/>
                                     <br />
                                 {% endif %}
                                 <label style="display: block">
@@ -1209,8 +1204,8 @@
                                             data-content="{{ visible_notes.0.author }} at {{ visible_notes.0.date }}: {{ visible_notes.0 }}"></i>
                                             <a href="{% url 'view_finding' finding.id %}#vuln_notes"
                                                 class="dojo-sup"
-                                                alt="{{ visible_notes.count }} note{{ visible_notes.count|pluralize }}">
-                                                    ({{ visible_notes.count }})
+                                                alt="{{ visible_notes|length }} note{{ visible_notes|length|pluralize }}">
+                                                    ({{ visible_notes|length }})
                                             </a>
                                         {% endif %}
                                         {% endwith %}
@@ -1333,7 +1328,7 @@
             <div class="panel panel-default">
                 <div class="panel-heading">
                     <h4>
-                        {% trans "Files" %}<span class="pull-right">&nbsp;
+                        <i class="fa-solid fa-paperclip dd-card-icon" aria-hidden="true"></i>{% trans "Files" %}<span class="pull-right">&nbsp;
                         <a data-toggle="collapse" href="#add_feat_files">
                             <i class="fa-solid fa-chevron-down"></i></a></span>
                         {% if test|has_object_permission:"edit" %}
@@ -1727,7 +1722,7 @@
                 }
               });
             $('a.merge').on('click', function (e) {
-              if (checkbox_count > 1)
+              if ($('input[type=checkbox].select_one:checked').length > 1)
               {
                 var hidden_input = $('<input type="hidden" value="merge_findings" name="merge_findings">')
                 $("form#bulk_change_form").attr("action", "{% url 'merge_finding_product' product_tab.product.id %}");
