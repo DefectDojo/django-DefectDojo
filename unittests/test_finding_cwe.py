@@ -1,4 +1,8 @@
 """CWE-as-a-separate-relationship (Finding_CWE) and the API."""
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from django.test import SimpleTestCase, override_settings
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -233,6 +237,16 @@ class TestFindingCwesAPI(DojoAPITestCase):
         self.assertIn({"CWE-918", "CWE-1333"}, before.values())
         self.reimport_scan_with_params(test_id, get_unit_tests_path() / scan, scan_type="NPM Audit Scan")
         self.assertEqual(before, cwes_by_finding())
+
+        # A label dropped from the next report must not be kept.
+        report = json.loads((get_unit_tests_path() / scan).read_text(encoding="utf-8"))
+        report["advisories"]["1064843"]["cwe"] = ["CWE-918"]
+        with TemporaryDirectory() as directory:
+            changed = Path(directory) / "changed.json"
+            changed.write_text(json.dumps(report), encoding="utf-8")
+            self.reimport_scan_with_params(test_id, changed, scan_type="NPM Audit Scan")
+        expected = {pk: labels - {"CWE-1333"} for pk, labels in before.items()}
+        self.assertEqual(expected, cwes_by_finding())
 
 
 @versioned_fixtures
