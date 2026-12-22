@@ -1325,7 +1325,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     "StackHawk HawkScan": ["vuln_id_from_tool", "component_name", "component_version"],
     "Hydra Scan": ["title", "description"],
     "DrHeader JSON Importer": ["title", "description"],
-    "Whispers": ["vuln_id_from_tool", "file_path", "line"],
+    "Whispers Scan": ["vuln_id_from_tool", "file_path", "line"],
     "Blackduck Hub Scan": ["title", "vulnerability_ids", "component_name", "component_version"],
     "Veracode SourceClear Scan": ["title", "vulnerability_ids", "component_name", "component_version", "severity"],
     "Twistlock Image Scan": ["title", "severity", "component_name", "component_version"],
@@ -1574,6 +1574,17 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # retune their rules' severities between releases.
     "zizmor Scan": ["vuln_id_from_tool", "file_path", "line"],
     "poutine Scan": ["vuln_id_from_tool", "file_path", "line"],
+    # Hardening and CIS parsers. This is the legacy field list, pinned so the stored hash_code does
+    # not move: these parsers store nothing more stable today, so there is no better identity to
+    # key on yet. Follow-up issues track giving each one a real identity.
+    "Openscap Vulnerability Scan": ["title", "cwe", "line", "file_path", "description"],
+    "Chef Inspect Log": ["title", "cwe", "line", "file_path", "description"],
+    "Prowler Scan": ["title", "cwe", "line", "file_path", "description"],
+    "Kubeaudit Scan": ["title", "cwe", "line", "file_path", "description"],
+    "PingCastle": ["title", "cwe", "line", "file_path", "description"],
+    "AWS Prowler Scan": ["title", "cwe", "line", "file_path", "description"],
+    "Checkov Scan": ["title", "cwe", "line", "file_path", "description"],
+    "Lynis Scan": ["title", "cwe", "line", "file_path", "description"],
 }
 HASHCODE_FIELDS_PER_SCANNER_SHIPPED = copy.deepcopy(HASHCODE_FIELDS_PER_SCANNER)
 
@@ -1909,7 +1920,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Hydra Scan": DEDUPE_ALGO_HASH_CODE,
     "DrHeader JSON Importer": DEDUPE_ALGO_HASH_CODE,
     "PWN SAST": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
-    "Whispers": DEDUPE_ALGO_HASH_CODE,
+    "Whispers Scan": DEDUPE_ALGO_HASH_CODE,
     "Blackduck Hub Scan": DEDUPE_ALGO_HASH_CODE,
     "Blackduck Binary Analysis": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "docker-bench-security Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
@@ -1923,7 +1934,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "kube-bench Scan": DEDUPE_ALGO_HASH_CODE,
     "Threagile risks report": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE,
     "Humble Json Importer": DEDUPE_ALGO_HASH_CODE,
-    "Wazuh Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
+    "Wazuh": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "MSDefender Parser": DEDUPE_ALGO_HASH_CODE,
     "HCLAppScan XML": DEDUPE_ALGO_HASH_CODE,
     "HCL AppScan on Cloud SAST XML": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE,
@@ -2035,6 +2046,13 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "zizmor Scan": DEDUPE_ALGO_HASH_CODE,
     "poutine Scan": DEDUPE_ALGO_HASH_CODE,
+    # Hardening and CIS parsers that had no entry here and so deduplicated with the legacy
+    # algorithm. Their HASHCODE_FIELDS_PER_SCANNER entry pins the legacy field list.
+    "Openscap Vulnerability Scan": DEDUPE_ALGO_HASH_CODE,
+    "Chef Inspect Log": DEDUPE_ALGO_HASH_CODE,
+    "Prowler Scan": DEDUPE_ALGO_HASH_CODE,
+    "Kubeaudit Scan": DEDUPE_ALGO_HASH_CODE,
+    "PingCastle": DEDUPE_ALGO_HASH_CODE,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
