@@ -158,7 +158,7 @@ class GitleaksParser:
         line = issue.get("StartLine")
         line = int(line) if line else 0
         match = issue.get("Match")
-        secret = issue.get("Secret")
+        secret = issue.get("Secret") or ""
         file_path = issue.get("File")
         commit = issue.get("Commit")
         # Author and email will not be used because of GDPR
@@ -192,8 +192,7 @@ class GitleaksParser:
             description += f"**Commit date:** {date}\n"
         if ruleId:
             description += f"**Rule Id:** {ruleId}"
-        if description[-1] == "\n":
-            description = description[:-1]
+        description = description.removesuffix("\n") or reason
 
         severity = "High"
 
