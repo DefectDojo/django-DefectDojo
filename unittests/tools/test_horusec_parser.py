@@ -141,3 +141,18 @@ class TestHorusecParser(DojoTestCase):
             self.assertEqual(1, len(tests))
             test = tests[0]
             self.assertEqual(1, len(test.findings))
+
+    def test_no_vulnerabilities(self):
+        """Horusec writes "analysisVulnerabilities": null when a scan finds nothing"""
+        with (get_unit_tests_scans_path("horusec") / "version_2.8.0_no_vulnerabilities.json").open(encoding="utf-8") as testfile:
+            parser = HorusecParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(0, len(findings))
+
+    def test_get_tests_no_vulnerabilities(self):
+        with (get_unit_tests_scans_path("horusec") / "version_2.8.0_no_vulnerabilities.json").open(encoding="utf-8") as testfile:
+            parser = HorusecParser()
+            tests = parser.get_tests("Horusec Scan", testfile)
+            self.assertEqual(1, len(tests))
+            self.assertEqual("2.8.0", tests[0].version)
+            self.assertEqual(0, len(tests[0].findings))

@@ -1,0 +1,13 @@
+{
+  "version": "v2.8.0",
+  "id": "5a8c201f-34f9-42f0-8bf2-08c9446f0d32",
+  "repositoryID": "00000000-0000-0000-0000-000000000000",
+  "repositoryName": "",
+  "workspaceID": "00000000-0000-0000-0000-000000000000",
+  "workspaceName": "",
+  "status": "success",
+  "errors": "",
+  "createdAt": "2026-12-23T10:00:00.000000000Z",
+  "finishedAt": "2026-12-23T10:00:05.000000000Z",
+  "analysisVulnerabilities": null
+}

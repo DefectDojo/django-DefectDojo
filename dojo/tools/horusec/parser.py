@@ -36,7 +36,7 @@ class HorusecParser:
         )
         return [
             self._get_finding(node, report_date)
-            for node in data.get("analysisVulnerabilities")
+            for node in data.get("analysisVulnerabilities") or []
         ]
 
     def get_tests(self, scan_type, scan):
@@ -56,7 +56,7 @@ class HorusecParser:
         )
         test.findings = [
             self._get_finding(node, report_date)
-            for node in data.get("analysisVulnerabilities")
+            for node in data.get("analysisVulnerabilities") or []
         ]
         return [test]
 
