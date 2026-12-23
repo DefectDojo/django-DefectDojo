@@ -92,9 +92,11 @@ def get_npm_cwes(item_node):
         if isinstance(cwe_node, list):
             return [int(cwe[4:]) for cwe in cwe_node if cwe]
         if cwe_node.startswith("CWE-"):
-            cwe_string = cwe_node[4:]
-            if cwe_string:
-                return [int(cwe_string)]
+            return [
+                int(cwe[4:])
+                for part in cwe_node.split(",")
+                if (cwe := part.strip()).startswith("CWE-") and cwe[4:].isdigit()
+            ]
         elif cwe_node.startswith("["):
             cwe = json.loads(cwe_node)
             if cwe:
