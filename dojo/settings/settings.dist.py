@@ -1384,6 +1384,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # version RANGE and never the installed version, so there is no version to hash.
     "Composer Audit Scan": ["component_name", "vuln_id_from_tool"],
     "pnpm Audit Scan": ["component_name", "component_version", "vuln_id_from_tool"],
+    "CVE Lite CLI Scan": ["component_name", "component_version", "vuln_id_from_tool"],
     "Dotnet Vulnerable Packages Scan": ["component_name", "component_version", "vuln_id_from_tool"],
     "Mix Audit Scan": ["component_name", "component_version", "vuln_id_from_tool"],
     # Copied verbatim from the Socket and Lacework blocks in dojo-pro pro_settings.py. These
@@ -1707,6 +1708,7 @@ DEDUPE_ALGO_ENDPOINT_FIELDS = ["host", "path"]
 DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Composer Audit Scan": DEDUPE_ALGO_HASH_CODE,
     "pnpm Audit Scan": DEDUPE_ALGO_HASH_CODE,
+    "CVE Lite CLI Scan": DEDUPE_ALGO_HASH_CODE,
     "Dotnet Vulnerable Packages Scan": DEDUPE_ALGO_HASH_CODE,
     "Mix Audit Scan": DEDUPE_ALGO_HASH_CODE,
     "Socket - Connectors Import": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL_OR_HASH_CODE,
