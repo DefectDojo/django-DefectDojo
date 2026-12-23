@@ -279,14 +279,12 @@ class CsafParser:
             product_ids = []
             for raw_product_id in remediation.get("product_ids", []) or []:
                 product_id = str(raw_product_id).strip()
-                if product_id and product_id not in product_ids:
+                if product_id:
                     product_ids.append(product_id)
             for raw_group_id in remediation.get("group_ids", []) or []:
                 group_id = str(raw_group_id).strip()
-                for product_id in tree.products_in_group(group_id):
-                    if product_id not in product_ids:
-                        product_ids.append(product_id)
-            for product_id in product_ids:
+                product_ids.extend(tree.products_in_group(group_id))
+            for product_id in dict.fromkeys(product_ids):
                 by_product.setdefault(product_id, []).append(remediation)
         return by_product
 
