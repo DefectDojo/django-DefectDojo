@@ -1556,6 +1556,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # while the many payloads Dalfox tries against one parameter fold together.
     "Dalfox Scan": ["vuln_id_from_tool", "component_name", "endpoints"],
     "PyRIT Scan": ["title", "vuln_id_from_tool"],
+    "Cisco MCP Scanner Scan": ["title", "component_name", "file_path", "endpoints"],
     "debsecan Scan": ["vulnerability_ids", "component_name"],
     "PMapper Scan": ["vuln_id_from_tool", "component_name"],
     # Deliberately without "severity", unlike most entries here. The Xeol parser derives
@@ -2027,6 +2028,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "CloudFormation Guard Scan": DEDUPE_ALGO_HASH_CODE,
     "Dalfox Scan": DEDUPE_ALGO_HASH_CODE,
     "PyRIT Scan": DEDUPE_ALGO_HASH_CODE,
+    "Cisco MCP Scanner Scan": DEDUPE_ALGO_HASH_CODE,
     "debsecan Scan": DEDUPE_ALGO_HASH_CODE,
     "PMapper Scan": DEDUPE_ALGO_HASH_CODE,
     # Without this entry Xeol falls through to DEDUPE_ALGO_LEGACY, whose reimport candidate
