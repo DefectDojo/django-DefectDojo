@@ -1,8 +1,10 @@
 import datetime
+import io
+import json
 
 from dateutil.tz import tzlocal
 
-from dojo.models import Test
+from dojo.models import Finding, Test
 from dojo.tools.bandit.parser import BanditParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -100,3 +102,48 @@ class TestBanditParser(DojoTestCase):
                 self.assertEqual("dojo/wsgi.py", item.file_path)
                 self.assertEqual("hardcoded_bind_all_interfaces:B104", item.vuln_id_from_tool)
                 self.assertEqual("Firm", item.get_scanner_confidence_text())
+
+    def test_bandit_parser_extracts_cwe_and_guards_missing_optional_fields(self):
+        payload = (
+            '{"results": [{'
+            '"test_name": "subprocess_popen_with_shell_equals_true", '
+            '"test_id": "B602", '
+            '"filename": "app.py", '
+            '"line_number": 12, '
+            '"issue_text": "subprocess call with shell=True identified", '
+            '"issue_severity": "UNKNOWN", '
+            '"issue_confidence": null, '
+            '"issue_cwe": {"id": 78, "link": "https://cwe.mitre.org/data/definitions/78.html"}, '
+            '"code": "subprocess.Popen(cmd, shell=True)"'
+            '}]}'
+        )
+        findings = BanditParser().get_findings(io.StringIO(payload), Test())
+        self.assertEqual(1, len(findings))
+        finding = findings[0]
+        self.assertIsNone(finding.date)
+        self.assertEqual(78, finding.cwe)
+        self.assertEqual("Info", finding.severity)
+        self.assertIn(finding.severity, Finding.SEVERITIES)
+        self.assertIsNone(getattr(finding, "scanner_confidence", None))
+
+    def test_bandit_parser_non_string_confidence(self):
+        issue = {
+            "test_name": "example",
+            "test_id": "B101",
+            "filename": "app.py",
+            "line_number": 1,
+            "issue_text": "Example issue",
+            "issue_confidence": 123,
+        }
+        payload = json.dumps({"results": [issue]})
+        finding, = BanditParser().get_findings(io.StringIO(payload), Test())
+        self.assertIn("**Issue Confidence:** ``", finding.description)
+        self.assertIsNone(finding.scanner_confidence)
+
+    def test_bandit_parser_rejects_invalid_reports(self):
+        for payload in ("[]", "{}", '{"results": null}', '{"results": {}}', '{"results": false}', '{"results": ""}'):
+            with self.subTest(payload=payload), self.assertRaises(TypeError):
+                BanditParser().get_findings(io.StringIO(payload), Test())
+
+    def test_bandit_parser_empty_results(self):
+        self.assertEqual([], BanditParser().get_findings(io.StringIO('{"results": []}'), Test()))
