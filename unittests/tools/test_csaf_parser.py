@@ -158,3 +158,35 @@ class TestCsafParser(DojoTestCase):
 
         self.assertIn("not supported", str(context.exception))
         self.assertIn("CVRF", str(context.exception))
+
+    def test_remediation_with_group_ids(self):
+        import io
+        import json
+
+        doc = {
+            "document": {"csaf_version": "2.0", "title": "Group Remediation Advisory"},
+            "product_tree": {
+                "full_product_names": [
+                    {"product_id": "CSAFPID-0001", "name": "Widget 1.0.0"},
+                ],
+                "product_groups": [
+                    {"group_id": "CSAFGID-0001", "product_ids": ["CSAFPID-0001"]},
+                ],
+            },
+            "vulnerabilities": [
+                {
+                    "cve": "CVE-2026-99999",
+                    "product_status": {"known_affected": ["CSAFPID-0001"]},
+                    "remediations": [
+                        {
+                            "category": "mitigation",
+                            "details": "Restrict network access.",
+                            "group_ids": ["CSAFGID-0001"],
+                        },
+                    ],
+                },
+            ],
+        }
+        findings = list(CsafParser().get_findings(io.StringIO(json.dumps(doc)), Test()))
+        self.assertEqual(1, len(findings))
+        self.assertIn("Restrict network access.", findings[0].mitigation)

@@ -121,7 +121,7 @@ class CsafParser:
 
         product_status = vulnerability.get("product_status") or {}
         scores_by_product = self._scores_by_product(vulnerability)
-        remediations_by_product = self._remediations_by_product(vulnerability)
+        remediations_by_product = self._remediations_by_product(vulnerability, tree)
 
         # Walk every status bucket the advisory used, so a product listed only as fixed or only as
         # not-affected still produces its (inactive) finding rather than being dropped.
@@ -271,13 +271,19 @@ class CsafParser:
                 by_product[str(product_id).strip()] = cvss
         return by_product
 
-    def _remediations_by_product(self, vulnerability):
+    def _remediations_by_product(self, vulnerability, tree):
         by_product = {}
         for remediation in vulnerability.get("remediations", []) or []:
             if not isinstance(remediation, dict):
                 continue
-            for product_id in remediation.get("product_ids", []) or []:
-                by_product.setdefault(str(product_id).strip(), []).append(remediation)
+            product_ids = [
+                pid for raw in (remediation.get("product_ids") or []) if (pid := str(raw).strip())
+            ]
+            for raw_group_id in remediation.get("group_ids", []) or []:
+                if group_id := str(raw_group_id).strip():
+                    product_ids.extend(tree.group_products(group_id))
+            for product_id in dict.fromkeys(product_ids):
+                by_product.setdefault(product_id, []).append(remediation)
         return by_product
 
     def _severity(self, score):
