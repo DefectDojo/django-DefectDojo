@@ -25,6 +25,7 @@ class ProductTree:
     def __init__(self, product_tree):
         self._names = {}
         self._versions = {}
+        self._groups = {}
 
         product_tree = product_tree or {}
 
@@ -38,6 +39,15 @@ class ProductTree:
         for relationship in product_tree.get("relationships", []) or []:
             if isinstance(relationship, dict):
                 self._add_full_product_name(relationship.get("full_product_name"))
+
+        for group in product_tree.get("product_groups", []) or []:
+            if not isinstance(group, dict):
+                continue
+            group_id = (group.get("group_id") or "").strip()
+            if group_id:
+                self._groups[group_id] = [
+                    pid for raw in (group.get("product_ids") or []) if (pid := str(raw).strip())
+                ]
 
     def _add_full_product_name(self, entry, version=None):
         if not isinstance(entry, dict):
@@ -78,6 +88,10 @@ class ProductTree:
     def version(self, product_id):
         """Return the product's version, or "" when the tree states none."""
         return self._versions.get(product_id, "")
+
+    def group_products(self, group_id):
+        """Return the product ids belonging to a product group, or () if unknown."""
+        return self._groups.get(group_id, ())
 
     def component(self, product_id):
         """
