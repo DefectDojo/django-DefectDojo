@@ -1,4 +1,5 @@
 import datetime
+import io
 
 from dojo.models import Test
 from dojo.tools.horusec.parser import HorusecParser
@@ -156,3 +157,12 @@ class TestHorusecParser(DojoTestCase):
             self.assertEqual(1, len(tests))
             self.assertEqual("2.8.0", tests[0].version)
             self.assertEqual(0, len(tests[0].findings))
+
+    def test_missing_vulnerabilities_key_is_rejected(self):
+        """A file without the key is not a clean Horusec report, so it must not import as one"""
+        report = '{"version": "v2.8.0", "createdAt": "2026-12-23T10:00:00Z", "errors": ""}'
+        parser = HorusecParser()
+        with self.assertRaises(KeyError):
+            parser.get_findings(io.StringIO(report), Test())
+        with self.assertRaises(KeyError):
+            parser.get_tests("Horusec Scan", io.StringIO(report))
