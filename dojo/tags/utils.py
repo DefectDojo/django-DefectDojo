@@ -11,11 +11,13 @@ deterministic lock ordering to avoid deadlocks, minimal query counts).
 
 from __future__ import annotations
 
+import functools
 import logging
 from collections.abc import Iterable
 
 from django.conf import settings
 from django.db import connection, connections, models, router, transaction
+from django_tagulous.models.managers import TagRelatedManagerMixin
 from django_tagulous.utils import parse_tags
 
 from dojo.models import Product  # local import to avoid circulars at import time
@@ -567,3 +569,26 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
 
 
 __all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_parser_tags", "bulk_remove_all_tags", "bulk_remove_tags_from_instances"]
+
+
+def install_tag_add_dedupe():
+    """
+    Stop tagulous ``add()`` from counting a tag the object already links.
+
+    django-tagulous 2.2.3 turns each name into an unsaved tag and drops the ones already
+    ``in self.tags``. An unsaved model only equals itself, so a linked name (in any case)
+    or a name given twice gets through: no new link is written, but the tag's count still
+    goes up. Resolving the names to their rows first lets that check compare by pk.
+    """
+    original_add = TagRelatedManagerMixin.add
+    if getattr(original_add, "_dojo_dedupe", False):
+        # Already installed (ready() ran twice, e.g. in tests): do not wrap the wrapper.
+        return
+
+    @functools.wraps(original_add)
+    def add(self, *objs, **kwargs):
+        tags = self._ensure_tags_in_db([self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs])
+        return original_add(self, *dict.fromkeys(tags), **kwargs)
+
+    add._dojo_dedupe = True
+    TagRelatedManagerMixin.add = add
