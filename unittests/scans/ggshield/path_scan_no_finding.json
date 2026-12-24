@@ -1,0 +1,16 @@
+{
+  "id": "ok.py",
+  "type": "path_scan",
+  "entities_with_incidents": [
+    {
+      "mode": "FILE",
+      "filename": "ok.py",
+      "incidents": [],
+      "total_incidents": 0,
+      "total_occurrences": 0
+    }
+  ],
+  "total_incidents": 0,
+  "total_occurrences": 0,
+  "secrets_engine_version": null
+}

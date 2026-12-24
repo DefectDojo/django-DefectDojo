@@ -1,0 +1,38 @@
+{
+  "id": "settings.py",
+  "type": "path_scan",
+  "entities_with_incidents": [
+    {
+      "mode": "FILE",
+      "filename": "settings.py",
+      "incidents": [
+        {
+          "policy": "Secrets detection",
+          "occurrences": [
+            {
+              "match": "k8#not_****************************4567890",
+              "type": "apikey",
+              "line_start": 3,
+              "line_end": 3,
+              "index_start": 14,
+              "index_end": 56
+            }
+          ],
+          "type": "Django Secret Key",
+          "validity": "no_checker",
+          "ignore_sha": "9fa4a1bffa285ced0d9ae9ba3c0213a5640cece3d060eaf92875d3c92e78f6ef",
+          "total_occurrences": 1,
+          "incident_url": "",
+          "known_secret": false,
+          "ignore_reason": null,
+          "secret_vaulted": false
+        }
+      ],
+      "total_incidents": 1,
+      "total_occurrences": 1
+    }
+  ],
+  "total_incidents": 1,
+  "total_occurrences": 1,
+  "secrets_engine_version": null
+}
