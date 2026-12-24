@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xml-report name="ASOC Scan Report">
+  <issue-group>
+    <item>
+      <issue-type>Path Traversal</issue-type>
+    </item>
+    <item>
+      <severity>High</severity>
+      <cwe>89</cwe>
+      <issue-type>SQL Injection</issue-type>
+      <source-file>src/db.py</source-file>
+      <line>42</line>
+      <fix>
+        <remediation>Use prepared statements</remediation>
+      </fix>
+    </item>
+    <item>
+      <issue-type>Weak Hash</issue-type>
+    </item>
+  </issue-group>
+</xml-report>
