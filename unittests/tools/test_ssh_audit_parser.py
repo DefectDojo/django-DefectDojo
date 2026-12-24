@@ -5,6 +5,16 @@ from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 class TestSSHAuditParser(DojoTestCase):
 
+    def test_parse_file_with_ipv6_target(self):
+        with (get_unit_tests_scans_path("ssh_audit") / "ipv6_target.json").open(encoding="utf-8") as testfile:
+            parser = SSHAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            self.assertEqual(1, len(findings))
+            location = self.get_unsaved_locations(findings[0])[0]
+            self.assertEqual("::1", location.host)
+            self.assertEqual(2299, location.port)
+
     def test_parse_file_with_many_vuln_has_many_findings(self):
         with (get_unit_tests_scans_path("ssh_audit") / "many_vulns.json").open(encoding="utf-8") as testfile:
             parser = SSHAuditParser()
