@@ -1,5 +1,5 @@
 from collections import defaultdict
-from datetime import timedelta
+from datetime import datetime, timedelta
 
 from dateutil.relativedelta import relativedelta
 from django.db.models import Count, Q
@@ -28,16 +28,19 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     engagement_count = engagements.filter(active=True).count()
 
     today = timezone.now().date()
+    tz = timezone.get_current_timezone()
 
     date_range = [today - timedelta(days=7), today]  # 7 days plus today, identical to last 7 days filter in other places
+    date_range_start = timezone.make_aware(datetime.combine(date_range[0], datetime.min.time()), tz)
+    date_range_end = timezone.make_aware(datetime.combine(date_range[1] + timedelta(days=1), datetime.min.time()), tz)
     finding_count = findings\
         .filter(date__range=date_range)\
         .count()
     mitigated_count = findings\
-        .filter(mitigated__date__range=date_range)\
+        .filter(mitigated__gte=date_range_start, mitigated__lt=date_range_end)\
         .count()
     accepted_count = findings\
-        .filter(risk_acceptance__created__date__range=date_range)\
+        .filter(risk_acceptance__created__gte=date_range_start, risk_acceptance__created__lt=date_range_end)\
         .count()
 
     severity_count_all = get_severities_all(findings)
@@ -79,8 +82,10 @@ def get_severities_all(findings) -> dict[str, int]:
 
 
 def get_severities_by_month(findings, today):
+    tz = timezone.get_current_timezone()
+    start = timezone.make_aware(datetime.combine(today - relativedelta(months=6), datetime.min.time()), tz)
     severities_by_month = findings\
-        .filter(created__date__gte=(today - relativedelta(months=6)))\
+        .filter(created__gte=start)\
         .values("created__year", "created__month", "severity")\
         .annotate(count=Count("severity"))\
         .order_by()
