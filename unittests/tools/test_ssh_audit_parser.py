@@ -37,3 +37,19 @@ class TestSSHAuditParser(DojoTestCase):
             self.assertEqual(findings[0].title, "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.5_ecdh-sha2-nistp256")
             self.assertEqual(findings[1].title, "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.5_ecdh-sha2-nistp384")
             self.assertEqual(findings[0].severity, "High")
+
+    def test_parse_file_with_weak_ciphers(self):
+        with (get_unit_tests_scans_path("ssh_audit") / "weak_ciphers.json").open(encoding="utf-8") as testfile:
+            parser = SSHAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            by_algorithm = {f.title.removeprefix("SSH-2.0-OpenSSH_7.4_"): f.severity for f in findings}
+            self.assertEqual(
+                {
+                    "hmac-sha2-256-etm@openssh.com": "Medium",
+                    "3des-cbc": "High",
+                    "aes128-cbc": "Medium",
+                    "arcfour": "High",
+                },
+                by_algorithm,
+            )

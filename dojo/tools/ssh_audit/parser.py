@@ -165,7 +165,8 @@ class SSHAuditParser:
                             static_finding=False)
                     items.append(finding)
                     self.add_location(finding, host, port)
-            for mac in data["mac"]:
+            # ciphers ("enc") carry the same "algorithm" and "notes" fields as MACs
+            for mac in data["mac"] + data.get("enc", []):
                 if "fail" in mac["notes"] and "warn" in mac["notes"]:
                     macname = mac["algorithm"]
                     description = [f"**Algorithm**: {macname}"]
