@@ -36,7 +36,7 @@ Markdown==3.11.3
 openpyxl==3.1.5
 Pillow==13.0.0  # required by django-imagekit
 psycopg[c]==3.3.9
-cryptography==50.0.2
+cryptography==51.0.1
 python-dateutil==4.0.0
 redis==8.1.0
 requests==2.34.2
