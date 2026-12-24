@@ -1,4 +1,6 @@
 import datetime
+import io
+import json
 
 from dojo.models import Finding, Test
 from dojo.tools.sarif.parser import SarifParser, get_fingerprints_hashes, vulnerability_id_from_tag
@@ -732,3 +734,109 @@ add_core(ptr, offset, val);
         for tag, expected in cases.items():
             with self.subTest(tag=tag):
                 self.assertEqual(expected, vulnerability_id_from_tag(tag))
+
+    def test_optional_and_null_sarif_fields_do_not_crash(self):
+        """Optional or null SARIF 2.1.0 fields must not raise TypeError/KeyError/AttributeError."""
+        report = {
+            "version": "2.1.0",
+            "runs": [
+                {
+                    "tool": {
+                        "driver": {
+                            "name": "CustomScanner",
+                            "rules": [
+                                {
+                                    "id": "RULE-NULL-SEC",
+                                    "defaultConfiguration": {"level": "error"},
+                                    "properties": {
+                                        "security-severity": None,
+                                        "tags": None,
+                                    },
+                                    "help": {"markdown": "See docs"},
+                                },
+                                {
+                                    "id": "RULE-BOOL-SEC",
+                                    "properties": None,
+                                    "help": None,
+                                },
+                            ],
+                        },
+                    },
+                    "results": [
+                        {
+                            "ruleId": "RULE-NULL-SEC",
+                            "level": "error",
+                            "message": {"text": "Fix without description and region without startLine"},
+                            "locations": [
+                                {
+                                    "physicalLocation": {
+                                        "artifactLocation": {"uri": "src/app.py"},
+                                        "region": {"charOffset": 10},
+                                    },
+                                },
+                            ],
+                            "fixes": [
+                                {"artifactChanges": []},
+                                {"description": None, "artifactChanges": []},
+                                {"description": {"text": "Use parameterized query"}, "artifactChanges": []},
+                            ],
+                            "codeFlows": [
+                                {
+                                    "threadFlows": [
+                                        {
+                                            "locations": [
+                                                {
+                                                    "location": {
+                                                        "message": {"text": "taint source"},
+                                                    },
+                                                },
+                                                {
+                                                    "location": {
+                                                        "physicalLocation": {
+                                                            "artifactLocation": {"uri": "src/app.py"},
+                                                            "region": {"snippet": None},
+                                                        },
+                                                    },
+                                                },
+                                            ],
+                                        },
+                                    ],
+                                },
+                            ],
+                            "properties": {"tags": None},
+                        },
+                        {
+                            "ruleId": "RULE-BOOL-SEC",
+                            "message": {"text": "Location with artifact index and null locations"},
+                            "locations": [
+                                {
+                                    "physicalLocation": {
+                                        "artifactLocation": {"index": 0},
+                                    },
+                                },
+                            ],
+                            "fixes": None,
+                            "properties": None,
+                        },
+                    ],
+                },
+            ],
+        }
+        findings = SarifParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(2, len(findings))
+        for finding in findings:
+            self.common_checks(finding)
+
+        first = findings[0]
+        self.assertEqual("High", first.severity)
+        self.assertEqual("src/app.py", first.file_path)
+        self.assertIsNone(first.line)
+        self.assertEqual("Use parameterized query", first.mitigation)
+        self.assertIsNone(first.references)
+        self.assertEqual([], first.unsaved_tags)
+
+        second = findings[1]
+        self.assertEqual("Medium", second.severity)
+        self.assertIsNone(second.file_path)
+        self.assertIsNone(second.line)
+        self.assertFalse(second.mitigation)
