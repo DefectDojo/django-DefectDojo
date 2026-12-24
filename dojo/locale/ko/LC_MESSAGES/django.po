@@ -9552,3 +9552,7 @@ msgstr "결과 %(root)s 자체가 중복이므로 이 결과를 그 중복으로
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 통합"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "애플리케이션 기술"

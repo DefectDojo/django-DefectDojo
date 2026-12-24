@@ -9481,3 +9481,7 @@ msgstr "發現 %(root)s 本身就是重複項，因此無法將此發現標記�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 整合"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "應用程式技術"

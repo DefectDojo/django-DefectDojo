@@ -18,6 +18,7 @@ POPOVER_MESSAGE = (
     "product-tags. After submitting the search query, tabbed results will be displayed. The findings tab can perform more fine-grained "
     "filtering on status fields, test type, etc."
 )
+TAB_LABEL_MESSAGE = "Application Technologies"
 
 
 class _SimpleSearchPopoverParser(HTMLParser):
@@ -79,14 +80,8 @@ class TestSimpleSearchHelpPopover(DojoTestCase):
         for path in catalogs:
             language = path.parent.parent.name
             with self.subTest(language=language):
-                entry = next(
-                    (
-                        block
-                        for block in path.read_text(encoding="utf-8").split("\n\n")
-                        if f'msgid "{POPOVER_MESSAGE}"' in block
-                    ),
-                    None,
-                )
+                blocks = path.read_text(encoding="utf-8").split("\n\n")
+                entry = next((block for block in blocks if f'msgid "{POPOVER_MESSAGE}"' in block), None)
                 self.assertIsNotNone(entry, f"{language}: no entry for the Simple Search popover")
                 self.assertFalse(
                     any(line.startswith("#,") and "fuzzy" in line for line in entry.splitlines()),
@@ -94,8 +89,19 @@ class TestSimpleSearchHelpPopover(DojoTestCase):
                 )
                 msgstr = next(line for line in entry.splitlines() if line.startswith("msgstr "))
                 translation = msgstr[len('msgstr "') : -1]
+
+                tab_entry = next((block for block in blocks if f'msgid "{TAB_LABEL_MESSAGE}"' in block), None)
+                self.assertIsNotNone(tab_entry, f"{language}: no entry for the Application Technologies tab label")
+                self.assertFalse(
+                    any(line.startswith("#,") and "fuzzy" in line for line in tab_entry.splitlines()),
+                    f"{language}: the Application Technologies entry is marked fuzzy",
+                )
+                tab_msgstr = next(line for line in tab_entry.splitlines() if line.startswith("msgstr "))
+                tab_translation = tab_msgstr[len('msgstr "') : -1]
+
                 if language == "en":
                     self.assertEqual(translation, "", "the English source catalog keeps an empty msgstr")
+                    self.assertEqual(tab_translation, "", "the English source catalog keeps an empty msgstr")
                 else:
                     self.assertNotIn(translation, ("", POPOVER_MESSAGE), f"{language}: not translated")
                     self.assertEqual(
@@ -103,3 +109,4 @@ class TestSimpleSearchHelpPopover(DojoTestCase):
                         2,
                         f"{language}: placeholder count changed",
                     )
+                    self.assertNotIn(tab_translation, ("", TAB_LABEL_MESSAGE), f"{language}: tab label not translated")

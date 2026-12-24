@@ -10112,3 +10112,7 @@ msgstr "Il finding %(root)s è esso stesso un duplicato, quindi questo finding n
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integrazioni GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Tecnologie dell'applicazione"

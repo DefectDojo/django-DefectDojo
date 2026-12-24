@@ -9872,3 +9872,7 @@ msgstr "ผลการตรวจพบ %(root)s เป็นรายกา�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "การผสานรวม GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "เทคโนโลยีแอปพลิเคชัน"
