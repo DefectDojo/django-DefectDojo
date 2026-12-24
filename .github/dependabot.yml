@@ -15,6 +15,11 @@ updates:
     - "< 6"
   - dependency-name: boto3
     update-types: ["version-update:semver-minor"]
+  # Django 6.x needs a planned migration (and django-prometheus does not support it yet),
+  # not an automated bump. Remove this once that migration is scheduled.
+  - dependency-name: django
+    versions:
+    - ">= 6.a"
 - package-ecosystem: npm
   directory: "/components"
   schedule:
