@@ -5,6 +5,12 @@ from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 class TestMeterianParser(DojoTestCase):
 
+    def test_null_cvss_uses_advisory_severity(self):
+        parser = MeterianParser()
+        self.assertEqual("High", parser.get_severity({"cvss": None, "severity": "HIGH"}))
+        self.assertEqual("Info", parser.get_severity({"cvss": None, "severity": "SUGGEST"}))
+        self.assertEqual("Low", parser.get_severity({"cvss": 0, "severity": "HIGH"}))
+
     def test_meterianParser_invalid_security_report_raise_ValueError_exception(self):
         with self.assertRaises(ValueError), \
           (get_unit_tests_scans_path("meterian") / "report_invalid.json").open(encoding="utf-8") as testfile:

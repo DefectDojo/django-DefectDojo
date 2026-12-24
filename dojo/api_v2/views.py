@@ -893,6 +893,14 @@ def _report_findings_filename(obj, extension):
     return f"{object_type}_{object_id}_findings.{extension}"
 
 
+REPORT_GENERATE_RESPONSES = {
+    (status.HTTP_200_OK, "application/json"): serializers.ReportGenerateSerializer,
+    (status.HTTP_200_OK, "text/html"): OpenApiTypes.STR,
+    (status.HTTP_200_OK, "text/csv"): OpenApiTypes.STR,
+    (status.HTTP_200_OK, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"): OpenApiTypes.BINARY,
+}
+
+
 def report_generate_response(request, obj, options):
     report_type = options.get("report_type", "JSON")
 

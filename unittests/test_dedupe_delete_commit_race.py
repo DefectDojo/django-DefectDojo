@@ -911,6 +911,186 @@ class TestDupeDeleteRacesInFlightWriter(_CommittedFindingsMixin, SimpleTestCase)
         self.assertFalse(Finding.objects.filter(id=higher.id).exists(), msg="the next run deletes what was skipped")
         self.assertTrue(Finding.objects.filter(id=original.id).exists())
 
+    def _chain_with_a_fresh_survivor(self):
+        """
+        An original, its excess duplicate, and a finding still pointing at that duplicate (a chain).
+
+        The survivor was saved moments ago, so the delete does not select it, only the duplicate it
+        points at; deleting that duplicate re-points the survivor at the original
+        (resolve_inbound_duplicate_references).
+        """
+        original, doomed, survivor = self._create_findings(
+            "Dupe delete chain original", "Dupe delete chain doomed", "Dupe delete chain survivor",
+        )
+        self._commit_as_duplicate(doomed, original)
+        self._commit_as_duplicate(survivor, doomed)
+        self._backdate(finding_ids=[original.id, doomed.id])
+        return original, doomed, survivor
+
+    def _run_dupe_delete_while_a_writer_holds(self, first_id, then):
+        """
+        Run the delete while a writer holds ``first_id`` row-locked, and let the writer run ``then``
+        once the delete has finished or is waiting on it. No chunk retry, so any conflict surfaces.
+        """
+        delete_pid = _backend_pid()
+        writer_holds_its_row = threading.Event()
+        delete_done = threading.Event()
+
+        def writer():
+            with transaction.atomic():
+                Finding.objects.filter(id=first_id).update(mitigation="written by a concurrent writer")
+                writer_holds_its_row.set()
+                _wait_for(
+                    lambda: delete_done.is_set() or _is_waiting_on_a_lock(delete_pid),
+                    "the delete to finish or to wait for the writer's row",
+                )
+                then()
+
+        thread = _ConcurrentThread(writer)
+        thread.start()
+        try:
+            self.assertTrue(writer_holds_its_row.wait(WAIT_TIMEOUT_SECONDS), "the writer never locked its row")
+            try:
+                with patch.object(finding_helper, "BULK_DELETE_MAX_CONFLICT_RETRIES", 0):
+                    self._run_dupe_delete()
+            except OperationalError as exc:
+                self.fail(f"the excess-duplicate delete failed against a concurrent writer: {exc}")
+        finally:
+            delete_done.set()
+        try:
+            thread.join_or_fail(self)
+        except OperationalError as exc:
+            self.fail(f"the concurrent writer was aborted by the excess-duplicate delete: {exc}")
+
+    def test_writer_holding_a_surviving_duplicate_does_not_deadlock_the_delete(self):
+        """
+        Regression: async_dupe_delete failed with "deadlock detected ... while updating tuple ... in
+        relation dojo_finding". The chunk locked the excess duplicate, then waited to re-point the
+        finding that still pointed at it; the writer holding that finding then wanted the excess
+        duplicate. The delete now locks such a finding without waiting, and leaves the excess
+        duplicate for the next run when another transaction holds it.
+        """
+        original, doomed, survivor = self._chain_with_a_fresh_survivor()
+
+        self._run_dupe_delete_while_a_writer_holds(
+            survivor.id,
+            then=lambda: Finding.objects.filter(id=doomed.id).update(mitigation="written by a concurrent writer"),
+        )
+
+        self.assertEqual(
+            Finding.objects.get(id=doomed.id).mitigation, "written by a concurrent writer",
+            msg="the duplicate the writer went on to write must be left to it, with its write committed",
+        )
+        self.assertEqual(Finding.objects.get(id=survivor.id).duplicate_finding_id, doomed.id)
+
+        self._run_dupe_delete()  # the next cycle, with the writer gone
+
+        self.assertFalse(Finding.objects.filter(id=doomed.id).exists(), msg="the next run deletes what was skipped")
+        self.assertEqual(
+            Finding.objects.get(id=survivor.id).duplicate_finding_id, original.id,
+            msg="the survivor is re-pointed at the original once its duplicate is deleted",
+        )
+        self.assertNoDanglingDuplicateLinks()
+
+    def test_writer_holding_a_surviving_duplicate_and_writing_a_child_row_does_not_deadlock(self):
+        """The same, when the writer's second step is a child row of the excess duplicate (checked at COMMIT)."""
+        _original, doomed, survivor = self._chain_with_a_fresh_survivor()
+        found_by_type = Test_Type.objects.create(name=f"Dupe delete chain found_by {self.suffix}")
+        self.addCleanup(Test_Type.objects.filter(id=found_by_type.id).delete)
+
+        self._run_dupe_delete_while_a_writer_holds(
+            survivor.id,
+            then=lambda: Finding.found_by.through.objects.create(finding_id=doomed.id, test_type_id=found_by_type.id),
+        )
+
+        self.assertTrue(
+            Finding.found_by.through.objects.filter(finding_id=doomed.id, test_type_id=found_by_type.id).exists(),
+            msg="the writer's child row must be committed, its finding left for a later run",
+        )
+        Finding.found_by.through.objects.filter(test_type_id=found_by_type.id).delete()
+
+    def test_writer_holding_a_finding_that_is_both_survivor_and_root_does_not_deadlock(self):
+        """
+        A chain S -> D1 -> R -> D2 -> O with both excess duplicates (D1, D2) selected: R is the survivor of D2
+        (it is re-pointed at O) and the root S is re-pointed at. Regression: the lock step counted R as held
+        once it got FOR KEY SHARE on it as a root, which a writer's UPDATE of R does not block, so the delete
+        then waited to re-point R while holding D2, and deadlocked with the writer going on to update D2.
+        """
+        original, doomed_lower, root_and_survivor, doomed_upper, survivor = self._create_findings(
+            "Dupe delete chain original", "Dupe delete chain D2", "Dupe delete chain R",
+            "Dupe delete chain D1", "Dupe delete chain S",
+        )
+        self._commit_as_duplicate(doomed_lower, original)
+        self._commit_as_duplicate(root_and_survivor, doomed_lower)
+        self._commit_as_duplicate(doomed_upper, root_and_survivor)
+        self._commit_as_duplicate(survivor, doomed_upper)
+        self._backdate(finding_ids=[original.id, doomed_lower.id, doomed_upper.id])
+
+        self._run_dupe_delete_while_a_writer_holds(
+            root_and_survivor.id,
+            then=lambda: Finding.objects.filter(id=doomed_lower.id).update(mitigation="written by a concurrent writer"),
+        )
+
+        self.assertFalse(Finding.objects.filter(id=doomed_upper.id).exists(), msg="D1 has nothing busy pointing at it")
+        self.assertEqual(
+            Finding.objects.get(id=survivor.id).duplicate_finding_id, root_and_survivor.id,
+            msg="S is re-pointed at R, which only needed FOR KEY SHARE",
+        )
+        self.assertEqual(
+            Finding.objects.get(id=doomed_lower.id).mitigation, "written by a concurrent writer",
+            msg="D2, which the busy R points at, is left to the writer and a later run",
+        )
+        self.assertEqual(Finding.objects.get(id=root_and_survivor.id).duplicate_finding_id, doomed_lower.id)
+
+        self._run_dupe_delete()  # the next cycle, with the writer gone
+
+        self.assertFalse(Finding.objects.filter(id=doomed_lower.id).exists())
+        self.assertEqual(Finding.objects.get(id=root_and_survivor.id).duplicate_finding_id, original.id)
+        self.assertNoDanglingDuplicateLinks()
+
+    def test_writer_updating_the_original_does_not_hold_back_the_delete(self):
+        """
+        Control: the original is locked FOR KEY SHARE, the lock the re-pointed link's foreign key check
+        takes. A writer updating the original does not conflict with it, so the duplicate is still
+        deleted in this run.
+        """
+        original, doomed, survivor = self._chain_with_a_fresh_survivor()
+
+        self._run_dupe_delete_while_a_writer_holds(original.id, then=lambda: None)
+
+        self.assertFalse(Finding.objects.filter(id=doomed.id).exists())
+        self.assertEqual(Finding.objects.get(id=survivor.id).duplicate_finding_id, original.id)
+        self.assertEqual(Finding.objects.get(id=original.id).mitigation, "written by a concurrent writer")
+
+    def test_original_held_for_update_leaves_the_duplicate_for_a_later_run(self):
+        """A transaction holding the original FOR UPDATE (deleting it, say) keeps the delete from pointing anything at it."""
+        original, doomed, survivor = self._chain_with_a_fresh_survivor()
+        holder_has_it = threading.Event()
+        release = threading.Event()
+
+        def hold_original():
+            with transaction.atomic():
+                list(Finding.objects.select_for_update().filter(id=original.id).values_list("id", flat=True))
+                holder_has_it.set()
+                release.wait(WAIT_TIMEOUT_SECONDS)
+
+        holder = _ConcurrentThread(hold_original)
+        holder.start()
+        try:
+            self.assertTrue(holder_has_it.wait(WAIT_TIMEOUT_SECONDS), "the holder never locked the original")
+            self._run_dupe_delete()
+        finally:
+            release.set()
+            holder.join_or_fail(self)
+
+        self.assertTrue(Finding.objects.filter(id=doomed.id).exists(), msg="its root was held, so it waits for a later run")
+        self.assertEqual(Finding.objects.get(id=survivor.id).duplicate_finding_id, doomed.id)
+
+        self._run_dupe_delete()
+
+        self.assertFalse(Finding.objects.filter(id=doomed.id).exists())
+        self.assertEqual(Finding.objects.get(id=survivor.id).duplicate_finding_id, original.id)
+
     def test_settled_duplicate_is_still_deleted(self):
         """Control: a duplicate whose finding has been quiet past the grace period is deleted."""
         original, settled = self._create_findings("Dupe delete original", "Dupe delete settled duplicate")

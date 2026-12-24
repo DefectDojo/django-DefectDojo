@@ -13,6 +13,7 @@ from dojo.api_v2 import prefetch
 from dojo.api_v2 import serializers as api_v2_serializers
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
+    REPORT_GENERATE_RESPONSES,
     report_generate_response,
     schema_with_prefetch,
 )
@@ -119,7 +120,7 @@ class ProductViewSet(
 
     @extend_schema(
         request=api_v2_serializers.ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: api_v2_serializers.ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=True, methods=["post"],
