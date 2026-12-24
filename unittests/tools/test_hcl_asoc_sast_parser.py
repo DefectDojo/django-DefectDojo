@@ -34,3 +34,15 @@ class TestHCLASoCSASTParser(DojoTestCase):
         self.assertEqual(findings[9].file_path, "sample-php/src/adminEditCodeLanguageForm.php")
         self.assertEqual(findings[5].line, 48)
         self.assertEqual(findings[9].cwe, 79)
+
+    def test_missing_optional_fields(self):
+        with (get_unit_tests_scans_path("hcl_asoc_sast") / "missing_optional_fields.xml").open(encoding="utf-8") as file:
+            findings = HCLASoCSASTParser().get_findings(file, None)
+        self.assertEqual(3, len(findings))
+        self.assertEqual(findings[1].cwe, 89)
+        self.assertEqual(findings[1].line, 42)
+        for finding in (findings[0], findings[2]):
+            self.assertEqual(finding.severity, "Info")
+            self.assertEqual(finding.cwe, 0)
+            self.assertIsNone(finding.line)
+            self.assertIsNone(finding.file_path)
