@@ -10073,3 +10073,1033 @@ msgstr "Bevinding %(root)s is zelf een duplicaat, dus deze bevinding kan niet al
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub-integraties"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Status bijwerken"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Alle bevindingen selecteren"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Bevinding selecteren"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Weergave wijzigen"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo-documentatie"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Welkom bij DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Geen actieve engagements."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Geen engagements gevonden."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Geen hosts gevonden."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Geen endpoints gevonden."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Geen gebruikers gevonden."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Geen componenten gevonden."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Exporteren"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s d"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s d te laat"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s d te laat"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s d te vroeg"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "nog %(days)s d"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Kolommen"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Deze pagina exporteren"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Nog geen gegevens voor een grafiek."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Aan de slag met DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "De applicatie, dienst of het systeem dat u wilt volgen."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Een scan importeren"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Upload een rapport van een van de meer dan 200 ondersteunde scanners."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Bevindingen beoordelen"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Bevestig, accepteer of sluit wat de scan heeft gevonden en volg herstel tegen uw SLA's."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} geselecteerd"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Geselecteerde bevindingen bewerken"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Velden die u leeg laat, behouden hun huidige waarde."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Status wijzigen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Risicoacceptatie wijzigen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Groep wijzigen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Groepsnaam"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Integraties"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Notities en tags"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Toepassen op selectie"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Status instellen voor geselecteerde endpoints"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Zijbalk inklappen"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Zijbalk uitklappen"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Annuleren"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Ontkoppelen van Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Verwijdert alleen de koppeling in DefectDojo. Het Jira-issue blijft zoals het is. Combineer met Naar Jira pushen om nieuwe issues in het huidige Jira-project te maken."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Tests toevoegen"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Upload een rapport van je scanner en de bevindingen worden automatisch geïmporteerd."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Geen scanner gevonden"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Typ om scanners te zoeken"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Alle ondersteunde formaten bekijken (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Importeren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Heropenen"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Verifiëren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Niet ingevuld:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Stappen om te reproduceren"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Details toevoegen"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Bevindingen: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Actieve bevindingen: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Deze pagina filteren"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Endpoints migreren"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Deze instellingen zijn de sjabloon voor nieuwe gebruikers: elke nieuwe gebruiker begint ermee en kan zijn eigen instellingen daarna wijzigen."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Systeeminstellingen"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Opgeslagen"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Niet opgeslagen. Controleer je verbinding en probeer het opnieuw."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Totaal aantal bevindingen met geaccepteerd risico in de periode per ernst"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Deze grafiek toont de wekelijkse activiteit van gemelde bevindingen, ingedeeld naar dag van de week. De x-as toont de dagen van de week, de y-as het bijbehorende weeknummer. De grootte van elk datapunt geeft het aantal bevindingen aan dat op die dag is gemeld. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze lijngrafiek toont het aantal open bugs in de loop van de tijd, ingedeeld naar ernst. De x-as toont de maanden, de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal actieve bugs per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal actieve bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per maand, ingedeeld naar ernst. De x-as toont de maanden en de y-as het aantal bugs met geaccepteerd risico. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal open bugs per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal open bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Deze grafiek toont het aantal bugs met geaccepteerd risico per week, ingedeeld naar ernst. De x-as toont de weken en de y-as het aantal geaccepteerde bugs. De tabel hieronder bevat dezelfde gegevens in tekstvorm."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Deze migratie zet elk bestaand endpoint om naar het nieuwe Locatie-model. Ze wijzigt gegevens in de hele database en kan lang duren als er veel endpoints zijn."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Maak een volledige back-up van je database voordat je deze uitvoert."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Zie de documentatie voor details."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Om deze in plaats daarvan vanaf de opdrachtregel uit te voeren:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Dit ruimt endpoint-hosts op die in een oud formaat zijn opgeslagen (bijvoorbeeld een volledige URL in het hostveld) en splitst ze in protocol, host, poort en pad."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Deze endpoints kunnen niet worden gemigreerd. Bewerk of verwijder ze eerst:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Elk endpoint kan worden gemigreerd."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "De endpointmigratie nu uitvoeren? Deze wijzigt gegevens in de hele database en kan niet vanaf deze pagina ongedaan worden gemaakt."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Migratie uitvoeren"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Bevindingen die als vals positief zijn gemarkeerd."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Niet ingesteld"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "{count} niet-ingestelde velden tonen"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Niet-ingestelde velden verbergen"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Nieuw endpoint"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Nieuwe omgeving"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Nieuw testtype"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Regelgeving toevoegen"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA-configuratie toevoegen"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub-configuratie toevoegen"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD-infrastructuur toevoegen"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Bevindingenrapport"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira-instantie toevoegen"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira-instantie toevoegen (geavanceerd)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Andere manieren om een Jira-instantie toe te voegen"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Engagement bewerken"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Engagement sluiten"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Engagement heropenen"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Meer"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Risicoacceptatie toevoegen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Scores"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Waar het is gevonden"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Herstel"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Tooldetails"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Overige velden"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Algemeen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Ontdubbeling"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Beoordeling"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira en GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Functies"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Wachtwoorden en API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Disclaimers"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parsers"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Personen"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Classificatie"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Links"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scan"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Onderdelen van dit formulier"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Bevinding opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Opslaan en nog een toevoegen"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Instellingen opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Engagement opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Opslaan en tests toevoegen"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Opslaan en scanresultaten importeren"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Test opslaan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Profiel opslaan"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Asset opslaan"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Product opslaan"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Geaccepteerd"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Fout-positief"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s tot %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "vanaf %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "tot %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Actieve filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Gefilterd op"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Filter verwijderen %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Filters wissen"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Status van bevinding"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Status van bevindingengroep"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Geen bevindingen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Verwijder hierboven een filter, of wis ze allemaal om elke bevinding in deze lijst te zien."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Geen bevindingengroepen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Groepeer bevindingen vanuit een bevindingenlijst: selecteer ze, open Bulkbewerking en gebruik Groeperen op. Een import kan de bevindingen die hij aanmaakt ook groeperen."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Geen open bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Bevindingen verschijnen hier wanneer scanresultaten worden geïmporteerd of een bevinding handmatig wordt toegevoegd."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Geen geaccepteerde bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Een bevinding verschijnt hier zodra een risicoacceptatie deze dekt."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Nog niets gesloten"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Bevindingen die gesloten zijn, handmatig of omdat een herimport ze niet meer meldt, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Geen geverifieerde bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Bevindingen verschijnen hier zodra iemand ze als geverifieerd markeert."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Geen bevindingen buiten scope"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Bevindingen die als buiten scope zijn gemarkeerd, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Geen vals-positieven"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Bevindingen die als vals positief zijn gemarkeerd, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Geen inactieve bevindingen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Bevindingen die niet meer actief zijn, verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Open bevindingen bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Geen hosts komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Geen endpoints komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Verwijder hierboven een filter, of wis ze allemaal om de hele lijst te zien."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Geen kwetsbare hosts"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Alle hosts bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Geen kwetsbare endpoints"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Alle endpoints bekijken"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Endpoints met actieve bevindingen verschijnen hier."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Nog geen hosts"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Nog geen endpoints"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Endpoints worden toegevoegd wanneer geïmporteerde scanresultaten een host of URL noemen, of wanneer iemand er handmatig een toevoegt."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Geen notitietypen komen overeen met deze filters"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Nog geen notitietypen"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Notitietypen labelen notities bij bevindingen, zoals Triage of Retest, zodat het doel van een notitie in één oogopslag duidelijk is."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Nog geen CI/CD-infrastructuur"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Geef de broncodeservers, buildservers en orkestratie-engines op die uw pipelines gebruiken, zodat een CI/CD-engagement kan aangeven waarop het is uitgevoerd."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Nog geen engagement-presets"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Een preset legt de testtypen, scope en notities vast voor één soort engagement. Een engagement dat een preset gebruikt, toont ze op zijn pagina."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Nog geen gevolgde bestanden"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Volg de bestanden, mappen en buildartefacten van deze asset die een beveiligingsreview nodig hebben wanneer ze veranderen."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Endpoints met actieve bevindingen verschijnen hier, klaar voor een rapport."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Niets om weer te geven in een grafiek"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Niets komt overeen met de periode en filters die deze metrieken gebruiken."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Probeer een andere periode:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Periode"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Aangepast"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Dashboard sluiten"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Alle bevindingen, open en gesloten"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Per maand van toevoegen, afgelopen 6 maanden"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Geen bevindingen sinds %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Hosts"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Kwetsbaar"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Endpoints of hosts"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Endpointstatus"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Indeling"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Engagementstatus"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Lijst"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Per asset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Per product"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "In uitvoering"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "In wachtrij"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Nog geen engagements. Voeg er een toe om tests te plannen, of importeer scanresultaten om er een te maken."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Geen engagements in uitvoering."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Geen engagements die wachten om te starten of gepauzeerd zijn."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Geen gesloten engagements."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Geen engagements komen overeen met deze filters."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interactief"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Engagementtype"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Resultaten uit een build-pipeline, met de build, commit en branch waar ze vandaan komen."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Gepland testen, zoals een penetratietest of een codereview, met een verantwoordelijke en een teststrategie."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Asset toegevoegd"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Asset verwijderd"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Assets met open bevindingen"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Product toegevoegd"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Product verwijderd"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Producten met open bevindingen"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organisatie toegevoegd"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organisatie verwijderd"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Producttype toegevoegd"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Producttype verwijderd"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Endpointrapport"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Nieuwe vragenlijst"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Vragen"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Geen vragenlijsten komen overeen met deze filters."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Nog geen vragenlijsten."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Een vragenlijst verzamelt antwoorden over een engagement voordat het testen begint."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Reacties"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Gegenereerd"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Verloopt"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Delen"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Nog geen algemene vragenlijsten. Voeg er een toe om een vragenlijst te delen die niet aan een engagement is gekoppeld."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Nieuwe vraag"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Tekst"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Optioneel"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Geen vragen komen overeen met deze filters."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Nog geen vragen."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Vragen zijn de bouwstenen van een vragenlijst."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Het engagement \"%(eng_name)s\" is aangemaakt voor %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Het engagement \"%(eng_name)s\" is gesloten voor %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "SLA-overschrijdingswaarschuwing voor bevinding %(finding_id)s in %(product_name)s. Relatief aantal dagen tot de SLA-vervaldatum: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Er wachten geen beantwoorde vragenlijsten op een engagement."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Nog geen Jira-instanties."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Koppel een Jira-instantie om bevindingen als issues naar Jira te pushen."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Nog geen GitHub-configuraties."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Koppel GitHub om bevindingen als issues naar een repository te pushen."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Weergeven"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Verantwoordelijke"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Niet toegewezen"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Toepassen"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "verantwoordelijken"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Vergelijkbare bevindingen tonen of verbergen"

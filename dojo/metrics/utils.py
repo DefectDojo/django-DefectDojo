@@ -8,13 +8,11 @@ from functools import partial
 from typing import Any, NamedTuple, TypeVar
 
 from dateutil.relativedelta import relativedelta
-from django.contrib import messages
 from django.db.models import Case, Count, F, IntegerField, Q, Sum, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Now, TruncMonth, TruncWeek
 from django.db.models.query import QuerySet
 from django.http import HttpRequest
 from django.utils import timezone
-from django.utils.translation import gettext as _
 
 from dojo.endpoint.queries import get_authorized_endpoint_status_for_queryset
 from dojo.filters import (
@@ -66,14 +64,7 @@ def finding_queries(
     form = findings_filter.form
     filtered_findings: QuerySet[Finding] = queryset_check(findings_filter)
 
-    if not filtered_findings.exists():
-        messages.add_message(
-            request,
-            messages.WARNING,
-            _("No findings match the current filters."),
-            extra_tags="alert-danger")
-
-    start_date, end_date = get_date_range(filtered_findings)
+    start_date, end_date = get_date_range(filtered_findings, findings_filter.filters.get("date"))
 
     # Filter by the date ranges supplied
     all_findings_within_date_range = all_authorized_findings.filter(date__range=[start_date, end_date])
@@ -192,17 +183,11 @@ def endpoint_queries(
     filter_class = MetricsEndpointFilterWithoutObjectLookups if filter_string_matching else MetricsEndpointFilter
     endpoints = filter_class(request.GET, queryset=endpoints_query)
     form = endpoints.form
+    period_filter = endpoints.filters.get("date")
     endpoints_qs = queryset_check(endpoints)
 
-    if not endpoints_qs.exists():
-        messages.add_message(
-            request,
-            messages.WARNING,
-            _("No endpoints match the current filters."),
-            extra_tags="alert-danger")
-
     endpoints = endpoints_qs
-    start_date, end_date = get_date_range(endpoints_qs)
+    start_date, end_date = get_date_range(endpoints_qs, period_filter)
 
     if len(prod_type) > 0:
         endpoints_closed = Endpoint_Status.objects.filter(
@@ -374,12 +359,15 @@ def query_counts[MetricsQuerySet: (QuerySet[Finding], QuerySet[Endpoint_Status])
 
 def get_date_range(
     qs: QuerySet,
+    period_filter=None,
 ) -> tuple[datetime, datetime]:
     """
     Given a queryset of objects, returns a tuple of (earliest date, latest date) from among those objects, based on the
-    objects' 'date' attribute. On exception, return a tuple representing (now, now).
+    objects' 'date' attribute. When nothing is in the queryset, return the period ``period_filter`` (the filterset's
+    ``date`` filter) recorded, so the page names the period that was empty; failing that, (now, now).
 
     :param qs: The queryset of objects
+    :param period_filter: The date range filter that chose the period, if any
     :return: A tuple of (earliest date, latest date)
     """
     try:
@@ -391,7 +379,8 @@ def get_date_range(
         end_date = qs.latest("date").date
         end_date = datetime(end_date.year, end_date.month, end_date.day, tzinfo=tz)
     except:
-        start_date = end_date = timezone.now()
+        start_date = getattr(period_filter, "start_date", None) or timezone.now()
+        end_date = getattr(period_filter, "end_date", None) or timezone.now()
 
     return start_date, end_date
 
@@ -431,8 +420,11 @@ def identify_view(
     """
     get_data = request.GET
     view = get_data.get("type", None)
-    if view:
+    # Only two views exist; anything else in ``type`` (an old bookmark, a typo) means findings.
+    if view in {"Finding", "Endpoint"}:
         return view
+    if view:
+        return "Finding"
 
     finding_severity = get_data.get("finding__severity", None)
     false_positive = get_data.get("false_positive", None)

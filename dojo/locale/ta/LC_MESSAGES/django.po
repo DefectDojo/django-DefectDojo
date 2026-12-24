@@ -10111,3 +10111,1033 @@ msgstr "கண்டுபிடிப்பு %(root)s தானே ஒரு 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ஒருங்கிணைப்புகள்"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "நிலையைப் புதுப்பி"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "அனைத்து கண்டறிதல்களையும் தேர்ந்தெடு"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "கண்டறிதலைத் தேர்ந்தெடு"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "காட்சியை மாற்று"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo ஆவணப்படுத்தல்"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo-க்கு வரவேற்கிறோம், %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "செயலில் உள்ள ஈடுபாடுகள் இல்லை."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "ஈடுபாடுகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "ஹோஸ்ட்கள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "இறுதிப்புள்ளிகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "பயனர்கள் எவரும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "கூறுகள் எதுவும் கிடைக்கவில்லை."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ஏற்றுமதி"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s நா"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s நா தாமதம்"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s நா தாமதமாக"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s நா முன்னதாக"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s நா மீதம்"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "நெடுவரிசைகள்"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "இந்தப் பக்கத்தை ஏற்றுமதி செய்"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "வரைபடத்திற்கு இன்னும் தரவு இல்லை."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo உடன் தொடங்குங்கள்"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "நீங்கள் கண்காணிக்க விரும்பும் பயன்பாடு, சேவை அல்லது அமைப்பு."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "ஒரு ஸ்கேனை இறக்குமதி செய்"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "ஆதரிக்கப்படும் 200+ ஸ்கேனர்களில் ஒன்றின் அறிக்கையைப் பதிவேற்றவும்."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "கண்டறிதல்களை வகைப்படுத்து"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "ஸ்கேன் கண்டறிந்ததை உறுதிசெய், ஏற்றுக்கொள் அல்லது மூடு, உங்கள் SLA-களின்படி திருத்தங்களைக் கண்காணி."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} தேர்ந்தெடுக்கப்பட்டது"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "தேர்ந்தெடுத்த கண்டறிதல்களைத் திருத்து"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "காலியாக விடும் புலங்கள் தற்போதைய மதிப்பைத் தக்கவைக்கும்."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "நிலையை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "இடர் ஏற்பை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "குழுவை மாற்று"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "குழுவின் பெயர்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ஒருங்கிணைப்புகள்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "குறிப்புகளும் குறிச்சொற்களும்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "தேர்ந்தெடுத்தவற்றுக்குப் பயன்படுத்து"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "தேர்ந்தெடுத்த முனைப்புள்ளிகளின் நிலையை அமை"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "பக்கப்பட்டியைச் சுருக்கு"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "பக்கப்பட்டியை விரி"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "ரத்துசெய்"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira இணைப்பை நீக்கு"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojo இல் உள்ள இணைப்பை மட்டும் நீக்குகிறது. Jira சிக்கல் அப்படியே இருக்கும். தற்போதைய Jira திட்டத்தில் புதிய சிக்கல்களை உருவாக்க Jira க்கு அனுப்புடன் சேர்த்துப் பயன்படுத்தவும்."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "சோதனைகளைச் சேர்"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "உங்கள் ஸ்கேனரின் அறிக்கையைப் பதிவேற்றுங்கள், அதன் கண்டறிதல்கள் தானாக இறக்குமதியாகும்."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "பொருந்தும் ஸ்கேனர் இல்லை"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "ஸ்கேனர்களைத் தேட தட்டச்சு செய்யவும்"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "ஆதரிக்கப்படும் எல்லா வடிவங்களையும் காண்க (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "இறக்குமதி"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "மீண்டும் திற"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "சரிபார்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "நிரப்பப்படவில்லை:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "மீண்டும் உருவாக்கும் படிகள்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "விவரங்களைச் சேர்"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "கண்டறிதல்கள்: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "செயலில் உள்ள கண்டறிதல்கள்: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "இந்தப் பக்கத்தை வடிகட்டு"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "இறுதிப்புள்ளிகளை இடம்பெயர்த்து"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "இந்த அமைப்புகள் புதிய பயனர்களுக்கான வார்ப்புரு: ஒவ்வொரு புதிய பயனரும் இவற்றுடன் தொடங்குகிறார், பின்னர் தங்கள் சொந்த அமைப்புகளை மாற்றலாம்."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "கணினி அமைப்புகள்"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "சேமிக்கப்பட்டது"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "சேமிக்கப்படவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட மாதந்தோறும் திறந்த பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு மாதங்களையும் y-அச்சு திறந்த பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட மாதந்தோறும் ஆபத்து ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு மாதங்களையும் y-அச்சு ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட வாரந்தோறும் திறந்த பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு வாரங்களையும் y-அச்சு திறந்த பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட வாரந்தோறும் ஆபத்து ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு வாரங்களையும் y-அச்சு ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "காலகட்டத்தில் தீவிரத்தின்படி மொத்த ஆபத்து ஏற்கப்பட்ட கண்டறிதல்கள்"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "இந்த விளக்கப்படம் புகாரளிக்கப்பட்ட கண்டறிதல்களின் வாராந்திர செயல்பாட்டை வாரத்தின் நாளின்படி வகைப்படுத்திக் காட்டுகிறது. x-அச்சு வாரத்தின் நாட்களையும், y-அச்சு தொடர்புடைய வார எண்ணையும் குறிக்கிறது. ஒவ்வொரு தரவுப் புள்ளியின் அளவும் அந்த நாளில் புகாரளிக்கப்பட்ட கண்டறிதல்களின் எண்ணிக்கையைக் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "இந்தக் கோட்டு விளக்கப்படம் காலப்போக்கில் திறந்த பிழைகளின் எண்ணிக்கையைத் தீவிரத்தின்படி வகைப்படுத்திக் காட்டுகிறது. x-அச்சு மாதங்களையும், y-அச்சு திறந்த பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட மாதந்தோறும் செயலில் உள்ள பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு மாதங்களையும் y-அச்சு செயலில் உள்ள பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட மாதந்தோறும் ஆபத்து ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு மாதங்களையும் y-அச்சு ஆபத்து ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட வாரந்தோறும் திறந்த பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு வாரங்களையும் y-அச்சு திறந்த பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "இந்த வரைபடம் தீவிரத்தின்படி வகைப்படுத்தப்பட்ட வாரந்தோறும் ஆபத்து ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையைக் காட்டுகிறது. x-அச்சு வாரங்களையும் y-அச்சு ஏற்கப்பட்ட பிழைகளின் எண்ணிக்கையையும் குறிக்கிறது. கீழே உள்ள அட்டவணை அதே தரவை உரை வடிவில் வழங்குகிறது."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "இந்த இடம்பெயர்வு ஏற்கனவே உள்ள ஒவ்வொரு இறுதிப்புள்ளியையும் புதிய இட மாதிரிக்கு மாற்றுகிறது. இது முழு தரவுத்தளத்திலும் தரவை மாற்றுகிறது, மேலும் பல இறுதிப்புள்ளிகள் இருந்தால் நீண்ட நேரம் ஆகலாம்."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "இதை இயக்குவதற்கு முன் உங்கள் தரவுத்தளத்தின் முழு காப்புப்பிரதியை எடுக்கவும்."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "விவரங்களுக்கு ஆவணப்படுத்தலைப் பார்க்கவும்."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "இதற்குப் பதிலாக கட்டளை வரியிலிருந்து இயக்க:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "இது பழைய வடிவத்தில் சேமிக்கப்பட்ட இறுதிப்புள்ளி ஹோஸ்ட்களை (எடுத்துக்காட்டாக ஹோஸ்ட் புலத்தில் முழு URL) சுத்தம் செய்து, அவற்றை நெறிமுறை, ஹோஸ்ட், போர்ட் மற்றும் பாதை எனப் பிரிக்கிறது."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "இந்த இறுதிப்புள்ளிகளை இடம்பெயர்க்க முடியாது. முதலில் அவற்றைத் திருத்தவும் அல்லது நீக்கவும்:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ஒவ்வொரு இறுதிப்புள்ளியையும் இடம்பெயர்க்க முடியும்."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "இறுதிப்புள்ளி இடம்பெயர்வை இப்போது இயக்கவா? இது முழு தரவுத்தளத்திலும் தரவை மாற்றுகிறது, மேலும் இந்தப் பக்கத்திலிருந்து செயல்தவிர்க்க முடியாது."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "இடம்பெயர்வை இயக்கு"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "தவறான நேர்மறை எனக் குறிக்கப்பட்ட கண்டறிதல்கள்."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "அமைக்கப்படவில்லை"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "அமைக்கப்படாத {count} புலங்களைக் காட்டு"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "அமைக்கப்படாத புலங்களை மறை"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "புதிய இறுதிப்புள்ளி"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "புதிய சூழல்"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "புதிய சோதனை வகை"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "விதிமுறையைச் சேர்"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA கட்டமைப்பைச் சேர்"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub கட்டமைப்பைச் சேர்"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD உள்கட்டமைப்பைச் சேர்"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "கண்டுபிடிப்புகள் அறிக்கை"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira நிகழ்வைச் சேர்"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira நிகழ்வைச் சேர் (மேம்பட்டது)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira நிகழ்வைச் சேர்க்க வேறு வழிகள்"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ஈடுபாட்டைத் திருத்து"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "ஈடுபாட்டை மூடு"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "ஈடுபாட்டை மீண்டும் திற"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "மேலும்"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ஆபத்து ஏற்பைச் சேர்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "மதிப்பெண்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "எங்கே கண்டறியப்பட்டது"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "சரிசெய்தல்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "கருவி விவரங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "பிற புலங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "பொது"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "நகல் நீக்கம்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "தரப்படுத்தல்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira மற்றும் GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "அம்சங்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "கடவுச்சொற்கள் மற்றும் API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "பொறுப்புத் துறப்புகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "பாகுபடுத்திகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "நபர்கள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "வகைப்பாடு"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "இணைப்புகள்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "உருவாக்கம்"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "ஸ்கேன்"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "இந்தப் படிவத்தின் பிரிவுகள்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "கண்டறிதலைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "சேமித்து மற்றொன்றைச் சேர்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "அமைப்புகளைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "ஈடுபாட்டைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "சேமித்து சோதனைகளைச் சேர்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "சேமித்து ஸ்கேன் முடிவுகளை இறக்குமதி செய்"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "சோதனையைச் சேமி"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "சுயவிவரத்தைச் சேமி"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "சொத்தைச் சேமி"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "தயாரிப்பைச் சேமி"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "ஏற்கப்பட்டவை"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "தவறான நேர்மறை"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s முதல் %(end)s வரை"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s முதல்"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s வரை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "பயன்பாட்டில் உள்ள வடிப்பான்கள்"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "இதன்படி வடிகட்டப்பட்டது"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "வடிப்பானை அகற்று %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "வடிப்பான்களை அழி"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "கண்டறிதல் நிலை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "கண்டறிதல் குழு நிலை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "மேலே உள்ள ஒரு வடிப்பானை அகற்றவும், அல்லது இந்தப் பட்டியலில் உள்ள அனைத்துக் கண்டறிதல்களையும் காண அனைத்தையும் அழிக்கவும்."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் கண்டறிதல் குழுக்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "கண்டறிதல்கள் பட்டியலில் இருந்து குழுவாக்கவும்: அவற்றைத் தேர்ந்தெடுத்து, மொத்தத் திருத்தத்தைத் திறந்து Group by ஐப் பயன்படுத்தவும். இறக்குமதியும் தான் உருவாக்கும் கண்டறிதல்களைக் குழுவாக்கலாம்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "திறந்த கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "ஸ்கேன் முடிவுகள் இறக்குமதி செய்யப்படும்போது அல்லது ஒரு கண்டறிதல் கைமுறையாகச் சேர்க்கப்படும்போது கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "ஏற்கப்பட்ட கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ஒரு ஆபத்து ஏற்பு ஒரு கண்டறிதலை உள்ளடக்கியதும் அது இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "இன்னும் எதுவும் மூடப்படவில்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "கைமுறையாகவோ அல்லது மறு இறக்குமதி இனி அவற்றைப் புகாரளிக்காததாலோ மூடப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "சரிபார்க்கப்பட்ட கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "யாராவது சரிபார்க்கப்பட்டதாகக் குறித்ததும் கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "வரம்புக்கு வெளியே உள்ள கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "வரம்புக்கு வெளியே எனக் குறிக்கப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "தவறான நேர்மறைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "தவறான நேர்மறை எனக் குறிக்கப்பட்ட கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "செயலற்ற கண்டறிதல்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "இனி செயலில் இல்லாத கண்டறிதல்கள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "திறந்த கண்டறிதல்களைக் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "முழுப் பட்டியலைக் காண மேலே உள்ள ஒரு வடிப்பானை அகற்றவும், அல்லது அனைத்தையும் அழிக்கவும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "பாதிக்கப்படக்கூடிய ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "அனைத்து ஹோஸ்ட்களையும் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "பாதிக்கப்படக்கூடிய இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "அனைத்து இறுதிப்புள்ளிகளையும் காண்க"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "செயலில் உள்ள கண்டறிதல்களைக் கொண்ட இறுதிப்புள்ளிகள் இங்கே தோன்றும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "இன்னும் ஹோஸ்ட்கள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "இன்னும் இறுதிப்புள்ளிகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "இறக்குமதி செய்யப்பட்ட ஸ்கேன் முடிவுகள் ஒரு ஹோஸ்ட் அல்லது URL ஐக் குறிப்பிடும்போது, அல்லது யாராவது கைமுறையாக ஒன்றைச் சேர்க்கும்போது இறுதிப்புள்ளிகள் சேர்க்கப்படும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் குறிப்பு வகைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "இன்னும் குறிப்பு வகைகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "குறிப்பு வகைகள் கண்டறிதல்களில் உள்ள குறிப்புகளுக்கு Triage அல்லது Retest போன்ற லேபிள்களை இடுகின்றன, இதனால் ஒரு குறிப்பின் நோக்கம் ஒரே பார்வையில் தெளிவாகும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "இன்னும் CI/CD உள்கட்டமைப்பு இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "உங்கள் பைப்லைன்கள் பயன்படுத்தும் மூலக் குறியீடு சேவையகங்கள், பில்ட் சேவையகங்கள் மற்றும் ஒருங்கிணைப்பு இயந்திரங்களைப் பட்டியலிடுங்கள், இதனால் ஒரு CI/CD ஈடுபாடு தான் இயங்கியவற்றைக் குறிப்பிட முடியும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "இன்னும் ஈடுபாடு முன்னமைவுகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "ஒரு முன்னமைவு ஒரு வகை ஈடுபாட்டுக்கான சோதனை வகைகள், வரம்பு மற்றும் குறிப்புகளைப் பதிவு செய்கிறது. முன்னமைவைப் பயன்படுத்தும் ஈடுபாடு அவற்றைத் தனது பக்கத்தில் காட்டும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "இன்னும் கண்காணிக்கப்படும் கோப்புகள் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "இந்தச் சொத்தின் கோப்புகள், கோப்புறைகள் மற்றும் பில்ட் ஆர்டிஃபாக்ட்களில், மாறும்போது பாதுகாப்பு மதிப்பாய்வு தேவைப்படுபவற்றைக் கண்காணிக்கவும்."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "செயலில் உள்ள கண்டறிதல்களைக் கொண்ட இறுதிப்புள்ளிகள் இங்கே தோன்றும், அறிக்கைக்குத் தயாராக."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "விளக்கப்படத்தில் காட்ட எதுவும் இல்லை"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "இந்த அளவீடுகள் பயன்படுத்தும் காலம் மற்றும் வடிப்பான்களுக்கு எதுவும் பொருந்தவில்லை."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "வேறு காலத்தை முயற்சிக்கவும்:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "காலம்"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "தனிப்பயன்"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "டாஷ்போர்டிலிருந்து வெளியேறு"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "அனைத்து கண்டறிதல்களும், திறந்தவை மற்றும் மூடியவை"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "சேர்க்கப்பட்ட மாதத்தின்படி, கடந்த 6 மாதங்கள்"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s முதல் கண்டறிதல்கள் எதுவும் இல்லை."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "ஹோஸ்ட்கள்"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "பாதிக்கப்படக்கூடியவை"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "இறுதிப்புள்ளிகள் அல்லது ஹோஸ்ட்கள்"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "இறுதிப்புள்ளி நிலை"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "தளவமைப்பு"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "ஈடுபாடு நிலை"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "பட்டியல்"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "சொத்து வாரியாக"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "தயாரிப்பு வாரியாக"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "செயல்பாட்டில்"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "வரிசையில்"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "இன்னும் ஈடுபாடுகள் இல்லை. சோதனையைத் திட்டமிட ஒன்றைச் சேர்க்கவும், அல்லது ஒன்றை உருவாக்க ஸ்கேன் முடிவுகளை இறக்குமதி செய்யவும்."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "செயல்பாட்டில் உள்ள ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "தொடங்கக் காத்திருக்கும் அல்லது இடைநிறுத்தப்பட்ட ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "மூடப்பட்ட ஈடுபாடுகள் இல்லை."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "இந்த வடிப்பான்களுக்குப் பொருந்தும் ஈடுபாடுகள் இல்லை."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ஊடாடும்"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "ஈடுபாடு வகை"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "ஒரு பில்ட் பைப்லைனின் முடிவுகள், அவை வந்த பில்ட், கமிட் மற்றும் கிளையுடன்."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "ஊடுருவல் சோதனை அல்லது குறியீடு மதிப்பாய்வு போன்ற திட்டமிடப்பட்ட சோதனை, ஒரு பொறுப்பாளர் மற்றும் சோதனை உத்தியுடன்."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "சொத்து சேர்க்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "சொத்து நீக்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "திறந்த கண்டறிதல்களைக் கொண்ட சொத்துகள்"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "தயாரிப்பு சேர்க்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "தயாரிப்பு நீக்கப்பட்டது"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "திறந்த கண்டறிதல்களைக் கொண்ட தயாரிப்புகள்"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "நிறுவனம் சேர்க்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "நிறுவனம் நீக்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "தயாரிப்பு வகை சேர்க்கப்பட்டது"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "தயாரிப்பு வகை நீக்கப்பட்டது"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "இறுதிப்புள்ளி அறிக்கை"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "புதிய கேள்வித்தாள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "கேள்விகள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "இந்த வடிப்பான்களுடன் பொருந்தும் கேள்வித்தாள்கள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "இன்னும் கேள்வித்தாள்கள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "சோதனை தொடங்குவதற்கு முன் ஒரு ஈடுபாட்டைப் பற்றிய பதில்களை கேள்வித்தாள் சேகரிக்கிறது."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "பதில்கள்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "உருவாக்கப்பட்டது"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "காலாவதி"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "பகிர்"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "இன்னும் பொதுவான கேள்வித்தாள்கள் இல்லை. ஈடுபாட்டுடன் இணைக்கப்படாத கேள்வித்தாளைப் பகிர ஒன்றைச் சேர்க்கவும்."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "புதிய கேள்வி"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "உரை"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "விருப்பத்தேர்வு"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "இந்த வடிப்பான்களுடன் பொருந்தும் கேள்விகள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "இன்னும் கேள்விகள் இல்லை."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "கேள்விகள் ஒரு கேள்வித்தாளின் அடிப்படைக் கூறுகள்."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ஈடுபாடு \"%(eng_name)s\" %(eng_product)s க்காக உருவாக்கப்பட்டது."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ஈடுபாடு \"%(eng_name)s\" %(eng_product)s க்காக மூடப்பட்டது."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s இல் உள்ள கண்டறிதல் %(finding_id)s க்கான SLA மீறல் எச்சரிக்கை. SLA நிலுவைத் தேதி வரையிலான சார்பு நாட்களின் எண்ணிக்கை: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "ஈடுபாட்டிற்காகக் காத்திருக்கும் பதிலளிக்கப்பட்ட கேள்வித்தாள்கள் எதுவும் இல்லை."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "இன்னும் Jira நிகழ்வுகள் இல்லை."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "கண்டறிதல்களை Jira க்கு சிக்கல்களாக அனுப்ப ஒரு Jira நிகழ்வை இணைக்கவும்."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "இன்னும் GitHub கட்டமைப்புகள் இல்லை."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "கண்டறிதல்களை ஒரு களஞ்சியத்திற்கு சிக்கல்களாக அனுப்ப GitHub ஐ இணைக்கவும்."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "காட்டு"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "பொறுப்பாளர்"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "ஒதுக்கப்படவில்லை"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "பயன்படுத்து"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "பொறுப்பாளர்கள்"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "ஒத்த கண்டறிதல்களைக் காட்டு அல்லது மறை"

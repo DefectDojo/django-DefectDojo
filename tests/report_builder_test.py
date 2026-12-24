@@ -44,6 +44,9 @@ class ReportBuilderTest(BaseTestCase):
             "return arguments[0].map(function (id) {"
             "  var el = document.getElementById(id);"
             "  if (!el) { return false; }"
+            # A chart with nothing to plot shows a note instead of empty axes; a canvas the
+            # table-of-contents rewrite destroyed leaves neither, so the guard still holds.
+            "  if (el.querySelector('.chart-empty')) { return true; }"
             "  var canvases = el.querySelectorAll('canvas');"
             "  for (var i = 0; i < canvases.length; i++) {"
             "    if (!canvases[i].width || !canvases[i].height) { continue; }"
@@ -124,7 +127,7 @@ class ReportBuilderTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "QA Test").click()
         self.open_product_tab(driver, "engagements")
         driver.find_element(By.LINK_TEXT, "View Engagements").click()
-        self.wait_for_datatable_if_content("no_active_engagements", "open_wrapper")
+        self.wait_for_datatable_if_content("no_engagements", "engagements_wrapper")
         driver.find_element(By.LINK_TEXT, "Ad Hoc Engagement").click()
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.CSS_SELECTOR, '[data-testid="report-link"]').click()
@@ -147,7 +150,7 @@ class ReportBuilderTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "QA Test").click()
         self.open_product_tab(driver, "engagements")
         driver.find_element(By.LINK_TEXT, "View Engagements").click()
-        self.wait_for_datatable_if_content("no_active_engagements", "open_wrapper")
+        self.wait_for_datatable_if_content("no_engagements", "engagements_wrapper")
         driver.find_element(By.LINK_TEXT, "Ad Hoc Engagement").click()
         driver.find_element(By.LINK_TEXT, "Pen Test").click()
         driver.find_element(By.ID, "dropdownMenu1").click()
@@ -201,7 +204,6 @@ class ReportBuilderTest(BaseTestCase):
         # exercises the generate action until that view is fixed.
         driver = self.driver
         self.goto_product_overview(driver)
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Findings Report").click()
 
         my_select = Select(driver.find_element(By.ID, "id_include_finding_notes"))
@@ -226,7 +228,7 @@ class ReportBuilderTest(BaseTestCase):
         driver = self.driver
         self.goto_product_overview(driver)
         driver.find_element(By.PARTIAL_LINK_TEXT, link_text).click()
-        driver.find_element(By.ID, "dropdownMenu1").click()
+        # Edit is a button on the asset page, not an item in its menu.
         driver.find_element(By.LINK_TEXT, "Edit").click()
         name_field = driver.find_element(By.ID, "id_name")
         name_field.clear()

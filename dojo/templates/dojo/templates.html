@@ -18,29 +18,25 @@
                             Finding Templates
                         {% endif %}
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
+                            <button class="btn btn-default download_templates" type="submit">
+                                    <i class="fa-solid fa-file-export" aria-hidden="true"></i> {% trans 'Export' %}
+                            </button>
                             {% if "add"|has_global_permission and not add_from_template and not apply_template %}
-                                <a href="{% url 'add_template' %}" class="btn btn-primary"
-                                   title="{% trans 'Add Finding Template' %}">
-                                    <i class="fa-solid fa-plus"></i>
+                                <a href="{% url 'add_template' %}" class="btn btn-primary">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans 'Add Finding Template' %}
                                 </a>
                             {% endif %}
                             {% if add_from_template %}
-                                <a href="{% url 'view_test' tid %}" class="btn btn-danger"
-                                   title="{% trans 'Cancel add from template' %}">
-                                    <i class="fa-solid fa-ban"></i> Cancel
+                                <a href="{% url 'view_test' tid %}" class="btn btn-default">
+                                    {% trans "Cancel" %}
                                 </a>
                             {% endif %}
                             {% if apply_template %}
-                                <a href="{% url 'view_finding' fid %}" class="btn btn-danger"
-                                   title="{% trans 'Cancel apply template' %}">
-                                    <i class="fa-solid fa-ban"></i> Cancel
+                                <a href="{% url 'view_finding' fid %}" class="btn btn-default">
+                                    {% trans "Cancel" %}
                                 </a>
                             {% endif %}
-                            <button class="btn btn-primary download_templates" type="submit"
-                                   title="{% trans 'Export to file' %}" aria-label="{% trans 'Export to file' %}">
-                                    <i class="fa-solid fa-box-archive"></i>
-                            </button>
                         </div>
                     </h3>
                 </div>
@@ -50,7 +46,7 @@
             </div>
             {% if templates %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=templates page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=templates page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="template_findings"

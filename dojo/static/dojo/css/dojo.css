@@ -202,7 +202,7 @@ body #header form#api_selector .input input#input_apiKey {
 }
 
 .breadcrumb a.active {
-    color: #777;
+    color: #595959;
 }
 
 .badge.badge-count {
@@ -2384,7 +2384,7 @@ div.tags .label {
 }
 
 .warning-color {
-    background: red;
+    background: #c81e1e;
 }
 
 .amber-color {
@@ -2670,3 +2670,1339 @@ textarea:disabled {
     cursor: not-allowed;
     background-color: #f5f5f5;
 }
+
+/* Numbers in tables, stat cards and badges use tabular figures so digits
+   line up in columns and counts do not shift width as they change. */
+table td,
+table th,
+.stat-card-value,
+.badge,
+#alert_count {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Wrap panel and page headings evenly instead of leaving one orphan word. */
+h1, h2, h3, h4, .panel-heading h3 {
+    text-wrap: balance;
+}
+
+/* The alert badge is empty when there are no alerts: hide it rather than show "0". */
+#alert_count:empty {
+    display: none;
+}
+
+/* A menu hangs just below its button. Without a top it sat wherever it fell in
+   the line, which in panel headings put it over the button that opened it. */
+.dropdown > .dropdown-menu {
+    top: 100%;
+}
+/* Row menus float their trigger, which left the container 0px tall and the menu
+   on top of the trigger. Let the container wrap it. */
+.dropdown:has(> .dropdown-toggle.pull-left, > .dropdown-toggle.pull-right) {
+    display: flow-root;
+}
+
+/* Dropdown menus open from the corner they hang from: a fade and a scale from
+   0.95 (not from 0) over 250 ms, no overshoot. Closing stays instant. */
+@keyframes dd-menu-in {
+    from { opacity: 0; transform: scale(0.95); }
+    to   { opacity: 1; transform: scale(1); }
+}
+.open > .dropdown-menu {
+    animation: dd-menu-in 250ms cubic-bezier(0.2, 0, 0, 1);
+    transform-origin: top left;
+}
+.open > .dropdown-menu-right {
+    transform-origin: top right;
+}
+@media (prefers-reduced-motion: reduce) {
+    .open > .dropdown-menu { animation: none; }
+}
+
+/* Keep the findings bulk-edit bar in reach while scrolling a long list:
+   it sticks just under the sticky top bar once findings are selected. */
+#bulk_edit_menu {
+    position: sticky;
+    top: var(--dd-topbar-height);
+    z-index: 20;
+    padding: 0.5rem 0;
+    background-color: var(--color-frame);
+}
+
+.nowrap {
+    white-space: nowrap;
+}
+
+/* Findings tables: one line per finding. The title column takes the width the
+   other columns leave (never less than 14rem, so narrow windows scroll the table
+   sideways instead), and the title ends in an ellipsis there, with the full title
+   as the link's tooltip. Its icons and tags stay beside it on the same line. */
+td.finding-title { width: 100%; max-width: 0; min-width: 14rem; }
+.dd-title-line { display: flex; align-items: center; gap: 0.25rem; white-space: nowrap; }
+.dd-title-line > a:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.dd-title-line > :not(:first-child) { flex: none; }
+
+/* Critical and High are what a triager looks for first: give them a solid
+   fill, and leave Medium, Low and Info as tints. */
+.label.severity-Critical {
+    background-color: var(--color-severity-critical-text);
+    color: #fff;
+}
+.label.severity-High {
+    background-color: var(--color-severity-high-text);
+    color: #fff;
+}
+
+/* A chart with nothing to plot shows a short note in place of empty axes. */
+.chart-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 12rem;
+    color: var(--color-text-muted, #64748b);
+    font-size: 0.875rem;
+}
+.chart-empty i {
+    font-size: 1.75rem;
+    color: var(--color-slate-300, #cbd5e1);
+}
+.chart-empty p {
+    margin: 0;
+}
+
+/* Dashboard getting-started card, shown until the first finding exists. */
+.first-run h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 1rem;
+}
+.first-run ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+    gap: 1rem 1.5rem;
+}
+.first-run li {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+}
+.first-run li p {
+    margin: 0.125rem 0 0.5rem;
+    font-size: 0.875rem;
+    color: var(--color-text-muted, #64748b);
+}
+.first-run .step-n {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.875rem;
+    background: var(--color-surface-2, #f5f5f5);
+    box-shadow: inset 0 0 0 1px var(--color-border, #ddd);
+    font-variant-numeric: tabular-nums;
+}
+.first-run li.done .step-n {
+    background: var(--color-green-100, #dcfce7);
+    color: var(--color-green-800, #166534);
+    box-shadow: none;
+}
+.first-run li.done strong {
+    text-decoration: line-through;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+/* The asset tab bar wrapped its last tab onto a second line at common desktop
+   widths: a little less padding per tab keeps it on one line. */
+.nav-tabs.horizontal-bar > li > a {
+    padding-inline: 0.7rem;
+}
+
+/* "12 selected" beside the Bulk Edit button. */
+.bulk-count {
+    display: inline-block;
+    margin-inline-start: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-muted, #64748b);
+    font-variant-numeric: tabular-nums;
+    vertical-align: middle;
+}
+
+/* Timestamps after a finding or test title sit on their own muted line under
+   it instead of running on from the heading. */
+.panel-heading h3 .heading-meta {
+    display: block;
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: var(--color-text-muted, #64748b);
+}
+.panel-heading h3 .heading-meta small {
+    font-size: inherit;
+    color: inherit;
+}
+
+/* A progress bar with no status colour drew white text on a pale track. */
+.progress-bar:not([class*="progress-bar-"]) {
+    background-color: var(--color-dd-interactive-700);
+}
+
+/* The DataTables popover draws a checkbox before each item for the column
+   toggles. The export menu shares the popover; its items are actions, not
+   toggles, so they get no box. */
+div.dt-container div.dt-button-collection .dt-button:not(.buttons-columnVisibility)::before {
+    content: none;
+}
+
+/* -- Bulk edit menu ---------------------------------------------------------
+   A panel with a header, grouped sections and a footer that stays in view,
+   instead of one long column of tiny labels that ran off the screen. */
+#bulk_edit_menu .bulk-edit-menu {
+    width: min(34rem, calc(100vw - 2rem));
+    padding: 0;
+    overflow: hidden;
+}
+.bulk-edit-panel form {
+    display: flex;
+    flex-direction: column;
+    max-height: min(70vh, 40rem);
+    margin: 0;
+}
+.bulk-edit-head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-border, #e2e8f0);
+    font-size: 0.9375rem;
+}
+.bulk-edit-hint {
+    font-size: 0.8125rem;
+    color: var(--color-text-muted, #64748b);
+}
+.bulk-edit-body {
+    overflow-y: auto;
+    padding: 0.25rem 1rem 0.75rem;
+}
+.bulk-edit-section {
+    margin: 0;
+    padding: 0.75rem 0;
+    border: 0;
+    border-bottom: 1px solid var(--color-border, #e2e8f0);
+    min-width: 0;
+}
+.bulk-edit-section:last-child {
+    border-bottom: 0;
+}
+.bulk-edit-section legend {
+    float: left;
+    width: 100%;
+    margin: 0 0 0.5rem;
+    padding: 0;
+    border: 0;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-text-muted, #64748b);
+}
+.bulk-edit-section legend + * {
+    clear: both;
+}
+.bulk-edit-section label {
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin: 0;
+    color: var(--color-text, #1e293b);
+}
+.bulk-edit-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem 0.75rem;
+}
+.bulk-edit-grid label,
+.bulk-edit-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-weight: 500;
+}
+.bulk-edit-block + .bulk-edit-block {
+    margin-top: 0.625rem;
+}
+.bulk-edit-block textarea,
+.bulk-edit-block input[type="text"] {
+    width: 100%;
+}
+.bulk-edit-options {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem 0.75rem;
+}
+.bulk-edit-options-wide {
+    grid-template-columns: 1fr;
+}
+.bulk-edit-options label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+}
+.bulk-edit-options label:has(input:disabled) {
+    color: var(--color-text-muted, #94a3b8);
+    cursor: default;
+}
+.bulk-edit-inline .form-control {
+    flex: 1;
+    min-width: 0;
+}
+/* The section switch reads as the section's heading. */
+.bulk-edit-section legend .bulk-edit-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: inherit;
+    font-weight: inherit;
+    color: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+}
+.bulk-edit-disclaimer {
+    margin: 0.75rem 0 0;
+    font-size: 0.8125rem;
+}
+.bulk-edit-foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--color-border, #e2e8f0);
+    background: var(--color-frame, #f8fafc);
+}
+#bulk_edit_menu .bulk-edit-menu li:hover,
+ul#bulk_edit.bulk-edit-menu a:hover {
+    background: none;
+}
+
+/* "2089 d overdue" stays on one line. */
+.label[data-days] {
+    white-space: nowrap;
+}
+.bulk-edit-inline > span {
+    min-width: 5.5rem;
+}
+
+/* -- Collapsible sidebar ------------------------------------------------------
+   Collapsed, the sidebar is a 3.5rem icon rail and the page takes the room
+   (the main column pads by --dd-sidebar-width). The rail never widens: each
+   icon names itself in a tooltip, and an icon with a submenu opens it in a
+   flyout beside the rail (index.js builds both). */
+.dd-logo-mark {
+    display: none;
+    width: 2rem;
+    height: auto;
+    flex-shrink: 0;
+}
+#dd-sidebar-toggle {
+    color: var(--color-text-muted, #64748b);
+    background: transparent;
+    cursor: pointer;
+}
+#dd-sidebar-toggle i {
+    transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+#dd-sidebar,
+#wrapper {
+    transition: width 200ms cubic-bezier(0.2, 0, 0, 1), padding-inline-start 200ms cubic-bezier(0.2, 0, 0, 1);
+}
+html.dd-sidebar-collapsed {
+    --dd-sidebar-width: 3.5rem;
+}
+html.dd-sidebar-collapsed #dd-sidebar {
+    overflow-x: hidden;
+}
+html.dd-sidebar-collapsed #dd-sidebar-toggle i {
+    transform: rotate(180deg);
+}
+/* Rail: icons only. */
+html.dd-sidebar-collapsed #dd-sidebar nav span,
+html.dd-sidebar-collapsed #dd-sidebar nav i.fa-chevron-right,
+html.dd-sidebar-collapsed #dd-sidebar nav div[x-data] > div,
+html.dd-sidebar-collapsed #dd-sidebar #dd-sidebar-toggle span,
+html.dd-sidebar-collapsed #dd-sidebar .dd-logo-full {
+    display: none !important;
+}
+html.dd-sidebar-collapsed #dd-sidebar .dd-logo-mark {
+    display: block;
+}
+html.dd-sidebar-collapsed #dd-sidebar nav a,
+html.dd-sidebar-collapsed #dd-sidebar #dd-sidebar-toggle,
+html.dd-sidebar-collapsed #dd-sidebar .dd-logo-bar {
+    justify-content: center;
+    padding-inline: 0;
+}
+/* The rail item whose flyout is open keeps its hover look. */
+html.dd-sidebar-collapsed #dd-sidebar a.dd-rail-open {
+    background: var(--color-surface-3);
+}
+
+/* Rail tooltip: one element, placed beside the hovered or focused icon. */
+.dd-rail-tip {
+    position: fixed;
+    z-index: 1060;
+    padding: 0.3rem 0.6rem;
+    border-radius: 0.375rem;
+    background: var(--color-text, #003038);
+    color: var(--color-frame, #fff8f0);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.dd-rail-tip.is-shown {
+    opacity: 1;
+    transform: none;
+}
+.dd-rail-tip::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: -4px;
+    top: 50%;
+    margin-top: -4px;
+    border-block: 4px solid transparent;
+    border-inline-end: 4px solid var(--color-text, #003038);
+}
+
+/* Rail flyout: the submenu of a rail icon, beside the rail. */
+.dd-rail-flyout {
+    position: fixed;
+    z-index: 1060;
+    min-width: 13rem;
+    max-width: 18rem;
+    max-height: calc(100vh - 1rem);
+    overflow-y: auto;
+    padding: 0.375rem 0;
+    border: 1px solid var(--color-border, #ecdecc);
+    border-radius: 0.5rem;
+    background: var(--color-frame, #fff8f0);
+    box-shadow: 0 8px 24px -6px rgba(0, 48, 56, 0.22);
+    opacity: 0;
+    transform: translateX(-4px);
+    transition: opacity 120ms ease-out, transform 120ms ease-out;
+}
+.dd-rail-flyout.is-shown {
+    opacity: 1;
+    transform: none;
+}
+.dd-rail-flyout-title {
+    padding: 0.35rem 1rem 0.4rem;
+    margin-bottom: 0.25rem;
+    border-bottom: 1px solid var(--color-border, #ecdecc);
+    color: var(--color-text, #003038);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+.dd-rail-flyout a {
+    display: block;
+    margin-inline: 0.375rem;
+    padding: 0.4rem 0.625rem;
+    border-radius: 0.375rem;
+    color: var(--color-text-muted, #55666a);
+    font-size: 0.875rem;
+    text-decoration: none;
+}
+.dd-rail-flyout a:hover,
+.dd-rail-flyout a:focus-visible {
+    color: var(--color-text, #003038);
+    background: var(--color-surface-3, #fdf3e8);
+    text-decoration: none;
+}
+.dd-rail-flyout hr {
+    margin: 0.25rem 1rem;
+    border: 0;
+    border-top: 1px solid var(--color-border, #ecdecc);
+}
+@media (prefers-reduced-motion: reduce) {
+    #dd-sidebar,
+    #wrapper,
+    #dd-sidebar-toggle i,
+    .dd-rail-tip,
+    .dd-rail-flyout {
+        transition: none;
+    }
+}
+
+/* -- Import scan page ---------------------------------------------------------- */
+.import-head {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+.import-head a {
+    font-size: 0.875rem;
+}
+.import-lede {
+    color: var(--color-text-muted, #55666a);
+    margin-bottom: 1rem;
+}
+.scan-type-desc {
+    margin-top: 0.4rem;
+    color: var(--color-text-muted, #55666a);
+    font-size: 0.875rem;
+    max-width: 48rem;
+}
+.scan-type-desc-fixed {
+    margin-bottom: 1rem;
+}
+.scan-type-all {
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--color-border, #ecdecc);
+    padding-top: 0.75rem;
+}
+.scan-type-all > summary {
+    cursor: pointer;
+    color: var(--color-dd-interactive-700, #005f73);
+    font-weight: 500;
+}
+.scan-type-all dl {
+    margin-top: 0.75rem;
+    columns: 2 28rem;
+    column-gap: 2rem;
+    font-size: 0.875rem;
+}
+.scan-type-all dt {
+    break-after: avoid;
+}
+.scan-type-all dd {
+    margin: 0 0 0.6rem;
+    color: var(--color-text-muted, #55666a);
+    break-inside: avoid;
+}
+
+/* -- Finding page: main actions beside the title ------------------------------- */
+.finding-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+.finding-action-form {
+    display: inline;
+    margin: 0;
+}
+
+/* Finding page: empty detail sections fold into one line under the cards. */
+.finding-empty-sections {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.5rem;
+    margin: 0.25rem 0 1.25rem;
+    color: var(--color-text-muted, #55666a);
+    font-size: 0.875rem;
+}
+.finding-empty-label {
+    font-weight: 500;
+}
+.finding-empty-list {
+    display: inline-flex;
+    flex-wrap: wrap;
+}
+.finding-empty-list > span + span::before {
+    content: "\00B7";
+    margin-inline: 0.4rem;
+}
+
+/* Severity count chips beside a Tests or Findings heading. */
+.sev-chips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.3rem;
+    margin-inline-start: 0.6rem;
+    vertical-align: middle;
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+}
+.sev-chip {
+    display: inline-flex;
+    gap: 0.25rem;
+    padding: 0.2rem 0.45rem;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 35%, transparent);
+    white-space: nowrap;
+}
+.sev-chip b {
+    font-weight: 700;
+}
+.sev-chip.is-zero {
+    background: transparent;
+    color: var(--color-text-muted, #55666a);
+    box-shadow: inset 0 0 0 1px var(--color-border, #ecdecc);
+}
+.sev-chip-total {
+    margin-inline-start: 0.2rem;
+    color: var(--color-text-muted, #55666a);
+    white-space: nowrap;
+}
+/* Test date ranges in the engagement's Tests table: each date stays whole. */
+.test-dates {
+    min-width: 7rem;
+}
+/* Scan type search box above the scan type list. */
+.scan-type-filter {
+    margin-bottom: 0.4rem;
+}
+#id_scan_type[size]:not([size="0"]) {
+    height: auto;
+    background-image: none;
+    padding-block: 0.25rem;
+}
+.scan-type-empty {
+    color: var(--color-text-muted, #55666a);
+}
+
+/* -- List toolbar ---------------------------------------------------------------
+   The top row of a list's card: Columns, Export and Search on the left, page
+   links on the right. It sticks under the top bar while the list scrolls
+   (index.js moves the controls in and lets the card stop scrolling sideways). */
+.table-responsive.dd-sticky-host {
+    overflow: visible;
+}
+.dd-table-scroll {
+    overflow-x: auto;
+}
+.dd-list-toolbar {
+    position: sticky;
+    top: calc(var(--dd-topbar-height, 3.5rem) + var(--dd-title-h, 0px));
+    z-index: 20;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--color-surface-2, #fffaf4);
+    border-bottom: 1px solid var(--color-border, #ecdecc);
+    border-start-start-radius: inherit;
+    border-start-end-radius: inherit;
+}
+.dd-list-tools,
+.dd-list-paging {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+.dd-list-paging:empty,
+.dd-list-tools:empty {
+    display: none;
+}
+.dd-list-paging {
+    margin-inline-start: auto;
+}
+.dd-list-toolbar div.dt-buttons,
+.dd-list-toolbar div.dt-search {
+    float: none;
+    margin: 0;
+}
+.dd-list-toolbar .pagination {
+    margin: 0;
+}
+.dd-list-toolbar nav {
+    float: none;
+}
+/* The copy of the column headers that hangs under the sticky toolbar. */
+.dd-list-toolbar {
+    --dd-sticky-head-shadow: 0 6px 10px -8px rgba(0, 48, 56, 0.35);
+}
+.dd-sticky-head {
+    position: absolute;
+    top: 100%;
+    overflow: hidden;
+    background: var(--color-surface-2, #fffaf4);
+    box-shadow: var(--dd-sticky-head-shadow);
+}
+.dd-sticky-head[hidden] {
+    display: none;
+}
+.dd-sticky-head > table {
+    table-layout: fixed;
+    margin: 0;
+}
+
+/* A list's title bar sticks above its toolbar, and a separate title card
+   joins the table card below it with no gap (index.js marks both). */
+.dd-sticky-title {
+    position: sticky;
+    top: var(--dd-topbar-height, 3.5rem);
+    z-index: 22;
+}
+.panel-heading.dd-sticky-title {
+    background-clip: padding-box;
+}
+.dd-sticky-title.dd-no-stick {
+    position: relative;
+    top: auto;
+}
+.panel.dd-title-card {
+    margin-bottom: 0;
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    box-shadow: none;
+}
+.panel.dd-joined {
+    margin-top: 0;
+    border-top: 0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+}
+
+/* Bulk edit bar inside the sticky list toolbar. */
+#bulk_edit_menu.dd-bulk-in-toolbar {
+    padding-bottom: 0 !important;
+    margin-inline-end: 0.5rem;
+    padding-inline-end: 0.75rem;
+    border-inline-end: 1px solid var(--color-border, #ecdecc);
+}
+#bulk_edit_menu.dd-bulk-in-toolbar:not(.hidden) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+#bulk_edit_menu.dd-bulk-in-toolbar .btn-group {
+    margin: 0;
+}
+/* Bulk delete: a quiet danger button (red outline and icon), filled red on hover. */
+.btn.bulk-delete {
+    background: var(--color-surface, #fff);
+    border: 1px solid var(--color-red-300, #f08e8e);
+    color: var(--color-red-700, #b3261e);
+}
+.btn.bulk-delete a,
+.btn.bulk-delete a.white-color,
+.btn.bulk-delete i {
+    color: inherit;
+}
+.btn.bulk-delete:hover,
+.btn.bulk-delete:focus-visible {
+    background: var(--color-red-700, #b3261e);
+    border-color: var(--color-red-700, #b3261e);
+    color: #fff;
+}
+
+/* List toolbar layout: one row wherever it fits, rows that fill up when it
+   does not. The tools' items flow straight into the toolbar's row, the
+   search box takes the space that is left, page numbers far from the current
+   page drop out on narrow toolbars, and the DataTables buttons go icon only
+   on phones (their text stays their accessible name). */
+.dd-list-toolbar {
+    container-type: inline-size;
+    container-name: dd-list-toolbar;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+}
+.dd-list-tools {
+    display: contents;
+}
+.dd-list-toolbar div.dt-buttons {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 0.375rem;
+}
+.dd-list-toolbar div.dt-buttons .dt-button {
+    margin: 0;
+    white-space: nowrap;
+}
+.dd-list-toolbar div.dt-search {
+    flex: 1 1 6rem;
+    max-width: 18rem;
+    min-width: 6rem;
+}
+.dd-list-toolbar div.dt-search input.dt-input {
+    width: 100%;
+    margin: 0;
+}
+.dd-list-toolbar .pagination {
+    display: flex;
+    flex-wrap: nowrap;
+}
+.dd-list-toolbar .pagination > li {
+    float: none;
+}
+#bulk_edit_menu.dd-bulk-in-toolbar {
+    margin-inline-end: 0;
+    padding-inline-end: 0.5rem;
+    white-space: nowrap;
+}
+@container dd-list-toolbar (max-width: 1100px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist="3"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="4"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="5"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="6"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="7"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="8"],
+    .dd-list-toolbar .pagination > li[data-dd-dist="9"] {
+        display: none;
+    }
+}
+@container dd-list-toolbar (max-width: 760px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist]:not([data-dd-dist="0"]):not([data-dd-dist="1"]) {
+        display: none;
+    }
+}
+/* Narrow toolbars show the buttons as icons. Only the toolbar's own buttons:
+   the menus they open (Columns, Export this page) sit inside the same
+   container and keep their labels. */
+@container dd-list-toolbar (max-width: 960px) {
+    .dd-list-toolbar div.dt-buttons .dt-button:not(.dt-button-collection .dt-button) > span:first-child {
+        font-size: 0;
+    }
+    .dd-list-toolbar div.dt-buttons .dt-button:not(.dt-button-collection .dt-button) > span:first-child i {
+        font-size: 0.875rem;
+    }
+}
+@container dd-list-toolbar (max-width: 560px) {
+    .dd-list-toolbar .pagination > li[data-dd-dist]:not([data-dd-dist="0"]) {
+        display: none;
+    }
+    #bulk_edit_menu.dd-bulk-in-toolbar {
+        border-inline-end: 0;
+        padding-inline-end: 0;
+    }
+}
+/* On a phone the title bar scrolls away and only the toolbar sticks, so the
+   pinned area never takes most of the screen. */
+@media (max-width: 767px) {
+    .dd-sticky-title {
+        position: relative;
+        top: auto;
+    }
+    .dd-list-toolbar {
+        top: var(--dd-topbar-height, 3.5rem);
+    }
+}
+@media (max-width: 600px) {
+    /* A title bar's actions drop under the title instead of running off the screen. */
+    .dd-sticky-title h3 {
+        flex-wrap: wrap;
+    }
+    .dd-sticky-title .pull-right {
+        float: none !important;
+        display: flex;
+        flex-wrap: wrap;
+        flex-basis: 100%;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+}
+/* On a phone-width toolbar the bulk bar and the buttons share the first row,
+   and the search box and the page links share the second. */
+@container dd-list-toolbar (max-width: 420px) {
+    .dd-list-toolbar #bulk_edit_menu { order: 1; }
+    .dd-list-toolbar div.dt-buttons { order: 2; }
+    .dd-list-toolbar div.dt-search { order: 3; max-width: none; }
+    .dd-list-toolbar .dd-list-paging { order: 4; }
+}
+@container dd-list-toolbar (max-width: 420px) {
+    /* The checked rows already show the selection; the count makes room. */
+    #bulk_edit_menu.dd-bulk-in-toolbar .bulk-count {
+        display: none;
+    }
+}
+
+/* A menu opened from a sticky bar lies over the sidebar and the top bar. */
+.dd-list-toolbar:has(.dt-button-collection, .open > .dropdown-menu),
+.dd-sticky-title:has(.open > .dropdown-menu) {
+    z-index: 60;
+}
+/* The list filter reads as a filter, not as a second site search. */
+.dd-list-toolbar div.dt-search.dd-list-filter {
+    position: relative;
+}
+.dd-list-toolbar div.dt-search.dd-list-filter::before {
+    content: "\f0b0"; /* fa-filter */
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 0.75rem;
+    position: absolute;
+    inset-inline-start: 0.625rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--color-text-muted, #6b7280);
+    pointer-events: none;
+}
+.dd-list-toolbar div.dt-search.dd-list-filter input.dt-input {
+    padding-inline-start: 1.75rem;
+    background: var(--color-surface-2, #fffaf4);
+}
+html {
+    scroll-padding-top: var(--dd-sticky-stack, var(--dd-topbar-height, 3.5rem));
+}
+
+/* System settings: Jira webhook address, secret and regenerate button on one wrapping line. */
+.dd-inline-secret { display: flex; flex-wrap: wrap; align-items: center; gap: 0.375rem; }
+.dd-inline-secret > .form-control { flex: 1 1 14rem; width: auto; min-width: 0; }
+.dd-inline-secret-url { overflow-wrap: anywhere; color: var(--color-gray-600, #4b5563); }
+
+/* Asset metrics: the note shown when the chosen period has no findings. */
+.dd-period-empty { margin: 0; display: flex; gap: 0.5rem; align-items: baseline; }
+
+/* A short "Saved" / "Not saved" note for pages that save each change as it is made (benchmarks). */
+.dd-save-status { position: fixed; inset-block-end: 1.25rem; inset-inline-end: 1.25rem; z-index: 70; padding: 0.5rem 0.875rem; border-radius: 0.5rem; background: var(--color-gray-900, #111827); color: #fff; font-size: 0.875rem; box-shadow: 0 4px 12px rgb(0 0 0 / 0.15); opacity: 0; transform: translateY(0.5rem); transition: opacity 150ms ease, transform 150ms ease; pointer-events: none; }
+.dd-save-status.is-visible { opacity: 1; transform: none; }
+.dd-save-status.dd-save-status-error { background: var(--color-red-700, #b91c1c); }
+@media (prefers-reduced-motion: reduce) { .dd-save-status { transition: none; } }
+
+
+/* The line that stands in for a detail table's unset fields. */
+.dd-unset-summary > td { padding-block: 0.375rem; }
+.dd-unset-toggle {
+    border: 0;
+    background: none;
+    padding: 0;
+    color: var(--color-gray-500, #6b7280);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+.dd-unset-toggle:hover, .dd-unset-toggle:focus-visible { color: var(--color-primary-700, #0b5f73); text-decoration: underline; }
+
+/* Contrast: text that fell under WCAG AA (4.5:1) in a page-by-page check. */
+.btn-success, .btn-success:focus { background-color: var(--color-green-800, #375f26); border-color: var(--color-green-800, #375f26); color: #fff; }
+.btn-success:hover, .btn-success:active { background-color: var(--color-green-900, #2a481d); border-color: var(--color-green-900, #2a481d); color: #fff; }
+a.btn-success, a.btn-success:visited { color: #fff; }
+.text-success { color: var(--color-green-800, #375f26); }
+.editor-statusbar { color: #595959; }
+details > summary { color: var(--color-dd-interactive-700, #0056b3); }
+/* Calendar days outside the month are dimmed, not faded out. */
+.fc .fc-day-other .fc-daygrid-day-top { opacity: 1; }
+.fc .fc-day-other .fc-daygrid-day-number { color: #595959; }
+
+/* A .table-responsive wrapper clips overflow, which makes it the box a sticky
+   toolbar sticks to: the toolbar then pins 107px below the wrapper's top, over
+   the table's own header (search results). The table scrolls sideways in its
+   own .dd-table-scroll, so a wrapper that holds a list toolbar lets overflow
+   through and the toolbar sticks to the window like on every other list. */
+.table-responsive:has(.dd-list-toolbar, .dd-sticky-title) { overflow: visible; }
+
+/* A card heading with severity chips wraps on a phone instead of pushing the
+   page sideways (the test page's Findings heading was 538px wide at 390px). */
+h3.has-filters, h4.has-filters { flex-wrap: wrap; row-gap: 0.375rem; }
+h4.has-filters > small { min-width: 0; }
+.has-filters > .dropdown.pull-right { flex-wrap: wrap; justify-content: flex-end; row-gap: 0.375rem; }
+@media (max-width: 767px) {
+    /* Its menus sit side by side under the chips, and an empty one takes no line. */
+    .panel-heading .has-filters > .dropdown.pull-right { flex: 0 1 auto; min-width: 0; max-width: 100%; width: auto; margin-top: 0; }
+    .panel-heading .has-filters > .dropdown.pull-right:not(:has(*)) { display: none; }
+}
+
+/* A split button (the main action, plus a caret for its variants) reads as one control. */
+.btn-group.dd-split-button > .btn + .dropdown-toggle {
+    margin-left: 0;
+    border-left: 1px solid rgb(255 255 255 / 0.35);
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+    padding-inline: 0.625rem;
+}
+.btn-group.dd-split-button > .btn:first-child { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+
+/* A card heading's actions: labelled buttons in a row, the "More" menu last. */
+.dd-heading-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.375rem; }
+.dd-heading-actions > .btn-group .btn:not(:first-child) { margin-left: 0; }
+
+/* Long forms (findings, settings, assets, engagements, tests, imports, the profile): fields come
+   in titled sections (see the form_sections filter), short fields sit two to a row and checkboxes
+   four, and the buttons stay in a bar at the bottom of the window until the form ends. */
+.dd-form-section {
+    min-width: 0;
+    margin: 0 0 1rem;
+    padding: 0;
+    background: #fff;
+    border: 1px solid rgb(236 222 204);
+    border-radius: 8px;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+.dd-form-section > .dd-form-section-title {
+    margin: 0;
+    padding: 0.625rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: rgb(0 48 56);
+    background: rgb(255 250 244);
+    border: 0;
+    border-bottom: 1px solid rgb(236 222 204);
+    border-radius: 8px 8px 0 0;
+}
+.dd-form-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 1.5rem;
+    padding: 1rem 1.25rem 0.25rem;
+}
+.dd-form-grid > .form-group {
+    grid-column: 1 / -1;
+    min-width: 0;
+    margin-left: 0;
+    margin-right: 0;
+}
+.dd-form-section-plain {
+    background: none;
+    border: 0;
+    box-shadow: none;
+}
+.dd-form-section-plain > .dd-form-grid { padding: 0; }
+@media (min-width: 576px) {
+    .dd-form-grid > .dd-field-short,
+    .dd-form-grid > .dd-field-check { grid-column: span 2; }
+}
+@media (min-width: 1200px) {
+    .dd-form-grid > .dd-field-check { grid-column: span 1; }
+    /* A narrow column (the profile page) keeps checkboxes two to a row. */
+    .col-md-7 .dd-form-grid > .dd-field-check { grid-column: span 2; }
+}
+/* Inside a section the label sits above its field, so Bootstrap's horizontal offsets go. */
+.dd-form-grid > .form-group > [class*="col-sm-"] {
+    float: none;
+    width: auto;
+    margin-left: 0;
+    padding-left: 0;
+    padding-right: 0;
+}
+.dd-form-grid > .dd-field-check .checkbox { margin-top: 0.25rem; }
+
+.dd-form-jump {
+    position: sticky;
+    top: var(--dd-topbar-height, 3.5rem);
+    z-index: 25;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    margin: 0 0 1rem;
+    padding: 0.5rem 0;
+    background: rgb(248 247 244 / 0.96);
+}
+.dd-form-jump a {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: rgb(0 48 56);
+    background: #fff;
+    border: 1px solid rgb(236 222 204);
+    border-radius: 999px;
+}
+.dd-form-jump a:hover,
+.dd-form-jump a:focus-visible { text-decoration: none; border-color: rgb(0 48 56); }
+.dd-form-section { scroll-margin-top: calc(var(--dd-topbar-height, 3.5rem) + 3.5rem); }
+
+.dd-form-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    clear: both;
+    margin: 1rem 0 0;
+    padding: 0.75rem 0;
+    background: rgb(248 247 244 / 0.96);
+    border-top: 1px solid rgb(236 222 204);
+    box-shadow: 0 -6px 10px -8px rgb(0 48 56 / 0.25);
+}
+.dd-form-actions .btn { margin: 0; }
+/* Whatever the page scrolls to (a focused field, a link to it) stops above the save bar, not under it. */
+html:has(.dd-form-actions) { scroll-padding-bottom: 5rem; }
+
+/* A markdown editor starts at three lines and grows with its text. */
+.EasyMDEContainer .CodeMirror,
+.EasyMDEContainer .CodeMirror-scroll { min-height: 5.25rem !important; }
+.dd-form-grid > .form-group > [class*="col-sm-"] { min-width: 0; }
+.dd-form-grid input[type="file"] { max-width: 100%; min-width: 0; }
+@media (max-width: 575px) {
+    .dd-form-grid { padding: 0.75rem 0.75rem 0; }
+    .dd-form-section > .dd-form-section-title { padding: 0.5rem 0.75rem; }
+}
+/* A checkbox's help icon follows the end of its label, even when the label wraps: an inline-block
+   label that wraps fills the row and pushes the icon away, so the label is inline and the indent
+   for the box moves to the wrapper. */
+.dd-form-grid > .dd-field-check .checkbox { position: relative; padding-left: 1.25rem; }
+/* !important: the ".checkbox input" rule above pins every checkbox to position: static !important. */
+.dd-form-grid > .dd-field-check .checkbox > label > input[type="checkbox"] { position: absolute !important; left: 0; top: 0.15rem; margin: 0 !important; }
+.dd-form-grid > .dd-field-check .checkbox > label { display: inline; padding-left: 0; }
+.dd-form-grid > .dd-field-check .checkbox > .has-popover { margin-left: 0.25rem; }
+/* On a phone the section links stay one row that scrolls sideways, not a block of chips. */
+@media (max-width: 767px) {
+    .dd-form-jump { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .dd-form-jump a { flex: none; }
+}
+
+/* A list's status switch and the filters in force, between the card heading and the table. */
+.dd-list-scope {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid rgb(236 222 204);
+}
+.dd-status-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding: 0.1875rem;
+    background: rgb(248 247 244);
+    border: 1px solid rgb(236 222 204);
+    border-radius: 8px;
+}
+.dd-status-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: rgb(0 48 56);
+    border-radius: 6px;
+}
+.dd-status-tab:hover,
+.dd-status-tab:focus-visible { color: rgb(0 48 56); text-decoration: none; background: #fff; }
+.dd-status-tab.active { color: #fff; background: rgb(0 48 56); }
+.dd-status-count {
+    min-width: 1.5rem;
+    padding: 0 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-align: center;
+    color: rgb(0 48 56);
+    background: rgb(0 48 56 / 0.1);
+    border-radius: 999px;
+}
+.dd-status-tab.active .dd-status-count { color: rgb(0 48 56); background: #fff; }
+.dd-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    min-width: 0;
+}
+.dd-filter-chips-label { font-size: 0.8125rem; color: rgb(75 85 99); }
+.dd-filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    max-width: 100%;
+    padding: 0.125rem 0.5rem 0.125rem 0.625rem;
+    font-size: 0.8125rem;
+    color: rgb(0 48 56);
+    background: rgb(255 250 244);
+    border: 1px solid rgb(236 222 204);
+    border-radius: 999px;
+}
+.dd-filter-chip-name { font-weight: 600; }
+.dd-filter-chip .fa-xmark { margin-left: 0.125rem; font-size: 0.75rem; color: rgb(75 85 99); }
+.dd-filter-chip:hover,
+.dd-filter-chip:focus-visible { color: rgb(0 48 56); text-decoration: none; border-color: rgb(0 48 56); }
+.dd-filter-chip:hover .fa-xmark { color: rgb(185 28 28); }
+.dd-filter-clear { font-size: 0.8125rem; font-weight: 600; }
+.dd-filter-count {
+    display: inline-block;
+    min-width: 1.25rem;
+    padding: 0 0.3rem;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    color: #fff;
+    text-align: center;
+    background: rgb(0 48 56);
+    border-radius: 999px;
+}
+@media (max-width: 575px) {
+    .dd-list-scope { padding: 0.5rem 0.75rem; }
+    .dd-status-tabs { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; }
+    .dd-status-tab { flex: none; }
+}
+
+/* An empty state's next steps sit side by side, and its text stays readable. */
+.empty-state-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+}
+.empty-state h3 + .empty-state-actions {
+    margin-top: 0.75rem;
+}
+.empty-state p {
+    color: rgb(75, 85, 99);
+    max-width: 36rem;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* An empty chart keeps its card but not its plot height. */
+.graph-empty,
+.graph.graph-empty {
+    height: auto !important;
+    min-height: 0 !important;
+}
+.graph-empty .chart-empty {
+    min-height: 6rem;
+}
+
+/* Every chart on a metrics page is empty: one notice says so, with other periods to try. */
+.dd-metrics-empty {
+    display: flex;
+    gap: 1rem;
+    align-items: flex-start;
+    margin: 0 0 1rem;
+    padding: 1rem 1.25rem;
+    border: 1px solid rgb(236, 222, 204);
+    border-radius: 0.5rem;
+    background: #fff;
+}
+.dd-metrics-empty > i {
+    font-size: 1.5rem;
+    color: rgb(0, 48, 56);
+    margin-top: 0.15rem;
+}
+.dd-metrics-empty h3 {
+    margin: 0 0 0.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+}
+.dd-metrics-empty p {
+    margin: 0;
+    color: rgb(75, 85, 99);
+}
+.dd-metrics-empty .dd-metrics-periods {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.625rem;
+}
+/* With the page notice saying why, each empty chart is one short line. */
+.dd-charts-all-empty .graph-empty .chart-empty {
+    flex-direction: row;
+    min-height: 3.5rem;
+}
+.dd-charts-all-empty .graph-empty .chart-empty i {
+    font-size: 1.125rem;
+}
+
+/* Metrics: the period picker sits in the title bar beside Filters. */
+.dd-period {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 0.25rem;
+}
+.dd-period .dd-period-name {
+    color: rgb(75, 85, 99);
+    font-weight: 400;
+}
+.dd-period .dropdown-menu > .active > a,
+.dd-period .dropdown-menu > .active > a:hover,
+.dd-period .dropdown-menu > .active > a:focus {
+    background-color: rgb(0, 48, 56);
+    color: #fff;
+}
+/* A chart card says what it counts, so two charts on one page never seem to disagree. */
+.dd-card-sub,
+.panel-default > .panel-heading small.dd-card-sub {
+    display: block;
+    margin-top: 0.125rem;
+    margin-left: calc(1.25rem + 0.5rem);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    color: rgb(75, 85, 99);
+}
+.dd-exit-dashboard {
+    margin-left: 0.5rem;
+    margin-top: 0.25rem;
+}
+.dd-period-empty { flex-wrap: wrap; }
+.dd-period-empty .dd-metrics-periods {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+}
+/* A table ignores .sr-only's 1px width and grows to its content, which pushed hidden
+   chart tables past the edge of a phone screen. Park it off-screen to the left instead:
+   screen readers still read it, and nothing to the left of the page can be scrolled to. */
+table.sr-only {
+    left: -10000px;
+}
+
+/* New engagement: Interactive or CI/CD, chosen at the top of the one form. */
+.dd-eng-type {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    margin: 0 0 1rem;
+}
+.dd-eng-type-help {
+    margin: 0;
+    color: rgb(75, 85, 99);
+}
+
+/* Gaps from the principle sweep. */
+/* A link styled as a filled button keeps white text, whatever link color the page sets. */
+a.btn-danger, a.btn-danger:visited, a.btn-danger:hover, a.btn-danger:focus,
+a.btn-primary, a.btn-primary:visited, a.btn-primary:hover, a.btn-primary:focus { color: #fff; }
+/* Phones: the calendar's buttons wrap, long codes break, file inputs fit their column. */
+.fc .fc-header-toolbar { flex-wrap: wrap; gap: 0.5rem; }
+.fc .fc-header-toolbar .fc-toolbar-chunk { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+code { overflow-wrap: anywhere; }
+input[type="file"].form-control { max-width: 100%; min-width: 0; }
+/* The dismiss button on warning banners reads at full strength. */
+.alert .close { opacity: 1; color: currentColor; text-shadow: none; }
+.alert .close:hover, .alert .close:focus { opacity: 1; }
+
+/* Calendar: one compact row (what to show, whose work), and FullCalendar's buttons drawn like the app's. */
+.dd-cal-filter { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin: 0 0 1rem; }
+.dd-cal-type .btn:not(:first-child) { margin-left: -1px; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+.dd-cal-type .btn:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.dd-cal-type .btn.active { background: var(--color-dd-interactive-700); border-color: var(--color-dd-interactive-700); color: #fff; box-shadow: none; }
+.dd-cal-lead-menu { min-width: 240px; padding: 0; }
+.dd-cal-lead-options { max-height: 280px; overflow-y: auto; padding: 0.5rem 0; }
+.dd-cal-lead-options label.checkbox-inline { display: flex; align-items: center; gap: 0.5rem; margin: 0; padding: 0.4rem 1rem; font-weight: 400; cursor: pointer; }
+.dd-cal-lead-options label.checkbox-inline:hover { background: var(--color-dd-interactive-50, #f1f5f9); }
+.dd-cal-lead-options input[type="checkbox"] { position: static; margin: 0; }
+.dd-cal-lead-actions { display: flex; justify-content: flex-end; padding: 0.5rem 1rem; border-top: 1px solid rgb(185, 168, 136); }
+#calendar { margin-bottom: 1.5rem; }
+#calendar.fc {
+    --fc-button-text-color: rgb(61, 81, 85);
+    --fc-button-bg-color: #fff;
+    --fc-button-border-color: rgb(185, 168, 136);
+    --fc-button-hover-bg-color: var(--color-dd-interactive-50, #f1f5f9);
+    --fc-button-hover-border-color: rgb(185, 168, 136);
+    --fc-button-active-bg-color: var(--color-dd-interactive-700);
+    --fc-button-active-border-color: var(--color-dd-interactive-700);
+}
+#calendar.fc .fc-button { font-size: 14px; font-weight: 600; padding: 0.4rem 0.85rem; border-radius: 6px; text-transform: capitalize; box-shadow: none; }
+#calendar.fc .fc-button-group > .fc-button:not(:first-child) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+#calendar.fc .fc-button-group > .fc-button:not(:last-child) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+#calendar.fc .fc-button-primary:hover { color: rgb(61, 81, 85); }
+#calendar.fc .fc-button-primary:not(:disabled).fc-button-active,
+#calendar.fc .fc-button-primary:not(:disabled):active { color: #fff; }
+#calendar.fc .fc-button-primary:disabled { opacity: 0.55; color: rgb(61, 81, 85); }
+#calendar.fc .fc-button:focus-visible { outline: 3px solid var(--color-dd-interactive-500, #3b82f6); outline-offset: 2px; box-shadow: none; }
+#calendar.fc .fc-toolbar-title { font-size: 1.5rem; font-weight: 700; }

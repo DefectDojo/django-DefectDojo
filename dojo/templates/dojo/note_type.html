@@ -12,21 +12,11 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-note-sticky dd-card-icon" aria-hidden="true"></i>Note Type List
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                             {% if "dojo.add_note_type"|has_configuration_permission:request %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                  data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Note type options' %}">
-                              <span class="fa-solid fa-screwdriver-wrench"></span>
-                              <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'add_note_type' %}">
-                                            <i class="fa-solid fa-plus"></i> Add Note Type
-                                        </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'add_note_type' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Note Type" %}
+                            </a>
                             {% endif %}
                         </div>
                     </h3>
@@ -38,7 +28,7 @@
             {% if nts %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=nts page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=nts page_size=True compact=True %}
                 </div>
 
                 <div class="panel panel-default table-responsive">
@@ -113,7 +103,17 @@
                     {% include "dojo/paging_snippet.html" with page=nts page_size=True %}
                 </div>
             {% else %}
-                <p class="text-center">No Note types found.</p>
+                {% if ntl.form|has_active_filters %}
+                    {% trans "No note types match these filters" as empty_title %}
+                    {% trans "Clear filters" as empty_action %}
+                    {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title action_url=request.path action_text=empty_action %}
+                {% else %}
+                    {% trans "No note types yet" as empty_title %}
+                    {% trans "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance." as empty_message %}
+                    {% trans "Add Note Type" as empty_action %}
+                    {% if "dojo.add_note_type"|has_configuration_permission:request %}{% url 'add_note_type' as empty_url %}{% endif %}
+                    {% include "dojo/snippets/empty_state.html" with icon="note-sticky" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

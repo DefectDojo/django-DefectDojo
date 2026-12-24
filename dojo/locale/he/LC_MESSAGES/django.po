@@ -9718,3 +9718,1033 @@ msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא נית
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "שילובי GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "עדכון סטטוס"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "בחירת כל הממצאים"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "בחירת ממצא"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "שינוי תצוגה"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "התיעוד של DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "ברוך הבא ל-DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "אין התקשרויות פעילות."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "לא נמצאו התקשרויות."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "לא נמצאו מארחים."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "לא נמצאו נקודות קצה."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "לא נמצאו משתמשים."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "לא נמצאו רכיבים."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ייצוא"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s ימים"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "באיחור של %(days)s ימים"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s ימים באיחור"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s ימים מוקדם"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "נותרו %(days)s ימים"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "עמודות"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "ייצוא הדף הזה"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "אין עדיין נתונים להצגה בתרשים."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "תחילת העבודה עם DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "היישום, השירות או המערכת שברצונך לעקוב אחריהם."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "ייבוא סריקה"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "העלה דוח מאחד מיותר מ-200 הסורקים הנתמכים."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "מיון הממצאים"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "אשר, קבל או סגור את מה שהסריקה מצאה, ועקוב אחר התיקונים לפי ה-SLA שלך."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} נבחרו"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "עריכת הממצאים שנבחרו"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "שדות שתשאיר ריקים ישמרו על ערכם הנוכחי."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "שינוי סטטוס"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "שינוי קבלת סיכון"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "שינוי קבוצה"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "שם הקבוצה"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "אינטגרציות"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "הערות ותגיות"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "החל על הנבחרים"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "הגדרת סטטוס לנקודות הקצה שנבחרו"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "כיווץ סרגל הצד"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "הרחבת סרגל הצד"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "ביטול"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "ניתוק מ-Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "מסיר את הקישור ב-DefectDojo בלבד. הבעיה ב-Jira נשארת כפי שהיא. שלב עם דחיפה ל-Jira כדי ליצור בעיות חדשות בפרויקט ה-Jira הנוכחי."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "הוספת בדיקות"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "העלו דוח מהסורק שלכם והממצאים שבו ייובאו אוטומטית."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "אין סורק תואם"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "הקלידו כדי לחפש סורקים"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "הצגת כל הפורמטים הנתמכים (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "ייבוא"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "פתיחה מחדש"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "אימות"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "לא מולא:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "שלבים לשחזור"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "הוספת פרטים"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "ממצאים: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "ממצאים פעילים: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "סינון העמוד הזה"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "העברת נקודות קצה"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "הגדרות אלה הן התבנית למשתמשים חדשים: כל משתמש חדש מתחיל איתן, ויכול לשנות את ההגדרות שלו לאחר מכן."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "הגדרות מערכת"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "נשמר"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "לא נשמר. בדקו את החיבור ונסו שוב."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל חודש לפי חומרה. ציר x מייצג חודשים וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל שבוע לפי חומרה. ציר x מייצג שבועות וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל שבוע לפי חומרה. ציר x מייצג שבועות וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "סך הממצאים שהסיכון שלהם התקבל בתקופה לפי חומרה"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "תרשים זה מציג את הפעילות השבועית של ממצאים שדווחו לפי יום בשבוע. ציר x מייצג את ימי השבוע, וציר y מייצג את מספר השבוע המתאים. גודל כל נקודת נתונים מציין את מספר הממצאים שדווחו באותו יום. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "תרשים קווי זה מציג את מספר הממצאים הפתוחים לאורך זמן לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפעילים בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים הפעילים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל חודש לפי חומרה. ציר x מייצג חודשים, וציר y מייצג את מספר הממצאים שהסיכון שלהם התקבל. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים הפתוחים בכל שבוע לפי חומרה. ציר x מייצג שבועות, וציר y מייצג את מספר הממצאים הפתוחים. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "גרף זה מציג את מספר הממצאים שהסיכון שלהם התקבל בכל שבוע לפי חומרה. ציר x מייצג שבועות, וציר y מייצג את מספר הממצאים שהתקבלו. הטבלה שלמטה מציגה את אותם נתונים בפורמט טקסט."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "העברה זו ממירה כל נקודת קצה קיימת למודל ה-location החדש. היא משנה נתונים בכל מסד הנתונים ועשויה להימשך זמן רב כשיש נקודות קצה רבות."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "בצעו גיבוי מלא של מסד הנתונים לפני שתריצו אותה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "פרטים נוספים בתיעוד."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "כדי להריץ אותה משורת הפקודה במקום זאת:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "פעולה זו מנקה מארחים של נקודות קצה שנשמרו בפורמט ישן (למשל כתובת URL מלאה בשדה המארח), ומפצלת אותם לפרוטוקול, מארח, פורט ונתיב."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "לא ניתן להעביר את נקודות הקצה האלה. ערכו או מחקו אותן קודם:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ניתן להעביר את כל נקודות הקצה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "להריץ את העברת נקודות הקצה עכשיו? היא משנה נתונים בכל מסד הנתונים ולא ניתן לבטל אותה מדף זה."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "הרצת העברה"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "ממצאים שסומנו כחיובי שגוי."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "לא הוגדר"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "הצגת {count} שדות שלא הוגדרו"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "הסתרת שדות שלא הוגדרו"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "נקודת קצה חדשה"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "סביבה חדשה"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "סוג בדיקה חדש"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "הוסף תקנה"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "הוסף תצורת SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "הוסף תצורת GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "הוסף תשתית CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "דוח ממצאים"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "הוסף מופע Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "הוסף מופע Jira (מתקדם)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "דרכים נוספות להוספת מופע Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ערוך התקשרות"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "סגור התקשרות"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "פתח התקשרות מחדש"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "עוד"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "הוסף קבלת סיכון"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "ציונים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "היכן נמצא"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "תיקון"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "פרטי הכלי"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "שדות נוספים"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "כללי"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "הסרת כפילויות"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "דירוג"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira ו-GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "תכונות"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "סיסמאות ו-API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "כתבי ויתור"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "מנתחים"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "אנשים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "סיווג"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "קישורים"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "בנייה"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "סריקה"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "חלקי טופס זה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "שמור ממצא"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "שמור והוסף עוד"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "שמור הגדרות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "שמור התקשרות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "שמור והוסף בדיקות"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "שמור וייבא תוצאות סריקה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "שמור בדיקה"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "שמור פרופיל"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "שמור נכס"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "שמור מוצר"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "מקובלים"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "חיובי שגוי"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s עד %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "מ-%(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "עד %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "מסננים פעילים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "מסונן לפי"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "הסר מסנן %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "נקה מסננים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "סטטוס ממצא"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "סטטוס קבוצת ממצאים"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "אין ממצאים התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "הסר מסנן למעלה, או נקה את כולם כדי לראות כל ממצא ברשימה זו."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "אין קבוצות ממצאים התואמות למסננים אלה"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "קבץ ממצאים מרשימת ממצאים: בחר אותם, פתח עריכה מרובה והשתמש בקיבוץ לפי. ייבוא יכול גם לקבץ את הממצאים שהוא יוצר."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "אין ממצאים פתוחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "ממצאים מופיעים כאן כאשר מייבאים תוצאות סריקה או מוסיפים ממצא ידנית."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "אין ממצאים שהתקבלו"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ממצא מופיע כאן ברגע שקבלת סיכון חלה עליו."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "עדיין לא נסגר דבר"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "ממצאים שנסגרו, ידנית או משום שייבוא חוזר כבר לא מדווח עליהם, מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "אין ממצאים מאומתים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "ממצאים מופיעים כאן ברגע שמישהו מסמן אותם כמאומתים."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "אין ממצאים מחוץ להיקף"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "ממצאים שסומנו כמחוץ להיקף מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "אין חיוביים שגויים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "ממצאים שסומנו כחיוביים שגויים מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "אין ממצאים לא פעילים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "ממצאים שכבר אינם פעילים מופיעים כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "הצג ממצאים פתוחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "אין מארחים התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "אין נקודות קצה התואמות למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "הסר מסנן למעלה, או נקה את כולם כדי לראות את הרשימה המלאה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "אין מארחים פגיעים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "הצג את כל המארחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "אין נקודות קצה פגיעות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "הצג את כל נקודות הקצה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "נקודות קצה עם ממצאים פעילים מופיעות כאן."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "עדיין אין מארחים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "עדיין אין נקודות קצה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "נקודות קצה נוספות כאשר תוצאות סריקה מיובאות מציינות מארח או URL, או כאשר מישהו מוסיף אחת ידנית."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "אין סוגי הערות התואמים למסננים אלה"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "עדיין אין סוגי הערות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "סוגי הערות מתייגים הערות על ממצאים, כמו Triage או Retest, כך שמטרת ההערה ברורה במבט אחד."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "עדיין אין תשתית CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "פרט את שרתי קוד המקור, שרתי הבנייה ומנועי התזמור שבהם משתמשים ה-pipelines שלך, כדי שהתקשרות CI/CD תוכל לציין על אילו מהם רצה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "עדיין אין הגדרות מוקדמות להתקשרות"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "הגדרה מוקדמת שומרת את סוגי הבדיקות, ההיקף וההערות לסוג אחד של התקשרות. התקשרות שמשתמשת בהגדרה מוקדמת מציגה אותם בדף שלה."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "עדיין אין קבצים במעקב"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "עקוב אחר הקבצים, התיקיות ותוצרי הבנייה של נכס זה שדורשים סקירת אבטחה כאשר הם משתנים."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "נקודות קצה עם ממצאים פעילים מופיעות כאן, מוכנות לדוח."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "אין מה להציג בתרשים"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "שום דבר לא תואם לתקופה ולמסננים שמדדים אלה משתמשים בהם."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "נסה תקופה אחרת:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "תקופה"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "מותאם אישית"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "יציאה מלוח הבקרה"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "כל הממצאים, פתוחים וסגורים"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "לפי החודש שבו נוספו, 6 החודשים האחרונים"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "אין ממצאים מאז %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "מארחים"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "פגיעות"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "נקודות קצה או מארחים"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "סטטוס נקודת קצה"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "פריסה"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "סטטוס התקשרות"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "רשימה"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "לפי נכס"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "לפי מוצר"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "בתהליך"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "בהמתנה"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "עדיין אין התקשרויות. הוסף אחת כדי לתכנן בדיקות, או ייבא תוצאות סריקה כדי ליצור אחת."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "אין התקשרויות בתהליך."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "אין התקשרויות הממתינות להתחלה או מושהות."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "אין התקשרויות סגורות."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "אין התקשרויות התואמות למסננים אלה."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "אינטראקטיבי"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "סוג התקשרות"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "תוצאות מצינור build, עם ה-build, ה-commit וה-branch שמהם הגיעו."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "בדיקות מתוכננות, כגון בדיקת חדירה או סקירת קוד, עם אחראי ואסטרטגיית בדיקה."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "נכס נוסף"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "נכס נמחק"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "נכסים עם ממצאים פתוחים"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "מוצר נוסף"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "מוצר נמחק"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "מוצרים עם ממצאים פתוחים"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "ארגון נוסף"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "ארגון נמחק"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "סוג מוצר נוסף"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "סוג מוצר נמחק"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "דוח נקודת קצה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "שאלון חדש"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "שאלות"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "אין שאלונים התואמים למסננים אלה."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "עדיין אין שאלונים."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "שאלון אוסף תשובות על התקשרות לפני תחילת הבדיקות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "תגובות"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "נוצר"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "תפוגה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "שתף"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "עדיין אין שאלונים כלליים. הוסף אחד כדי לשתף שאלון שאינו קשור להתקשרות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "שאלה חדשה"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "טקסט"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "אופציונלי"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "אין שאלות התואמות למסננים אלה."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "עדיין אין שאלות."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "שאלות הן אבני הבניין של שאלון."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ההתקשרות \"%(eng_name)s\" נוצרה עבור %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ההתקשרות \"%(eng_name)s\" נסגרה עבור %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "התראת הפרת SLA עבור ממצא %(finding_id)s ב-%(product_name)s. מספר הימים היחסי עד מועד היעד של ה-SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "אין שאלונים שנענו הממתינים להתקשרות."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "עדיין אין מופעי Jira."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "חבר מופע Jira כדי לדחוף ממצאים ל-Jira כבעיות."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "עדיין אין תצורות GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "חבר את GitHub כדי לדחוף ממצאים למאגר כבעיות."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "הצג"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "אחראי"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "לא מוקצה"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "החל"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "אחראים"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "הצג או הסתר ממצאים דומים"

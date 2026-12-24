@@ -20,10 +20,9 @@ class ProductTypeMemberTest(BaseTestCase):
         driver = self.driver
         driver.get(self.base_url + "user")
         driver.find_element(By.LINK_TEXT, "propersahm").click()
-        if not self.is_element_by_id_present("dropdownMenuAddProductTypeMember"):
-            logger.info("test_user_add_product_type_member: dropdown not present, skipping")
+        if not self.is_element_by_id_present("addProductTypeMember"):
+            logger.info("test_user_add_product_type_member: add link not present, skipping")
             return
-        driver.find_element(By.ID, "dropdownMenuAddProductTypeMember").click()
         driver.find_element(By.ID, "addProductTypeMember").click()
         try:
             WebDriverWait(driver, 5).until(expected_conditions.presence_of_element_located((By.ID, "id_product_types")))
@@ -43,8 +42,8 @@ class ProductTypeMemberTest(BaseTestCase):
         driver = self.driver
         driver.get(self.base_url + "user")
         driver.find_element(By.LINK_TEXT, "propersahm").click()
-        if not self.is_element_by_id_present("dropdownMenuAddProductTypeMember"):
-            logger.info("test_user_delete_product_type_member: dropdown not present, skipping")
+        if not self.is_element_by_id_present("addProductTypeMember"):
+            logger.info("test_user_delete_product_type_member: add link not present, skipping")
             return
         # Directly submit the hidden revoke form (bypass confirm dialog)
         revoke_form = driver.find_element(By.CSS_SELECTOR, "form[id^='revoke-product-type-']")
@@ -58,10 +57,9 @@ class ProductTypeMemberTest(BaseTestCase):
         driver.get(self.base_url + "product/type")
         driver.find_element(By.ID, "dropdownMenuProductType").click()
         driver.find_element(By.PARTIAL_LINK_TEXT, "View").click()
-        if not self.is_element_by_id_present("dropdownMenuAddAuthorizedUsers"):
-            logger.info("test_product_type_add_product_type_member: dropdown not present, skipping")
+        if not self.is_element_by_id_present("addAuthorizedUser"):
+            logger.info("test_product_type_add_product_type_member: add link not present, skipping")
             return
-        driver.find_element(By.ID, "dropdownMenuAddAuthorizedUsers").click()
         driver.find_element(By.ID, "addAuthorizedUser").click()
         try:
             WebDriverWait(driver, 5).until(expected_conditions.presence_of_element_located((By.ID, "id_users")))
@@ -86,8 +84,8 @@ class ProductTypeMemberTest(BaseTestCase):
         driver.get(self.base_url + "product/type")
         driver.find_element(By.ID, "dropdownMenuProductType").click()
         driver.find_element(By.PARTIAL_LINK_TEXT, "View").click()
-        if not self.is_element_by_id_present("dropdownMenuAddAuthorizedUsers"):
-            logger.info("test_product_type_delete_product_type_member: dropdown not present, skipping")
+        if not self.is_element_by_id_present("addAuthorizedUser"):
+            logger.info("test_product_type_delete_product_type_member: add link not present, skipping")
             return
         # Find the propersahm row's remove-authorized-user form and submit it
         usernames = driver.find_elements(By.NAME, "authorized_user_username")

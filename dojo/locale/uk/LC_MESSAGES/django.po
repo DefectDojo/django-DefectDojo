@@ -9979,3 +9979,1033 @@ msgstr "Знахідка %(root)s сама є дублікатом, тому ц�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Інтеграції з GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Оновити статус"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Вибрати всі виявлення"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Вибрати виявлення"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Змінити подання"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Документація DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Ласкаво просимо до DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Немає активних залучень."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Залучень не знайдено."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Хостів не знайдено."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Кінцевих точок не знайдено."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Користувачів не знайдено."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Компонентів не знайдено."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Експорт"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s дн."
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "прострочено на %(days)s дн."
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "на %(days)s дн. пізніше"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "на %(days)s дн. раніше"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "залишилося %(days)s дн."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Стовпці"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Експортувати цю сторінку"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Поки немає даних для графіка."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Початок роботи з DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Застосунок, сервіс або система, які ви хочете відстежувати."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Імпортувати сканування"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Завантажте звіт одного з понад 200 підтримуваних сканерів."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Розібрати виявлення"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Підтвердьте, прийміть або закрийте те, що знайшло сканування, і відстежуйте виправлення за своїми SLA."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "Вибрано: {count}"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Редагувати вибрані виявлення"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Порожні поля збережуть поточне значення."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Змінити статус"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Змінити прийняття ризику"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Змінити групу"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Назва групи"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Інтеграції"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Нотатки й теги"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Застосувати до вибраних"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Задати статус вибраних кінцевих точок"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Згорнути бічну панель"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Розгорнути бічну панель"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Скасувати"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Відв'язати від Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Видаляє лише зв'язок у DefectDojo. Задача в Jira залишається як є. Разом із «Надіслати в Jira» створює нові задачі в поточному проєкті Jira."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Додати тести"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Завантажте звіт сканера, і його виявлення буде імпортовано автоматично."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Немає відповідного сканера"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Введіть для пошуку сканера"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Переглянути всі підтримувані формати (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Імпортувати"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Відкрити знову"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Підтвердити"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Не заповнено:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Кроки відтворення"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Додати подробиці"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Виявлення: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Активні виявлення: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Фільтр цієї сторінки"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Мігрувати кінцеві точки"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Ці налаштування є шаблоном для нових користувачів: кожен новий користувач починає з них і згодом може змінити власні."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Системні налаштування"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Збережено"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Не збережено. Перевірте підключення та спробуйте ще раз."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість відкритих помилок за місяць, розподілених за серйозністю. Вісь x відображає місяці, а вісь y відображає кількість відкритих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість помилок із прийнятим ризиком за місяць, розподілених за серйозністю. Вісь x відображає місяці, а вісь y відображає кількість прийнятих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість відкритих помилок за тиждень, розподілених за серйозністю. Вісь x відображає тижні, а вісь y відображає кількість відкритих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість помилок із прийнятим ризиком за тиждень, розподілених за серйозністю. Вісь x відображає тижні, а вісь y відображає кількість прийнятих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Загальна кількість виявлень із прийнятим ризиком за період за серйозністю"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Ця діаграма показує щотижневу активність зареєстрованих виявлень, розподілену за днями тижня. Вісь x відображає дні тижня, а вісь y відображає відповідний номер тижня. Розмір кожної точки даних вказує на кількість виявлень, зареєстрованих того дня. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ця лінійна діаграма показує кількість відкритих помилок з часом, розподілених за серйозністю. Вісь x відображає місяці, а вісь y відображає кількість відкритих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість активних помилок за місяць, розподілених за серйозністю. Вісь x відображає місяці, а вісь y відображає кількість активних помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість помилок із прийнятим ризиком за місяць, розподілених за серйозністю. Вісь x відображає місяці, а вісь y відображає кількість прийнятих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість відкритих помилок за тиждень, розподілених за серйозністю. Вісь x відображає тижні, а вісь y відображає кількість відкритих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Цей графік показує кількість помилок із прийнятим ризиком за тиждень, розподілених за серйозністю. Вісь x відображає тижні, а вісь y відображає кількість прийнятих помилок. Таблиця нижче містить ті самі дані в текстовому форматі."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Ця міграція перетворює кожну наявну кінцеву точку на нову модель розташування. Вона змінює дані в усій базі даних і може тривати довго, якщо кінцевих точок багато."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Перед запуском створіть повну резервну копію бази даних."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Докладніше див. у документації."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Щоб натомість запустити її з командного рядка:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Це очищає хости кінцевих точок, збережені в старому форматі (наприклад, повна URL-адреса в полі host), розділяючи їх на протокол, хост, порт і шлях."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Ці кінцеві точки неможливо мігрувати. Спочатку відредагуйте або видаліть їх:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Усі кінцеві точки можна мігрувати."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Запустити міграцію кінцевих точок зараз? Вона змінює дані в усій базі даних, і її не можна скасувати з цієї сторінки."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Запустити міграцію"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Виявлення, позначені як хибне спрацювання."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Не задано"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Показати незадані поля ({count})"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Приховати незадані поля"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Нова кінцева точка"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Нове середовище"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Новий тип тесту"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Додати нормативний акт"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Додати конфігурацію SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Додати конфігурацію GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Додати інфраструктуру CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Звіт про знахідки"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Додати екземпляр Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Додати екземпляр Jira (розширено)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Інші способи додати екземпляр Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Редагувати залучення"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Закрити залучення"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Відкрити залучення знову"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Більше"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Додати прийняття ризику"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Оцінки"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Де виявлено"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Усунення"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Відомості про інструмент"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Інші поля"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Загальні"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Дедуплікація"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Оцінювання"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira і GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Функції"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Паролі та API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Застереження"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Парсери"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Люди"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Класифікація"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Посилання"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Збірка"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Сканування"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Розділи цієї форми"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Зберегти виявлення"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Зберегти й додати ще"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Зберегти налаштування"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Зберегти залучення"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Зберегти й додати тести"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Зберегти й імпортувати результати сканування"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Зберегти тест"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Зберегти профіль"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Зберегти актив"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Зберегти продукт"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Прийняті"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Хибнопозитивний"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "від %(start)s до %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "від %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "до %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Активні фільтри"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Відфільтровано за"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Прибрати фільтр %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Скинути фільтри"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Статус виявлення"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Статус групи виявлень"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Немає виявлень, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Приберіть фільтр вище або скиньте всі, щоб побачити всі виявлення в цьому списку."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Немає груп виявлень, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Групуйте виявлення зі списку: виберіть їх, відкрийте масове редагування й використайте «Групувати за». Імпорт теж може групувати створені ним виявлення."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Немає відкритих виявлень"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Виявлення з'являються тут, коли імпортуються результати сканування або виявлення додається вручну."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Немає прийнятих виявлень"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Виявлення з'являється тут, щойно на нього поширюється прийняття ризику."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Ще нічого не закрито"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Тут з'являються закриті виявлення: вручну або тому, що повторний імпорт більше їх не повідомляє."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Немає перевірених виявлень"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Виявлення з'являються тут, щойно хтось позначає їх як перевірені."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Немає виявлень поза межами"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Тут з'являються виявлення, позначені як поза межами."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Немає хибних спрацювань"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Тут з'являються виявлення, позначені як хибні спрацювання."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Немає неактивних виявлень"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Тут з'являються виявлення, які більше не активні."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Переглянути відкриті виявлення"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Немає хостів, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Немає кінцевих точок, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Приберіть фільтр вище або скиньте всі, щоб побачити весь список."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Немає вразливих хостів"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Переглянути всі хости"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Немає вразливих кінцевих точок"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Переглянути всі кінцеві точки"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Тут з'являються кінцеві точки з активними виявленнями."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Хостів ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Кінцевих точок ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Кінцеві точки додаються, коли імпортовані результати сканування називають хост або URL, або коли хтось додає її вручну."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Немає типів нотаток, що відповідають цим фільтрам"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Типів нотаток ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Типи нотаток позначають нотатки до виявлень, наприклад Triage або Retest, щоб призначення нотатки було зрозуміле з першого погляду."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Інфраструктури CI/CD ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Перелічіть сервери вихідного коду, сервери збирання та рушії оркестрації, які використовують ваші конвеєри, щоб залучення CI/CD могло вказати, на яких із них воно виконувалося."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Передустановок залучення ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Передустановка зберігає типи тестів, межі та нотатки для одного виду залучення. Залучення, що використовує передустановку, показує їх на своїй сторінці."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Відстежуваних файлів ще немає"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Відстежуйте файли, папки та артефакти збирання цього активу, які потребують перевірки безпеки після змін."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Тут з'являються кінцеві точки з активними виявленнями, готові для звіту."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Нічого відобразити на діаграмі"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Ніщо не відповідає періоду та фільтрам, які використовують ці метрики."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Спробуйте інший період:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Період"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Власний"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Вийти з панелі"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Усі виявлення, відкриті й закриті"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "За місяцем додавання, останні 6 місяців"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Немає виявлень з %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Хости"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Вразливі"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Кінцеві точки або хости"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Статус кінцевої точки"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Макет"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Статус залучення"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Список"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "За активами"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "За продуктами"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "У роботі"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "У черзі"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Залучень ще немає. Додайте залучення, щоб спланувати тестування, або імпортуйте результати сканування, щоб створити його."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Немає залучень у роботі."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Немає залучень, що очікують на початок або призупинені."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Немає закритих залучень."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Немає залучень, що відповідають цим фільтрам."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Інтерактивне"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Тип залучення"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Результати з конвеєра збірки із зазначенням збірки, коміту та гілки, з яких вони отримані."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Планове тестування, наприклад тест на проникнення або перевірка коду, з відповідальним і стратегією тестування."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Актив додано"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Актив видалено"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Активи з відкритими виявленнями"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Продукт додано"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Продукт видалено"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Продукти з відкритими виявленнями"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Організацію додано"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Організацію видалено"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Тип продукту додано"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Тип продукту видалено"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Звіт про кінцеву точку"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Нова анкета"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Питання"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Немає анкет, що відповідають цим фільтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Анкет ще немає."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Анкета збирає відповіді щодо залучення до початку тестування."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Відповіді"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Створено"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Спливає"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Поділитися"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Загальних анкет ще немає. Додайте анкету, щоб поділитися нею без прив'язки до залучення."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Нове питання"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Текст"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Необов'язкове"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Немає питань, що відповідають цим фільтрам."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Питань ще немає."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Питання є складовими елементами анкети."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Залучення \"%(eng_name)s\" створено для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Залучення \"%(eng_name)s\" закрито для %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Сповіщення про порушення SLA для виявлення %(finding_id)s у %(product_name)s. Відносна кількість днів до терміну SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Немає заповнених анкет, що очікують на залучення."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Екземплярів Jira ще немає."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Підключіть екземпляр Jira, щоб надсилати виявлення до Jira як задачі."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Конфігурацій GitHub ще немає."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Підключіть GitHub, щоб надсилати виявлення до репозиторію як задачі."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Показати"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Керівник"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Не призначено"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Застосувати"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "керівників"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Показати або приховати схожі виявлення"

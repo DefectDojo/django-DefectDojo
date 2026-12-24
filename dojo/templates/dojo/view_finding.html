@@ -24,27 +24,44 @@
                 <h3 class="pull-left finding-title">
                     <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{{ finding.title }}
                     {% include "dojo/snippets/tags.html" with tags=finding.tags.all %}
+                    <span class="heading-meta">
                     {% if finding.last_reviewed %}
                         <small>Last Reviewed {{ finding.last_reviewed | naturalday }}
                             by {{ finding.last_reviewed_by }}, </small>
-                    {% else %}
-                        <small>Last Reviewed {{ finding.date | naturalday }} by {{ finding.reporter }}, </small>
                     {% endif %}
                     {% if finding.last_status_update %}
                         <small>Last Status Update {{ finding.last_status_update | naturalday }}, </small>
                     {% endif %}
-                    <small>Created
-                    {% if finding.last_reviewed > finding.created %}
-                      {{ finding.created | naturalday }}
-                    {% else %}
-                      {{ finding.date | naturalday }}
-                    {% endif %}
-                    </small>
+                    <small>Created {{ finding.created|default:finding.date|naturalday }}{% if latest_test_import_finding_action %},{% endif %}</small>
                     {% if latest_test_import_finding_action %}
-                        <small>, Last Mentioned in (Re)Import: {{ latest_test_import_finding_action.created | naturalday }} as {{ latest_test_import_finding_action.get_action_display }}</small>
+                        <small>Last Mentioned in (Re)Import: {{ latest_test_import_finding_action.created | naturalday }} as {{ latest_test_import_finding_action.get_action_display }}</small>
                     {% endif %}
+                    </span>
                 </h3>
-                    <div class="dropdown pull-right">
+                    <div class="pull-right finding-actions">
+                    {% if finding|has_object_permission:"edit" %}
+                        <a class="btn btn-default" href="{% url 'edit_finding' finding.id %}" aria-keyshortcuts="e">
+                            <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit" %}
+                        </a>
+                        {% if finding.mitigated %}
+                            <form method="post" action="{% url 'reopen_finding' finding.id %}" class="finding-action-form">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-default">
+                                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {% trans "Reopen" %}
+                                </button>
+                            </form>
+                        {% else %}
+                            {% if not finding.verified %}
+                                <a class="btn btn-default" href="{% url 'verify_finding' finding.id %}" aria-keyshortcuts="v">
+                                    <i class="fa-solid fa-circle-check" aria-hidden="true"></i> {% trans "Verify" %}
+                                </a>
+                            {% endif %}
+                            <a class="btn btn-default" href="{% url 'close_finding' finding.id %}" aria-keyshortcuts="c">
+                                <i class="fa-solid fa-fire-extinguisher" aria-hidden="true"></i> {% trans "Close" %}
+                            </a>
+                        {% endif %}
+                    {% endif %}
+                    <div class="dropdown">
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
                                 data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Findings options' %}">
                             <span class="fa-solid fa-bars"></span>
@@ -196,6 +213,7 @@
                                 </li>
                             {% endif %}
                         </ul>
+                    </div>
                     </div>
             </div>
         </div>
@@ -768,14 +786,15 @@
                         mentioned above.">
                     </i>
                     <span class="pull-right">
-                        <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters-wrapper" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                        <button id="show-similar-filters" aria-label="{% trans 'Filters' %}" aria-controls="the-filters" aria-expanded="false" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         &nbsp;
-                        <a data-toggle="collapse" href="#the-filters-wrapper"><i class="fa-solid fa-chevron-down"></i></a>
+                        <a data-toggle="collapse" href="#the-filters-wrapper" aria-controls="the-filters-wrapper" aria-label="{% trans 'Show or hide similar findings' %}"><i class="fa-solid fa-chevron-down" aria-hidden="true"></i></a>
                     </span>
                 </h4>
             </div>
-            <span id="the-filters-wrapper" class="collapse {% if similar_findings_filter.has_changed %}in{% endif %}">
-                <div id="the-filters" class="is-filters panel-body similar-filters">
+            <div id="the-filters-wrapper" class="collapse {% if similar_findings_filter.has_changed %}in{% endif %}">
+                {% comment %} The filters stay closed on every load, including after a filter or a page change: the Filters button opens them. {% endcomment %}
+                <div id="the-filters" class="is-filters panel-body similar-filters collapse">
                     {% url 'view_finding' finding.id as finding_url %}
                     {% include "dojo/filter_snippet.html" with form=similar_findings_filter.form form_id="similar" clear_js=True restart_link=finding_url %}
                 </div>
@@ -784,7 +803,7 @@
                         {% include "dojo/finding_related_list.html" with finding_context=finding finding_list=similar_findings prefix='similar' %}
                     </div>
                 {% endif %}
-            </span>
+            </div>
         </div>
     {% endif %}
     {% comment %} Add a form to (ab)use to submit any actions related to similar/duplicates as POST requests {% endcomment %}
@@ -808,8 +827,8 @@
                                     aria-label="{% trans 'Filters' %}"
                                     data-toggle="collapse"
                                     data-target="#import-history-filters"
-                                    class="btn btn-primary toggle-filters">
-                                <i class="fa-solid fa-filter"></i> <i class="caret"></i>
+                                    class="btn btn-default toggle-filters">
+                                <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i>
                             </button>
                             &nbsp;
                             <span class="pull-right">
@@ -895,65 +914,70 @@
     {% endif %}
     <!--Import activity end -->
 
-    <div class="hidden" style="padding-bottom: 5px;" id="bulk_edit_menu">
+    <div class="hidden" style="padding-bottom: 5px;" id="bulk_edit_menu" data-count-label="{% trans '{count} selected' %}">
         <div class="btn-toolbar" role="toolbar" aria-label="{% trans 'Toolbar with button groups' %}">
             <div class="btn-group me-2" role="group" aria-label="{% trans 'Second group' %}">
                 <button class="btn btn-sm btn-primary dropdown-toggle" type="button" id="dropdownMenu2"
                         data-toggle="dropdown" aria-haspopup="true" aria-expanded="true" aria-label="{% trans 'Bulk Edit' %}">
-                    Bulk Edit
+                    {% trans "Bulk Edit" %}
                     <span class="caret"></span>
                 </button>
-                <ul class="dropdown-menu" aria-labelledby="dropdownMenu1" id="bulk_edit">
-                    <li style="padding-left: 8px;">
+                <ul class="dropdown-menu bulk-edit-menu" aria-labelledby="dropdownMenu2" id="bulk_edit">
+                    <li class="bulk-edit-panel">
                         <form action="{% url 'endpoints_status_bulk' finding.id %}" method="post" id="bulk_change_form">
                             {% csrf_token %}
                             <input type="hidden" name="return_url" value="{{ request.get_full_path }}" />
+                            <div class="bulk-edit-head"><strong>{% trans "Set status on selected endpoints" %}</strong></div>
+                            <div class="bulk-edit-body"><div class="bulk-edit-options">
                             {% if V3_FEATURE_LOCATIONS %}
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_active_location" name="bulk_status" type="radio" value="Active"/>
-                                    <span>Active</span>
+                                    <span>{% trans "Active" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_false_p_location" name="bulk_status" type="radio" value="FalsePositive"/>
-                                    <span>False Positive</span>
+                                    <span>{% trans "False Positive" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_out_of_scope_location" name="bulk_status" type="radio" value="OutOfScope"/>
-                                    <span>Out of scope</span>
+                                    <span>{% trans "Out of scope" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_mitigated_location" name="bulk_status" type="radio" value="Mitigated"/>
-                                    <span>Mitigated</span>
+                                    <span>{% trans "Mitigated" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_risk_accepted_location" name="bulk_status" type="radio" value="RiskAccepted"/>
-                                    <span>Risk Accepted</span>
+                                    <span>{% trans "Risk Accepted" %}</span>
                                 </label>
                             {% else %}
                                 {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_active" label="active" name="active" type="checkbox"/>
-                                    <span>Active</span>
+                                    <span>{% trans "Active" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_false_p" label="false_positive" name="false_positive" type="checkbox"/>
-                                    <span>False Positive</span>
+                                    <span>{% trans "False Positive" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_out_of_scope" label="out_of_scope" name="out_of_scope" type="checkbox"/>
-                                    <span>Out of scope</span>
+                                    <span>{% trans "Out of scope" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_mitigated" label="mitigated" name="mitigated" type="checkbox"/>
-                                    <span>Mitigated</span>
+                                    <span>{% trans "Mitigated" %}</span>
                                 </label>
-                                <label style="font-size: 80%; font-weight: normal; display: block">
+                                <label>
                                     <input id="id_bulk_risk_accepted" label="risk_accepted" name="risk_accepted" type="checkbox"/>
-                                    <span>Risk Accepted</span>
+                                    <span>{% trans "Risk Accepted" %}</span>
                                 </label>
                             {% endif %}
-                            <br/>
-                            <input type="submit" class="btn btn-sm btn-primary" label="Submit" name="Submit" value="Submit"/>
+                            </div></div>
+                            <div class="bulk-edit-foot">
+                                <button type="button" class="btn btn-sm btn-default" data-bulk-cancel>{% trans "Cancel" %}</button>
+                                <button type="submit" class="btn btn-sm btn-primary" name="Submit" value="Submit">{% trans "Apply to selected" %}</button>
+                            </div>
                         </form>
                     </li>
                 </ul>
@@ -1017,6 +1041,7 @@
             </div>
         {% endif %}
 
+        {% if finding.mitigation %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-shield-halved dd-card-icon" aria-hidden="true"></i>Mitigation <span class="pull-right"><a data-toggle="collapse" href="#vuln_mitigation"><i
@@ -1026,6 +1051,7 @@
                 <div class="finding-markdown">{{ finding.mitigation|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
         {% if finding.burprawrequestresponse_set.all %}
             <div class="panel panel-default">
                 <div class="panel-heading">
@@ -1059,6 +1085,7 @@
                 </div>
             </div>
         {% endif %}
+        {% if finding.impact %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-burst dd-card-icon" aria-hidden="true"></i>Impact <span class="pull-right"><a data-toggle="collapse" href="#vuln_impact"><i
@@ -1068,7 +1095,9 @@
                 <div class="finding-markdown">{{ finding.impact|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.steps_to_reproduce %}
         <div class="panel panel-default" id="steps">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-list-ol dd-card-icon" aria-hidden="true"></i>Steps To Reproduce <span class="pull-right"><a data-toggle="collapse" href="#vuln_reproduce"><i
@@ -1078,7 +1107,9 @@
                 <div class="finding-markdown">{{ finding.steps_to_reproduce|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.severity_justification %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-gauge-high dd-card-icon" aria-hidden="true"></i>Severity Justification <span class="pull-right"><a data-toggle="collapse" href="#sev_just"><i
@@ -1088,7 +1119,9 @@
                 <div class="finding-markdown">{{ finding.severity_justification|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
 
+        {% if finding.references %}
         <div class="panel panel-default">
             <div class="panel-heading">
                 <h4><i class="fa-solid fa-link dd-card-icon" aria-hidden="true"></i>References <span class="pull-right"><a data-toggle="collapse" href="#vuln_refs"><i
@@ -1098,6 +1131,23 @@
                 <div class="finding-markdown">{{ finding.get_references_with_links|markdown_render|default_if_none:"" }}</div>
             </div>
         </div>
+        {% endif %}
+
+        {% if not finding.mitigation or not finding.impact or not finding.steps_to_reproduce or not finding.severity_justification or not finding.references %}
+            <p class="finding-empty-sections">
+                <span class="finding-empty-label">{% trans "Not filled in:" %}</span>
+                <span class="finding-empty-list">
+                    {% if not finding.mitigation %}<span>{% trans "Mitigation" %}</span>{% endif %}
+                    {% if not finding.impact %}<span>{% trans "Impact" %}</span>{% endif %}
+                    {% if not finding.steps_to_reproduce %}<span>{% trans "Steps To Reproduce" %}</span>{% endif %}
+                    {% if not finding.severity_justification %}<span>{% trans "Severity Justification" %}</span>{% endif %}
+                    {% if not finding.references %}<span>{% trans "References" %}</span>{% endif %}
+                </span>
+                {% if finding|has_object_permission:"edit" %}
+                    <a href="{% url 'edit_finding' finding.id %}">{% trans "Add details" %}</a>
+                {% endif %}
+            </p>
+        {% endif %}
 
     </div>
 
@@ -1124,6 +1174,19 @@
         var canEditFinding = {% if finding|has_object_permission:"edit" %}true{% else %}false{% endif %};
         var findingIsMitigated = {% if finding.mitigated %}true{% else %}false{% endif %};
         var findingIsVerified = {% if finding.verified %}true{% else %}false{% endif %};
+        // Similar Findings: the Filters button also opens the section when it is closed,
+        // and keeps its aria-expanded in step with the filter panel.
+        $('#show-similar-filters').on('click', function() {
+            var wrapper = document.getElementById('the-filters-wrapper');
+            if (wrapper && !wrapper.classList.contains('in') && !wrapper.classList.contains('collapsing')) {
+                document.querySelector('a[href="#the-filters-wrapper"]').click();
+            }
+        });
+        $('#the-filters').on('shown.bs.collapse hidden.bs.collapse', function(e) {
+            if (e.target === this) {
+                $('#show-similar-filters').attr('aria-expanded', e.type === 'shown' ? 'true' : 'false');
+            }
+        });
         if(currentID != firstID)
         {
             $('.PrevAndNext_Buttons').append('<a href="{% url 'view_finding' prev_finding_id %}" class="btn btn-primary">Previous Finding</a> ');
@@ -1499,12 +1562,6 @@
             // Mapping of table columns to objects for proper cleanup and data formatting
             {% if enable_table_filtering %}
                 var dojoTable = $('#similar_findings_table').DataTable({
-                    drawCallback: function(){
-                        $('#similar_findings_table .has-popover').hover(
-                            function() { $(this).popover('show'); }, // hover
-                            function() { $(this).popover('hide'); } // unhover
-                        );
-                    },
                     colReorder: true,
                     "columns": columns,
                     order: [],
@@ -1524,27 +1581,34 @@
                     buttons: [
                         {
                             extend: 'colvis',
-                            columns: ':not(.noVis)'
+                            columns: ':not(.noVis)',
+                            text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                         },
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'copy'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'excel',
-                            autoFilter: true,
-                            sheetName: 'Exported data',
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'csv'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'pdf',
-                            orientation: 'landscape',
-                            pageSize: 'LETTER'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'print'
-                        }),
+                        {
+                            extend: 'collection',
+                            text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                            buttons: [
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'copy'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'excel',
+                                autoFilter: true,
+                                sheetName: 'Exported data',
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'csv'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'pdf',
+                                orientation: 'landscape',
+                                pageSize: 'LETTER'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'print'
+                            }),
+                            ]
+                        },
                     ],
                 });
             {% endif %}

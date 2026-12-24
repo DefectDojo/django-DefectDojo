@@ -9976,3 +9976,1033 @@ msgstr "Bulgu %(root)s kendisi bir yinelenen olduğundan bu bulgu onun yinelenen
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub Entegrasyonları"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Durumu güncelle"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Tüm bulguları seç"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Bulguyu seç"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Görünümü değiştir"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo belgeleri"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo'ya hoş geldiniz, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Etkin etkileşim yok."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Etkileşim bulunamadı."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Ana bilgisayar bulunamadı."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Uç nokta bulunamadı."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Kullanıcı bulunamadı."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Bileşen bulunamadı."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Dışa aktar"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s g"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s g gecikmiş"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s g geç"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s g erken"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s g kaldı"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Sütunlar"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Bu sayfayı dışa aktar"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Henüz grafik için veri yok."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo ile başlayın"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "İzlemek istediğiniz uygulama, hizmet veya sistem."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Bir tarama içe aktarın"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Desteklenen 200'den fazla tarayıcıdan birinin raporunu yükleyin."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Bulguları önceliklendirin"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Taramanın bulduklarını onaylayın, kabul edin veya kapatın ve düzeltmeleri SLA'larınıza göre izleyin."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} seçildi"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Seçili bulguları düzenle"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Boş bıraktığınız alanlar mevcut değerlerini korur."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Durumu değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Risk kabulünü değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Grubu değiştir"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Grup adı"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Entegrasyonlar"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Notlar ve etiketler"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Seçilenlere uygula"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Seçili uç noktaların durumunu ayarla"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Kenar çubuğunu daralt"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Kenar çubuğunu genişlet"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "İptal"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira bağlantısını kaldır"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Yalnızca DefectDojo'daki bağlantıyı kaldırır. Jira kaydı olduğu gibi kalır. Geçerli Jira projesinde yeni kayıtlar oluşturmak için Jira'ya Gönder ile birlikte kullanın."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Test ekle"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Tarayıcınızdan bir rapor yükleyin, bulguları otomatik olarak içe aktarılır."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Eşleşen tarayıcı yok"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Tarayıcı aramak için yazın"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Desteklenen tüm biçimleri gör (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "İçe aktar"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Yeniden aç"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Doğrula"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Doldurulmadı:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Yeniden üretme adımları"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Ayrıntı ekle"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Bulgular: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Etkin bulgular: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Bu sayfayı filtrele"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Uç noktaları taşı"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Bu ayarlar yeni kullanıcılar için şablondur: her yeni kullanıcı bu ayarlarla başlar ve daha sonra kendi ayarlarını değiştirebilir."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Sistem ayarları"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Kaydedildi"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Kaydedilmedi. Bağlantınızı kontrol edip tekrar deneyin."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık açık hata sayısını gösterir. X ekseni ayları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık riski kabul edilen hata sayısını gösterir. X ekseni ayları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık açık hata sayısını gösterir. X ekseni haftaları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık riski kabul edilen hata sayısını gösterir. X ekseni haftaları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Dönem içinde önem derecesine göre riski kabul edilen toplam bulgular"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Bu grafik, haftanın günlerine göre sınıflandırılmış, raporlanan bulguların haftalık etkinliğini gösterir. X ekseni haftanın günlerini, y ekseni ise ilgili hafta numarasını gösterir. Her veri noktasının boyutu, o gün raporlanan bulgu sayısını belirtir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu çizgi grafik, önem derecesine göre sınıflandırılmış açık hata sayısını zaman içinde gösterir. X ekseni ayları, y ekseni ise açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık aktif hata sayısını gösterir. X ekseni ayları, y ekseni aktif hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış aylık riski kabul edilen hata sayısını gösterir. X ekseni ayları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık açık hata sayısını gösterir. X ekseni haftaları, y ekseni açık hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Bu grafik, önem derecesine göre sınıflandırılmış haftalık riski kabul edilen hata sayısını gösterir. X ekseni haftaları, y ekseni kabul edilen hata sayısını gösterir. Aşağıdaki tablo aynı verileri metin biçiminde sunar."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Bu taşıma işlemi mevcut her uç noktayı yeni Konum modeline dönüştürür. Tüm veritabanındaki verileri değiştirir ve çok sayıda uç nokta olduğunda uzun sürebilir."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Çalıştırmadan önce veritabanınızın tam yedeğini alın."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Ayrıntılar için belgelere bakın."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Bunun yerine komut satırından çalıştırmak için:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Bu işlem, eski bir biçimde saklanan uç nokta ana bilgisayarlarını (örneğin host alanındaki tam bir URL) temizler ve bunları protokol, ana bilgisayar, bağlantı noktası ve yol olarak ayırır."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Bu uç noktalar taşınamaz. Önce bunları düzenleyin veya silin:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Tüm uç noktalar taşınabilir."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Uç nokta taşıma işlemi şimdi çalıştırılsın mı? Tüm veritabanındaki verileri değiştirir ve bu sayfadan geri alınamaz."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Taşımayı çalıştır"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Yanlış pozitif olarak işaretlenen bulgular."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Ayarlanmadı"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Ayarlanmamış {count} alanı göster"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Ayarlanmamış alanları gizle"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Yeni uç nokta"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Yeni ortam"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Yeni test türü"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Düzenleme ekle"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA Yapılandırması Ekle"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub Yapılandırması Ekle"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD Altyapısı Ekle"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Bulgular Raporu"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira Örneği Ekle"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira Örneği Ekle (Gelişmiş)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira örneği eklemenin diğer yolları"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Etkileşimi Düzenle"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Etkileşimi Kapat"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Etkileşimi Yeniden Aç"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Daha fazla"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Risk Kabulü Ekle"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Puanlar"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Bulunduğu yer"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Düzeltme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Araç ayrıntıları"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Diğer alanlar"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Genel"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Yinelenenleri kaldırma"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Derecelendirme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira ve GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Özellikler"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Parolalar ve API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Sorumluluk reddi beyanları"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Ayrıştırıcılar"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Kişiler"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Sınıflandırma"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Bağlantılar"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Derleme"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Tarama"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Bu formun bölümleri"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Bulguyu kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Kaydet ve başka ekle"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Ayarları kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Etkileşimi kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Kaydet ve test ekle"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Kaydet ve tarama sonuçlarını içe aktar"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Testi kaydet"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Profili kaydet"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Varlığı kaydet"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Ürünü kaydet"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Kabul edilen"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Yanlış pozitif"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s - %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s itibarıyla"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s tarihine kadar"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Kullanılan filtreler"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtre"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Filtreyi kaldır %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Filtreleri temizle"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Bulgu durumu"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Bulgu grubu durumu"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Bu filtrelerle eşleşen bulgu yok"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Yukarıdaki bir filtreyi kaldırın ya da bu listedeki tüm bulguları görmek için hepsini temizleyin."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Bu filtrelerle eşleşen bulgu grubu yok"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Bulguları bir bulgu listesinden gruplayın: seçin, Toplu Düzenle'yi açın ve Gruplandır'ı kullanın. İçe aktarma da oluşturduğu bulguları gruplayabilir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Açık bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Tarama sonuçları içe aktarıldığında veya bir bulgu elle eklendiğinde bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Kabul edilen bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Bir bulgu, bir risk kabulü kapsamına girdiğinde burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Henüz kapatılan bir şey yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Elle veya yeniden içe aktarma artık bildirmediği için kapatılan bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Doğrulanmış bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Biri bulguları doğrulandı olarak işaretlediğinde burada görünürler."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Kapsam dışı bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Kapsam dışı olarak işaretlenen bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Yanlış pozitif yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Yanlış pozitif olarak işaretlenen bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Etkin olmayan bulgu yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Artık etkin olmayan bulgular burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Açık bulguları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Bu filtrelerle eşleşen ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Bu filtrelerle eşleşen uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Listenin tamamını görmek için yukarıdan bir filtreyi kaldırın veya tümünü temizleyin."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Güvenlik açığı olan ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Tüm ana bilgisayarları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Güvenlik açığı olan uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Tüm uç noktaları görüntüle"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Etkin bulguları olan uç noktalar burada görünür."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Henüz ana bilgisayar yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Henüz uç nokta yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Uç noktalar, içe aktarılan tarama sonuçları bir ana bilgisayar veya URL belirttiğinde ya da biri elle eklediğinde eklenir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Bu filtrelerle eşleşen not türü yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Henüz not türü yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Not türleri, bulgulardaki notları Triage veya Retest gibi etiketlerle işaretler; böylece bir notun amacı bir bakışta anlaşılır."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Henüz CI/CD altyapısı yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "İşlem hatlarınızın kullandığı kaynak kod sunucularını, derleme sunucularını ve orkestrasyon motorlarını listeleyin; böylece bir CI/CD etkileşimi hangilerinde çalıştığını belirtebilir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Henüz etkileşim ön ayarı yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Bir ön ayar, bir etkileşim türü için test türlerini, kapsamı ve notları kaydeder. Ön ayar kullanan bir etkileşim bunları kendi sayfasında gösterir."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Henüz izlenen dosya yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Bu varlığın değiştiğinde güvenlik incelemesi gerektiren dosyalarını, klasörlerini ve derleme yapıtlarını izleyin."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Etkin bulguları olan uç noktalar burada görünür, rapora hazır."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Grafiğe dökülecek bir şey yok"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Bu metriklerin kullandığı dönem ve filtrelerle eşleşen bir şey yok."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Başka bir dönem deneyin:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Dönem"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Özel"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Gösterge panelinden çık"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Açık ve kapalı tüm bulgular"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Eklendikleri aya göre, son 6 ay"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s tarihinden bu yana bulgu yok."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Ana bilgisayarlar"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Güvenlik açığı olan"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Uç noktalar veya ana bilgisayarlar"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Uç nokta durumu"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Düzen"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Etkileşim durumu"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Liste"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Varlığa Göre"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Ürüne Göre"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Devam Ediyor"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Sırada"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Henüz etkileşim yok. Test planlamak için bir tane ekleyin veya bir tane oluşturmak için tarama sonuçlarını içe aktarın."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Devam eden etkileşim yok."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Başlamayı bekleyen veya duraklatılmış etkileşim yok."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Kapalı etkileşim yok."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Bu filtrelerle eşleşen etkileşim yok."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Manuel"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Etkileşim türü"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Bir derleme hattından gelen sonuçlar, geldikleri derleme, commit ve dal ile birlikte."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Sızma testi veya kod incelemesi gibi, bir sorumlusu ve test stratejisi olan planlı testler."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Varlık eklendi"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Varlık silindi"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Açık bulguları olan varlıklar"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Ürün eklendi"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Ürün silindi"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Açık bulguları olan ürünler"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organizasyon eklendi"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organizasyon silindi"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Ürün türü eklendi"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Ürün türü silindi"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Uç nokta raporu"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Yeni Anket"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Sorular"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Bu filtrelerle eşleşen anket yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Henüz anket yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Anket, testler başlamadan önce bir etkileşim hakkında yanıtlar toplar."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Yanıtlar"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Oluşturulma"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Sona erme"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Paylaş"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Henüz genel anket yok. Bir etkileşime bağlı olmayan bir anketi paylaşmak için bir tane ekleyin."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Yeni Soru"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Metin"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "İsteğe bağlı"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Bu filtrelerle eşleşen soru yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Henüz soru yok."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Sorular, bir anketin yapı taşlarıdır."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "\"%(eng_name)s\" etkileşimi %(eng_product)s için oluşturuldu."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "\"%(eng_name)s\" etkileşimi %(eng_product)s için kapatıldı."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s içindeki %(finding_id)s bulgusu için SLA ihlali uyarısı. SLA son tarihine kadar göreli gün sayısı: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Bir etkileşimi bekleyen yanıtlanmış anket yok."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Henüz Jira örneği yok."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Bulguları Jira'ya sorun olarak göndermek için bir Jira örneği bağlayın."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Henüz GitHub yapılandırması yok."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Bulguları bir depoya sorun olarak göndermek için GitHub'ı bağlayın."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Göster"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Sorumlu"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Atanmamış"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Uygula"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "sorumlu"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Benzer bulguları göster veya gizle"

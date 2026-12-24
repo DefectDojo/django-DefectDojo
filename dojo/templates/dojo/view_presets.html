@@ -10,8 +10,8 @@
           <div class="panel panel-default table-responsive">
               <div class="panel-heading">
                   <h4><i class="fa-solid fa-sliders dd-card-icon" aria-hidden="true"></i>Engagement Presets
-                      <a title="{% trans 'Add New Engagement Preset' %}" class="pull-right btn btn-primary btn-sm"
-                         href="{% url 'add_engagement_presets' prod.id %}"><span class="fa-solid fa-plus"></span></a>
+                      <a class="pull-right btn btn-primary btn-sm"
+                         href="{% url 'add_engagement_presets' prod.id %}"><span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans 'Add New Engagement Preset' %}</a>
                   </h4>
               </div>
               {% if presets %}
@@ -64,7 +64,11 @@
                   </table>
               {% else %}
                   <div class="panel-body">
-                      <p>No engagement presets configured.</p>
+                      {% trans "No engagement presets yet" as empty_title %}
+                      {% trans "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page." as empty_message %}
+                      {% trans "Add New Engagement Preset" as empty_action %}
+                      {% url 'add_engagement_presets' prod.id as empty_url %}
+                      {% include "dojo/snippets/empty_state.html" with icon="sliders" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
                   </div>
               {% endif %}
           </div>

@@ -3,8 +3,10 @@
 {% load navigation_tags %}
 {% load display_tags %}
 {% load authorization_tags %}
+{% load filter_tags %}
 {% block content %}
     {{ block.super }}
+    {% active_filters request filtered.form "product" as active %}
     <div class="row">
         <div class="col-md-12">
             <div class="panel panel-default">
@@ -12,29 +14,21 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-sitemap dd-card-icon" aria-hidden="true"></i>{{ name }}
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i> </button>
                             {% if not product_tab or product_tab and product_tab.product|has_object_permission:"add" %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Endpoint actions' %}">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                      {% if product_tab %}
-                                        <a href="{% url 'add_endpoint' product_tab.product.id %}">
-                                      {% else %}
-                                        <a href="{% url 'add_product_endpoint' %}">
-                                      {% endif %}
-                                            <i class="fa-solid fa-plus"></i> New Endpoint
-                                        </a>
-                                    </li>
-                            </ul>
+                            {% if product_tab %}
+                              <a class="btn btn-primary" href="{% url 'add_endpoint' product_tab.product.id %}">
+                            {% else %}
+                              <a class="btn btn-primary" href="{% url 'add_product_endpoint' %}">
+                            {% endif %}
+                                  <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Endpoint" %}
+                              </a>
                             {% endif %}
                         </div>
                     </h3>
                 </div>
+                {% trans "Endpoints or hosts" as views_label %}{% trans "Endpoint status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with views=list_tabs.0 views_label=views_label tabs=list_tabs.1 status_label=status_label active=active %}
                 <div id="the-filters" class="is-filters panel-body collapse">
                     {% include "dojo/filter_snippet.html" with form=filtered.form %}
                 </div>
@@ -63,7 +57,7 @@
 				</div>
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=endpoints page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=endpoints page_size=True compact=True %}
                 </div>
                 <div class="table-responsive panel panel-default">
 
@@ -147,11 +141,12 @@
                     {% include "dojo/paging_snippet.html" with page=endpoints page_size=True %}
                 </div>
             {% else %}
-                {% if host_view %}
-                  <div id="no_hosts"><p class="text-center">No hosts found.</p></div>
+                {% if product_tab %}
+                    {% if product_tab.product|has_object_permission:"add" %}{% url 'add_endpoint' product_tab.product.id as add_url %}{% endif %}
                 {% else %}
-                  <div id="no_endpoints"><p class="text-center">No endpoints found.</p></div>
+                    {% url 'add_product_endpoint' as add_url %}
                 {% endif %}
+                {% include "dojo/snippets/endpoints_empty.html" with add_url=add_url %}
             {% endif %}
         </div>
     </div>

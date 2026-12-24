@@ -159,7 +159,7 @@
                 <tbody>
                 {% for to in trending_opened %}
                     <tr>
-                        <td>{{ to.start_date.date|date:"M-Y" }}</td>
+                        <td>{{ to.start_date.date|date:"F Y" }}</td>
                         <td class="text-end">
                             {{ to.S0|default_if_none:0 }}
                         </td>
@@ -263,7 +263,7 @@
                             /
                             {{ finding.epss_percentile|format_epss }}
                         </td>
-                        <td class="text-end">{{ finding.age }}</td>
+                        <td class="text-end nowrap" data-order="{{ finding.age }}">{% blocktrans with days=finding.age %}{{ days }} d{% endblocktrans %}</td>
                         <td><a
                                 href="{% url 'view_product' finding.test.engagement.product.id %}"
                                 title="{{ finding.test.engagement.product }}">{{ finding.test.engagement.product }}</a>

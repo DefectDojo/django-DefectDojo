@@ -13,6 +13,11 @@ labels = get_labels()
 
 
 class EngForm(forms.ModelForm):
+    sections = (
+        (_("Details"), ("name", "description", "product", "status", "lead", "target_start", "target_end", "version", "preset", "tags", "deduplication_on_engagement")),
+        (_("Links"), ("tracker", "test_strategy", "source_code_management_uri")),
+        (_("Build"), ("build_id", "commit_hash", "branch_tag", "cicd_*")),
+    )
     name = forms.CharField(
         max_length=300, required=False,
         help_text=(

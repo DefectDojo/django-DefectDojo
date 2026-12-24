@@ -10112,3 +10112,1033 @@ msgstr "Il finding %(root)s è esso stesso un duplicato, quindi questo finding n
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integrazioni GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Aggiorna stato"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Seleziona tutti i riscontri"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Seleziona riscontro"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Cambia vista"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Documentazione di DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Benvenuto in DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Nessun engagement attivo."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Nessun engagement trovato."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Nessun host trovato."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Nessun endpoint trovato."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Nessun utente trovato."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Nessun componente trovato."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Esporta"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s g"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s g di ritardo"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s g in ritardo"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s g in anticipo"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s g rimanenti"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Colonne"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Esporta questa pagina"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Ancora nessun dato da visualizzare."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Inizia con DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "L'applicazione, il servizio o il sistema che vuoi monitorare."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Importa una scansione"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Carica un report da uno degli oltre 200 scanner supportati."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Valuta i riscontri"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Conferma, accetta o chiudi ciò che la scansione ha trovato e segui le correzioni rispetto ai tuoi SLA."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} selezionati"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Modifica i riscontri selezionati"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "I campi lasciati vuoti mantengono il valore attuale."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Cambia stato"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Cambia accettazione del rischio"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Cambia gruppo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Nome del gruppo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Integrazioni"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Note e tag"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Applica ai selezionati"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Imposta lo stato degli endpoint selezionati"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Comprimi barra laterale"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Espandi barra laterale"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Annulla"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Scollega da Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Rimuove solo il collegamento in DefectDojo. Il ticket Jira resta com'è. Combinalo con Invia a Jira per creare nuovi ticket nel progetto Jira attuale."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Aggiungi test"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Carica un report del tuo scanner e i suoi riscontri vengono importati automaticamente."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Nessuno scanner corrisponde"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Digita per cercare gli scanner"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Vedi tutti i formati supportati (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Importa"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Riapri"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Verifica"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Non compilato:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Passaggi per riprodurre"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Aggiungi dettagli"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Riscontri: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Riscontri attivi: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Filtra questa pagina"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Migra endpoint"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Queste impostazioni sono il modello per i nuovi utenti: ogni nuovo utente parte da queste e può modificare le proprie in seguito."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Impostazioni di sistema"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Salvato"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Non salvato. Controlla la connessione e riprova."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Totale dei riscontri con rischio accettato nel periodo per gravità"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta l'attività settimanale dei riscontri segnalati, suddivisi per giorno della settimana. L'asse x rappresenta i giorni della settimana, mentre l'asse y il numero della settimana corrispondente. La dimensione di ogni punto indica il numero di riscontri segnalati in quel giorno. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico a linee rappresenta il numero di bug aperti nel tempo, suddivisi per gravità. L'asse x rappresenta i mesi, mentre l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug attivi al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug attivi. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato al mese, suddivisi per gravità. L'asse x rappresenta i mesi e l'asse y il numero di bug con rischio accettato. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug aperti a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug aperti. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Questo grafico rappresenta il numero di bug con rischio accettato a settimana, suddivisi per gravità. L'asse x rappresenta le settimane e l'asse y il numero di bug accettati. La tabella seguente riporta gli stessi dati in formato testo."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Questa migrazione converte ogni endpoint esistente nel nuovo modello Location. Modifica i dati in tutto il database e può richiedere molto tempo quando gli endpoint sono numerosi."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Esegui un backup completo del database prima di avviarla."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Consulta la documentazione per i dettagli."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Per eseguirla invece dalla riga di comando:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Questa operazione ripulisce gli host degli endpoint salvati in un vecchio formato (ad esempio un URL completo nel campo host), suddividendoli in protocollo, host, porta e percorso."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Questi endpoint non possono essere migrati. Modificali o eliminali prima:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Tutti gli endpoint possono essere migrati."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Eseguire ora la migrazione degli endpoint? Modifica i dati in tutto il database e non può essere annullata da questa pagina."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Esegui migrazione"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Riscontri contrassegnati come falso positivo."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Non impostato"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Mostra {count} campi non impostati"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Nascondi i campi non impostati"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Nuovo endpoint"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Nuovo ambiente"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Nuovo tipo di test"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Aggiungi normativa"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Aggiungi configurazione SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Aggiungi configurazione GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Aggiungi infrastruttura CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Report dei finding"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Aggiungi istanza Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Aggiungi istanza Jira (avanzato)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Altri modi per aggiungere un'istanza Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Modifica engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Chiudi engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Riapri engagement"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Altro"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Aggiungi accettazione del rischio"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Punteggi"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Dove è stato trovato"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Rimedio"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Dettagli dello strumento"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Altri campi"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Generale"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplicazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Valutazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira e GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Funzionalità"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Password e API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Esclusioni di responsabilità"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Parser"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Persone"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Classificazione"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Link"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scansione"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Sezioni di questo modulo"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Salva riscontro"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Salva e aggiungi un altro"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Salva impostazioni"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Salva engagement"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Salva e aggiungi test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Salva e importa risultati di scansione"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Salva test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Salva profilo"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Salva asset"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Salva prodotto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Accettati"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Falso positivo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "da %(start)s a %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "da %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "fino a %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Filtri in uso"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Filtrato per"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Rimuovi filtro %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Cancella filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Stato del riscontro"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Stato del gruppo di riscontri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Nessun riscontro corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Rimuovi un filtro qui sopra, oppure cancellali tutti per vedere ogni riscontro di questo elenco."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Nessun gruppo di riscontri corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Raggruppa i riscontri da un elenco: selezionali, apri Modifica multipla e usa Raggruppa per. Anche un’importazione può raggruppare i riscontri che crea."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Nessun riscontro aperto"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "I riscontri compaiono qui quando vengono importati risultati di scansione o un riscontro viene aggiunto manualmente."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Nessun riscontro accettato"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Un riscontro compare qui non appena un'accettazione del rischio lo copre."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Ancora nulla di chiuso"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "I riscontri chiusi, manualmente o perché una reimportazione non li segnala più, compaiono qui."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Nessun riscontro verificato"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "I riscontri compaiono qui non appena qualcuno li contrassegna come verificati."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Nessun riscontro fuori ambito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "I riscontri contrassegnati come fuori ambito compaiono qui."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Nessun falso positivo"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "I riscontri contrassegnati come falsi positivi compaiono qui."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Nessun riscontro inattivo"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "I riscontri non più attivi compaiono qui."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Visualizza riscontri aperti"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Nessun host corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Nessun endpoint corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Rimuovi un filtro qui sopra, oppure cancellali tutti per vedere l'elenco completo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Nessun host vulnerabile"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Visualizza tutti gli host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Nessun endpoint vulnerabile"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Visualizza tutti gli endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Gli endpoint con riscontri attivi compaiono qui."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Ancora nessun host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Ancora nessun endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Gli endpoint vengono aggiunti quando i risultati di scansione importati indicano un host o un URL, oppure quando qualcuno ne aggiunge uno manualmente."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Nessun tipo di nota corrisponde a questi filtri"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Ancora nessun tipo di nota"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "I tipi di nota etichettano le note sui riscontri, come Triage o Retest, così lo scopo di una nota è chiaro a colpo d'occhio."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Ancora nessuna infrastruttura CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Elenca i server del codice sorgente, i server di build e i motori di orchestrazione usati dalle tue pipeline, così un engagement CI/CD può indicare quelli su cui è stato eseguito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Ancora nessun preset engagement"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Un preset registra i tipi di test, l'ambito e le note per un tipo di engagement. Un engagement che usa un preset li mostra nella sua pagina."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Ancora nessun file tracciato"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Traccia i file, le cartelle e gli artefatti di build di questo asset che richiedono una revisione di sicurezza quando cambiano."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Gli endpoint con riscontri attivi compaiono qui, pronti per un report."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Niente da rappresentare nel grafico"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Nulla corrisponde al periodo e ai filtri usati da queste metriche."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Prova un altro periodo:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Periodo"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Personalizzato"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Esci dalla dashboard"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Tutti i riscontri, aperti e chiusi"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Per mese di aggiunta, ultimi 6 mesi"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Nessun riscontro dal %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Host"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Vulnerabili"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Endpoint o host"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Stato dell'endpoint"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Layout"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Stato dell'engagement"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Elenco"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Per asset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Per prodotto"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "In corso"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "In coda"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Nessun engagement ancora. Aggiungine uno per pianificare i test oppure importa i risultati di scansione per crearne uno."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Nessun engagement in corso."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Nessun engagement in attesa di avvio o in pausa."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Nessun engagement chiuso."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Nessun engagement corrisponde a questi filtri."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interattivo"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Tipo di engagement"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Risultati di una pipeline di build, con la build, il commit e il branch da cui provengono."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Test pianificati, come un penetration test o una revisione del codice, con un responsabile e una strategia di test."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Asset aggiunto"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Asset eliminato"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Asset con riscontri aperti"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Prodotto aggiunto"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Prodotto eliminato"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Prodotti con riscontri aperti"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Organizzazione aggiunta"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Organizzazione eliminata"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Tipo di prodotto aggiunto"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Tipo di prodotto eliminato"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Report endpoint"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Nuovo questionario"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Domande"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Nessun questionario corrisponde a questi filtri."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Nessun questionario ancora."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Un questionario raccoglie risposte su un engagement prima dell'inizio dei test."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Risposte"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Generato"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Scade"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Condividi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Nessun questionario generale ancora. Aggiungine uno per condividere un questionario non legato a un engagement."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Nuova domanda"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Testo"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Facoltativa"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Nessuna domanda corrisponde a questi filtri."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Nessuna domanda ancora."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Le domande sono gli elementi costitutivi di un questionario."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "L'engagement \"%(eng_name)s\" è stato creato per %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "L'engagement \"%(eng_name)s\" è stato chiuso per %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Avviso di violazione SLA per il riscontro %(finding_id)s in %(product_name)s. Numero relativo di giorni alla scadenza SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Nessun questionario con risposte è in attesa di un engagement."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Non ci sono ancora istanze Jira."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Collega un'istanza Jira per inviare i riscontri a Jira come issue."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Non ci sono ancora configurazioni GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Collega GitHub per inviare i riscontri a un repository come issue."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Mostra"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Responsabile"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Non assegnato"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Applica"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "responsabili"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Mostra o nascondi i riscontri simili"

@@ -10159,3 +10159,1033 @@ msgstr "Ang finding %(root)s ay isa mismong duplicate, kaya hindi maaaring marka
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Mga Integrasyon ng GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "I-update ang status"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Piliin ang lahat ng natuklasan"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Piliin ang natuklasan"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Palitan ang view"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Dokumentasyon ng DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Maligayang pagdating sa DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Walang aktibong engagement."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Walang nakitang engagement."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Walang nakitang host."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Walang nakitang endpoint."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Walang nakitang gumagamit."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Walang nakitang bahagi."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "I-export"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s araw"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s araw na lampas"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s araw na huli"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s araw na maaga"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s araw ang natitira"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Mga column"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "I-export ang pahinang ito"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Wala pang datos para sa tsart."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Magsimula sa DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Ang application, serbisyo o sistemang gusto mong subaybayan."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Mag-import ng scan"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Mag-upload ng ulat mula sa isa sa 200+ suportadong scanner."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Suriin ang mga natuklasan"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Kumpirmahin, tanggapin o isara ang nakita ng scan, at subaybayan ang mga ayos ayon sa iyong mga SLA."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} ang napili"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "I-edit ang mga napiling natuklasan"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Ang mga field na iiwan mong blangko ay mananatili sa kasalukuyang halaga."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Baguhin ang status"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Baguhin ang pagtanggap sa panganib"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Baguhin ang grupo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Pangalan ng grupo"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Mga integrasyon"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Mga tala at tag"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Ilapat sa napili"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Itakda ang status ng mga napiling endpoint"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "I-collapse ang sidebar"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "I-expand ang sidebar"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Kanselahin"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Alisin ang link sa Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Inaalis lang ang link sa DefectDojo. Mananatili ang Jira issue gaya ng dati. Isama sa I-push sa Jira para gumawa ng mga bagong issue sa kasalukuyang Jira project."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Magdagdag ng mga test"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Mag-upload ng ulat mula sa iyong scanner at awtomatikong ii-import ang mga natuklasan nito."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Walang tugmang scanner"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Mag-type para maghanap ng scanner"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Tingnan ang lahat ng suportadong format (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "I-import"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Buksan muli"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "I-verify"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Hindi napunan:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Mga hakbang para maulit"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Magdagdag ng detalye"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Mga natuklasan: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Mga aktibong natuklasan: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "I-filter ang pahinang ito"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "I-migrate ang mga endpoint"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Ang mga setting na ito ang template para sa mga bagong user: bawat bagong user ay nagsisimula sa mga ito, at maaaring baguhin ang sarili nilang mga setting pagkatapos."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Mga setting ng sistema"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Na-save"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Hindi na-save. Suriin ang iyong koneksyon at subukang muli."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Kabuuang mga natuklasang tinanggap ang panganib sa panahon ayon sa kalubhaan"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Ipinapakita ng chart na ito ang lingguhang aktibidad ng mga iniulat na natuklasan, nakakategorya ayon sa araw ng linggo. Kinakatawan ng x-axis ang mga araw ng linggo, habang kinakatawan ng y-axis ang katumbas na numero ng linggo. Ipinapakita ng laki ng bawat data point ang bilang ng mga natuklasang iniulat sa araw na iyon. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng line chart na ito ang bilang ng mga bukas na bug sa paglipas ng panahon, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, habang kinakatawan ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga aktibong bug bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga aktibong bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat buwan, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga buwan, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bukas na bug bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga bukas na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Ipinapakita ng graph na ito ang bilang ng mga bug na tinanggap ang panganib bawat linggo, nakakategorya ayon sa kalubhaan. Kinakatawan ng x-axis ang mga linggo, at ng y-axis ang bilang ng mga tinanggap na bug. Ibinibigay ng talahanayan sa ibaba ang parehong data sa anyong teksto."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Kino-convert ng migration na ito ang bawat umiiral na endpoint sa bagong Location model. Binabago nito ang data sa buong database at maaaring tumagal nang matagal kapag maraming endpoint."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Kumuha ng buong backup ng iyong database bago ito patakbuhin."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Tingnan ang dokumentasyon para sa mga detalye."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Para patakbuhin ito mula sa command line sa halip:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Nililinis nito ang mga endpoint host na naka-store sa lumang format (halimbawa, isang buong URL sa host field), at hinahati ang mga ito sa protocol, host, port at path."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Hindi maaaring i-migrate ang mga endpoint na ito. I-edit o tanggalin muna ang mga ito:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Maaaring i-migrate ang bawat endpoint."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Patakbuhin na ang endpoint migration? Binabago nito ang data sa buong database at hindi ito maaaring i-undo mula sa pahinang ito."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Patakbuhin ang migration"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Mga natuklasang minarkahan bilang maling positibo."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Hindi nakatakda"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Ipakita ang {count} field na hindi nakatakda"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Itago ang mga field na hindi nakatakda"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Bagong Endpoint"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Bagong Kapaligiran"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Bagong Uri ng Test"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Magdagdag ng regulasyon"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Magdagdag ng Pagsasaayos ng SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Magdagdag ng Pagsasaayos ng GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Magdagdag ng CI/CD Infrastructure"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Ulat ng mga Natuklasan"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Magdagdag ng Jira Instance"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Magdagdag ng Jira Instance (Advanced)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Iba pang paraan para magdagdag ng Jira instance"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "I-edit ang Engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Isara ang Engagement"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Buksan muli ang Engagement"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Higit pa"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Magdagdag ng Pagtanggap sa Panganib"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Mga Iskor"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Saan natagpuan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Remediation"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Mga detalye ng tool"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Iba pang field"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Pangkalahatan"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Deduplication"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Pagmamarka"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira at GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Mga Feature"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Mga password at API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Mga Disclaimer"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Mga Parser"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Mga Tao"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Klasipikasyon"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Mga Link"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Build"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Scan"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Mga seksyon ng form na ito"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "I-save ang natuklasan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "I-save at magdagdag ng isa pa"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "I-save ang mga setting"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "I-save ang engagement"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "I-save at magdagdag ng mga test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "I-save at i-import ang mga resulta ng scan"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "I-save ang test"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "I-save ang profile"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "I-save ang Asset"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "I-save ang Produkto"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Tinanggap"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Maling positibo"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s hanggang %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "mula %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "hanggang %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Mga filter na ginagamit"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Na-filter ayon sa"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Alisin ang filter %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "I-clear ang mga filter"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Katayuan ng natuklasan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Katayuan ng grupo ng natuklasan"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Walang natuklasang tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Alisin ang isang filter sa itaas, o i-clear lahat para makita ang bawat natuklasan sa listahang ito."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Walang grupo ng natuklasan na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "I-grupo ang mga natuklasan mula sa listahan: piliin ang mga ito, buksan ang Bulk Edit at gamitin ang Group by. Maaari ring i-grupo ng isang import ang mga natuklasang nililikha nito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Walang bukas na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Lumalabas dito ang mga natuklasan kapag na-import ang mga resulta ng scan o may idinagdag na natuklasan nang mano-mano."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Walang tinanggap na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Lumalabas dito ang isang natuklasan kapag sakop na ito ng pagtanggap sa panganib."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Wala pang naisasara"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Lumalabas dito ang mga natuklasang naisara, nang mano-mano o dahil hindi na ito iniuulat ng muling pag-import."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Walang na-verify na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Lumalabas dito ang mga natuklasan kapag minarkahan na ito ng isang tao bilang na-verify."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Walang natuklasang labas sa saklaw"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Lumalabas dito ang mga natuklasang minarkahang labas sa saklaw."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Walang maling positibo"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Lumalabas dito ang mga natuklasang minarkahang maling positibo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Walang hindi aktibong natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Lumalabas dito ang mga natuklasang hindi na aktibo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Tingnan ang mga bukas na natuklasan"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Walang host na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Walang endpoint na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Mag-alis ng isang filter sa itaas, o i-clear ang lahat para makita ang buong listahan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Walang vulnerable na host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Tingnan ang lahat ng host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Walang vulnerable na endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Tingnan ang lahat ng endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Lumalabas dito ang mga endpoint na may aktibong natuklasan."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Wala pang host"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Wala pang endpoint"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Idinaragdag ang mga endpoint kapag may binanggit na host o URL ang mga na-import na resulta ng scan, o kapag may nagdagdag nito nang mano-mano."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Walang uri ng tala na tumutugma sa mga filter na ito"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Wala pang uri ng tala"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Nilalagyan ng label ng mga uri ng tala ang mga tala sa mga natuklasan, gaya ng Triage o Retest, para malinaw agad ang layunin ng isang tala."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Wala pang CI/CD infrastructure"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Ilista ang mga source code server, build server at orchestration engine na ginagamit ng iyong mga pipeline, para matukoy ng isang CI/CD engagement kung saan ito tumakbo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Wala pang engagement preset"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Itinatala ng isang preset ang mga uri ng test, saklaw at tala para sa isang uri ng engagement. Ipinapakita ito ng engagement na gumagamit ng preset sa pahina nito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Wala pang sinusubaybayang file"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Subaybayan ang mga file, folder at build artifact ng asset na ito na nangangailangan ng security review kapag nagbago."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Lumalabas dito ang mga endpoint na may aktibong natuklasan, handa para sa isang ulat."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Walang maipapakita sa chart"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Walang tumutugma sa panahon at mga filter na ginagamit ng mga metric na ito."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Sumubok ng ibang panahon:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Panahon"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Custom"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Lumabas sa dashboard"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Lahat ng natuklasan, bukas at sarado"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Ayon sa buwan na idinagdag, nakaraang 6 na buwan"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Walang natuklasan mula noong %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Mga Host"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Bulnerable"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Mga endpoint o host"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Katayuan ng endpoint"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Layout"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Katayuan ng engagement"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Listahan"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Ayon sa Asset"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Ayon sa Produkto"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Isinasagawa"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Nakapila"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Wala pang mga engagement. Magdagdag ng isa para magplano ng pagsusuri, o mag-import ng mga resulta ng scan para gumawa ng isa."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Walang engagement na isinasagawa."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Walang engagement na naghihintay magsimula o naka-pause."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Walang saradong engagement."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Walang engagement na tumutugma sa mga filter na ito."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Interactive"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Uri ng engagement"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Mga resulta mula sa isang build pipeline, kasama ang build, commit at branch na pinagmulan nila."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Planadong pagsusuri, gaya ng penetration test o code review, na may lead at test strategy."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Naidagdag ang asset"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Natanggal ang asset"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Mga asset na may bukas na natuklasan"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Naidagdag ang produkto"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Natanggal ang produkto"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Mga produkto na may bukas na natuklasan"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Naidagdag ang organisasyon"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Natanggal ang organisasyon"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Naidagdag ang uri ng produkto"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Natanggal ang uri ng produkto"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Ulat ng endpoint"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Bagong Questionnaire"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Mga tanong"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Walang questionnaire na tumutugma sa mga filter na ito."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Wala pang mga questionnaire."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Nangongolekta ang questionnaire ng mga sagot tungkol sa isang engagement bago magsimula ang pagsusuri."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Mga tugon"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Nabuo"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Mag-e-expire"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Ibahagi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Wala pang mga pangkalahatang questionnaire. Magdagdag ng isa para magbahagi ng questionnaire na hindi nakatali sa isang engagement."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Bagong Tanong"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Teksto"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Opsyonal"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Walang tanong na tumutugma sa mga filter na ito."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Wala pang mga tanong."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Ang mga tanong ang mga pangunahing bahagi ng isang questionnaire."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Ang engagement na \"%(eng_name)s\" ay nilikha para sa %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Ang engagement na \"%(eng_name)s\" ay isinara para sa %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Alerto sa paglabag sa SLA para sa natuklasang %(finding_id)s sa %(product_name)s. Relatibong bilang ng araw hanggang sa takdang petsa ng SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Walang nasagot na questionnaire na naghihintay ng engagement."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Wala pang Jira instance."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Ikonekta ang isang Jira instance para i-push ang mga natuklasan sa Jira bilang mga issue."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Wala pang pagsasaayos ng GitHub."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Ikonekta ang GitHub para i-push ang mga natuklasan sa isang repository bilang mga issue."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Ipakita"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Lead"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Hindi nakatalaga"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Ilapat"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "lead"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Ipakita o itago ang magkakatulad na natuklasan"

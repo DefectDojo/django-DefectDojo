@@ -15,7 +15,6 @@ class ProductTypeTest(BaseTestCase):
         logger.debug("\n\nDebug Print Log: testing 'create product type' \n")
         driver = self.driver
         driver.get(self.base_url + "product/type")
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Add Organization").click()
         driver.find_element(By.ID, "id_name").clear()
         driver.find_element(By.ID, "id_name").send_keys("Product test type")

@@ -9978,3 +9978,1033 @@ msgstr "Phát hiện %(root)s bản thân đã là bản trùng lặp, vì vậy
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Tích hợp GitHub"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "Cập nhật trạng thái"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "Chọn tất cả phát hiện"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "Chọn phát hiện"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "Đổi chế độ xem"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "Tài liệu DefectDojo"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "Chào mừng bạn đến với DefectDojo, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "Không có đợt đánh giá nào đang hoạt động."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "Không tìm thấy đợt đánh giá nào."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "Không tìm thấy máy chủ nào."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "Không tìm thấy điểm cuối nào."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "Không tìm thấy người dùng nào."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "Không tìm thấy thành phần nào."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "Xuất"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "quá hạn %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "trễ %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "sớm %(days)s ngày"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "còn %(days)s ngày"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "Cột"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "Xuất trang này"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "Chưa có dữ liệu để vẽ biểu đồ."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "Bắt đầu với DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "Ứng dụng, dịch vụ hoặc hệ thống bạn muốn theo dõi."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "Nhập một bản quét"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "Tải lên báo cáo từ một trong hơn 200 trình quét được hỗ trợ."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "Phân loại phát hiện"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "Xác nhận, chấp nhận hoặc đóng những gì bản quét tìm thấy, và theo dõi việc khắc phục theo SLA của bạn."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "Đã chọn {count}"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "Chỉnh sửa các phát hiện đã chọn"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "Các trường để trống sẽ giữ giá trị hiện tại."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "Thay đổi trạng thái"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "Thay đổi chấp nhận rủi ro"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "Thay đổi nhóm"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "Tên nhóm"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "Tích hợp"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "Ghi chú và thẻ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "Áp dụng cho mục đã chọn"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "Đặt trạng thái cho các endpoint đã chọn"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "Thu gọn thanh bên"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "Mở rộng thanh bên"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "Hủy"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Hủy liên kết với Jira"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "Chỉ xóa liên kết trong DefectDojo. Vấn đề trên Jira vẫn giữ nguyên. Kết hợp với Đẩy lên Jira để tạo vấn đề mới trong dự án Jira hiện tại."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "Thêm kiểm thử"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "Tải lên báo cáo từ trình quét của bạn và các phát hiện sẽ được nhập tự động."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "Không có trình quét phù hợp"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "Nhập để tìm trình quét"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "Xem tất cả định dạng được hỗ trợ (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "Nhập"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "Mở lại"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "Xác minh"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "Chưa điền:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "Các bước tái hiện"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "Thêm chi tiết"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "Phát hiện: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "Phát hiện đang hoạt động: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "Lọc trang này"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "Di chuyển điểm cuối"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "Các cài đặt này là mẫu cho người dùng mới: mỗi người dùng mới bắt đầu với chúng và có thể thay đổi cài đặt của riêng mình sau đó."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "Cài đặt hệ thống"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "Đã lưu"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "Chưa lưu. Hãy kiểm tra kết nối và thử lại."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "Tổng số phát hiện được chấp nhận rủi ro trong kỳ theo mức độ nghiêm trọng"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện hoạt động hằng tuần của các phát hiện được báo cáo, phân loại theo ngày trong tuần. Trục x biểu thị các ngày trong tuần, còn trục y biểu thị số tuần tương ứng. Kích thước của mỗi điểm dữ liệu cho biết số lượng phát hiện được báo cáo vào ngày đó. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ đường này thể hiện số lượng lỗi đang mở theo thời gian, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng, còn trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang hoạt động theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi đang hoạt động. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tháng, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tháng và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi đang mở theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi đang mở. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "Biểu đồ này thể hiện số lượng lỗi được chấp nhận rủi ro theo từng tuần, được phân loại theo mức độ nghiêm trọng. Trục x biểu thị các tuần và trục y biểu thị số lượng lỗi được chấp nhận. Bảng bên dưới cung cấp cùng dữ liệu ở dạng văn bản."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "Quá trình di chuyển này chuyển đổi mọi điểm cuối hiện có sang mô hình Vị trí mới. Nó thay đổi dữ liệu trên toàn bộ cơ sở dữ liệu và có thể mất nhiều thời gian khi có nhiều điểm cuối."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "Hãy sao lưu toàn bộ cơ sở dữ liệu trước khi chạy."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "Xem tài liệu để biết chi tiết."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "Để chạy từ dòng lệnh thay vì ở đây:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "Thao tác này dọn dẹp các máy chủ điểm cuối được lưu theo định dạng cũ (ví dụ một URL đầy đủ trong trường host), tách chúng thành giao thức, máy chủ, cổng và đường dẫn."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "Không thể di chuyển các điểm cuối này. Hãy chỉnh sửa hoặc xóa chúng trước:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "Mọi điểm cuối đều có thể di chuyển."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "Chạy di chuyển điểm cuối ngay bây giờ? Thao tác này thay đổi dữ liệu trên toàn bộ cơ sở dữ liệu và không thể hoàn tác từ trang này."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "Chạy di chuyển"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "Các phát hiện được đánh dấu là dương tính giả."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "Chưa đặt"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "Hiện {count} trường chưa đặt"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "Ẩn các trường chưa đặt"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "Điểm cuối mới"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "Môi trường mới"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "Loại kiểm thử mới"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "Thêm quy định"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "Thêm cấu hình SLA"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "Thêm cấu hình GitHub"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "Thêm hạ tầng CI/CD"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "Báo cáo phát hiện"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Thêm phiên bản Jira"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Thêm phiên bản Jira (nâng cao)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Cách khác để thêm phiên bản Jira"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "Chỉnh sửa Đợt đánh giá"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "Đóng Đợt đánh giá"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "Mở lại Đợt đánh giá"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "Thêm"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "Thêm chấp nhận rủi ro"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "Điểm"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "Nơi phát hiện"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "Khắc phục"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "Chi tiết công cụ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "Trường khác"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "Chung"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "Loại bỏ trùng lặp"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "Xếp hạng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira và GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "Tính năng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "Mật khẩu và API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "Tuyên bố miễn trừ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "Trình phân tích"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "Người phụ trách"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "Phân loại"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "Liên kết"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "Bản dựng"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "Quét"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "Các phần của biểu mẫu này"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "Lưu phát hiện"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "Lưu và thêm mục khác"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "Lưu cài đặt"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "Lưu Đợt đánh giá"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "Lưu và thêm kiểm thử"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "Lưu và nhập kết quả quét"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "Lưu kiểm thử"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "Lưu hồ sơ"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "Lưu tài sản"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "Lưu sản phẩm"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "Đã chấp nhận"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "Dương tính giả"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s đến %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "từ %(value)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "đến %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "Bộ lọc đang dùng"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "Lọc theo"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "Bỏ bộ lọc %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "Xóa bộ lọc"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "Trạng thái phát hiện"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "Trạng thái nhóm phát hiện"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "Không có phát hiện nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "Bỏ một bộ lọc ở trên, hoặc xóa tất cả để xem mọi phát hiện trong danh sách này."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "Không có nhóm phát hiện nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "Nhóm các phát hiện từ danh sách phát hiện: chọn chúng, mở Sửa hàng loạt và dùng Nhóm theo. Một lần nhập cũng có thể nhóm các phát hiện mà nó tạo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "Không có phát hiện đang mở"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "Các phát hiện hiển thị ở đây khi kết quả quét được nhập hoặc một phát hiện được thêm thủ công."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "Không có phát hiện đã chấp nhận"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "Một phát hiện hiển thị ở đây khi được một chấp nhận rủi ro bao gồm."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "Chưa có gì được đóng"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "Các phát hiện đã đóng, thủ công hoặc vì lần nhập lại không còn báo cáo chúng, hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "Không có phát hiện đã xác minh"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "Các phát hiện hiển thị ở đây khi có người đánh dấu chúng là đã xác minh."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "Không có phát hiện ngoài phạm vi"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "Các phát hiện được đánh dấu ngoài phạm vi hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "Không có dương tính giả"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "Các phát hiện được đánh dấu là dương tính giả hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "Không có phát hiện không hoạt động"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "Các phát hiện không còn hoạt động hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "Xem các phát hiện đang mở"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "Không có máy chủ nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "Không có điểm cuối nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "Bỏ một bộ lọc ở trên, hoặc xóa tất cả để xem toàn bộ danh sách."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "Không có máy chủ dễ bị tấn công"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "Xem tất cả máy chủ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "Không có điểm cuối dễ bị tấn công"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "Xem tất cả điểm cuối"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "Các điểm cuối có phát hiện đang hoạt động hiển thị ở đây."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "Chưa có máy chủ nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "Chưa có điểm cuối nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "Điểm cuối được thêm khi kết quả quét đã nhập nêu tên một máy chủ hoặc URL, hoặc khi có người thêm thủ công."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "Không có loại ghi chú nào khớp với các bộ lọc này"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "Chưa có loại ghi chú nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "Loại ghi chú gắn nhãn cho ghi chú trên các phát hiện, chẳng hạn Triage hoặc Retest, để mục đích của ghi chú rõ ràng ngay khi nhìn."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "Chưa có hạ tầng CI/CD"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "Liệt kê các máy chủ mã nguồn, máy chủ build và công cụ điều phối mà pipeline của bạn sử dụng, để một đợt đánh giá CI/CD có thể nêu tên nơi nó đã chạy."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "Chưa có cài đặt sẵn đợt đánh giá nào"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "Một cài đặt sẵn ghi lại các loại kiểm thử, phạm vi và ghi chú cho một kiểu đợt đánh giá. Đợt đánh giá dùng cài đặt sẵn sẽ hiển thị chúng trên trang của mình."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "Chưa có tệp nào được theo dõi"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "Theo dõi các tệp, thư mục và artifact build của tài sản này cần được đánh giá bảo mật khi thay đổi."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "Các điểm cuối có phát hiện đang hoạt động hiển thị ở đây, sẵn sàng cho báo cáo."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "Không có gì để vẽ biểu đồ"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "Không có gì khớp với khoảng thời gian và bộ lọc mà các chỉ số này sử dụng."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "Hãy thử khoảng thời gian khác:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "Khoảng thời gian"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "Tùy chỉnh"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "Thoát bảng điều khiển"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "Tất cả phát hiện, đang mở và đã đóng"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "Theo tháng được thêm, 6 tháng qua"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "Không có phát hiện nào kể từ %(start)s."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "Máy chủ"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "Dễ bị tấn công"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "Điểm cuối hoặc máy chủ"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "Trạng thái điểm cuối"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "Bố cục"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "Trạng thái đợt đánh giá"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "Danh sách"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "Theo tài sản"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "Theo sản phẩm"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "Đang thực hiện"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "Đang chờ"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "Chưa có đợt đánh giá nào. Thêm một đợt để lên kế hoạch kiểm thử, hoặc nhập kết quả quét để tạo một đợt."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "Không có đợt đánh giá nào đang thực hiện."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "Không có đợt đánh giá nào đang chờ bắt đầu hoặc tạm dừng."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "Không có đợt đánh giá nào đã đóng."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "Không có đợt đánh giá nào khớp với các bộ lọc này."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "Tương tác"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "Loại đợt đánh giá"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "Kết quả từ pipeline build, kèm build, commit và nhánh mà chúng xuất phát."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "Kiểm thử theo kế hoạch, chẳng hạn kiểm thử xâm nhập hoặc rà soát mã, có người phụ trách và chiến lược kiểm thử."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "Đã thêm tài sản"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "Đã xóa tài sản"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "Tài sản có phát hiện đang mở"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "Đã thêm sản phẩm"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "Đã xóa sản phẩm"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "Sản phẩm có phát hiện đang mở"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "Đã thêm tổ chức"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "Đã xóa tổ chức"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "Đã thêm loại sản phẩm"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "Đã xóa loại sản phẩm"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "Báo cáo điểm cuối"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "Bảng câu hỏi mới"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "Câu hỏi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "Không có bảng câu hỏi nào khớp với các bộ lọc này."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "Chưa có bảng câu hỏi nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "Bảng câu hỏi thu thập câu trả lời về một đợt đánh giá trước khi bắt đầu kiểm thử."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "Phản hồi"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "Ngày tạo"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "Hết hạn"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "Chia sẻ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "Chưa có bảng câu hỏi chung nào. Thêm một bảng để chia sẻ bảng câu hỏi không gắn với đợt đánh giá nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "Câu hỏi mới"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "Văn bản"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "Không bắt buộc"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "Không có câu hỏi nào khớp với các bộ lọc này."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "Chưa có câu hỏi nào."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "Câu hỏi là thành phần cơ bản của một bảng câu hỏi."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "Đợt đánh giá \"%(eng_name)s\" đã được tạo cho %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "Đợt đánh giá \"%(eng_name)s\" đã được đóng cho %(eng_product)s."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "Cảnh báo vi phạm SLA cho phát hiện %(finding_id)s trong %(product_name)s. Số ngày tương đối đến hạn SLA: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "Không có bảng câu hỏi đã trả lời nào đang chờ đợt đánh giá."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "Chưa có phiên bản Jira nào."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Kết nối một phiên bản Jira để đẩy các phát hiện lên Jira dưới dạng vấn đề."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "Chưa có cấu hình GitHub nào."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "Kết nối GitHub để đẩy các phát hiện lên kho mã dưới dạng vấn đề."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "Hiển thị"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "Người phụ trách"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "Chưa giao"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "Áp dụng"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "người phụ trách"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "Hiện hoặc ẩn các phát hiện tương tự"

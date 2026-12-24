@@ -91,7 +91,7 @@ class FindingQueriesTest(DojoTestCase):
 
         # Queries over Finding (legacy auth: fewer auth-layer queries
         # than RBAC since per-action role-permission lookups are gone).
-        with self.assertNumQueries(25):
+        with self.assertNumQueries(24):
             product_types = []
             finding_queries = utils.finding_queries(
                 product_types,
@@ -304,7 +304,7 @@ class EndpointQueriesTest(DojoTestCase):
 
         # Queries over Finding and Endpoint_Status (legacy auth: fewer
         # auth-layer queries than RBAC).
-        with self.assertNumQueries(40):
+        with self.assertNumQueries(39):
             product_types = Product_Type.objects.all()
             endpoint_queries = utils.endpoint_queries(
                 product_types,

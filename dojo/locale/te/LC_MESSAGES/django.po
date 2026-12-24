@@ -9996,3 +9996,1033 @@ msgstr "ఫైండింగ్ %(root)s స్వయంగా నకిలీ,
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ఇంటిగ్రేషన్‌లు"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "స్థితిని నవీకరించు"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "అన్ని కనుగొన్నవాటిని ఎంచుకోండి"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "కనుగొన్నదాన్ని ఎంచుకోండి"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "వీక్షణను మార్చు"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo పత్రీకరణ"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojoకి స్వాగతం, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "సక్రియ ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "ఎంగేజ్‌మెంట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "హోస్ట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "ఎండ్‌పాయింట్‌లు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "వినియోగదారులు ఎవరూ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "భాగాలు ఏవీ కనుగొనబడలేదు."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "ఎగుమతి"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s రో"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s రో గడువు మీరింది"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s రో ఆలస్యంగా"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s రో ముందుగా"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s రో మిగిలి ఉంది"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "నిలువు వరుసలు"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "ఈ పేజీని ఎగుమతి చేయండి"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "చార్ట్‌కు ఇంకా డేటా లేదు."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojoతో ప్రారంభించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "మీరు ట్రాక్ చేయాలనుకుంటున్న అప్లికేషన్, సేవ లేదా సిస్టమ్."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "స్కాన్‌ను దిగుమతి చేయండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "మద్దతు ఉన్న 200+ స్కానర్‌లలో ఒకదాని నివేదికను అప్‌లోడ్ చేయండి."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "కనుగొన్నవాటిని వర్గీకరించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "స్కాన్ కనుగొన్నదాన్ని నిర్ధారించండి, అంగీకరించండి లేదా మూసివేయండి, మీ SLAల ప్రకారం పరిష్కారాలను ట్రాక్ చేయండి."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} ఎంచుకోబడ్డాయి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "ఎంచుకున్న కనుగొన్నవాటిని సవరించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "మీరు ఖాళీగా వదిలిన ఫీల్డ్‌లు ప్రస్తుత విలువను ఉంచుకుంటాయి."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "స్థితిని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "రిస్క్ అంగీకారాన్ని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "సమూహాన్ని మార్చండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "సమూహం పేరు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ఇంటిగ్రేషన్‌లు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "గమనికలు మరియు ట్యాగ్‌లు"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "ఎంచుకున్నవాటికి వర్తింపజేయండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "ఎంచుకున్న ఎండ్‌పాయింట్‌ల స్థితిని సెట్ చేయండి"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "సైడ్‌బార్‌ను కుదించండి"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "సైడ్‌బార్‌ను విస్తరించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "రద్దు చేయండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira నుండి లింక్ తొలగించండి"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojoలో లింక్‌ను మాత్రమే తొలగిస్తుంది. Jira ఇష్యూ అలాగే ఉంటుంది. ప్రస్తుత Jira ప్రాజెక్ట్‌లో కొత్త ఇష్యూలు సృష్టించడానికి Jiraకు పుష్‌తో కలిపి ఉపయోగించండి."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "పరీక్షలను జోడించండి"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "మీ స్కానర్ నివేదికను అప్‌లోడ్ చేయండి, దాని కనుగొన్నవి స్వయంచాలకంగా దిగుమతి అవుతాయి."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "సరిపోలే స్కానర్ లేదు"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "స్కానర్‌లను వెతకడానికి టైప్ చేయండి"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "మద్దతు ఉన్న అన్ని ఫార్మాట్‌లను చూడండి (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "దిగుమతి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "మళ్లీ తెరవండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "ధృవీకరించండి"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "నింపలేదు:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "పునరుత్పత్తి దశలు"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "వివరాలను జోడించండి"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "కనుగొన్నవి: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "సక్రియ కనుగొన్నవి: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "ఈ పేజీని ఫిల్టర్ చేయండి"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "ఎండ్‌పాయింట్‌లను మైగ్రేట్ చేయండి"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "ఈ సెట్టింగ్‌లు కొత్త వినియోగదారుల కోసం టెంప్లేట్: ప్రతి కొత్త వినియోగదారు వీటితో ప్రారంభిస్తారు, తర్వాత తమ సొంత సెట్టింగ్‌లను మార్చుకోవచ్చు."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "సిస్టమ్ సెట్టింగ్‌లు"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "సేవ్ చేయబడింది"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "సేవ్ కాలేదు. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "కాలవ్యవధిలో తీవ్రత ఆధారంగా మొత్తం ప్రమాదం ఆమోదించబడిన కనుగొన్నదిలు"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "ఈ చార్ట్ వారంలోని రోజుల వారీగా వర్గీకరించిన, నివేదించబడిన కనుగొన్నదిల వారపు కార్యాచరణను చూపిస్తుంది. x-అక్షం వారంలోని రోజులను, y-అక్షం సంబంధిత వారం సంఖ్యను సూచిస్తాయి. ప్రతి డేటా పాయింట్ పరిమాణం ఆ రోజున నివేదించబడిన కనుగొన్నదిల సంఖ్యను సూచిస్తుంది. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ లైన్ చార్ట్ తీవ్రత ఆధారంగా వర్గీకరించిన, కాలక్రమేణా ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ యాక్టివ్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం యాక్టివ్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన నెలవారీ ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం నెలలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ఓపెన్ బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఓపెన్ బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "ఈ గ్రాఫ్ తీవ్రత ఆధారంగా వర్గీకరించిన వారపు ప్రమాదం ఆమోదించబడిన బగ్‌ల సంఖ్యను చూపిస్తుంది. x-అక్షం వారాలను, y-అక్షం ఆమోదించబడిన బగ్‌ల సంఖ్యను సూచిస్తాయి. కింది పట్టిక అదే డేటాను టెక్స్ట్ రూపంలో అందిస్తుంది."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "ఈ మైగ్రేషన్ ప్రస్తుతం ఉన్న ప్రతి ఎండ్‌పాయింట్‌ను కొత్త లొకేషన్ మోడల్‌కు మారుస్తుంది. ఇది మొత్తం డేటాబేస్‌లో డేటాను మారుస్తుంది మరియు ఎండ్‌పాయింట్‌లు ఎక్కువగా ఉన్నప్పుడు చాలా సమయం పట్టవచ్చు."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "దీన్ని అమలు చేసే ముందు మీ డేటాబేస్ యొక్క పూర్తి బ్యాకప్ తీసుకోండి."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "వివరాల కోసం పత్రీకరణను చూడండి."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "బదులుగా కమాండ్ లైన్ నుండి దీన్ని అమలు చేయడానికి:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "ఇది పాత ఫార్మాట్‌లో నిల్వ చేయబడిన ఎండ్‌పాయింట్ హోస్ట్‌లను (ఉదాహరణకు host ఫీల్డ్‌లో పూర్తి URL) శుభ్రపరుస్తుంది, వాటిని ప్రోటోకాల్, హోస్ట్, పోర్ట్ మరియు పాత్‌గా విభజిస్తుంది."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "ఈ ఎండ్‌పాయింట్‌లను మైగ్రేట్ చేయలేము. ముందుగా వాటిని సవరించండి లేదా తొలగించండి:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "ప్రతి ఎండ్‌పాయింట్‌ను మైగ్రేట్ చేయవచ్చు."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "ఇప్పుడే ఎండ్‌పాయింట్ మైగ్రేషన్‌ను అమలు చేయాలా? ఇది మొత్తం డేటాబేస్‌లో డేటాను మారుస్తుంది మరియు ఈ పేజీ నుండి రద్దు చేయలేము."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "మైగ్రేషన్‌ను అమలు చేయండి"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "తప్పుడు పాజిటివ్‌గా గుర్తించబడిన కనుగొన్నదిలు."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "సెట్ చేయలేదు"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "సెట్ చేయని {count} ఫీల్డ్‌లను చూపించు"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "సెట్ చేయని ఫీల్డ్‌లను దాచు"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "కొత్త ఎండ్‌పాయింట్"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "కొత్త పరిసరం"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "కొత్త పరీక్ష రకం"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "నియంత్రణను జోడించండి"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA ఆకృతీకరణను జోడించండి"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub ఆకృతీకరణను జోడించండి"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD మౌలిక సదుపాయాన్ని జోడించండి"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "ఫైండింగ్‌ల నివేదిక"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించండి"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించండి (అధునాతన)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira ఇన్‌స్టాన్స్‌ను జోడించడానికి ఇతర మార్గాలు"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను సవరించండి"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను మూసివేయండి"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను మళ్లీ తెరవండి"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "మరిన్ని"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ప్రమాద ఆమోదాన్ని జోడించండి"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "స్కోర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "ఎక్కడ కనుగొనబడింది"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "నివారణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "సాధనం వివరాలు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "ఇతర ఫీల్డ్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "సాధారణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "డూప్లికేషన్ తొలగింపు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "గ్రేడింగ్"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira మరియు GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "ఫీచర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "పాస్‌వర్డ్‌లు మరియు API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "నిరాకరణలు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "పార్సర్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "వ్యక్తులు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "వర్గీకరణ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "లింక్‌లు"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "బిల్డ్"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "స్కాన్"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "ఈ ఫారమ్ విభాగాలు"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "కనుగొన్నదాన్ని సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "సేవ్ చేసి మరొకటి జోడించండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "సెట్టింగ్‌లను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "ఎంగేజ్‌మెంట్‌ను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "సేవ్ చేసి పరీక్షలను జోడించండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "సేవ్ చేసి స్కాన్ ఫలితాలను దిగుమతి చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "పరీక్షను సేవ్ చేయండి"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "ప్రొఫైల్‌ను సేవ్ చేయండి"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "ఆస్తిని సేవ్ చేయండి"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "ఉత్పత్తిని సేవ్ చేయండి"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "అంగీకరించినవి"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "తప్పుడు పాజిటివ్"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s నుండి %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s నుండి"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s వరకు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "ఉపయోగంలో ఉన్న ఫిల్టర్‌లు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "దీని ప్రకారం ఫిల్టర్ చేయబడింది"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "ఫిల్టర్ తీసివేయండి %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "ఫిల్టర్‌లను క్లియర్ చేయండి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "కనుగొన్నదాని స్థితి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "కనుగొన్నవాటి సమూహం స్థితి"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "పైన ఉన్న ఒక ఫిల్టర్‌ను తీసివేయండి, లేదా ఈ జాబితాలోని అన్నింటినీ చూడటానికి అన్నీ క్లియర్ చేయండి."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే కనుగొన్నవాటి సమూహాలు లేవు"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "కనుగొన్నవాటి జాబితా నుండి సమూహం చేయండి: వాటిని ఎంచుకుని, బల్క్ ఎడిట్ తెరిచి Group by ఉపయోగించండి. దిగుమతి కూడా తాను సృష్టించే కనుగొన్నవాటిని సమూహం చేయగలదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "తెరిచి ఉన్న కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "స్కాన్ ఫలితాలు దిగుమతి అయినప్పుడు లేదా కనుగొన్నదాన్ని మాన్యువల్‌గా జోడించినప్పుడు కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "ఆమోదించిన కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ప్రమాద ఆమోదం వర్తించిన వెంటనే కనుగొన్నది ఇక్కడ కనిపిస్తుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "ఇంకా ఏదీ మూసివేయబడలేదు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "మాన్యువల్‌గా లేదా మళ్లీ దిగుమతి వాటిని ఇకపై నివేదించనందున మూసివేయబడిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "ధృవీకరించిన కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "ఎవరైనా ధృవీకరించబడినట్లు గుర్తించిన వెంటనే కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "పరిధి వెలుపల కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "పరిధి వెలుపల అని గుర్తించిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "తప్పుడు పాజిటివ్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "తప్పుడు పాజిటివ్‌లుగా గుర్తించిన కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "నిష్క్రియ కనుగొన్నవి లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "ఇకపై సక్రియంగా లేని కనుగొన్నవి ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "తెరిచి ఉన్న కనుగొన్నవి చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "పూర్తి జాబితాను చూడటానికి పైన ఒక ఫిల్టర్‌ను తీసివేయండి, లేదా అన్నింటినీ క్లియర్ చేయండి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "బలహీన హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "అన్ని హోస్ట్‌లను చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "బలహీన ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "అన్ని ఎండ్‌పాయింట్‌లను చూడండి"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "సక్రియ కనుగొన్నవి ఉన్న ఎండ్‌పాయింట్‌లు ఇక్కడ కనిపిస్తాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "ఇంకా హోస్ట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "ఇంకా ఎండ్‌పాయింట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "దిగుమతి చేసిన స్కాన్ ఫలితాల్లో హోస్ట్ లేదా URL ఉన్నప్పుడు, లేదా ఎవరైనా మాన్యువల్‌గా జోడించినప్పుడు ఎండ్‌పాయింట్‌లు జోడించబడతాయి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే గమనిక రకాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "ఇంకా గమనిక రకాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "గమనిక రకాలు కనుగొన్నవాటిపై ఉన్న గమనికలకు Triage లేదా Retest వంటి లేబుల్‌లు ఇస్తాయి, తద్వారా గమనిక ఉద్దేశం ఒక్క చూపులో స్పష్టమవుతుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "ఇంకా CI/CD మౌలిక సదుపాయాలు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "మీ పైప్‌లైన్‌లు ఉపయోగించే సోర్స్ కోడ్ సర్వర్‌లు, బిల్డ్ సర్వర్‌లు మరియు ఆర్కెస్ట్రేషన్ ఇంజిన్‌లను జాబితా చేయండి, తద్వారా CI/CD ఎంగేజ్‌మెంట్ అది ఏవాటిపై నడిచిందో పేర్కొనగలదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "ఇంకా ఎంగేజ్‌మెంట్ ప్రీసెట్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "ప్రీసెట్ ఒక రకమైన ఎంగేజ్‌మెంట్ కోసం పరీక్ష రకాలు, పరిధి మరియు గమనికలను నమోదు చేస్తుంది. ప్రీసెట్‌ను ఉపయోగించే ఎంగేజ్‌మెంట్ వాటిని తన పేజీలో చూపుతుంది."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "ఇంకా ట్రాక్ చేసిన ఫైల్‌లు లేవు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "మారినప్పుడు భద్రతా సమీక్ష అవసరమయ్యే ఈ ఆస్తి యొక్క ఫైల్‌లు, ఫోల్డర్‌లు మరియు బిల్డ్ ఆర్టిఫ్యాక్ట్‌లను ట్రాక్ చేయండి."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "సక్రియ కనుగొన్నవి ఉన్న ఎండ్‌పాయింట్‌లు ఇక్కడ కనిపిస్తాయి, నివేదికకు సిద్ధంగా."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "చార్ట్ చేయడానికి ఏమీ లేదు"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "ఈ మెట్రిక్‌లు ఉపయోగించే వ్యవధి మరియు ఫిల్టర్‌లకు ఏదీ సరిపోలడం లేదు."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "మరో వ్యవధిని ప్రయత్నించండి:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "వ్యవధి"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "అనుకూల"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "డాష్‌బోర్డ్ నుండి నిష్క్రమించండి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "అన్ని కనుగొన్నవి, తెరిచినవి మరియు మూసినవి"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "జోడించిన నెల ప్రకారం, గత 6 నెలలు"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s నుండి కనుగొన్నవి ఏవీ లేవు."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "హోస్ట్‌లు"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "దుర్బలమైనవి"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "ఎండ్‌పాయింట్‌లు లేదా హోస్ట్‌లు"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "ఎండ్‌పాయింట్ స్థితి"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "లేఅవుట్"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "ఎంగేజ్‌మెంట్ స్థితి"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "జాబితా"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "ఆస్తి వారీగా"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "ఉత్పత్తి వారీగా"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "పురోగతిలో ఉంది"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "వరుసలో ఉంది"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "ఇంకా ఎంగేజ్‌మెంట్‌లు లేవు. టెస్టింగ్‌ను ప్లాన్ చేయడానికి ఒకటి జోడించండి, లేదా ఒకటి సృష్టించడానికి స్కాన్ ఫలితాలను దిగుమతి చేయండి."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "పురోగతిలో ఉన్న ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "ప్రారంభం కోసం వేచి ఉన్న లేదా పాజ్ చేయబడిన ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "మూసివేయబడిన ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ఎంగేజ్‌మెంట్‌లు లేవు."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ఇంటరాక్టివ్"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "ఎంగేజ్‌మెంట్ రకం"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "బిల్డ్ పైప్‌లైన్ నుండి వచ్చిన ఫలితాలు, అవి వచ్చిన బిల్డ్, కమిట్ మరియు బ్రాంచ్‌తో సహా."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "పెనెట్రేషన్ టెస్ట్ లేదా కోడ్ సమీక్ష వంటి ప్రణాళికాబద్ధమైన టెస్టింగ్, ఒక లీడ్ మరియు టెస్ట్ వ్యూహంతో."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "ఆస్తి జోడించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "ఆస్తి తొలగించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "తెరిచిన కనుగొన్నవి ఉన్న ఆస్తులు"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "ఉత్పత్తి జోడించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "ఉత్పత్తి తొలగించబడింది"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "తెరిచిన కనుగొన్నవి ఉన్న ఉత్పత్తులు"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "సంస్థ జోడించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "సంస్థ తొలగించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "ఉత్పత్తి రకం జోడించబడింది"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "ఉత్పత్తి రకం తొలగించబడింది"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "ఎండ్‌పాయింట్ నివేదిక"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "కొత్త ప్రశ్నావళి"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "ప్రశ్నలు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ప్రశ్నావళులు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "ఇంకా ప్రశ్నావళులు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "టెస్టింగ్ ప్రారంభమయ్యే ముందు ప్రశ్నావళి ఒక ఎంగేజ్‌మెంట్ గురించి సమాధానాలను సేకరిస్తుంది."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "ప్రతిస్పందనలు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "సృష్టించిన తేదీ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "గడువు"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "షేర్ చేయండి"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "ఇంకా సాధారణ ప్రశ్నావళులు లేవు. ఎంగేజ్‌మెంట్‌కు అనుసంధానించబడని ప్రశ్నావళిని షేర్ చేయడానికి ఒకటి జోడించండి."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "కొత్త ప్రశ్న"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "వచనం"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "ఐచ్ఛికం"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "ఈ ఫిల్టర్‌లకు సరిపోయే ప్రశ్నలు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "ఇంకా ప్రశ్నలు లేవు."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "ప్రశ్నలు ప్రశ్నావళికి మూల భాగాలు."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "ఎంగేజ్‌మెంట్ \"%(eng_name)s\" %(eng_product)s కోసం సృష్టించబడింది."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "ఎంగేజ్‌మెంట్ \"%(eng_name)s\" %(eng_product)s కోసం మూసివేయబడింది."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s లోని కనుగొన్నది %(finding_id)s కోసం SLA ఉల్లంఘన హెచ్చరిక. SLA గడువు తేదీ వరకు సాపేక్ష రోజుల సంఖ్య: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "ఎంగేజ్‌మెంట్ కోసం వేచి ఉన్న సమాధానమిచ్చిన ప్రశ్నావళులు ఏవీ లేవు."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "ఇంకా Jira ఇన్‌స్టాన్స్‌లు లేవు."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "కనుగొన్నవాటిని Jiraకు ఇష్యూలుగా పంపడానికి ఒక Jira ఇన్‌స్టాన్స్‌ను కనెక్ట్ చేయండి."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "ఇంకా GitHub ఆకృతీకరణలు లేవు."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "కనుగొన్నవాటిని ఒక రిపోజిటరీకి ఇష్యూలుగా పంపడానికి GitHubను కనెక్ట్ చేయండి."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "చూపించు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "బాధ్యుడు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "కేటాయించబడలేదు"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "వర్తింపజేయి"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "బాధ్యులు"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "సారూప్య కనుగొన్నవాటిని చూపించు లేదా దాచు"

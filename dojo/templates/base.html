@@ -8,6 +8,10 @@
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_BIDI %}rtl{% else %}ltr{% endif %}">
     <head>
+        <meta name="dd-chart-empty" content="{% trans "No data to chart yet." %}">
+        <meta name="dd-metrics-empty-title" content="{% trans "Nothing to chart" %}">
+        <meta name="dd-metrics-empty-message" content="{% trans "Nothing matches the period and filters these metrics use." %}">
+        <meta name="dd-metrics-empty-periods" content="{% trans "Try another period:" %}">
         <meta charset="utf-8">
         <meta http-equiv="X-UA-Compatible" content="IE=edge">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -27,6 +31,16 @@
         {% endblock %}
 
         <!-- jQuery (required by DataTables, jQuery UI, Chosen) -->
+        <script>
+            // Apply the saved sidebar state before the first paint, so it does not jump.
+            try {
+                // With no saved choice, narrow screens start with the rail so the page keeps its width.
+                var saved = localStorage.getItem('dd-sidebar-collapsed');
+                if (saved === '1' || (saved === null && window.innerWidth < 1024)) {
+                    document.documentElement.classList.add('dd-sidebar-collapsed');
+                }
+            } catch (e) {}
+        </script>
         <script src="{% static "jquery/dist/jquery.min.js" %}"></script>
         <script>
             // jQuery 4 removed $.trim; Chosen 1.8.7 still calls it.
@@ -170,7 +184,9 @@
         </style>
     </head>
 
-    <body x-data="{ mobileMenu: false }"
+    <body x-data="{ mobileMenu: false }" data-dd-filter-label="{% trans 'Filter this page' %}"
+          data-dd-unset-show="{% trans 'Show {count} fields that are not set' %}"
+          data-dd-unset-hide="{% trans 'Hide fields that are not set' %}"
           hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'
           class="bg-ground text-text antialiased">
 
@@ -187,7 +203,8 @@
                 <div class="dd-logo-bar flex items-center h-[var(--dd-topbar-height)] px-4 flex-shrink-0">
                     {% block header_logo %}
                         <a href="{% url 'home' %}" class="flex items-center min-w-0">
-                            <img src="{% static "dojo/img/logo.svg" %}" alt="{% trans 'DefectDojo' %}" class="h-5 w-auto max-w-full">
+                            <img src="{% static "dojo/img/logo.svg" %}" alt="{% trans 'DefectDojo' %}" class="dd-logo-full h-5 w-auto max-w-full">
+                            <img src="{% static "dojo/img/symbol.svg" %}" alt="" aria-hidden="true" class="dd-logo-mark">
                         </a>
                     {% endblock %}
                 </div>
@@ -378,6 +395,9 @@
                             <i :class="open && 'rotate-90'" class="fa-solid fa-chevron-right text-xs transition-transform duration-200"></i>
                         </a>
                         <div x-show="open" x-transition.duration.200ms x-cloak class="overflow-hidden">
+                            {% if request.user.is_superuser %}
+                                <a href="{% url 'system_settings' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "System Settings" %}</a>
+                            {% endif %}
                             {% if "dojo.change_announcement"|has_configuration_permission:request %}
                                 <a href="{% url 'configure_announcement' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Announcement" %}</a>
                             {% endif %}
@@ -402,11 +422,10 @@
                                 <a href="{% url 'sla_config' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "SLA Configuration" %}</a>
                             {% endif %}
                             {% if request.user.is_superuser %}
-                                <a href="{% url 'system_settings' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "System Settings" %}</a>
                                 <a href="{% url 'celery_status' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "Celery Status" %}</a>
                             {% endif %}
                             {% if "dojo.view_cicdinfrastructure"|has_configuration_permission:request %}
-                                <a href="{% url 'cicd_infrastructure' %}" class="block py-1.5 pl-12 pr-4 text-sm">{% trans "CI/CD Infrastructure" %}</a>
+                                <a href="{% url 'cicd_infrastructure' %}" class="block py-1.5 ps-12 pe-4 text-sm">{% trans "CI/CD Infrastructure" %}</a>
                             {% endif %}
                         </div>
                     </div>
@@ -424,6 +443,13 @@
                     </a>
                     {% endblock %}
                 </nav>
+                <button type="button" id="dd-sidebar-toggle"
+                        class="flex items-center gap-3 px-4 py-3 w-full flex-shrink-0 border-t border-border text-sm"
+                        aria-controls="dd-sidebar" aria-expanded="true"
+                        data-label-collapse="{% trans 'Collapse sidebar' %}" data-label-expand="{% trans 'Expand sidebar' %}">
+                    <i class="fa-solid fa-angles-left w-5 text-center flex-shrink-0" aria-hidden="true"></i>
+                    <span class="truncate">{% trans "Collapse sidebar" %}</span>
+                </button>
             </aside>
         {% endif %}
         {% endblock navigation %}
@@ -466,7 +492,7 @@
                                   {% else %}
                                   hx-get="{% url 'alertcount_text' %}" hx-trigger="load" hx-swap="innerHTML"
                                   {% endif %}
-                                  class="absolute -top-0.5 -end-0.5 inline-flex items-center justify-center rounded-full text-xs font-bold w-5 h-5 {% if alert_count %}bg-red-700 text-white{% else %}bg-green-700 text-white{% endif %}">{{ alert_count }}</span>
+                                  class="absolute -top-0.5 -end-0.5 inline-flex items-center justify-center rounded-full text-xs font-bold w-5 h-5 bg-red-700 text-white">{% if alert_count %}{{ alert_count }}{% endif %}</span>
                         </button>
                         <div id="alerts-dropdown"
                              x-show="alertsOpen" x-transition
@@ -967,13 +993,13 @@
                         </p>
                         <p class="mt-2">{% dojo_version %} ({% dojo_current_hash %})</p>
                         <p>
-                            Detailed DefectDojo documentation can be found in our <a href="{% dojo_docs_url %}" class="text-dd-interactive-700 hover:underline">GitHub Pages</a>.
+                            <a href="{% dojo_docs_url %}" class="text-dd-interactive-700 hover:underline">{% trans "DefectDojo documentation" %}</a>
                         </p>
                         <p>
                             DefectDojo is licensed under the <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/LICENSE.md" class="text-dd-interactive-700 hover:underline">3-Clause BSD License</a>.
-                            | <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/NOTICE" class="text-dd-interactive-700 hover:underline">Dependencies Notice.</a>
+                            | <a href="https://github.com/DefectDojo/django-DefectDojo/blob/master/NOTICE" class="text-dd-interactive-700 hover:underline">Dependencies Notice</a>
                         </p>
-                        <p>&copy; 2015-{% now "Y" %} DefectDojo, Inc. All rights reserved. DefectDojo is trademark of DefectDojo, Inc.</p>
+                        <p>&copy; 2015-{% now "Y" %} DefectDojo, Inc. All rights reserved. DefectDojo is a trademark of DefectDojo, Inc.</p>
                     </div>
                 </footer>
             {% endblock %}

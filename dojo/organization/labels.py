@@ -21,6 +21,8 @@ class OrganizationLabelsKeys:
     ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE = "org.metrics_type_counts_error_message"
     ORG_OPTIONS_LABEL = "org.options_label"
     ORG_NOTIFICATION_WITH_NAME_CREATED_MESSAGE = "org.notification_with_name_created_message"
+    ORG_ADDED_EVENT_LABEL = "org.added_event_label"
+    ORG_DELETED_EVENT_LABEL = "org.deleted_event_label"
     ORG_CRITICAL_PRODUCT_LABEL = "org.critical_product_label"
     ORG_KEY_PRODUCT_LABEL = "org.key_product_label"
     ORG_FILTERS_LABEL = "org.filters.label"
@@ -85,6 +87,8 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         OrganizationLabelsKeys.ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE: _("Please choose month and year and the Organization."),
         OrganizationLabelsKeys.ORG_OPTIONS_LABEL: _("Organization Options"),
         OrganizationLabelsKeys.ORG_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Organization %(name)s has been created successfully."),
+        OrganizationLabelsKeys.ORG_ADDED_EVENT_LABEL: _("Organization added"),
+        OrganizationLabelsKeys.ORG_DELETED_EVENT_LABEL: _("Organization deleted"),
         OrganizationLabelsKeys.ORG_CRITICAL_PRODUCT_LABEL: _("Critical Asset"),
         OrganizationLabelsKeys.ORG_KEY_PRODUCT_LABEL: _("Key Asset"),
         OrganizationLabelsKeys.ORG_FILTERS_LABEL: _("Organization"),
@@ -148,6 +152,8 @@ else:
         OrganizationLabelsKeys.ORG_METRICS_TYPE_COUNTS_ERROR_MESSAGE: _("Please choose month and year and the Product Type."),
         OrganizationLabelsKeys.ORG_OPTIONS_LABEL: _("Product Type Options"),
         OrganizationLabelsKeys.ORG_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Product Type %(name)s has been created successfully."),
+        OrganizationLabelsKeys.ORG_ADDED_EVENT_LABEL: _("Product type added"),
+        OrganizationLabelsKeys.ORG_DELETED_EVENT_LABEL: _("Product type deleted"),
         OrganizationLabelsKeys.ORG_CRITICAL_PRODUCT_LABEL: _("Critical Product"),
         OrganizationLabelsKeys.ORG_KEY_PRODUCT_LABEL: _("Key Product"),
         OrganizationLabelsKeys.ORG_FILTERS_LABEL: _("Product Type"),

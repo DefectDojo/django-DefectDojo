@@ -4,6 +4,7 @@ import contextlib
 import copy
 import logging
 import mimetypes
+import re
 from collections import OrderedDict, defaultdict
 from pathlib import Path
 
@@ -13,15 +14,16 @@ from django.contrib import messages
 from django.core import serializers
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import models, transaction
-from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
+from django.db.models import Case, Count, F, IntegerField, Min, Q, QuerySet, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Length, TruncDate
 from django.db.models.query import Prefetch
 from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
 from django.shortcuts import get_object_or_404, render
-from django.urls import reverse
+from django.urls import NoReverseMatch, reverse
 from django.utils import timezone
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
+from django.utils.translation import gettext_lazy
 from django.views import View
 from django.views.decorators.http import require_POST
 from imagekit import ImageSpec
@@ -130,6 +132,7 @@ from dojo.utils import (
     redirect_to_return_url_or_else,
     reopen_external_issue,
     schedule_product_grade,
+    status_tab,
     update_external_issue,
 )
 from dojo.vulnerability.queries import vulnerability_id_prefetch
@@ -279,14 +282,13 @@ class BaseListFindings:
             "tid": self.get_test_id(),
         }
 
-        filter_string_matching = get_system_setting("filter_string_matching", False)
-        finding_filter_class = FindingFilterWithoutObjectLookups if filter_string_matching else FindingFilter
-        accepted_finding_filter_class = AcceptedFindingFilterWithoutObjectLookups if filter_string_matching else AcceptedFindingFilter
-        return (
-            accepted_finding_filter_class(*args, **kwargs)
-            if self.get_filter_name() == "Accepted"
-            else finding_filter_class(*args, **kwargs)
-        )
+        return self.finding_filter_class(accepted=self.get_filter_name() == "Accepted")(*args, **kwargs)
+
+    def finding_filter_class(self, *, accepted: bool):
+        """The filter a findings list uses: the Accepted list adds the risk acceptance fields."""
+        if get_system_setting("filter_string_matching", False):
+            return AcceptedFindingFilterWithoutObjectLookups if accepted else FindingFilterWithoutObjectLookups
+        return AcceptedFindingFilter if accepted else FindingFilter
 
     def get_filtered_findings(self):
         findings = get_authorized_findings("view")
@@ -312,7 +314,176 @@ class BaseListFindings:
         return self.filter_findings_by_form(request, findings)
 
 
+# The statuses every findings list offers in its switch, with the URL name each one maps to.
+FINDING_STATUS_TABS = (("Open", "open"), ("Accepted", "accepted"), ("Closed", "closed"), ("All", "all"))
+# A status reached from an asset's or engagement's Findings menu that the switch does not
+# offer: it is shown, selected, after Open, so the page still says where the person is.
+# Which findings each status holds, as the list for that status filters them.
+FINDING_STATUS_QUERIES = {
+    "Open": finding_helper.OPEN_FINDINGS_QUERY,
+    "Verified": finding_helper.VERIFIED_FINDINGS_QUERY,
+    "Out of Scope": finding_helper.OUT_OF_SCOPE_FINDINGS_QUERY,
+    "False Positive": finding_helper.FALSE_POSITIVE_FINDINGS_QUERY,
+    "Inactive": finding_helper.INACTIVE_FINDINGS_QUERY,
+    "Accepted": finding_helper.ACCEPTED_FINDINGS_QUERY,
+    "Closed": finding_helper.CLOSED_FINDINGS_QUERY,
+    "All": None,
+}
+FINDING_EXTRA_STATUSES = {
+    "Verified": "verified",
+    "Out of Scope": "out_of_scope",
+    "False Positive": "false_positive",
+    "Inactive": "inactive",
+}
+
+
+def finding_status_label(filter_name):
+    labels = {
+        "Open": _("Open"),
+        "Accepted": _("Accepted"),
+        "Closed": _("Closed"),
+        "All": _("All"),
+        "Verified": _("Verified"),
+        "Out of Scope": _("Out of scope"),
+        "False Positive": _("False positive"),
+        "Inactive": _("Inactive"),
+    }
+    return labels[filter_name]
+
+
+# What an empty list of each status says when no filter emptied it: why it is empty.
+FINDING_EMPTY_MESSAGES = {
+    "Open": (gettext_lazy("No open findings"), gettext_lazy("Findings show up here when scan results are imported or a finding is added by hand.")),
+    "All": (gettext_lazy("No findings found."), gettext_lazy("Findings show up here when scan results are imported or a finding is added by hand.")),
+    "Accepted": (gettext_lazy("No accepted findings"), gettext_lazy("A finding shows up here once a risk acceptance covers it.")),
+    "Closed": (gettext_lazy("Nothing closed yet"), gettext_lazy("Findings that are closed, by hand or because a reimport no longer reports them, show up here.")),
+    "Verified": (gettext_lazy("No verified findings"), gettext_lazy("Findings show up here once someone marks them verified.")),
+    "Out of Scope": (gettext_lazy("No out-of-scope findings"), gettext_lazy("Findings marked out of scope show up here.")),
+    "False Positive": (gettext_lazy("No false positives"), gettext_lazy("Findings marked as false positives show up here.")),
+    "Inactive": (gettext_lazy("No inactive findings"), gettext_lazy("Findings that are no longer active show up here.")),
+}
+
+
 class ListFindings(View, BaseListFindings):
+    def status_url(self, slug):
+        """The list URL for one status in this list's scope, or None if there is none."""
+        if product_id := self.get_product_id():
+            name, args = f"product_{slug}_findings", (product_id,)
+        elif engagement_id := self.get_engagement_id():
+            name, args = f"engagement_{slug}_findings", (engagement_id,)
+        elif self.get_test_id():
+            return None
+        else:
+            name, args = f"{slug}_findings", ()
+        try:
+            return reverse(name, args=args)
+        except NoReverseMatch:
+            return None
+
+    def status_filterset(self, request: HttpRequest, page_filter, base: QuerySet[Finding], *, accepted: bool):
+        """
+        The filter that counts one status's tab: the filter that status's own list would use.
+
+        The Accepted list's filter is the others' plus the risk acceptance fields, so the page's
+        own filter, already validated, does for every tab unless one of those extra fields has a
+        value. Only then is the other filter built, since building one reads the database.
+        """
+        page_class = type(page_filter)
+        tab_class = self.finding_filter_class(accepted=accepted)
+        if tab_class is page_class:
+            return page_filter
+        extra = set(tab_class.base_filters).symmetric_difference(page_class.base_filters)
+        if not any(
+            value
+            for key in request.GET
+            if any(re.fullmatch(rf"{re.escape(name)}(_min|_max|_after|_before|_\d+)?", key) for name in extra)
+            for value in request.GET.getlist(key)
+        ):
+            return page_filter
+        filterset = tab_class(
+            request.GET,
+            base,
+            user=request.user,
+            pid=self.get_product_id(),
+            eid=self.get_engagement_id(),
+            tid=self.get_test_id(),
+        )
+        filterset.is_valid()
+        return filterset
+
+    def count_statuses(self, request: HttpRequest, page_filter, statuses) -> dict[str, int]:
+        """
+        How many findings the page's filters leave in each status: one aggregate per filter
+        (one in all but the rarest case), instead of a count and a new filter form per status.
+        """
+        current = self.filter_name
+        self.filter_name = "All"
+        try:
+            base = self.get_filtered_findings()
+        finally:
+            self.filter_name = current
+        groups = {}
+        for name in statuses:
+            filterset = self.status_filterset(request, page_filter, base, accepted=name == "Accepted")
+            groups.setdefault(id(filterset), (filterset, []))[1].append(name)
+        counts = {}
+        for filterset, names in groups.values():
+            # Count over the matching ids, not the filtered queryset itself: that one is
+            # DISTINCT, which would make the aggregate copy every finding column first.
+            ids = filterset.filter_queryset(base.all()).order_by().values("id")
+            totals = Finding.objects.filter(id__in=ids).aggregate(**{
+                f"status_{index}": Count("id", filter=FINDING_STATUS_QUERIES[name])
+                for index, name in enumerate(names)
+            })
+            counts |= {name: totals[f"status_{index}"] for index, name in enumerate(names)}
+        return counts
+
+    def get_status_tabs(self, request: HttpRequest, page_filter, current_count: int):
+        """
+        The page's status switch: each status in this scope with how many findings the
+        page's filters leave in it. The current status reuses the count the page already has.
+        """
+        current = self.get_filter_name()
+        statuses = [name for name, _slug in FINDING_STATUS_TABS]
+        if current in FINDING_EXTRA_STATUSES:
+            statuses.insert(1, current)
+        slugs = dict(FINDING_STATUS_TABS) | FINDING_EXTRA_STATUSES
+        urls = {name: url for name in statuses if (url := self.status_url(slugs[name])) is not None}
+        if not self.get_product_id() and not self.get_engagement_id():
+            # The global list spans every finding the user can see, so counting each status
+            # would scan all of them on every render. Its switch is shown without counts.
+            return [
+                status_tab(request, finding_status_label(name), url, None, active=name == current)
+                for name, url in urls.items()
+            ]
+        counts = self.count_statuses(request, page_filter, [name for name in urls if name != current])
+        counts[current] = current_count
+        return [
+            status_tab(request, finding_status_label(name), url, counts[name], active=name == current)
+            for name, url in urls.items()
+        ]
+
+    def get_empty_state(self, request: HttpRequest, product_tab):
+        """
+        What this list says when nothing is in it and no filter is the reason: why, and the
+        next step. Open and All lists offer an import where the person may import; the
+        other statuses point back to the open findings.
+        """
+        filter_name = self.get_filter_name()
+        title, message = FINDING_EMPTY_MESSAGES[filter_name]
+        state = {"title": title, "message": message, "icon": "bug"}
+        if filter_name in {"Open", "All"}:
+            if engagement_id := self.get_engagement_id():
+                if user_has_permission(request.user, self.engagement, "import"):
+                    state |= {"action_url": reverse("import_scan_results", args=(engagement_id,)), "action_text": _("Import Scan Results")}
+            elif product_tab and user_has_permission(request.user, product_tab.product, "import"):
+                state |= {"action_url": reverse("import_scan_results_prod", args=(product_tab.product.id,)), "action_text": _("Import Scan Results")}
+            elif not product_tab:
+                state |= {"action_url": reverse("product"), "action_text": get_labels().ASSET_READ_LIST_LABEL}
+        elif open_url := self.status_url("open"):
+            state |= {"action_url": open_url, "action_text": _("View open findings")}
+        return state
+
     def get_initial_context(self, request: HttpRequest):
         context = {
             "filter_name": self.get_filter_name(),
@@ -339,6 +510,7 @@ class ListFindings(View, BaseListFindings):
         elif engagement_id := self.get_engagement_id():
             engagement = get_object_or_404(Engagement, id=engagement_id)
             user_has_permission_or_403(request.user, engagement, "view")
+            self.engagement = engagement
             context["show_product_column"] = False
             context["product_tab"] = Product_Tab(engagement.product, title=engagement.name, tab="engagements")
             context["jira_project"] = jira_services.get_project(engagement)
@@ -402,7 +574,10 @@ class ListFindings(View, BaseListFindings):
         context |= {
             "findings": paged_findings,
             "filtered": filtered_findings,
+            "status_tabs": self.get_status_tabs(request, filtered_findings, paged_findings.paginator.count),
         }
+        if not paged_findings.paginator.count:
+            context["empty_state"] = self.get_empty_state(request, context["product_tab"])
         # Render the view
         return render(request, self.get_template(), context)
 

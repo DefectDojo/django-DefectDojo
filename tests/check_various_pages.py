@@ -3,6 +3,7 @@ import unittest
 
 from base_test_class import BaseTestCase
 from product_test import WaitForPageLoad
+from selenium.webdriver.common.by import By
 
 
 class VariousPagesTest(BaseTestCase):
@@ -21,8 +22,10 @@ class VariousPagesTest(BaseTestCase):
         # The calendar filter is a plain GET form, so applying it navigates. Wait for
         # that document: tearDown reads the browser console straight after this test,
         # and on a half-loaded page it samples the wrong one.
+        # Apply sits in the Lead menu, so open the menu first.
+        driver.find_element(By.ID, "lead-menu").click()
         with WaitForPageLoad(driver, timeout=30):
-            self.click_submit(driver)
+            self.click_submit(driver, ".dd-cal-lead-actions button[type=submit]")
 
     def test_finding_group_open_status(self):
         driver = self.driver

@@ -12,6 +12,7 @@ from dojo.authorization.authorization import user_has_configuration_permission
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import get_authorized_findings
 from dojo.models import Answered_Survey
+from dojo.product.queries import get_authorized_products
 from dojo.utils import add_breadcrumb, get_punchcard_data
 
 
@@ -50,8 +51,15 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     else:
         unassigned_surveys = None
 
+    # Until the first scan lands, the dashboard leads with a short getting-started card.
+    first_run = None
+    if not findings.exists():
+        first_asset = get_authorized_products("view").order_by("id").only("id").first()
+        first_run = {"first_asset_id": first_asset.id if first_asset else None}
+
     add_breadcrumb(request=request, clear=True)
     return render(request, "dojo/dashboard.html", {
+        "first_run": first_run,
         "engagement_count": engagement_count,
         "finding_count": finding_count,
         "mitigated_count": mitigated_count,

@@ -17,7 +17,6 @@ class NoteTypeTest(BaseTestCase):
             # Already exists — just verify page loaded
             self.assertTrue(self.is_text_present_on_page(text="Note Type"))
             return
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Add Note Type").click()
         driver.find_element(By.ID, "id_name").clear()
         driver.find_element(By.ID, "id_name").send_keys("test note type")

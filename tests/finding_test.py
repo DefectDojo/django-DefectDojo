@@ -737,7 +737,7 @@ class FindingTest(BaseTestCase):
         driver.find_element(By.NAME, "file").send_keys(str(file_path))
         # Click Submit button
         with WaitForPageLoad(driver, timeout=50):
-            driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+            driver.find_element(By.ID, "id_import_scan").click()
         # Query the site to determine if the finding has been added
         # Assert ot the query to dtermine status of failure
         self.assertTrue(self.is_success_message_present(text="ZAP Scan processed a total of 4 findings"))

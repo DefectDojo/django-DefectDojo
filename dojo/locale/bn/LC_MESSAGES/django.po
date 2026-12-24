@@ -9976,3 +9976,1033 @@ msgstr "ফাইন্ডিং %(root)s নিজেই একটি সদৃ
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ইন্টিগ্রেশন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "স্থিতি হালনাগাদ করুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "সব অনুসন্ধান নির্বাচন করুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "অনুসন্ধান নির্বাচন করুন"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "দৃশ্য পরিবর্তন করুন"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo ডকুমেন্টেশন"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo-তে স্বাগতম, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "কোনো সক্রিয় এনগেজমেন্ট নেই।"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "কোনো এনগেজমেন্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "কোনো হোস্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "কোনো এন্ডপয়েন্ট পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "কোনো ব্যবহারকারী পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "কোনো উপাদান পাওয়া যায়নি।"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "রপ্তানি"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s দিন"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s দিন বিলম্বিত"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s দিন দেরিতে"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s দিন আগে"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s দিন বাকি"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "কলাম"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "এই পৃষ্ঠা রপ্তানি করুন"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "চার্টে দেখানোর মতো ডেটা এখনও নেই।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo দিয়ে শুরু করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "যে অ্যাপ্লিকেশন, পরিষেবা বা সিস্টেম আপনি ট্র্যাক করতে চান।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "একটি স্ক্যান আমদানি করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "২০০+ সমর্থিত স্ক্যানারের যেকোনো একটির রিপোর্ট আপলোড করুন।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "অনুসন্ধানগুলি যাচাই করুন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "স্ক্যানে যা পাওয়া গেছে তা নিশ্চিত, গ্রহণ বা বন্ধ করুন এবং SLA অনুযায়ী সমাধান ট্র্যাক করুন।"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count}টি নির্বাচিত"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "নির্বাচিত অনুসন্ধানগুলি সম্পাদনা করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "যে ঘরগুলি ফাঁকা রাখবেন সেগুলির বর্তমান মান থাকবে।"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "অবস্থা পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "ঝুঁকি গ্রহণ পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "গ্রুপ পরিবর্তন করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "গ্রুপের নাম"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "ইন্টিগ্রেশন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "নোট ও ট্যাগ"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "নির্বাচিতগুলিতে প্রয়োগ করুন"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "নির্বাচিত এন্ডপয়েন্টের অবস্থা নির্ধারণ করুন"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "সাইডবার সংকুচিত করুন"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "সাইডবার প্রসারিত করুন"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "বাতিল"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira থেকে লিঙ্ক সরান"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "শুধু DefectDojo-তে লিঙ্কটি সরায়। Jira ইস্যুটি যেমন আছে তেমনই থাকে। বর্তমান Jira প্রকল্পে নতুন ইস্যু তৈরি করতে Jira-তে পুশের সাথে ব্যবহার করুন।"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "পরীক্ষা যোগ করুন"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "আপনার স্ক্যানারের একটি রিপোর্ট আপলোড করুন, এর অনুসন্ধানগুলি স্বয়ংক্রিয়ভাবে আমদানি হবে।"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "কোনো স্ক্যানার মেলেনি"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "স্ক্যানার খুঁজতে টাইপ করুন"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "সমর্থিত সব ফরম্যাট দেখুন (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "আমদানি"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "পুনরায় খুলুন"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "যাচাই করুন"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "পূরণ করা হয়নি:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "পুনরুৎপাদনের ধাপ"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "বিবরণ যোগ করুন"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "অনুসন্ধান: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "সক্রিয় অনুসন্ধান: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "এই পৃষ্ঠা ফিল্টার করুন"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "এন্ডপয়েন্ট মাইগ্রেট করুন"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "এই সেটিংসগুলো নতুন ব্যবহারকারীদের জন্য টেমপ্লেট: প্রতিটি নতুন ব্যবহারকারী এগুলো দিয়ে শুরু করেন, এবং পরে নিজের সেটিংস পরিবর্তন করতে পারেন।"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "সিস্টেম সেটিংস"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "সংরক্ষিত হয়েছে"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "সংরক্ষিত হয়নি। আপনার সংযোগ পরীক্ষা করে আবার চেষ্টা করুন।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি মাসে খোলা অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ মাসগুলো এবং y-অক্ষ খোলা অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি মাসে ঝুঁকি গৃহীত অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ মাসগুলো এবং y-অক্ষ গৃহীত অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি সপ্তাহে খোলা অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ সপ্তাহগুলো এবং y-অক্ষ খোলা অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি সপ্তাহে ঝুঁকি গৃহীত অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ সপ্তাহগুলো এবং y-অক্ষ গৃহীত অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "সময়কালে তীব্রতা অনুযায়ী মোট ঝুঁকি গৃহীত অনুসন্ধান"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "এই চার্টটি সপ্তাহের দিন অনুযায়ী রিপোর্ট করা অনুসন্ধানের সাপ্তাহিক কার্যকলাপ দেখায়। x-অক্ষ সপ্তাহের দিনগুলো এবং y-অক্ষ সংশ্লিষ্ট সপ্তাহ নম্বর নির্দেশ করে। প্রতিটি ডেটা পয়েন্টের আকার সেই দিনে রিপোর্ট করা অনুসন্ধানের সংখ্যা বোঝায়। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "এই লাইন চার্টটি তীব্রতা অনুযায়ী সময়ের সাথে খোলা অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ মাসগুলো এবং y-অক্ষ খোলা অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি মাসে সক্রিয় অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ মাসগুলো এবং y-অক্ষ সক্রিয় অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি মাসে ঝুঁকি গৃহীত অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ মাসগুলো এবং y-অক্ষ ঝুঁকি গৃহীত অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি সপ্তাহে খোলা অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ সপ্তাহগুলো এবং y-অক্ষ খোলা অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "এই গ্রাফটি তীব্রতা অনুযায়ী প্রতি সপ্তাহে ঝুঁকি গৃহীত অনুসন্ধানের সংখ্যা দেখায়। x-অক্ষ সপ্তাহগুলো এবং y-অক্ষ গৃহীত অনুসন্ধানের সংখ্যা নির্দেশ করে। নিচের টেবিলে একই ডেটা টেক্সট আকারে দেওয়া আছে।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "এই মাইগ্রেশন প্রতিটি বিদ্যমান এন্ডপয়েন্টকে নতুন Location মডেলে রূপান্তর করে। এটি পুরো ডেটাবেস জুড়ে ডেটা পরিবর্তন করে এবং অনেক এন্ডপয়েন্ট থাকলে দীর্ঘ সময় নিতে পারে।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "এটি চালানোর আগে আপনার ডেটাবেসের পূর্ণ ব্যাকআপ নিন।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "বিস্তারিত জানতে ডকুমেন্টেশন দেখুন।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "এর পরিবর্তে কমান্ড লাইন থেকে চালাতে:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "এটি পুরোনো ফরম্যাটে সংরক্ষিত এন্ডপয়েন্ট হোস্টগুলো পরিষ্কার করে (যেমন host ফিল্ডে একটি সম্পূর্ণ URL), এবং সেগুলোকে প্রোটোকল, হোস্ট, পোর্ট এবং পাথে ভাগ করে।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "এই এন্ডপয়েন্টগুলো মাইগ্রেট করা যাবে না। আগে এগুলো সম্পাদনা বা মুছে ফেলুন:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "সব এন্ডপয়েন্ট মাইগ্রেট করা যাবে।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "এখনই এন্ডপয়েন্ট মাইগ্রেশন চালাবেন? এটি পুরো ডেটাবেস জুড়ে ডেটা পরিবর্তন করে এবং এই পৃষ্ঠা থেকে পূর্বাবস্থায় ফেরানো যাবে না।"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "মাইগ্রেশন চালান"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "যে অনুসন্ধানগুলো মিথ্যা পজিটিভ হিসেবে চিহ্নিত।"
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "সেট করা নেই"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "সেট না করা {count}টি ফিল্ড দেখান"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "সেট না করা ফিল্ড লুকান"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "নতুন এন্ডপয়েন্ট"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "নতুন পরিবেশ"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "নতুন টেস্টের ধরন"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "বিধি যোগ করুন"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA কনফিগারেশন যোগ করুন"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub কনফিগারেশন যোগ করুন"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD অবকাঠামো যোগ করুন"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "ফাইন্ডিং প্রতিবেদন"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira ইনস্ট্যান্স যোগ করুন"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira ইনস্ট্যান্স যোগ করুন (উন্নত)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira ইনস্ট্যান্স যোগ করার অন্যান্য উপায়"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "এনগেজমেন্ট সম্পাদনা করুন"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "এনগেজমেন্ট বন্ধ করুন"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "এনগেজমেন্ট পুনরায় খুলুন"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "আরও"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "ঝুঁকি গ্রহণ যোগ করুন"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "স্কোর"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "কোথায় পাওয়া গেছে"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "প্রতিকার"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "টুলের বিবরণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "অন্যান্য ক্ষেত্র"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "সাধারণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "ডুপ্লিকেশন অপসারণ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "গ্রেডিং"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira এবং GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "বৈশিষ্ট্য"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "পাসওয়ার্ড এবং API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "দাবিত্যাগ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "পার্সার"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "ব্যক্তিরা"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "শ্রেণিবিভাগ"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "লিঙ্ক"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "বিল্ড"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "স্ক্যান"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "এই ফর্মের অংশগুলি"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "অনুসন্ধান সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "সংরক্ষণ করে আরেকটি যোগ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "সেটিংস সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "এনগেজমেন্ট সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "সংরক্ষণ করে পরীক্ষা যোগ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "সংরক্ষণ করে স্ক্যান ফলাফল ইমপোর্ট করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "পরীক্ষা সংরক্ষণ করুন"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "প্রোফাইল সংরক্ষণ করুন"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "অ্যাসেট সংরক্ষণ করুন"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "পণ্য সংরক্ষণ করুন"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "গৃহীত"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "ভুল ইতিবাচক"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s থেকে %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s থেকে"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s পর্যন্ত"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "ব্যবহৃত ফিল্টার"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "ফিল্টার করা হয়েছে"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "ফিল্টার সরান %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "ফিল্টার মুছুন"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "অনুসন্ধানের স্ট্যাটাস"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "অনুসন্ধান গোষ্ঠীর স্ট্যাটাস"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো অনুসন্ধান মেলে না"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "উপরের একটি ফিল্টার সরান, অথবা এই তালিকার সব অনুসন্ধান দেখতে সবগুলো মুছুন।"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো অনুসন্ধান গোষ্ঠী মেলে না"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "অনুসন্ধানের তালিকা থেকে অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করুন: সেগুলি নির্বাচন করুন, একসাথে সম্পাদনা খুলুন এবং Group by ব্যবহার করুন। একটি ইমপোর্টও তার তৈরি অনুসন্ধানগুলি গোষ্ঠীবদ্ধ করতে পারে।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "কোনো খোলা অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "স্ক্যান ফলাফল ইমপোর্ট করা হলে বা হাতে একটি অনুসন্ধান যোগ করা হলে অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "কোনো গৃহীত অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "ঝুঁকি গ্রহণের আওতায় এলে একটি অনুসন্ধান এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "এখনও কিছু বন্ধ হয়নি"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "যে অনুসন্ধানগুলি বন্ধ হয়েছে, হাতে অথবা পুনরায় ইমপোর্টে আর রিপোর্ট না হওয়ায়, সেগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "কোনো যাচাইকৃত অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "কেউ যাচাইকৃত হিসেবে চিহ্নিত করলে অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "পরিধির বাইরে কোনো অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "পরিধির বাইরে হিসেবে চিহ্নিত অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "কোনো মিথ্যা পজিটিভ নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "মিথ্যা পজিটিভ হিসেবে চিহ্নিত অনুসন্ধানগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "কোনো নিষ্ক্রিয় অনুসন্ধান নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "যে অনুসন্ধানগুলি আর সক্রিয় নেই সেগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "খোলা অনুসন্ধান দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো হোস্ট মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো এন্ডপয়েন্ট মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "পুরো তালিকা দেখতে উপরের একটি ফিল্টার সরান, অথবা সবগুলি মুছুন।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "কোনো দুর্বল হোস্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "সব হোস্ট দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "কোনো দুর্বল এন্ডপয়েন্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "সব এন্ডপয়েন্ট দেখুন"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "সক্রিয় অনুসন্ধানসহ এন্ডপয়েন্টগুলি এখানে দেখা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "এখনও কোনো হোস্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "এখনও কোনো এন্ডপয়েন্ট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "ইমপোর্ট করা স্ক্যান ফলাফলে কোনো হোস্ট বা URL থাকলে, অথবা কেউ হাতে যোগ করলে এন্ডপয়েন্ট যোগ হয়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "এই ফিল্টারগুলির সাথে কোনো নোটের ধরন মেলে না"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "এখনও কোনো নোটের ধরন নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "নোটের ধরন অনুসন্ধানের নোটগুলিকে লেবেল দেয়, যেমন Triage বা Retest, যাতে এক নজরে নোটের উদ্দেশ্য বোঝা যায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "এখনও কোনো CI/CD অবকাঠামো নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "আপনার পাইপলাইনগুলি যে সোর্স কোড সার্ভার, বিল্ড সার্ভার এবং অর্কেস্ট্রেশন ইঞ্জিন ব্যবহার করে সেগুলির তালিকা দিন, যাতে একটি CI/CD এনগেজমেন্ট জানাতে পারে সেটি কোনগুলিতে চলেছে।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "এখনও কোনো এনগেজমেন্ট প্রিসেট নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "একটি প্রিসেট এক ধরনের এনগেজমেন্টের টেস্টের ধরন, পরিধি এবং নোট সংরক্ষণ করে। প্রিসেট ব্যবহারকারী এনগেজমেন্ট তার পৃষ্ঠায় সেগুলি দেখায়।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "এখনও কোনো ট্র্যাক করা ফাইল নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "এই অ্যাসেটের যে ফাইল, ফোল্ডার এবং বিল্ড আর্টিফ্যাক্ট পরিবর্তন হলে নিরাপত্তা পর্যালোচনা প্রয়োজন সেগুলি ট্র্যাক করুন।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "সক্রিয় অনুসন্ধানসহ এন্ডপয়েন্টগুলি এখানে দেখা যায়, রিপোর্টের জন্য প্রস্তুত।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "চার্টে দেখানোর কিছু নেই"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "এই মেট্রিক্সগুলির ব্যবহৃত সময়কাল ও ফিল্টারের সাথে কিছুই মেলে না।"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "অন্য একটি সময়কাল চেষ্টা করুন:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "সময়কাল"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "কাস্টম"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "ড্যাশবোর্ড থেকে বেরোন"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "সব অনুসন্ধান, খোলা ও বন্ধ"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "যোগ করার মাস অনুযায়ী, গত ৬ মাস"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s থেকে কোনো অনুসন্ধান নেই।"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "হোস্ট"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "দুর্বল"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "এন্ডপয়েন্ট বা হোস্ট"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "এন্ডপয়েন্টের স্ট্যাটাস"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "লেআউট"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "এনগেজমেন্টের স্ট্যাটাস"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "তালিকা"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "অ্যাসেট অনুযায়ী"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "পণ্য অনুযায়ী"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "চলমান"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "অপেক্ষমাণ"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "এখনও কোনো এনগেজমেন্ট নেই। টেস্টিং পরিকল্পনা করতে একটি যোগ করুন, অথবা একটি তৈরি করতে স্ক্যান ফলাফল ইমপোর্ট করুন।"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "কোনো চলমান এনগেজমেন্ট নেই।"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "শুরুর অপেক্ষায় থাকা বা বিরতিতে থাকা কোনো এনগেজমেন্ট নেই।"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "কোনো বন্ধ এনগেজমেন্ট নেই।"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "এই ফিল্টারগুলির সাথে কোনো এনগেজমেন্ট মেলে না।"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "ইন্টারঅ্যাকটিভ"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "এনগেজমেন্টের ধরন"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "একটি বিল্ড পাইপলাইনের ফলাফল, যে বিল্ড, কমিট ও ব্রাঞ্চ থেকে এসেছে তা সহ।"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "পরিকল্পিত টেস্টিং, যেমন পেনিট্রেশন টেস্ট বা কোড রিভিউ, একজন লিড ও একটি টেস্ট কৌশল সহ।"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "অ্যাসেট যোগ করা হয়েছে"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "অ্যাসেট মুছে ফেলা হয়েছে"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "খোলা অনুসন্ধানসহ অ্যাসেটসমূহ"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "পণ্য যোগ করা হয়েছে"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "পণ্য মুছে ফেলা হয়েছে"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "খোলা অনুসন্ধানসহ পণ্যসমূহ"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "সংস্থা যোগ করা হয়েছে"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "সংস্থা মুছে ফেলা হয়েছে"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "পণ্যের ধরন যোগ করা হয়েছে"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "পণ্যের ধরন মুছে ফেলা হয়েছে"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "এন্ডপয়েন্ট প্রতিবেদন"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "নতুন প্রশ্নাবলী"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "প্রশ্নসমূহ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "এই ফিল্টারগুলোর সাথে মেলে এমন কোনো প্রশ্নাবলী নেই।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "এখনও কোনো প্রশ্নাবলী নেই।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "একটি প্রশ্নাবলী টেস্টিং শুরুর আগে একটি এনগেজমেন্ট সম্পর্কে উত্তর সংগ্রহ করে।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "প্রতিক্রিয়া"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "তৈরির তারিখ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "মেয়াদ শেষ"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "শেয়ার করুন"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "এখনও কোনো সাধারণ প্রশ্নাবলী নেই। কোনো এনগেজমেন্টের সাথে যুক্ত নয় এমন একটি প্রশ্নাবলী শেয়ার করতে একটি যোগ করুন।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "নতুন প্রশ্ন"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "টেক্সট"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "ঐচ্ছিক"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "এই ফিল্টারগুলোর সাথে মেলে এমন কোনো প্রশ্ন নেই।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "এখনও কোনো প্রশ্ন নেই।"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "প্রশ্নগুলো একটি প্রশ্নাবলীর মূল উপাদান।"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "এনগেজমেন্ট \"%(eng_name)s\" %(eng_product)s-এর জন্য তৈরি করা হয়েছে।"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "এনগেজমেন্ট \"%(eng_name)s\" %(eng_product)s-এর জন্য বন্ধ করা হয়েছে।"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s-এ অনুসন্ধান %(finding_id)s-এর জন্য SLA লঙ্ঘন সতর্কতা। SLA নির্ধারিত তারিখ পর্যন্ত আপেক্ষিক দিনের সংখ্যা: %(sla_age)s।"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "কোনো এনগেজমেন্টের অপেক্ষায় থাকা কোনো উত্তরপ্রাপ্ত প্রশ্নাবলী নেই।"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "এখনও কোনো Jira ইনস্ট্যান্স নেই।"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "অনুসন্ধানগুলো Jira-তে ইস্যু হিসেবে পুশ করতে একটি Jira ইনস্ট্যান্স সংযুক্ত করুন।"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "এখনও কোনো GitHub কনফিগারেশন নেই।"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "অনুসন্ধানগুলো একটি রিপোজিটরিতে ইস্যু হিসেবে পুশ করতে GitHub সংযুক্ত করুন।"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "দেখান"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "দায়িত্বপ্রাপ্ত"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "অনির্ধারিত"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "প্রয়োগ করুন"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "দায়িত্বপ্রাপ্ত"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "অনুরূপ অনুসন্ধানগুলো দেখান বা লুকান"

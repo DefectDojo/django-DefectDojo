@@ -28,6 +28,8 @@ class DojoUserForm(forms.ModelForm):
     a confirmation link to (``dojo.user.email_ownership``), and the account keeps its current address.
     """
 
+    sections = ((None, ("*",)),)
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.pending_email = None
@@ -131,6 +133,7 @@ class DeleteUserForm(forms.ModelForm):
 
 
 class UserContactInfoForm(forms.ModelForm):
+    sections = ((None, ("*",)),)
     language = forms.ChoiceField(
         required=False,
         choices=[("", _("Use instance default")), *settings.LANGUAGES],

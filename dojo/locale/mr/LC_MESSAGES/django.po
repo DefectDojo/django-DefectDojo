@@ -9935,3 +9935,1033 @@ msgstr "फाइंडिंग %(root)s स्वतःच डुप्लि�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub एकत्रीकरणे"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "स्थिती अद्यतनित करा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "सर्व निष्कर्ष निवडा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "निष्कर्ष निवडा"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "दृश्य बदला"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo दस्तऐवजीकरण"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo मध्ये आपले स्वागत आहे, %s!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "कोणतेही सक्रिय एंगेजमेंट नाहीत."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "कोणतेही एंगेजमेंट आढळले नाहीत."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "कोणतेही होस्ट आढळले नाहीत."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "कोणतेही एंडपॉइंट आढळले नाहीत."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "कोणतेही वापरकर्ते आढळले नाहीत."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "कोणतेही घटक आढळले नाहीत."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "निर्यात करा"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s दिवस"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s दिवस थकीत"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s दिवस उशिरा"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s दिवस आधी"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s दिवस बाकी"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "स्तंभ"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "हे पृष्ठ निर्यात करा"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "चार्टसाठी अद्याप कोणताही डेटा नाही."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo सह सुरुवात करा"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "तुम्हाला ट्रॅक करायचे असलेले ॲप्लिकेशन, सेवा किंवा सिस्टम."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "एक स्कॅन आयात करा"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "200+ समर्थित स्कॅनरपैकी एकाचा अहवाल अपलोड करा."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "निष्कर्षांची छाननी करा"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "स्कॅनमध्ये जे आढळले ते निश्चित करा, स्वीकारा किंवा बंद करा आणि तुमच्या SLA नुसार दुरुस्त्यांचा मागोवा घ्या."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count} निवडले"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "निवडलेले निष्कर्ष संपादित करा"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "तुम्ही रिकामी ठेवलेली फील्ड त्यांचे सध्याचे मूल्य ठेवतात."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "स्थिती बदला"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "जोखीम स्वीकृती बदला"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "गट बदला"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "गटाचे नाव"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "एकत्रीकरणे"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "नोंदी आणि टॅग"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "निवडलेल्यांवर लागू करा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "निवडलेल्या एंडपॉइंटची स्थिती सेट करा"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "साइडबार लहान करा"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "साइडबार मोठा करा"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "रद्द करा"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira पासून दुवा काढा"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "फक्त DefectDojo मधील दुवा काढतो. Jira इश्यू आहे तसाच राहतो. सध्याच्या Jira प्रकल्पात नवीन इश्यू तयार करण्यासाठी Jira वर पुशसह वापरा."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "चाचण्या जोडा"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "तुमच्या स्कॅनरचा अहवाल अपलोड करा, त्याचे निष्कर्ष आपोआप आयात होतील."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "कोणताही स्कॅनर जुळत नाही"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "स्कॅनर शोधण्यासाठी टाइप करा"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "सर्व समर्थित स्वरूप पहा (%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "आयात करा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "पुन्हा उघडा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "पडताळा"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "भरलेले नाही:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "पुनरुत्पादनाच्या पायऱ्या"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "तपशील जोडा"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "निष्कर्ष: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "सक्रिय निष्कर्ष: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "हे पृष्ठ फिल्टर करा"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "एंडपॉइंट स्थलांतरित करा"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "ही सेटिंग्ज नवीन वापरकर्त्यांसाठी साचा आहेत: प्रत्येक नवीन वापरकर्ता यांपासून सुरुवात करतो आणि नंतर स्वतःची सेटिंग्ज बदलू शकतो."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "प्रणाली सेटिंग्ज"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "जतन केले"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "जतन झाले नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दरमहा खुल्या बगची संख्या दर्शवतो. x-अक्ष महिने दर्शवतो आणि y-अक्ष खुल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दरमहा धोका स्वीकारलेल्या बगची संख्या दर्शवतो. x-अक्ष महिने दर्शवतो आणि y-अक्ष स्वीकारलेल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दर आठवड्याच्या खुल्या बगची संख्या दर्शवतो. x-अक्ष आठवडे दर्शवतो आणि y-अक्ष खुल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दर आठवड्याच्या धोका स्वीकारलेल्या बगची संख्या दर्शवतो. x-अक्ष आठवडे दर्शवतो आणि y-अक्ष स्वीकारलेल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "कालावधीतील तीव्रतेनुसार एकूण धोका स्वीकारलेले निष्कर्ष"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "हा चार्ट नोंदवलेल्या निष्कर्षांची साप्ताहिक क्रियाकलाप आठवड्याच्या दिवसानुसार वर्गीकृत करून दर्शवतो. x-अक्ष आठवड्याचे दिवस दर्शवतो, तर y-अक्ष संबंधित आठवडा क्रमांक दर्शवतो. प्रत्येक डेटा बिंदूचा आकार त्या दिवशी नोंदवलेल्या निष्कर्षांची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "हा रेषा चार्ट कालांतराने खुल्या बगची संख्या तीव्रतेनुसार वर्गीकृत करून दर्शवतो. x-अक्ष महिने दर्शवतो, तर y-अक्ष खुल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दरमहा सक्रिय बगची संख्या दर्शवतो. x-अक्ष महिने दर्शवतो आणि y-अक्ष सक्रिय बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दरमहा धोका स्वीकारलेल्या बगची संख्या दर्शवतो. x-अक्ष महिने दर्शवतो आणि y-अक्ष धोका स्वीकारलेल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दर आठवड्याच्या खुल्या बगची संख्या दर्शवतो. x-अक्ष आठवडे दर्शवतो आणि y-अक्ष खुल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "हा आलेख तीव्रतेनुसार वर्गीकृत केलेल्या दर आठवड्याच्या धोका स्वीकारलेल्या बगची संख्या दर्शवतो. x-अक्ष आठवडे दर्शवतो आणि y-अक्ष स्वीकारलेल्या बगची संख्या दर्शवतो. खालील तक्ता हाच डेटा मजकूर स्वरूपात देतो."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "हे स्थलांतर प्रत्येक विद्यमान एंडपॉइंटला नवीन स्थान मॉडेलमध्ये रूपांतरित करते. ते संपूर्ण डेटाबेसमधील डेटा बदलते आणि अनेक एंडपॉइंट असल्यास बराच वेळ लागू शकतो."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "ते चालवण्यापूर्वी तुमच्या डेटाबेसचा संपूर्ण बॅकअप घ्या."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "तपशीलांसाठी दस्तऐवजीकरण पहा."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "त्याऐवजी कमांड लाइनवरून चालवण्यासाठी:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "हे जुन्या स्वरूपात संग्रहित केलेले एंडपॉइंट होस्ट (उदाहरणार्थ होस्ट फील्डमध्ये संपूर्ण URL) स्वच्छ करते आणि त्यांना प्रोटोकॉल, होस्ट, पोर्ट आणि पाथमध्ये विभागते."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "हे एंडपॉइंट स्थलांतरित करता येत नाहीत. आधी ते संपादित करा किंवा हटवा:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "प्रत्येक एंडपॉइंट स्थलांतरित करता येतो."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "एंडपॉइंट स्थलांतर आता चालवायचे? ते संपूर्ण डेटाबेसमधील डेटा बदलते आणि या पृष्ठावरून पूर्ववत करता येत नाही."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "स्थलांतर चालवा"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "खोटे सकारात्मक म्हणून चिन्हांकित केलेले निष्कर्ष."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "सेट केलेले नाही"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "सेट न केलेली {count} फील्ड दाखवा"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "सेट न केलेली फील्ड लपवा"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "नवीन एंडपॉइंट"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "नवीन वातावरण"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "नवीन चाचणी प्रकार"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "नियम जोडा"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA कॉन्फिगरेशन जोडा"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub कॉन्फिगरेशन जोडा"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD पायाभूत सुविधा जोडा"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "निष्कर्ष अहवाल"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira इन्स्टन्स जोडा"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira इन्स्टन्स जोडा (प्रगत)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira इन्स्टन्स जोडण्याचे इतर मार्ग"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "एंगेजमेंट संपादित करा"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "एंगेजमेंट बंद करा"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "एंगेजमेंट पुन्हा उघडा"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "अधिक"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "धोका स्वीकृती जोडा"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "गुण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "कोठे आढळले"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "उपाय"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "साधन तपशील"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "इतर फील्ड"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "सामान्य"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "डुप्लिकेशन काढणे"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "श्रेणीकरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira आणि GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "वैशिष्ट्ये"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "पासवर्ड आणि API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "अस्वीकरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "पार्सर"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "व्यक्ती"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "वर्गीकरण"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "दुवे"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "बिल्ड"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "स्कॅन"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "या फॉर्मचे विभाग"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "निष्कर्ष जतन करा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "जतन करा आणि आणखी जोडा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "सेटिंग्ज जतन करा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "एंगेजमेंट जतन करा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "जतन करा आणि चाचण्या जोडा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "जतन करा आणि स्कॅन निकाल आयात करा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "चाचणी जतन करा"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "प्रोफाइल जतन करा"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "अ‍ॅसेट जतन करा"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "उत्पादन जतन करा"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "स्वीकृत"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "खोटे सकारात्मक"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s ते %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s पासून"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s पर्यंत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "वापरातील फिल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "यानुसार फिल्टर"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "फिल्टर काढा %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "फिल्टर साफ करा"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "निष्कर्षाची स्थिती"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "निष्कर्ष गटाची स्थिती"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "वरील एखादा फिल्टर काढा, किंवा या यादीतील सर्व निष्कर्ष पाहण्यासाठी सर्व साफ करा."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही निष्कर्ष गट नाहीत"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "निष्कर्षांच्या यादीतून निष्कर्षांचे गट करा: ते निवडा, बल्क एडिट उघडा आणि Group by वापरा. आयात देखील तयार केलेल्या निष्कर्षांचे गट करू शकते."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "कोणतेही खुले निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "स्कॅन निकाल इम्पोर्ट केल्यावर किंवा निष्कर्ष हाताने जोडल्यावर निष्कर्ष येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "कोणतेही स्वीकृत निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "धोका स्वीकृतीमध्ये समाविष्ट झाल्यावर निष्कर्ष येथे दिसतो."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "अद्याप काहीही बंद झालेले नाही"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "बंद झालेले निष्कर्ष, हाताने किंवा पुन्हा इम्पोर्टमध्ये ते आता नोंदवले जात नसल्यामुळे, येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "कोणतेही सत्यापित निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "कोणी सत्यापित म्हणून चिन्हांकित केल्यावर निष्कर्ष येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "व्याप्तीबाहेरील कोणतेही निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "व्याप्तीबाहेर म्हणून चिन्हांकित निष्कर्ष येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "कोणतेही खोटे सकारात्मक नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "खोटे सकारात्मक म्हणून चिन्हांकित निष्कर्ष येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "कोणतेही निष्क्रिय निष्कर्ष नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "जे निष्कर्ष आता सक्रिय नाहीत ते येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "खुले निष्कर्ष पहा"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही होस्ट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही एंडपॉइंट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "संपूर्ण यादी पाहण्यासाठी वरील एक फिल्टर काढा, किंवा सर्व साफ करा."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "कोणतेही असुरक्षित होस्ट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "सर्व होस्ट पहा"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "कोणतेही असुरक्षित एंडपॉइंट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "सर्व एंडपॉइंट पहा"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "सक्रिय निष्कर्ष असलेले एंडपॉइंट येथे दिसतात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "अद्याप कोणतेही होस्ट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "अद्याप कोणतेही एंडपॉइंट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "इम्पोर्ट केलेल्या स्कॅन निकालांमध्ये होस्ट किंवा URL असल्यास, किंवा कोणी हाताने जोडल्यास एंडपॉइंट जोडले जातात."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "या फिल्टरशी जुळणारे कोणतेही टीप प्रकार नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "अद्याप कोणतेही टीप प्रकार नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "टीप प्रकार निष्कर्षांवरील टीपांना लेबल देतात, जसे Triage किंवा Retest, जेणेकरून टीपेचा उद्देश एका नजरेत स्पष्ट होतो."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "अद्याप कोणतीही CI/CD पायाभूत सुविधा नाही"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "तुमच्या पाइपलाइन वापरत असलेले सोर्स कोड सर्व्हर, बिल्ड सर्व्हर आणि ऑर्केस्ट्रेशन इंजिन यांची यादी करा, जेणेकरून CI/CD एंगेजमेंट ते कोणत्यावर चालले हे सांगू शकेल."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "अद्याप कोणतेही एंगेजमेंट प्रीसेट नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "प्रीसेट एका प्रकारच्या एंगेजमेंटसाठी चाचणी प्रकार, व्याप्ती आणि टीपा नोंदवतो. प्रीसेट वापरणारी एंगेजमेंट त्या आपल्या पृष्ठावर दाखवते."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "अद्याप कोणत्याही ट्रॅक केलेल्या फाइल नाहीत"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "या अ‍ॅसेटच्या ज्या फाइल, फोल्डर आणि बिल्ड आर्टिफॅक्ट बदलल्यावर सुरक्षा पुनरावलोकन आवश्यक असते त्यांचा मागोवा घ्या."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "सक्रिय निष्कर्ष असलेले एंडपॉइंट येथे दिसतात, अहवालासाठी तयार."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "चार्टमध्ये दाखवण्यासाठी काहीही नाही"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "या मेट्रिक्स वापरत असलेल्या कालावधी आणि फिल्टरशी काहीही जुळत नाही."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "दुसरा कालावधी वापरून पहा:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "कालावधी"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "सानुकूल"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "डॅशबोर्डमधून बाहेर पडा"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "सर्व निष्कर्ष, खुले आणि बंद"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "जोडल्याच्या महिन्यानुसार, मागील 6 महिने"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s पासून कोणतेही निष्कर्ष नाहीत."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "होस्ट"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "असुरक्षित"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "एंडपॉइंट किंवा होस्ट"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "एंडपॉइंट स्थिती"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "मांडणी"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "एंगेजमेंट स्थिती"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "यादी"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "अ‍ॅसेटनुसार"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "उत्पादनानुसार"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "प्रगतीपथावर"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "रांगेत"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "अद्याप कोणतेही एंगेजमेंट नाहीत. चाचणीचे नियोजन करण्यासाठी एक जोडा, किंवा एक तयार करण्यासाठी स्कॅन निकाल आयात करा."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "प्रगतीपथावर कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "सुरू होण्याची वाट पाहणारे किंवा थांबवलेले कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "कोणतेही बंद एंगेजमेंट नाहीत."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "या फिल्टरशी जुळणारे कोणतेही एंगेजमेंट नाहीत."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "इंटरॅक्टिव्ह"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "एंगेजमेंट प्रकार"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "बिल्ड पाइपलाइनमधील परिणाम, ते ज्या बिल्ड, कमिट आणि शाखेतून आले त्यासह."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "नियोजित चाचणी, जसे की पेनिट्रेशन चाचणी किंवा कोड पुनरावलोकन, एक लीड आणि चाचणी धोरणासह."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "अ‍ॅसेट जोडले"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "अ‍ॅसेट हटवले"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "खुले निष्कर्ष असलेले अ‍ॅसेट्स"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "उत्पादन जोडले"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "उत्पादन हटवले"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "खुले निष्कर्ष असलेली उत्पादने"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "संस्था जोडली"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "संस्था हटवली"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "उत्पादन प्रकार जोडला"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "उत्पादन प्रकार हटवला"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "एंडपॉइंट अहवाल"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "नवीन प्रश्नावली"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "प्रश्न"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "या फिल्टरशी जुळणारी कोणतीही प्रश्नावली नाही."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "अद्याप कोणतीही प्रश्नावली नाही."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "प्रश्नावली चाचणी सुरू होण्यापूर्वी एंगेजमेंटविषयी उत्तरे गोळा करते."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "प्रतिसाद"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "तयार केले"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "कालबाह्यता"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "शेअर करा"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "अद्याप कोणतीही सामान्य प्रश्नावली नाही. एंगेजमेंटशी जोडलेली नसलेली प्रश्नावली शेअर करण्यासाठी एक जोडा."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "नवीन प्रश्न"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "मजकूर"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "पर्यायी"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "या फिल्टरशी जुळणारा कोणताही प्रश्न नाही."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "अद्याप कोणतेही प्रश्न नाहीत."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "प्रश्न हे प्रश्नावलीचे मूलभूत घटक आहेत."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "एंगेजमेंट \"%(eng_name)s\" %(eng_product)s साठी तयार केले गेले."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "एंगेजमेंट \"%(eng_name)s\" %(eng_product)s साठी बंद केले गेले."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s मधील निष्कर्ष %(finding_id)s साठी SLA उल्लंघन सूचना. SLA देय तारखेपर्यंतच्या सापेक्ष दिवसांची संख्या: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "एंगेजमेंटची प्रतीक्षा करणारी कोणतीही उत्तर दिलेली प्रश्नावली नाही."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "अद्याप कोणतेही Jira इन्स्टन्स नाहीत."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "निष्कर्ष Jira वर समस्या म्हणून पाठवण्यासाठी एक Jira इन्स्टन्स कनेक्ट करा."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "अद्याप कोणतेही GitHub कॉन्फिगरेशन नाहीत."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "निष्कर्ष एखाद्या रेपॉजिटरीमध्ये समस्या म्हणून पाठवण्यासाठी GitHub कनेक्ट करा."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "दाखवा"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "नियुक्त नाही"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "लागू करा"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "प्रमुख"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "समान निष्कर्ष दाखवा किंवा लपवा"

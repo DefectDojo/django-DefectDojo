@@ -11,7 +11,6 @@ class SLAConfigurationTest(BaseTestCase):
     def test_add_sla_config(self):
         driver = self.driver
         driver.get(self.base_url + "sla_config")
-        driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Add SLA Configuration").click()
         driver.find_element(By.ID, "id_name").clear()
         driver.find_element(By.ID, "id_name").send_keys("Test SLA Configuration")

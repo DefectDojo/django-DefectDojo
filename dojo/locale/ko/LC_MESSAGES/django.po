@@ -9552,3 +9552,1033 @@ msgstr "결과 %(root)s 자체가 중복이므로 이 결과를 그 중복으로
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 통합"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "상태 업데이트"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "모든 발견 항목 선택"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "발견 항목 선택"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "보기 변경"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo 문서"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "DefectDojo에 오신 것을 환영합니다, %s님!"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "활성 평가가 없습니다."
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "평가를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "호스트를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "엔드포인트를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "사용자를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "구성 요소를 찾을 수 없습니다."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "내보내기"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s일"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "%(days)s일 초과"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "%(days)s일 늦음"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "%(days)s일 일찍"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "%(days)s일 남음"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "열"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "이 페이지 내보내기"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "아직 차트에 표시할 데이터가 없습니다."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "DefectDojo 시작하기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "추적하려는 애플리케이션, 서비스 또는 시스템입니다."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "스캔 가져오기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "지원되는 200개 이상의 스캐너 중 하나의 보고서를 업로드하세요."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "발견 항목 분류"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "스캔에서 찾은 항목을 확인, 수용 또는 종료하고 SLA에 따라 수정을 추적하세요."
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "{count}개 선택됨"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "선택한 발견 항목 편집"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "비워 둔 필드는 현재 값을 유지합니다."
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "상태 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "위험 수용 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "그룹 변경"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "그룹 이름"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "통합"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "메모 및 태그"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "선택 항목에 적용"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "선택한 엔드포인트 상태 설정"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "사이드바 접기"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "사이드바 펼치기"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "취소"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "Jira 연결 해제"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "DefectDojo의 연결만 제거합니다. Jira 이슈는 그대로 남습니다. Jira로 푸시와 함께 사용하면 현재 Jira 프로젝트에 새 이슈를 만듭니다."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "테스트 추가"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "스캐너 보고서를 업로드하면 발견 항목을 자동으로 가져옵니다."
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "일치하는 스캐너가 없습니다"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "입력하여 스캐너 검색"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "지원되는 모든 형식 보기(%(count)s)"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "가져오기"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "다시 열기"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "검증"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "입력되지 않음:"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "재현 단계"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "세부 정보 추가"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "발견 항목: %(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "활성 발견 항목: %(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "이 페이지 필터링"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "엔드포인트 마이그레이션"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "이 설정은 새 사용자의 템플릿입니다. 새 사용자는 모두 이 설정으로 시작하며, 이후 자신의 설정을 변경할 수 있습니다."
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "시스템 설정"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "저장됨"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "저장되지 않았습니다. 연결을 확인하고 다시 시도하세요."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 월별 오픈 버그 수를 심각도별로 나타냅니다. x축은 월을, y축은 오픈 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 월별 위험 수용된 버그 수를 심각도별로 나타냅니다. x축은 월을, y축은 수용된 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 주별 오픈 버그 수를 심각도별로 나타냅니다. x축은 주를, y축은 오픈 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 주별 위험 수용된 버그 수를 심각도별로 나타냅니다. x축은 주를, y축은 수용된 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "기간 내 심각도별 위험 수용된 발견 항목 합계"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "이 차트는 보고된 발견 항목의 주간 활동을 요일별로 나타냅니다. x축은 요일을, y축은 해당 주 번호를 나타냅니다. 각 데이터 포인트의 크기는 해당 날짜에 보고된 발견 항목 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "이 선 차트는 시간에 따른 오픈 버그 수를 심각도별로 나타냅니다. x축은 월을, y축은 오픈 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 월별 활성 버그 수를 심각도별로 나타냅니다. x축은 월을, y축은 활성 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 월별 위험 수용된 버그 수를 심각도별로 나타냅니다. x축은 월을, y축은 위험 수용된 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 주별 오픈 버그 수를 심각도별로 나타냅니다. x축은 주를, y축은 오픈 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "이 그래프는 주별 위험 수용된 버그 수를 심각도별로 나타냅니다. x축은 주를, y축은 수용된 버그 수를 나타냅니다. 아래 표는 동일한 데이터를 텍스트 형식으로 제공합니다."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "이 마이그레이션은 기존의 모든 엔드포인트를 새 Location 모델로 변환합니다. 데이터베이스 전체의 데이터를 변경하며, 엔드포인트가 많으면 오래 걸릴 수 있습니다."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "실행하기 전에 데이터베이스를 전체 백업하세요."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "자세한 내용은 문서를 참조하세요."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "대신 명령줄에서 실행하려면:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "이전 형식으로 저장된 엔드포인트 호스트(예: 호스트 필드에 전체 URL이 들어 있는 경우)를 정리하여 프로토콜, 호스트, 포트, 경로로 분리합니다."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "이 엔드포인트는 마이그레이션할 수 없습니다. 먼저 편집하거나 삭제하세요:"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "모든 엔드포인트를 마이그레이션할 수 있습니다."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "지금 엔드포인트 마이그레이션을 실행하시겠습니까? 데이터베이스 전체의 데이터가 변경되며 이 페이지에서 되돌릴 수 없습니다."
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "마이그레이션 실행"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "오탐으로 표시된 발견 항목입니다."
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "설정되지 않음"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "설정되지 않은 필드 {count}개 표시"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "설정되지 않은 필드 숨기기"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "새 엔드포인트"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "새 환경"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "새 테스트 유형"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "규정 추가"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "SLA 구성 추가"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "GitHub 구성 추가"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "CI/CD 인프라 추가"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "발견 사항 보고서"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "Jira 인스턴스 추가"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "Jira 인스턴스 추가(고급)"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "Jira 인스턴스를 추가하는 다른 방법"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "평가 편집"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "평가 닫기"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "평가 다시 열기"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "더 보기"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "위험 수용 추가"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "점수"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "발견 위치"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "조치"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "도구 세부 정보"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "기타 필드"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "일반"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "중복 제거"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "등급"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira 및 GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "기능"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "비밀번호 및 API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "면책 조항"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "파서"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "담당자"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "분류"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "링크"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "빌드"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "스캔"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "이 양식의 섹션"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "발견 항목 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "저장 후 하나 더 추가"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "설정 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "평가 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "저장 후 테스트 추가"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "저장 후 스캔 결과 가져오기"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "테스트 저장"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "프로필 저장"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "자산 저장"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "제품 저장"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "수용됨"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "오탐"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s~%(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "%(value)s부터"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "%(value)s까지"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "사용 중인 필터"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "필터 기준"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "필터 제거 %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "필터 지우기"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "발견 항목 상태"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "발견 항목 그룹 상태"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "이 필터와 일치하는 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "위의 필터를 하나 제거하거나 모두 지우면 이 목록의 모든 발견 항목을 볼 수 있습니다."
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "이 필터와 일치하는 발견 항목 그룹이 없습니다"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "발견 항목 목록에서 항목을 선택하고 일괄 편집을 열어 그룹 기준을 사용하면 그룹으로 묶을 수 있습니다. 가져오기에서도 생성한 발견 항목을 그룹으로 묶을 수 있습니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "열린 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "스캔 결과를 가져오거나 발견 항목을 직접 추가하면 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "수용된 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "위험 수용이 적용되면 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "아직 종료된 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "직접 종료했거나 재가져오기에서 더 이상 보고되지 않아 종료된 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "검증된 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "누군가 검증됨으로 표시하면 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "범위 외 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "범위 외로 표시된 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "오탐이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "오탐으로 표시된 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "비활성 발견 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "더 이상 활성 상태가 아닌 발견 항목이 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "열린 발견 항목 보기"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "이 필터와 일치하는 호스트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "이 필터와 일치하는 엔드포인트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "위의 필터를 하나 제거하거나 모두 지우면 전체 목록을 볼 수 있습니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "취약한 호스트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "모든 호스트 보기"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "취약한 엔드포인트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "모든 엔드포인트 보기"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "활성 발견 항목이 있는 엔드포인트가 여기에 표시됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "아직 호스트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "아직 엔드포인트가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "가져온 스캔 결과에 호스트나 URL이 있거나 누군가 직접 추가하면 엔드포인트가 추가됩니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "이 필터와 일치하는 메모 유형이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "아직 메모 유형이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "메모 유형은 Triage나 Retest처럼 발견 항목의 메모에 레이블을 붙여 메모의 목적을 한눈에 알 수 있게 합니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "아직 CI/CD 인프라가 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "파이프라인이 사용하는 소스 코드 서버, 빌드 서버, 오케스트레이션 엔진을 등록하면 CI/CD 평가에서 실행된 곳을 지정할 수 있습니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "아직 평가 프리셋이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "프리셋은 한 종류의 평가에 대한 테스트 유형, 범위, 메모를 기록합니다. 프리셋을 사용하는 평가는 이를 자신의 페이지에 표시합니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "아직 추적 중인 파일이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "변경 시 보안 검토가 필요한 이 자산의 파일, 폴더, 빌드 아티팩트를 추적합니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "활성 발견 항목이 있는 엔드포인트가 여기에 표시되며, 보고서에 사용할 수 있습니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "차트로 표시할 항목이 없습니다"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "이 지표가 사용하는 기간과 필터에 일치하는 항목이 없습니다."
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "다른 기간을 시도해 보세요:"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "기간"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "사용자 지정"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "대시보드 나가기"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "모든 발견 항목(열림 및 닫힘)"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "추가된 월별, 지난 6개월"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "%(start)s 이후 발견 항목이 없습니다."
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "호스트"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "취약"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "엔드포인트 또는 호스트"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "엔드포인트 상태"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "레이아웃"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "평가 상태"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "목록"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "자산별"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "제품별"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "진행 중"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "대기 중"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "아직 평가가 없습니다. 평가를 추가하여 테스트를 계획하거나 스캔 결과를 가져와 평가를 만드세요."
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "진행 중인 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "시작 대기 중이거나 일시 중지된 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "종료된 평가가 없습니다."
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "이 필터와 일치하는 평가가 없습니다."
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "대화형"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "평가 유형"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "빌드 파이프라인의 결과와 해당 결과가 나온 빌드, 커밋, 브랜치입니다."
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "침투 테스트나 코드 리뷰처럼 리드와 테스트 전략이 있는 계획된 테스트입니다."
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "자산 추가됨"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "자산 삭제됨"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "오픈 발견 항목이 있는 자산"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "제품 추가됨"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "제품 삭제됨"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "오픈 발견 항목이 있는 제품"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "조직 추가됨"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "조직 삭제됨"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "제품 유형 추가됨"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "제품 유형 삭제됨"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "엔드포인트 보고서"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "새 설문지"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "질문"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "이 필터와 일치하는 설문지가 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "아직 설문지가 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "설문지는 테스트를 시작하기 전에 평가에 대한 답변을 수집합니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "응답"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "생성일"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "만료"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "공유"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "아직 일반 설문지가 없습니다. 평가에 연결되지 않은 설문지를 공유하려면 설문지를 추가하세요."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "새 질문"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "텍스트"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "선택 사항"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "이 필터와 일치하는 질문이 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "아직 질문이 없습니다."
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "질문은 설문지를 구성하는 기본 요소입니다."
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "%(eng_product)s에 대한 평가 \"%(eng_name)s\"이(가) 생성되었습니다."
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "%(eng_product)s에 대한 평가 \"%(eng_name)s\"이(가) 종료되었습니다."
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s의 발견 항목 %(finding_id)s에 대한 SLA 위반 알림입니다. SLA 기한까지 남은 상대 일수: %(sla_age)s."
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "평가를 기다리는 답변된 설문지가 없습니다."
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "아직 Jira 인스턴스가 없습니다."
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "Jira 인스턴스를 연결하여 발견 항목을 Jira에 이슈로 푸시하세요."
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "아직 GitHub 구성이 없습니다."
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "GitHub를 연결하여 발견 항목을 리포지토리에 이슈로 푸시하세요."
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "표시"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "담당자"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "미지정"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "적용"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "명의 담당자"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "유사한 발견 항목 표시 또는 숨기기"

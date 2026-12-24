@@ -6,12 +6,12 @@
 <div class="col-md-12">
     <div class="panel panel-default table-responsive">
         <div class="panel-heading">
-            <h4> <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>{% if status == "open" %}Active{% elif status == "paused" %}Paused {% else %}Closed{% endif %} Engagements ({{ count }})
+            <h4> <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>{% trans "Engagements" %}
                 <div class="dropdown pull-right">
-                    <button id="show-filters-{{status}}" data-toggle="collapse" data-target="#the-filters-{{status}}" class="btn btn-primary toggle-filters" aria-label="{% trans 'Filter' %}"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
-                    <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1" aria-label="{% trans 'Add Engagement' %}"
-                    data-toggle="dropdown" aria-expanded="true">
-                <span class="fa-solid fa-bars"></span>
+                    <button id="show-filters" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i> </button>
+                    <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
+                    data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Engagement" %}
                 <span class="caret"></span>
             </button>
           <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
@@ -29,15 +29,17 @@
                 </div>
               </h4>
         </div>
-        <div id="the-filters-{{status}}" class="is-filters panel-body collapse {% if filter.form|has_active_filters %}in{% endif %}">
+        {% trans "Engagement status" as status_label %}
+        {% include "dojo/snippets/list_scope.html" with tabs=tabs active=active status_label=status_label %}
+        <div id="the-filters" class="is-filters panel-body collapse">
             {% include "dojo/filter_snippet.html" with form=filter.form %}
         </div>
 
         <div class="clearfix pagination-in-panel">
-            {% include "dojo/paging_snippet.html" with page=engs prefix=prefix page_size=True %}
+            {% include "dojo/paging_snippet.html" with page=engs page_size=True compact=True %}
         </div>
         {% if engs %}
-            <table id={{ status }} class="tablesorter-bootstrap table table-condensed table-striped table-hover">
+            <table id="engagements" class="tablesorter-bootstrap table table-condensed table-striped table-hover">
                 <thead>
                 <tr>
                     <th></th>
@@ -55,7 +57,7 @@
                     <th class="text-center">Accepted</th>
                     <th class="text-center">All</th>
                     <th class="text-center">Duplicates</th>
-                    {% if status == "paused" or status == "closed" %}
+                    {% if state != "active" %}
                       <th class="text-start">Status</th>
                     {% endif %}
                 </tr>
@@ -85,7 +87,7 @@
                            </li>
                             <li>
                               </a>
-                              {% if status == "open" or status == "paused" %}
+                              {% if eng.active %}
                               <a class="" href="#" onclick="this.nextElementSibling.submit(); return false;">
                                 <i class="fa-solid fa-xmark"></i> Close
                               </a>
@@ -178,11 +180,11 @@
                     </td>
                     <td class="text-start" style="width: 200px;" data-order={{ eng.target_start|date:"U" }}>
                       <a target="#" data-toggle="tooltip" data-placement="bottom" title="{{ eng.target_start|date:"l, jS F Y" }} - {{ eng.target_end|date:"l, jS F Y" }}">
-                      {{ eng.target_start|date:"jS F" }} {% if eng.target_start|datediff_time:eng.target_end != "1 day" %} - {{ eng.target_end|date:"jS F" }}{% endif %}
+                      {{ eng.target_start|date }} {% if eng.target_start|datediff_time:eng.target_end != "1 day" %} - {{ eng.target_end|date }}{% endif %}
                     </a>
                     </td>
                     <td class="text-start" class="nowrap">{{ eng.target_start|datediff_time:eng.target_end }}
-                      {% if status == "open" %}
+                      {% if eng.active and eng.status == "In Progress" %}
                         {% if eng.is_overdue and eng.status != 'Completed' %}
                         <sup>
                           <div class="tag-label warning-color">
@@ -253,7 +255,7 @@
                     <td class="text-center">{{ eng.count_findings_accepted }}</td>
                     <td class="text-center">{{ eng.count_findings_all }}</td>
                     <td class="text-center">{{ eng.count_findings_duplicate }}</td>
-                    {% if status == "paused" or status == "closed" %}
+                    {% if state != "active" %}
                     <td class="text-start">
                       {% if eng.status == "Blocked" %}
                       <em class="text-danger">
@@ -270,13 +272,13 @@
                 </tbody>
             </table>
         {% else %}
-            <div id='no_{% if status == "open" %}active{% elif status == "paused" %}paused{% else %}closed{% endif %}_engagements' class="panel-body">
-                <p class="text-muted">No {% if status == "open" %}active{% elif status == "paused" %}paused{% else %}closed{% endif %} engagements found.</p>
+            <div id="no_engagements" class="panel-body">
+                <p class="text-muted">{% if active.chips %}{% trans "No engagements match these filters." %}{% else %}{{ empty_message }}{% endif %}</p>
             </div>
         {% endif %}
 
         <div class="clearfix pagination-in-panel">
-            {% include "dojo/paging_snippet.html" with page=engs prefix=prefix page_size=True %}
+            {% include "dojo/paging_snippet.html" with page=engs page_size=True %}
         </div>
     </div>
 </div>
@@ -300,7 +302,7 @@
 
             // Mapping of table columns to objects for proper cleanup and data formatting
             {% if enable_table_filtering %}
-              var dojoTable = $('#{{status}}').DataTable({
+              var dojoTable = $('#engagements').DataTable({
                   colReorder: true,
                   "columns": [
                       { "data": "action" },
@@ -323,7 +325,7 @@
                       { "data": "accepted" },
                       { "data": "all" },
                       { "data": "dups" },
-                      {% if status == "paused" or status == "closed" %}
+                      {% if state != "active" %}
                         { "data": "status" },
                       {% endif %}
                   ],
@@ -339,27 +341,34 @@
                   buttons: [
                       {
                           extend: 'colvis',
-                          columns: ':not(.noVis)'
+                          columns: ':not(.noVis)',
+                          text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                       },
-                      $.extend( true, {}, buttonCommon, {
-                          extend: 'copy'
-                      }),
-                      $.extend( true, {}, buttonCommon, {
-                          extend: 'excel',
-                          autoFilter: true,
-                          sheetName: 'Exported data',
-                      }),
-                      $.extend( true, {}, buttonCommon, {
-                          extend: 'csv'
-                      }),
-                      $.extend( true, {}, buttonCommon, {
-                          extend: 'pdf',
-                          orientation: 'landscape',
-                          pageSize: 'LETTER'
-                      }),
-                      $.extend( true, {}, buttonCommon, {
-                          extend: 'print'
-                      }),
+                      {
+                          extend: 'collection',
+                          text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                          buttons: [
+                          $.extend( true, {}, buttonCommon, {
+                              extend: 'copy'
+                          }),
+                          $.extend( true, {}, buttonCommon, {
+                              extend: 'excel',
+                              autoFilter: true,
+                              sheetName: 'Exported data',
+                          }),
+                          $.extend( true, {}, buttonCommon, {
+                              extend: 'csv'
+                          }),
+                          $.extend( true, {}, buttonCommon, {
+                              extend: 'pdf',
+                              orientation: 'landscape',
+                              pageSize: 'LETTER'
+                          }),
+                          $.extend( true, {}, buttonCommon, {
+                              extend: 'print'
+                          }),
+                          ]
+                      },
                   ],
               });
             {% endif %}

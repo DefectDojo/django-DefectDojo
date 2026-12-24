@@ -12,6 +12,10 @@ logger = logging.getLogger(__name__)
 
 
 class TestForm(forms.ModelForm):
+    sections = (
+        (_("Details"), ("title", "test_type", "environment", "lead", "target_start", "target_end", "percent_complete", "tags", "description")),
+        (_("Build"), ("version", "branch_tag", "build_id", "commit_hash")),
+    )
     title = forms.CharField(max_length=255, required=False)
     description = forms.CharField(widget=forms.Textarea(attrs={"rows": "3"}), required=False)
     test_type = forms.ModelChoiceField(queryset=Test_Type.objects.all().order_by("name"))

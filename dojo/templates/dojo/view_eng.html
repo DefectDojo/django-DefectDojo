@@ -20,36 +20,30 @@
                         <h4 class="pull-left">
                             <i class="fa-solid fa-align-left dd-card-icon" aria-hidden="true"></i>Description
                         </h4>
-                        <div class="dropdown pull-right">
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Engagement options' %}">
-                            <span class="fa-solid fa-bars"></span>
+                        <div class="dropdown pull-right dd-heading-actions">
+                            {% if eng|has_object_permission:"edit" %}
+                                <a class="btn btn-default" href="{% url 'edit_engagement' eng.id %}">
+                                    <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit Engagement" %}
+                                </a>
+                                {% if eng.active %}
+                                    <a class="btn btn-default" href="#" role="button" onclick="this.nextElementSibling.submit(); return false;"><i class="fa-solid fa-xmark" aria-hidden="true"></i> {% trans "Close Engagement" %}</a>
+                                    <form method="post" action="{% url 'close_engagement' eng.id %}" hidden>{% csrf_token %}</form>
+                                {% else %}
+                                    <a class="btn btn-default" href="#" role="button" onclick="this.nextElementSibling.submit(); return false;"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> {% trans "Reopen Engagement" %}</a>
+                                    <form method="post" action="{% url 'reopen_engagement' eng.id %}" hidden>{% csrf_token %}</form>
+                                {% endif %}
+                            {% endif %}
+                            <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1"
+                                data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{% trans 'Engagement options' %}">
+                            {% trans "More" %}
                             <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
                                 {% if eng|has_object_permission:"edit" %}
-                                    <li role="presentation">
-                                        <a class="" href="{% url 'edit_engagement' eng.id %}">
-                                        <i class="fa-solid fa-pen-to-square"></i> Edit Engagement
-                                        </a>
-                                    </li>
                                     <li>
                                         <a class="" href="{% url 'copy_engagement' eng.id %}?return_url={{ request.get_full_path|urlencode }}"/>
                                         <i class="fa-solid fa-copy"></i> Copy Engagement
                                         </a>
-                                    </li>
-                                    <li role="presentation">
-                                        {% if eng.active %}
-                                            <a class="" href="#" onclick="this.nextElementSibling.submit(); return false;">
-                                            <i class="fa-solid fa-xmark"></i> Close Engagement
-                                            </a>
-                                            <form method="post" action="{% url 'close_engagement' eng.id %}">{% csrf_token %}</form>
-                                        {% else %}
-                                            <a class="" href="#" onclick="this.nextElementSibling.submit(); return false;">
-                                            <i class="fa-solid fa-rotate-left"></i> Reopen Engagement
-                                            </a>
-                                            <form method="post" action="{% url 'reopen_engagement' eng.id %}">{% csrf_token %}</form>
-                                        {% endif %}
                                     </li>
                                 {% endif %}
                                 <li role="presentation">
@@ -198,28 +192,23 @@
                                 <h4>
                                     <i class="fa-solid fa-flask dd-card-icon" aria-hidden="true"></i>Tests ({{tests.paginator.count}}) <small>{{ eng.id|get_severity_count:"engagement" }}</small>
                                     <div class="dropdown pull-right">
-                                        <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
-                                        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                            data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Test options' %}">
-                                        <span class="fa-solid fa-bars"></span>
+                                        <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
+                                        {% if eng|has_object_permission:"add" %}
+                                            <a class="btn btn-default" href="{% url 'add_tests' eng.id %}">
+                                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Tests" %}
+                                            </a>
+                                        {% endif %}
+                                        {% if eng|has_object_permission:"import" %}
+                                            <a class="btn btn-primary" href="{% url 'import_scan_results' eng.id %}">
+                                                <i class="fa-solid fa-upload" aria-hidden="true"></i> {% trans "Import Scan Results" %}
+                                            </a>
+                                        {% endif %}
+                                        <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenuEngFindings"
+                                            data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                        <i class="fa-solid fa-bug" aria-hidden="true"></i> {% trans "Findings" %}
                                         <span class="caret"></span>
                                         </button>
-                                        <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                                            {% if eng|has_object_permission:"add" %}
-                                                <li role="presentation">
-                                                    <a class="" href="{% url 'add_tests' eng.id %}">
-                                                    <i class="fa-solid fa-plus"></i> Add Tests
-                                                    </a>
-                                                </li>
-                                            {% endif %}
-                                            {% if eng|has_object_permission:"import" %}
-                                                <li role="presentation">
-                                                    <a class="" href="{% url 'import_scan_results' eng.id %}">
-                                                    <i class="fa-solid fa-upload"></i> Import Scan Results
-                                                    </a>
-                                                </li>
-                                                <li class="divider"></li>
-                                            {% endif %}
+                                        <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenuEngFindings">
                                             <li role="presentation">
                                                 <a href="{% url 'engagement_open_findings' eng.id %}">
                                                 <i class="fa-solid fa-file-lines"></i> View Open Findings
@@ -240,7 +229,7 @@
                         </div>
                     {% if tests %}
                         <div class="clearfix pagination-in-panel">
-                            {% include "dojo/paging_snippet.html" with page=tests page_size=True %}
+                            {% include "dojo/paging_snippet.html" with page=tests page_size=True compact=True %}
                         </div>
                         <div class="table-responsive">
                             <table class="tablesorter-bootstrap table table-condensed table-striped">
@@ -329,7 +318,7 @@
                                                 {% endif %}
                                                 {% include "dojo/snippets/tags.html" with tags=test.tags.all %}
                                             </td>
-                                            <td>{{ test.target_start|date }} - {{ test.target_end|date }}</td>
+                                            <td class="test-dates">{% if test.target_start|date == test.target_end|date %}{{ test.target_start|date }}{% else %}<span class="nowrap">{{ test.target_start|date }}</span> &ndash; <span class="nowrap">{{ test.target_end|date }}</span>{% endif %}</td>
                                             <td>
                                                 {% if test.lead.get_full_name and test.lead.get_full_name.strip %}
                                                     {{ test.lead.get_full_name }}
@@ -381,9 +370,8 @@
                             <h4> <i class="fa-solid fa-handshake dd-card-icon" aria-hidden="true"></i>Risk Acceptance
                                 {% if eng.product.enable_full_risk_acceptance %}
                                     {% if eng|has_object_permission:"edit" %}
-                                        <a title="{% trans 'Add Risk Acceptance...' %}" class="pull-right btn btn-sm btn-primary"
-                                            href="{% url 'add_risk_acceptance' eng.id %}?return_url={{ request.get_full_path|urlencode }}"><span class="fa-solid fa-plus"></span></a>
-                                        </a>
+                                        <a class="pull-right btn btn-sm btn-default"
+                                            href="{% url 'add_risk_acceptance' eng.id %}?return_url={{ request.get_full_path|urlencode }}"><span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans "Add Risk Acceptance" %}</a>
                                     {% endif %}
                                 {% endif %}
                             </h4>
@@ -483,13 +471,13 @@
                                     <i class="fa-solid fa-chevron-down"></i></a></span>
                                     {% if eng|has_object_permission:"edit" %}
                                         {% if check %}
-                                            <a title="{% trans 'Edit Checklist' %}" class="btn btn-primary pull-right"
+                                            <a class="btn btn-sm btn-default pull-right"
                                                 href="{% url 'complete_checklist' eng.id %}">
-                                            <span class="fa-solid fa-pen-to-square"></span></a>
+                                            <span class="fa-solid fa-pen-to-square" aria-hidden="true"></span> {% trans "Edit Checklist" %}</a>
                                         {% else %}
-                                            <a title="{% trans 'Complete Checklist' %}" class="btn btn-sm btn-primary pull-right"
+                                            <a class="btn btn-sm btn-default pull-right"
                                                 href="{% url 'complete_checklist' eng.id %}">
-                                            <span class="fa-solid fa-pen-to-square"></span></a></a>
+                                            <span class="fa-solid fa-pen-to-square" aria-hidden="true"></span> {% trans "Complete Checklist" %}</a>
                                         {% endif %}
                                     {% endif %}
                                 </h4>
@@ -687,9 +675,9 @@
                                 <a data-toggle="collapse" href="#add_feat_files">
                                 <i class="fa-solid fa-chevron-down"></i></a></span>
                                 {% if eng|has_object_permission:"edit" %}
-                                    <a title="{% trans 'Manage Files' %}" name="Manage Files" class="btn btn-sm btn-primary pull-right"
+                                    <a name="Manage Files" class="btn btn-sm btn-default pull-right"
                                         href="{% url 'manage_files' oid=eng.id obj_type='Engagement' %}">
-                                    <span class="fa-solid fa-pen-to-square"></span></a>
+                                    <span class="fa-solid fa-pen-to-square" aria-hidden="true"></span> {% trans "Manage Files" %}</a>
                                 {% endif %}
                             </h4>
                         </div>
@@ -755,7 +743,7 @@
                             <tr>
                                 <td><strong>Dates</strong></td>
                                 <td><a target="#" data-toggle="tooltip" title="{{ eng.target_start|date:"l, jS F Y" }} - {{ eng.target_end|date:"l, jS F Y" }}">
-                                    {{ eng.target_start|date:"jS F" }} - {{ eng.target_end|date:"jS F" }}
+                                    {{ eng.target_start|date }} - {{ eng.target_end|date }}
                                     </a>
                                 </td>
                             </tr>

@@ -420,6 +420,8 @@ def simple_search(request):
         "form": form,
         "activetab": activetab,
         "show_product_column": True,
+        # The findings tab gets the same table tools (Columns, Export this page) as the findings lists.
+        "enable_table_filtering": get_system_setting("enable_ui_table_based_searching"),
         "generic": generic,
         "bulk_edit_form": FindingBulkUpdateForm(request.GET),
         })

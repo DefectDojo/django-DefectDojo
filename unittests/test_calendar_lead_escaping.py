@@ -40,19 +40,6 @@ def read_js_string(content, i):
 
 class CalendarScriptMixin:
 
-    def read_js_string_array(self, content, prefix):
-        """Decode the array of JS string literals that follows prefix; fail on anything that is not a literal."""
-        i = content.index(prefix) + len(prefix)
-        values = []
-        while True:
-            while content[i] in " ,\n":
-                i += 1
-            if content[i] == "]":
-                return values
-            self.assertEqual(content[i], "'", f"code outside a string literal: {content[i:i + 40]!r}")
-            i, value = read_js_string(content, i)
-            values.append(value)
-
     def read_js_strings_after(self, content, marker):
         """Decode every JS string literal that directly follows marker."""
         values = []
@@ -79,12 +66,18 @@ class TestCalendarLeadEscaping(CalendarScriptMixin, DojoTestCase):
         cache.clear()
         self.client.force_login(self.user)
 
-    def test_lead_values_stay_inside_the_js_string(self):
+    def test_lead_values_are_never_written_into_the_page(self):
+        # The lead menu ticks its boxes on the server, so a submitted value reaches the page
+        # only URL-encoded inside the Engagements/Tests links, never raw or in a script.
         submitted = ["0", *HOSTILE]
         for url in ("/calendar", "/calendar/engagements", "/calendar/tests"):
             with self.subTest(url=url):
                 content = self.get_calendar(url, {"lead": submitted})
-                self.assertEqual(self.read_js_string_array(content, "$('#lead').val(["), submitted)
+                self.assertNotIn("+alert(1)", content)
+                self.assertNotIn("$('#lead')", content)
+                self.assertEqual(content.count("</script>"), content.count("<script"))
+                self.assertIn('value="0" data-all="1" checked', content)
+                self.assertIn('value="-1" checked', content)
 
 
 class TestCalendarEventTitleEscaping(CalendarScriptMixin, DojoTestCase):
@@ -138,18 +131,19 @@ class TestCalendarEventTitleEscaping(CalendarScriptMixin, DojoTestCase):
     def test_lead_filter_still_selects_engagements(self):
         url = "/calendar/engagements"
         content = self.get_calendar(url, {"lead": [str(self.lead.id)]})
-        self.assertEqual(self.read_js_string_array(content, "$('#lead').val(["), [str(self.lead.id)])
-        self.assertEqual(self.read_js_strings_after(content, "$('#caltype').val('"), ["engagements"])
+        self.assertIn(f'value="{self.lead.id}" checked', content)
+        self.assertIn('aria-current="page">Engagements</a>', content)
         self.assert_events(content, "view_engagement", shown=[self.led], hidden=[self.unassigned])
 
         content = self.get_calendar(url, {"lead": ["-1"]})
-        self.assertEqual(self.read_js_string_array(content, "$('#lead').val(["), ["-1"])
+        self.assertIn('value="-1" checked', content)
+        self.assertNotIn('data-all="1" checked', content)
         self.assert_events(content, "view_engagement", shown=[self.unassigned], hidden=[self.led])
 
     def test_lead_filter_still_selects_tests(self):
         url = "/calendar/tests"
         content = self.get_calendar(url, {"lead": [str(self.lead.id)]})
-        self.assertEqual(self.read_js_strings_after(content, "$('#caltype').val('"), ["tests"])
+        self.assertIn('aria-current="page">Tests</a>', content)
         self.assert_events(content, "view_test", shown=[self.led_test], hidden=[self.unassigned_test])
 
         content = self.get_calendar(url, {"lead": ["-1"]})

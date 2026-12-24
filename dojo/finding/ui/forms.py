@@ -217,7 +217,20 @@ class AddFindingsRiskAcceptanceForm(forms.ModelForm):
         self.fields["accepted_findings"].queryset = accepted_findings_choices(engagement)
 
 
+# A finding form's fields, grouped for the page (see dojo.templatetags.event_tags.form_sections).
+FINDING_FORM_SECTIONS = (
+    (_("Finding"), ("title", "severity", "date", "group", "tags", "cwes", "vulnerability_ids")),
+    (_("Status"), ("active", "verified", "false_p", "duplicate", "out_of_scope", "risk_accepted", "under_defect_review", "defect_review_requested_by")),
+    (_("Description"), ("description", "mitigation", "impact", "steps_to_reproduce", "severity_justification", "references", "request", "response")),
+    (_("Scores"), ("cvssv3", "cvssv3_score", "cvssv4", "cvssv4_score", "epss_score", "epss_percentile", "known_exploited", "ransomware_used", "kev_date")),
+    (_("Where it was found"), ("endpoints", "endpoints_to_add", "locations*", "component_name", "component_version", "service", "file_path", "line", "static_finding", "dynamic_finding", "sast_*")),
+    (_("Remediation"), ("fix_available", "fix_version", "planned_remediation_date", "planned_remediation_version", "effort_for_fixing", "sla_start_date", "sla_expiration_date", "publish_date")),
+    (_("Tool details"), ("unique_id_from_tool", "vuln_id_from_tool", "nb_occurences")),
+)
+
+
 class AddFindingForm(CweFormMixin, forms.ModelForm):
+    sections = FINDING_FORM_SECTIONS
     title = forms.CharField(max_length=1000)
     date = forms.DateField(required=True,
                            widget=forms.TextInput(attrs={"class": "datepicker", "autocomplete": "off"}))
@@ -319,6 +332,7 @@ class AddFindingForm(CweFormMixin, forms.ModelForm):
 
 
 class AdHocFindingForm(CweFormMixin, forms.ModelForm):
+    sections = FINDING_FORM_SECTIONS
     title = forms.CharField(max_length=1000)
     date = forms.DateField(required=True,
                            widget=forms.TextInput(attrs={"class": "datepicker", "autocomplete": "off"}))
@@ -510,6 +524,7 @@ class PromoteFindingForm(CweFormMixin, forms.ModelForm):
 
 
 class FindingForm(CweFormMixin, forms.ModelForm):
+    sections = FINDING_FORM_SECTIONS
     title = forms.CharField(max_length=1000)
     group = forms.ModelChoiceField(required=False, queryset=Finding_Group.objects.none(), help_text=_("The Finding Group to which this finding belongs, leave empty to remove the finding from the group. Groups can only be created via Bulk Edit for now."))
     date = forms.DateField(required=True,

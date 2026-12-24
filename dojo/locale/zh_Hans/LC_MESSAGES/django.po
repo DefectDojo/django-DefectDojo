@@ -9480,3 +9480,1033 @@ msgstr "发现 %(root)s 本身就是重复项，因此无法将此发现标记�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub 集成"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Update status"
+msgstr "更新状态"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select all findings"
+msgstr "选择所有发现项"
+
+#: dojo/templates/dojo/view_test.html
+msgid "Select finding"
+msgstr "选择发现项"
+
+#: dojo/templates/dojo/metrics.html
+msgid "Change view"
+msgstr "切换视图"
+
+#: dojo/templates/base.html
+msgid "DefectDojo documentation"
+msgstr "DefectDojo 文档"
+
+#: dojo/user/ui/views.py
+#, python-format
+msgid "Welcome to DefectDojo, %s!"
+msgstr "欢迎使用 DefectDojo，%s！"
+
+#: dojo/templates/dojo/engagement.html
+msgid "No active engagements."
+msgstr "没有进行中的测试活动。"
+
+#: dojo/templates/dojo/engagements_all.html
+msgid "No engagements found."
+msgstr "未找到测试活动。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No hosts found."
+msgstr "未找到主机。"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "No endpoints found."
+msgstr "未找到端点。"
+
+#: dojo/templates/dojo/users.html
+msgid "No users found."
+msgstr "未找到用户。"
+
+#: dojo/templates/dojo/components.html
+msgid "No components found."
+msgstr "未找到组件。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export"
+msgstr "导出"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+#, python-format
+msgid "%(days)s d"
+msgstr "%(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d overdue"
+msgstr "逾期 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d late"
+msgstr "晚了 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d early"
+msgstr "提前 %(days)s 天"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "%(days)s d left"
+msgstr "剩余 %(days)s 天"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Columns"
+msgstr "列"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "Export this page"
+msgstr "导出本页"
+
+#: dojo/templates/base.html
+msgid "No data to chart yet."
+msgstr "暂无可绘制的数据。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Get started with DefectDojo"
+msgstr "开始使用 DefectDojo"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "The application, service or system you want to track."
+msgstr "您要跟踪的应用程序、服务或系统。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Import a scan"
+msgstr "导入扫描"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Upload a report from one of the 200+ supported scanners."
+msgstr "上传 200 多种受支持扫描器中任意一种的报告。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Triage the findings"
+msgstr "分诊发现项"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "Confirm, accept or close what the scan found, and track fixes against your SLAs."
+msgstr "确认、接受或关闭扫描发现的问题，并按 SLA 跟踪修复。"
+
+#: dojo/templates/dojo/findings_list_snippet.html
+msgid "{count} selected"
+msgstr "已选择 {count} 项"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Edit selected findings"
+msgstr "编辑所选发现项"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Fields you leave blank keep their current value."
+msgstr "留空的字段将保留当前值。"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change status"
+msgstr "更改状态"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change risk acceptance"
+msgstr "更改风险接受"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Change group"
+msgstr "更改分组"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Group name"
+msgstr "分组名称"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Integrations"
+msgstr "集成"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Notes and tags"
+msgstr "备注和标签"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Apply to selected"
+msgstr "应用到所选项"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Set status on selected endpoints"
+msgstr "设置所选端点的状态"
+
+#: dojo/templates/base.html
+msgid "Collapse sidebar"
+msgstr "收起侧边栏"
+
+#: dojo/templates/base.html
+msgid "Expand sidebar"
+msgstr "展开侧边栏"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Cancel"
+msgstr "取消"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Unlink from Jira"
+msgstr "取消与 Jira 的关联"
+
+#: dojo/templates/dojo/snippets/bulk_edit_findings_form.html
+msgid "Removes the link in DefectDojo only. The Jira issue is left as it is. Combine with Push to Jira to create new issues in the current Jira project."
+msgstr "仅删除 DefectDojo 中的关联，Jira 问题保持不变。与“推送到 Jira”一起使用可在当前 Jira 项目中创建新问题。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Add Tests"
+msgstr "添加测试"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Upload a report from your scanner and its findings are imported automatically."
+msgstr "上传扫描器的报告，其中的发现项会自动导入。"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "No scanner matches"
+msgstr "没有匹配的扫描器"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Type to search scanners"
+msgstr "输入以搜索扫描器"
+
+#: dojo/templates/dojo/import_scan_results.html
+#, python-format
+msgid "See all supported formats (%(count)s)"
+msgstr "查看所有支持的格式（%(count)s）"
+
+#: dojo/templates/dojo/import_scan_results.html
+msgid "Import"
+msgstr "导入"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Reopen"
+msgstr "重新打开"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Verify"
+msgstr "验证"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Not filled in:"
+msgstr "未填写："
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Steps To Reproduce"
+msgstr "复现步骤"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Add details"
+msgstr "添加详情"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Findings: %(count)s"
+msgstr "发现项：%(count)s"
+
+#: dojo/templatetags/display_tags.py
+#, python-format
+msgid "Active findings: %(count)s"
+msgstr "活跃发现项：%(count)s"
+
+#: dojo/templates/base.html
+msgid "Filter this page"
+msgstr "筛选本页"
+
+#: dojo/url/ui/views.py
+msgid "Migrate endpoints"
+msgstr "迁移端点"
+
+#: dojo/notifications/templates/notifications/notifications.html
+msgid "These settings are the template for new users: each new user starts with them, and can change their own afterwards."
+msgstr "这些设置是新用户的模板：每个新用户都以这些设置开始，之后可以更改自己的设置。"
+
+#: dojo/system_settings/ui/views.py
+msgid "System settings"
+msgstr "系统设置"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Saved"
+msgstr "已保存"
+
+#: dojo/templates/dojo/benchmark.html
+msgid "Not saved. Check your connection and try again."
+msgstr "未保存。请检查您的网络连接后重试。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月未关闭缺陷数量。X 轴表示月份，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per month, categorized by severity. The x-axis represents months and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月风险已接受缺陷数量。X 轴表示月份，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周未关闭缺陷数量。X 轴表示周，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This graph represents the number of risk accepted bugs per week categorized by severity. The x-axis represents weeks and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周风险已接受缺陷数量。X 轴表示周，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Total risk accepted findings in period by severity"
+msgstr "期间内按严重程度统计的风险已接受发现项总数"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "This chart represents the weekly activity of findings reported, categorized by day of the week. The x-axis represents the days of the week, while the y-axis represents the corresponding week number. The size of each data point indicates the number of findings reported on that particular day. The table below provides the same data in text format."
+msgstr "此图表显示已报告发现项的每周活动，按星期几分类。X 轴表示星期几，Y 轴表示对应的周数。每个数据点的大小表示当天报告的发现项数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This line chart represents the number of open bugs over time, categorized by severity. The x-axis represents months, while the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此折线图显示按严重程度分类的未关闭缺陷数量随时间的变化。X 轴表示月份，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of active bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of active bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月活跃缺陷数量。X 轴表示月份，Y 轴表示活跃缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk accepted bugs per month categorized by severity. The x-axis represents months, and the y-axis represents the number of risk-accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每月风险已接受缺陷数量。X 轴表示月份，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of open bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of open bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周未关闭缺陷数量。X 轴表示周，Y 轴表示未关闭缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/metrics.html
+msgid "This graph represents the number of risk-accepted bugs per week categorized by severity. The x-axis represents weeks, and the y-axis represents the number of accepted bugs. The table below provides the same data in text format."
+msgstr "此图表显示按严重程度分类的每周风险已接受缺陷数量。X 轴表示周，Y 轴表示已接受缺陷数量。下表以文本格式提供相同数据。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints."
+msgstr "此迁移会将所有现有端点转换为新的位置模型。它会更改整个数据库中的数据，当端点很多时可能需要很长时间。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Take a full backup of your database before you run it."
+msgstr "运行前请对数据库进行完整备份。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "See the documentation for details."
+msgstr "详情请参阅文档。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "To run it from the command line instead:"
+msgstr "如需改为从命令行运行："
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path."
+msgstr "此操作会清理以旧格式存储的端点主机（例如 host 字段中的完整 URL），将其拆分为协议、主机、端口和路径。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "These endpoints cannot be migrated. Edit or delete them first:"
+msgstr "这些端点无法迁移。请先编辑或删除它们："
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Every endpoint can be migrated."
+msgstr "所有端点均可迁移。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page."
+msgstr "立即运行端点迁移？此操作会更改整个数据库中的数据，且无法从此页面撤销。"
+
+#: dojo/templates/dojo/migrate_endpoints.html
+msgid "Run migration"
+msgstr "运行迁移"
+
+#: dojo/templates/dojo/product_metrics.html
+msgid "Findings that are marked as false positive."
+msgstr "被标记为误报的发现项。"
+
+
+#: dojo/templatetags/display_tags.py
+msgid "Not set"
+msgstr "未设置"
+
+#: dojo/templates/base.html
+msgid "Show {count} fields that are not set"
+msgstr "显示 {count} 个未设置的字段"
+
+#: dojo/templates/base.html
+msgid "Hide fields that are not set"
+msgstr "隐藏未设置的字段"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "New Endpoint"
+msgstr "新建端点"
+
+#: dojo/templates/dojo/dev_env.html
+msgid "New Environment"
+msgstr "新建环境"
+
+#: dojo/templates/dojo/test_type.html
+msgid "New Test Type"
+msgstr "新建测试类型"
+
+#: dojo/templates/dojo/regulations.html
+msgid "Add regulation"
+msgstr "添加法规"
+
+#: dojo/templates/dojo/sla_config.html
+msgid "Add SLA Configuration"
+msgstr "添加 SLA 配置"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Add GitHub Configuration"
+msgstr "添加 GitHub 配置"
+
+#: dojo/templates/dojo/cicd_infrastructure.html
+msgid "Add CI/CD Infrastructure"
+msgstr "添加 CI/CD 基础设施"
+
+#: dojo/templates/dojo/product.html
+msgid "Findings Report"
+msgstr "发现报告"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance"
+msgstr "添加 Jira 实例"
+
+#: dojo/templates/dojo/jira.html
+msgid "Add Jira Instance (Advanced)"
+msgstr "添加 Jira 实例（高级）"
+
+#: dojo/templates/dojo/jira.html
+msgid "Other ways to add a Jira instance"
+msgstr "添加 Jira 实例的其他方式"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Edit Engagement"
+msgstr "编辑测试活动"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Close Engagement"
+msgstr "关闭测试活动"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Reopen Engagement"
+msgstr "重新打开测试活动"
+
+#: dojo/templates/dojo/view_test.html
+msgid "More"
+msgstr "更多"
+
+#: dojo/templates/dojo/view_eng.html
+msgid "Add Risk Acceptance"
+msgstr "添加风险接受"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scores"
+msgstr "评分"
+
+#: dojo/templatetags/event_tags.py
+msgid "Where it was found"
+msgstr "发现位置"
+
+#: dojo/templatetags/event_tags.py
+msgid "Remediation"
+msgstr "修复"
+
+#: dojo/templatetags/event_tags.py
+msgid "Tool details"
+msgstr "工具详情"
+
+#: dojo/templatetags/event_tags.py
+msgid "Other fields"
+msgstr "其他字段"
+
+#: dojo/templatetags/event_tags.py
+msgid "General"
+msgstr "常规"
+
+#: dojo/templatetags/event_tags.py
+msgid "Deduplication"
+msgstr "去重"
+
+#: dojo/templatetags/event_tags.py
+msgid "Grading"
+msgstr "评级"
+
+#: dojo/templatetags/event_tags.py
+msgid "Jira and GitHub"
+msgstr "Jira 和 GitHub"
+
+#: dojo/templatetags/event_tags.py
+msgid "Features"
+msgstr "功能"
+
+#: dojo/templatetags/event_tags.py
+msgid "Passwords and API"
+msgstr "密码和 API"
+
+#: dojo/templatetags/event_tags.py
+msgid "Disclaimers"
+msgstr "免责声明"
+
+#: dojo/templatetags/event_tags.py
+msgid "Parsers"
+msgstr "解析器"
+
+#: dojo/templatetags/event_tags.py
+msgid "People"
+msgstr "人员"
+
+#: dojo/templatetags/event_tags.py
+msgid "Classification"
+msgstr "分类"
+
+#: dojo/templatetags/event_tags.py
+msgid "Links"
+msgstr "链接"
+
+#: dojo/templatetags/event_tags.py
+msgid "Build"
+msgstr "构建"
+
+#: dojo/templatetags/event_tags.py
+msgid "Scan"
+msgstr "扫描"
+
+#: dojo/templates/dojo/form_fields.html
+msgid "Sections of this form"
+msgstr "此表单的各部分"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save finding"
+msgstr "保存发现项"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add another"
+msgstr "保存并添加另一个"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save settings"
+msgstr "保存设置"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save engagement"
+msgstr "保存测试活动"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and add tests"
+msgstr "保存并添加测试"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save and import scan results"
+msgstr "保存并导入扫描结果"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save test"
+msgstr "保存测试"
+
+#: dojo/templates/dojo/edit_finding.html
+msgid "Save profile"
+msgstr "保存个人资料"
+
+#: dojo/asset/labels.py
+msgid "Save Asset"
+msgstr "保存资产"
+
+#: dojo/asset/labels.py
+msgid "Save Product"
+msgstr "保存产品"
+
+#: dojo/finding/ui/views.py
+msgid "Accepted"
+msgstr "已接受"
+
+#: dojo/finding/ui/views.py
+msgid "False positive"
+msgstr "误报"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "%(start)s to %(end)s"
+msgstr "%(start)s 至 %(end)s"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "from %(value)s"
+msgstr "自 %(value)s 起"
+
+#: dojo/templatetags/filter_tags.py
+#, python-format
+msgid "up to %(value)s"
+msgstr "至 %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filters in use"
+msgstr "正在使用的筛选条件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Filtered by"
+msgstr "筛选条件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+#, python-format
+msgid "Remove filter %(name)s: %(value)s"
+msgstr "移除筛选条件 %(name)s: %(value)s"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Clear filters"
+msgstr "清除筛选条件"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding status"
+msgstr "发现项状态"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Finding group status"
+msgstr "发现项组状态"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No findings match these filters"
+msgstr "没有符合这些筛选条件的发现项"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Remove a filter above, or clear them all to see every finding in this list."
+msgstr "移除上方的某个筛选条件，或全部清除以查看此列表中的所有发现项。"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "No finding groups match these filters"
+msgstr "没有符合这些筛选条件的发现项组"
+
+#: dojo/templates/dojo/snippets/list_scope.html
+msgid "Group findings from a findings list: select them, open Bulk Edit and use Group by. An import can also group the findings it creates."
+msgstr "从发现项列表中分组：选中发现项，打开批量编辑并使用“分组依据”。导入也可以对其创建的发现项进行分组。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No open findings"
+msgstr "没有未关闭的发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here when scan results are imported or a finding is added by hand."
+msgstr "导入扫描结果或手动添加发现项后，发现项会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No accepted findings"
+msgstr "没有已接受的发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A finding shows up here once a risk acceptance covers it."
+msgstr "发现项被风险接受覆盖后会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing closed yet"
+msgstr "尚无已关闭项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are closed, by hand or because a reimport no longer reports them, show up here."
+msgstr "已关闭的发现项（手动关闭，或因重新导入不再报告而关闭）会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No verified findings"
+msgstr "没有已验证的发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings show up here once someone marks them verified."
+msgstr "有人将发现项标记为已验证后，它们会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No out-of-scope findings"
+msgstr "没有超出范围的发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked out of scope show up here."
+msgstr "标记为超出范围的发现项会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No false positives"
+msgstr "没有误报"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings marked as false positives show up here."
+msgstr "标记为误报的发现项会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No inactive findings"
+msgstr "没有非活动发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Findings that are no longer active show up here."
+msgstr "不再处于活动状态的发现项会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View open findings"
+msgstr "查看未关闭的发现项"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts match these filters"
+msgstr "没有符合这些筛选条件的主机"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints match these filters"
+msgstr "没有符合这些筛选条件的端点"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Remove a filter above, or clear them all to see the whole list."
+msgstr "移除上方的一个筛选条件，或全部清除以查看完整列表。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable hosts"
+msgstr "没有易受攻击的主机"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all hosts"
+msgstr "查看所有主机"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No vulnerable endpoints"
+msgstr "没有易受攻击的端点"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "View all endpoints"
+msgstr "查看所有端点"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here."
+msgstr "具有活动发现项的端点会显示在此处。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No hosts yet"
+msgstr "尚无主机"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No endpoints yet"
+msgstr "尚无端点"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand."
+msgstr "当导入的扫描结果中包含主机或 URL，或有人手动添加时，会添加端点。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types match these filters"
+msgstr "没有符合这些筛选条件的备注类型"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No note types yet"
+msgstr "尚无备注类型"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Note types label notes on findings, such as Triage or Retest, so a note's purpose is clear at a glance."
+msgstr "备注类型为发现项上的备注添加标签，例如 Triage 或 Retest，让备注的用途一目了然。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No CI/CD infrastructure yet"
+msgstr "尚无 CI/CD 基础设施"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "List the source code servers, build servers and orchestration engines your pipelines use, so a CI/CD engagement can name the ones it ran on."
+msgstr "列出您的流水线使用的源代码服务器、构建服务器和编排引擎，以便 CI/CD 测试活动注明其运行所在的系统。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No engagement presets yet"
+msgstr "尚无测试活动预设"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "A preset records the test types, scope and notes for one kind of engagement. An engagement that uses a preset shows them on its page."
+msgstr "预设记录一类测试活动的测试类型、范围和备注。使用预设的测试活动会在其页面上显示这些内容。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "No tracked files yet"
+msgstr "尚无跟踪的文件"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Track the files, folders and build artifacts of this asset that need a security review when they change."
+msgstr "跟踪此资产中变更时需要安全审查的文件、文件夹和构建产物。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Endpoints with active findings show up here, ready for a report."
+msgstr "具有活动发现项的端点会显示在此处，可直接用于报告。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing to chart"
+msgstr "没有可绘制图表的内容"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Nothing matches the period and filters these metrics use."
+msgstr "没有内容符合这些指标所用的时间段和筛选条件。"
+
+#: dojo/templates/dojo/snippets/empty_state.html
+msgid "Try another period:"
+msgstr "请尝试其他时间段："
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Period"
+msgstr "时间段"
+
+#: dojo/templates/dojo/snippets/metrics_period.html
+msgid "Custom"
+msgstr "自定义"
+
+#: dojo/templates/dojo/dashboard-metrics.html
+msgid "Exit dashboard"
+msgstr "退出仪表板"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "All findings, open and closed"
+msgstr "所有发现项，包括未关闭和已关闭的"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "By the month they were added, last 6 months"
+msgstr "按添加月份，过去 6 个月"
+
+#: dojo/templates/dojo/product_metrics.html
+#, python-format
+msgid "No findings since %(start)s."
+msgstr "自 %(start)s 以来没有发现项。"
+
+#: dojo/utils.py
+msgid "Hosts"
+msgstr "主机"
+
+#: dojo/utils.py
+msgid "Vulnerable"
+msgstr "存在漏洞"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoints or hosts"
+msgstr "端点或主机"
+
+#: dojo/templates/dojo/endpoints.html
+msgid "Endpoint status"
+msgstr "端点状态"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Layout"
+msgstr "布局"
+
+#: dojo/templates/dojo/engagement.html
+msgid "Engagement status"
+msgstr "测试活动状态"
+
+#: dojo/engagement/ui/views.py
+msgid "List"
+msgstr "列表"
+
+#: dojo/asset/labels.py
+msgid "By Asset"
+msgstr "按资产"
+
+#: dojo/asset/labels.py
+msgid "By Product"
+msgstr "按产品"
+
+#: dojo/product/ui/views.py
+msgid "In Progress"
+msgstr "进行中"
+
+#: dojo/product/ui/views.py
+msgid "Queued"
+msgstr "排队中"
+
+#: dojo/product/ui/views.py
+msgid "No engagements yet. Add one to plan testing, or import scan results to create one."
+msgstr "尚无测试活动。添加一个以规划测试，或导入扫描结果来创建一个。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements in progress."
+msgstr "没有进行中的测试活动。"
+
+#: dojo/product/ui/views.py
+msgid "No engagements waiting to start or paused."
+msgstr "没有等待开始或已暂停的测试活动。"
+
+#: dojo/product/ui/views.py
+msgid "No closed engagements."
+msgstr "没有已关闭的测试活动。"
+
+#: dojo/templates/dojo/snippets/engagement_list.html
+msgid "No engagements match these filters."
+msgstr "没有符合这些筛选条件的测试活动。"
+
+#: dojo/product/ui/views.py
+msgid "Interactive"
+msgstr "交互式"
+
+#: dojo/product/ui/views.py
+msgid "CI/CD"
+msgstr "CI/CD"
+
+#: dojo/templates/dojo/new_eng.html
+msgid "Engagement type"
+msgstr "测试活动类型"
+
+#: dojo/product/ui/views.py
+msgid "Results from a build pipeline, with the build, commit and branch they came from."
+msgstr "来自构建流水线的结果，附带其来源的构建、提交和分支。"
+
+#: dojo/product/ui/views.py
+msgid "Planned testing, such as a penetration test or a code review, with a lead and a test strategy."
+msgstr "计划内的测试，例如渗透测试或代码审查，包含负责人和测试策略。"
+
+#: dojo/asset/labels.py
+msgid "Asset added"
+msgstr "已添加资产"
+
+#: dojo/asset/labels.py
+msgid "Asset deleted"
+msgstr "已删除资产"
+
+#: dojo/asset/labels.py
+msgid "Assets with open findings"
+msgstr "有开放发现项的资产"
+
+#: dojo/asset/labels.py
+msgid "Product added"
+msgstr "已添加产品"
+
+#: dojo/asset/labels.py
+msgid "Product deleted"
+msgstr "已删除产品"
+
+#: dojo/asset/labels.py
+msgid "Products with open findings"
+msgstr "有开放发现项的产品"
+
+#: dojo/organization/labels.py
+msgid "Organization added"
+msgstr "已添加组织"
+
+#: dojo/organization/labels.py
+msgid "Organization deleted"
+msgstr "已删除组织"
+
+#: dojo/organization/labels.py
+msgid "Product type added"
+msgstr "已添加产品类型"
+
+#: dojo/organization/labels.py
+msgid "Product type deleted"
+msgstr "已删除产品类型"
+
+#: dojo/templates/dojo/request_endpoint_report.html
+msgid "Endpoint report"
+msgstr "端点报告"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "New Questionnaire"
+msgstr "新建问卷"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions"
+msgstr "问题"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires match these filters."
+msgstr "没有与这些筛选条件匹配的问卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No questionnaires yet."
+msgstr "尚无问卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "A questionnaire collects answers about an engagement before testing starts."
+msgstr "问卷会在测试开始前收集有关测试活动的回答。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Responses"
+msgstr "回复数"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Generated"
+msgstr "生成时间"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Expires"
+msgstr "过期时间"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "Share"
+msgstr "分享"
+
+#: dojo/templates/defectDojo-engagement-survey/list_surveys.html
+msgid "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement."
+msgstr "尚无通用问卷。添加一个即可分享不关联任何测试活动的问卷。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "New Question"
+msgstr "新建问题"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Text"
+msgstr "文本"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Optional"
+msgstr "可选"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions match these filters."
+msgstr "没有与这些筛选条件匹配的问题。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "No questions yet."
+msgstr "尚无问题。"
+
+#: dojo/templates/defectDojo-engagement-survey/list_questions.html
+msgid "Questions are the building blocks of a questionnaire."
+msgstr "问题是构成问卷的基本单元。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_added.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was created for %(eng_product)s."
+msgstr "已为 %(eng_product)s 创建测试活动 \"%(eng_name)s\"。"
+
+#: dojo/notifications/templates/notifications/alert/engagement_closed.tpl
+#, python-format
+msgid "The engagement \"%(eng_name)s\" was closed for %(eng_product)s."
+msgstr "已为 %(eng_product)s 关闭测试活动 \"%(eng_name)s\"。"
+
+#: dojo/notifications/templates/notifications/alert/sla_breach.tpl
+#, python-format
+msgid "SLA breach alert for finding %(finding_id)s in %(product_name)s. Relative days count to SLA due date: %(sla_age)s."
+msgstr "%(product_name)s 中发现项 %(finding_id)s 的 SLA 违约警报。距 SLA 到期日的相对天数：%(sla_age)s。"
+
+#: dojo/templates/dojo/dashboard.html
+msgid "No answered questionnaires are waiting for an engagement."
+msgstr "没有等待关联测试活动的已回答问卷。"
+
+#: dojo/templates/dojo/jira.html
+msgid "No Jira instances yet."
+msgstr "尚无 Jira 实例。"
+
+#: dojo/templates/dojo/jira.html
+msgid "Connect a Jira instance to push findings to Jira as issues."
+msgstr "连接 Jira 实例，即可将发现项作为问题推送到 Jira。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "No GitHub configurations yet."
+msgstr "尚无 GitHub 配置。"
+
+#: dojo/github/templates/dojo/github.html
+msgid "Connect GitHub to push findings to a repository as issues."
+msgstr "连接 GitHub，即可将发现项作为问题推送到代码仓库。"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Show"
+msgstr "显示"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Lead"
+msgstr "负责人"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Unassigned"
+msgstr "未分配"
+
+#: dojo/templates/dojo/calendar.html
+msgid "Apply"
+msgstr "应用"
+
+#: dojo/templates/dojo/calendar.html
+msgid "leads"
+msgstr "位负责人"
+
+#: dojo/templates/dojo/view_finding.html
+msgid "Show or hide similar findings"
+msgstr "显示或隐藏相似发现项"

@@ -1,6 +1,8 @@
 import re
+from fnmatch import fnmatchcase
 
 from django import forms, template
+from django.utils.translation import gettext_lazy as _
 
 register = template.Library()
 
@@ -38,6 +40,63 @@ def addcss(field, attr):
             attrs[attribute] = value
 
     return _process_field_attributes(field, attr, process)
+
+
+def field_size(field):
+    """
+    How much of a form section's row a field takes: "check" (a quarter), "short" (half) or "wide".
+
+    Checkboxes, single selects, dates, numbers and short text sit beside each other; text areas,
+    multiple selects, files and long text take the whole row.
+    """
+    widget = field.field.widget
+    if isinstance(widget, forms.CheckboxInput):
+        return "check"
+    if isinstance(widget, forms.SelectMultiple | forms.CheckboxSelectMultiple | forms.RadioSelect | forms.Textarea | forms.FileInput | forms.URLInput):
+        return "wide"
+    if isinstance(widget, forms.Select | forms.DateInput | forms.DateTimeInput | forms.TimeInput | forms.NumberInput | forms.EmailInput):
+        return "short"
+    if isinstance(field.field, forms.DateField | forms.DateTimeField | forms.TimeField | forms.IntegerField | forms.FloatField | forms.DecimalField):
+        return "short"
+    max_length = getattr(field.field, "max_length", None)
+    if type(widget) is forms.TextInput and max_length and max_length <= 150:
+        return "short"
+    return "wide"
+
+
+@register.filter
+def form_sections(form):
+    """
+    Split a form's visible fields into titled sections.
+
+    A form that sets ``sections`` (a sequence of ``(title, patterns)``, the patterns being field
+    names or shell-style globs) gets one section per entry, in that order, with each field placed
+    by the first pattern it matches. Fields no pattern matches, such as ones a plugin adds, go in a
+    last section, so none is ever dropped. Sections left without fields are skipped. A form without
+    ``sections`` gets a single plain section, which renders exactly as before.
+    """
+    if not hasattr(form, "visible_fields"):
+        # An optional form left out of the context (an empty string in the template).
+        return []
+    visible = list(form.visible_fields())
+    spec = getattr(form, "sections", None)
+    if not spec:
+        return [{"title": None, "grid": False, "fields": [(field, "") for field in visible]}]
+
+    remaining = visible
+    sections = []
+    for title, patterns in spec:
+        picked = []
+        for pattern in patterns:
+            picked.extend(field for field in remaining if field not in picked and fnmatchcase(field.name, pattern))
+        remaining = [field for field in remaining if field not in picked]
+        if picked:
+            sections.append({"title": title, "grid": True, "fields": [(field, field_size(field)) for field in picked]})
+    if remaining:
+        sections.append({"title": _("Other fields") if sections else None, "grid": True, "fields": [(field, field_size(field)) for field in remaining]})
+    for number, section in enumerate(sections, start=1):
+        section["anchor"] = f"dd-section-{form.prefix or 'form'}-{number}"
+    return sections
 
 
 @register.filter
