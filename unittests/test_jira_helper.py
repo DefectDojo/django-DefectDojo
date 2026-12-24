@@ -39,6 +39,7 @@ class JIRAHelperTest(TestCase):
         """AttributeError anywhere in the fields.status.statusCategory.key chain defaults to active."""
         self.assertTrue(jira_helper.issue_from_jira_is_active(Mock(spec=[])))
 
+    @patch("dojo.jira.helper.User.objects.get_or_create")
     @patch("dojo.risk_acceptance.helper.add_findings_to_risk_acceptance")
     @patch("dojo.jira.helper.Risk_Acceptance.objects.create")
     @patch("dojo.jira.helper.get_jira_instance")
@@ -47,6 +48,7 @@ class JIRAHelperTest(TestCase):
         get_jira_instance,
         ra_create,
         add_findings_to_ra,
+        user_get_or_create,
     ):
         product = Mock(enable_simple_risk_acceptance=False, enable_full_risk_acceptance=True)
         engagement = Mock(spec=["product"], product=product)
@@ -65,6 +67,8 @@ class JIRAHelperTest(TestCase):
         )
         ra = Mock()
         ra_create.return_value = ra
+        jira_user = Mock()
+        user_get_or_create.return_value = (jira_user, False)
 
         changed = jira_helper.process_resolution_from_jira(
             finding=finding,
@@ -78,7 +82,7 @@ class JIRAHelperTest(TestCase):
 
         self.assertTrue(changed)
         ra_create.assert_called_once()
-        add_findings_to_ra.assert_called_once_with(None, ra, [finding])
+        add_findings_to_ra.assert_called_once_with(jira_user, ra, [finding])
 
     @patch("dojo.jira.helper.dojo_dispatch_task")
     @patch("dojo.jira.helper.get_jira_project")
