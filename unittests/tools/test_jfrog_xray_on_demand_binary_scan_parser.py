@@ -1,3 +1,5 @@
+from django.test import override_settings
+
 from dojo.models import Finding, Test
 from dojo.tools.jfrog_xray_on_demand_binary_scan.parser import (
     JFrogXrayOnDemandBinaryScanParser,
@@ -58,6 +60,32 @@ class TestJFrogXrayOnDemandBinaryScanParser(DojoTestCase):
         self.assertEqual(("gav", "com.typesafe.akka:akka-actor_2.13", "2.6.20"), get_dependency_info("gav://com.typesafe.akka:akka-actor_2.13:2.6.20"))
         self.assertEqual(("pypi", "django", "4.1.4"), get_dependency_info("pypi://django:4.1.4"))
         self.assertIsNone(get_dependency_info("npm://desopmo"))
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_dependency_locations_keep_package_names_and_versions(self):
+        parser = JFrogXrayOnDemandBinaryScanParser()
+        for component_id, expected_purl in (
+            ("npm://tough-cookie:2.2.2", "pkg:npm/tough-cookie@2.2.2"),
+            ("pypi://django:4.1.4", "pkg:pypi/django@4.1.4"),
+            ("gav://com.typesafe.akka:akka-actor_2.13:2.6.20", "pkg:maven/com.typesafe.akka/akka-actor_2.13@2.6.20"),
+            ("alpine://3.18:libcrypto3:3.1.1-r1", "pkg:apk/alpine/libcrypto3@3.1.1-r1?distro=alpine-3.18"),
+        ):
+            with self.subTest(component_id=component_id):
+                node = {"summary": "Example", "components": {component_id: {}}}
+                (finding,) = parser.get_items([{"vulnerabilities": [node]}])
+                self.assertEqual(component_id, f"{finding.component_name}:{finding.component_version}")
+                (location,) = finding.unsaved_locations
+                self.assertEqual("dependency", location.type)
+                self.assertEqual(expected_purl, location.data["purl"])
+
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_unknown_or_incomplete_coordinates_keep_the_finding_without_a_location(self):
+        parser = JFrogXrayOnDemandBinaryScanParser()
+        for component_id in ("unknown://example:1.0", "npm://example", "gav://org.example:artifact", "alpine://3.18::3.1.1-r1"):
+            with self.subTest(component_id=component_id):
+                node = {"summary": "Example", "components": {component_id: {}}}
+                (finding,) = parser.get_items([{"vulnerabilities": [node]}])
+                self.assertEqual([], finding.unsaved_locations)
 
     def test_clean_title(self):
         with self.subTest(""):
