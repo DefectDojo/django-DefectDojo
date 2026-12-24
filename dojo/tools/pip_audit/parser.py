@@ -77,12 +77,17 @@ def get_item_findings(item, test):
                     for fix_version in vuln_fix_versions:
                         mitigation += f"\n- {fix_version}"
 
+            # The finding edit form and API require a non-blank description.
+            description = vulnerability.get("description")
+            if not description or description.isspace():
+                description = "No description provided"
+
             finding = Finding(
                 test=test,
                 title=title,
                 cwe=1395,
                 severity="Medium",
-                description=vulnerability.get("description") or "",
+                description=description,
                 mitigation=mitigation,
                 component_name=component_name,
                 component_version=component_version,
