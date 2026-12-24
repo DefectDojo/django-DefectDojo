@@ -1,0 +1,91 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "title": "Example Corp advisory for CVE-2026-10002",
+    "publisher": {
+      "category": "vendor",
+      "name": "Example Corp",
+      "namespace": "https://example.com"
+    },
+    "tracking": {
+      "id": "EXAMPLE-2026-0002",
+      "status": "final",
+      "version": "1",
+      "initial_release_date": "2026-07-30T00:00:00Z",
+      "current_release_date": "2026-07-30T00:00:00Z",
+      "revision_history": [
+        {
+          "number": "1",
+          "date": "2026-07-30T00:00:00Z",
+          "summary": "Initial release"
+        }
+      ],
+      "generator": {
+        "engine": {
+          "name": "hand-authored for DefectDojo parser tests"
+        }
+      }
+    }
+  },
+  "product_tree": {
+    "full_product_names": [
+      {
+        "product_id": "CSAFPID-0001",
+        "name": "Generic App 1.0.0"
+      },
+      {
+        "product_id": "CSAFPID-0002",
+        "name": "Generic App 2.0.0"
+      }
+    ],
+    "product_groups": [
+      {
+        "group_id": "CSAFGID-0001",
+        "product_ids": [
+          "CSAFPID-0001",
+          "CSAFPID-0002"
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2026-10002",
+      "title": "Code execution through the configuration endpoint",
+      "product_status": {
+        "known_affected": [
+          "CSAFPID-0001",
+          "CSAFPID-0002"
+        ]
+      },
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Upgrade to Generic App 3.0.0.",
+          "group_ids": [
+            "CSAFGID-0001"
+          ],
+          "url": "https://example.com/advisories/EXAMPLE-2026-0002"
+        },
+        {
+          "category": "workaround",
+          "details": "Disable the configuration endpoint.",
+          "product_ids": [
+            "CSAFPID-0001"
+          ]
+        },
+        {
+          "category": "mitigation",
+          "details": "Restrict network access to the device.",
+          "product_ids": [
+            "CSAFPID-0001"
+          ],
+          "group_ids": [
+            "CSAFGID-0001"
+          ]
+        }
+      ]
+    }
+  ]
+}

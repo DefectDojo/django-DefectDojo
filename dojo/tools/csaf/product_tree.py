@@ -9,6 +9,7 @@ defined in one of three ways, and a document may use all three at once:
     ancestors carry the vendor / product-family / version parts of the name
   * `relationships[]` - a synthesised product meaning "A installed on B", whose own
     `full_product_name` defines a NEW product id
+  * `product_groups[]` - named sets of product ids that `group_ids` references
 
 Version is only reliably available from a branch of category `product_version`, so the tree has to be
 walked rather than just flattened.
@@ -25,6 +26,7 @@ class ProductTree:
     def __init__(self, product_tree):
         self._names = {}
         self._versions = {}
+        self._group_products = {}
 
         product_tree = product_tree or {}
 
@@ -38,6 +40,17 @@ class ProductTree:
         for relationship in product_tree.get("relationships", []) or []:
             if isinstance(relationship, dict):
                 self._add_full_product_name(relationship.get("full_product_name"))
+
+        for group in product_tree.get("product_groups", []) or []:
+            if not isinstance(group, dict):
+                continue
+            group_id = (group.get("group_id") or "").strip()
+            if not group_id:
+                continue
+            product_ids = group.get("product_ids") or []
+            self._group_products[group_id] = [
+                str(product_id).strip() for product_id in product_ids if str(product_id).strip()
+            ]
 
     def _add_full_product_name(self, entry, version=None):
         if not isinstance(entry, dict):
@@ -70,6 +83,10 @@ class ProductTree:
                 self._add_full_product_name(product, version=branch_version)
 
             self._walk_branches(branch.get("branches", []) or [], version=branch_version)
+
+    def products_in_group(self, group_id):
+        """Return the product ids listed by a CSAF ``product_groups`` entry."""
+        return self._group_products.get(group_id, [])
 
     def name(self, product_id):
         """Return the product's name, falling back to the raw id so a finding is never unlabelled."""

@@ -117,6 +117,23 @@ class TestCsafParser(DojoTestCase):
         self.assertTrue(investigating.active)
         self.assertFalse(investigating.verified)
 
+    def test_remediation_group_ids_apply_to_every_product_in_the_group(self):
+        findings = self.parse("csaf_remediation_group.json")
+
+        first = self.by_component(findings, "Generic App", "1.0.0")
+        second = self.by_component(findings, "Generic App", "2.0.0")
+
+        for finding in (first, second):
+            self.assertIn("vendor_fix", finding.mitigation)
+            self.assertIn("Upgrade to Generic App 3.0.0.", finding.mitigation)
+            self.assertIn("Restrict network access to the device.", finding.mitigation)
+            # Listed by both product_ids and group_ids -> still one copy.
+            self.assertEqual(1, finding.mitigation.count("Restrict network access to the device."))
+
+        self.assertIn("workaround", first.mitigation)
+        self.assertIn("Disable the configuration endpoint.", first.mitigation)
+        self.assertNotIn("workaround", second.mitigation)
+
     def test_branch_shaped_product_tree_resolves_versions(self):
         """
         The version of a branch-shaped product lives on a `product_version` branch, not in the leaf
