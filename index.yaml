@@ -2,6 +2,32 @@ apiVersion: v1
 entries:
   defectdojo:
   - annotations:
+      artifacthub.io/changes: ""
+      artifacthub.io/prerelease: "true"
+    apiVersion: v2
+    appVersion: 3.7.0-dev
+    created: "2026-12-24T05:10:12.14287352Z"
+    dependencies:
+    - condition: postgresql.enabled
+      name: postgresql
+      repository: oci://us-docker.pkg.dev/os-public-container-registry/defectdojo
+      version: 16.7.27
+    - condition: valkey.enabled
+      name: valkey
+      repository: oci://registry-1.docker.io/cloudpirates
+      version: 0.25.16
+    description: A Helm chart for Kubernetes to install DefectDojo
+    digest: 251eb97fa1ce0751991e2a050ae3fc6a6ec2a61668c462d48d77d8f670f39450
+    icon: https://defectdojo.com/hubfs/DefectDojo_favicon.png
+    maintainers:
+    - email: defectdojo-project@owasp.org
+      name: madchap
+      url: https://github.com/DefectDojo/django-DefectDojo
+    name: defectdojo
+    urls:
+    - https://github.com/DefectDojo/django-DefectDojo/releases/download/nightly-dev/defectdojo-1.9.80-dev.tgz
+    version: 1.9.80-dev
+  - annotations:
       artifacthub.io/changes: |
         - kind: changed
           description: Bump DefectDojo to 3.6.201
@@ -11474,4 +11500,4 @@ entries:
     urls:
     - https://github.com/DefectDojo/django-DefectDojo/releases/download/1.15.0/defectdojo-1.6.1.tgz
     version: 1.6.1
-generated: "2026-12-24T00:13:41.863241791Z"
+generated: "2026-12-24T05:10:12.133761951Z"
