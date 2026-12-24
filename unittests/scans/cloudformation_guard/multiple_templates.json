@@ -1,0 +1,312 @@
+templates/bucket.yaml Status = FAIL
+FAILED rules
+rules.guard/s3_bucket_encryption_enabled    FAIL
+rules.guard/s3_bucket_not_public            FAIL
+---
+{
+  "name": "templates/bucket.yaml",
+  "metadata": {},
+  "status": "FAIL",
+  "not_compliant": [
+    {
+      "Rule": {
+        "name": "s3_bucket_encryption_enabled",
+        "metadata": {},
+        "messages": {
+          "custom_message": null,
+          "error_message": null
+        },
+        "checks": [
+          {
+            "Clause": {
+              "Unary": {
+                "check": {
+                  "UnResolved": {
+                    "value": {
+                      "traversed_to": {
+                        "path": "/Resources/LogBucket/Properties",
+                        "value": {
+                          "BucketName": "logs"
+                        }
+                      },
+                      "remaining_query": "BucketEncryption",
+                      "reason": "Could not find key BucketEncryption inside struct at path /Resources/LogBucket/Properties[L:4,C:6]"
+                    },
+                    "comparison": [
+                      "Exists",
+                      false
+                    ]
+                  }
+                },
+                "context": " %buckets[*].Properties.BucketEncryption EXISTS  ",
+                "messages": {
+                  "custom_message": "",
+                  "error_message": "Check was not compliant as property [BucketEncryption] is missing. Value traversed to [Path=/Resources/LogBucket/Properties[L:4,C:6] Value={\"BucketName\":\"logs\"}]."
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Rule": {
+        "name": "s3_bucket_not_public",
+        "metadata": {},
+        "messages": {
+          "custom_message": null,
+          "error_message": null
+        },
+        "checks": [
+          {
+            "Disjunctions": {
+              "checks": [
+                {
+                  "Clause": {
+                    "Binary": {
+                      "context": " %buckets[*].Properties.PublicAccessBlockConfiguration.BlockPublicAcls EQUALS  true",
+                      "messages": {
+                        "custom_message": "",
+                        "error_message": "Check was not compliant as property [PublicAccessBlockConfiguration.BlockPublicAcls] to compare from is missing. Value traversed to [Path=/Resources/LogBucket/Properties[L:4,C:6] Value={\"BucketName\":\"logs\"}]."
+                      },
+                      "check": {
+                        "UnResolved": {
+                          "value": {
+                            "traversed_to": {
+                              "path": "/Resources/LogBucket/Properties",
+                              "value": {
+                                "BucketName": "logs"
+                              }
+                            },
+                            "remaining_query": "PublicAccessBlockConfiguration.BlockPublicAcls",
+                            "reason": "Could not find key PublicAccessBlockConfiguration inside struct at path /Resources/LogBucket/Properties[L:4,C:6]"
+                          },
+                          "comparison": [
+                            "Eq",
+                            false
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "Clause": {
+                    "Binary": {
+                      "context": " %buckets[*].Properties.AccessControl EQUALS  \"Private\"",
+                      "messages": {
+                        "custom_message": "",
+                        "error_message": "Check was not compliant as property [AccessControl] to compare from is missing. Value traversed to [Path=/Resources/LogBucket/Properties[L:4,C:6] Value={\"BucketName\":\"logs\"}]."
+                      },
+                      "check": {
+                        "UnResolved": {
+                          "value": {
+                            "traversed_to": {
+                              "path": "/Resources/LogBucket/Properties",
+                              "value": {
+                                "BucketName": "logs"
+                              }
+                            },
+                            "remaining_query": "AccessControl",
+                            "reason": "Could not find key AccessControl inside struct at path /Resources/LogBucket/Properties[L:4,C:6]"
+                          },
+                          "comparison": [
+                            "Eq",
+                            false
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "not_applicable": [],
+  "compliant": [
+    "s3_bucket_name_allowed"
+  ]
+}templates/site.yaml Status = FAIL
+FAILED rules
+rules.guard/s3_bucket_encryption_enabled    FAIL
+rules.guard/s3_bucket_not_public            FAIL
+rules.guard/s3_bucket_name_allowed          FAIL
+---
+{
+  "name": "templates/site.yaml",
+  "metadata": {},
+  "status": "FAIL",
+  "not_compliant": [
+    {
+      "Rule": {
+        "name": "s3_bucket_encryption_enabled",
+        "metadata": {},
+        "messages": {
+          "custom_message": null,
+          "error_message": null
+        },
+        "checks": [
+          {
+            "Clause": {
+              "Unary": {
+                "check": {
+                  "UnResolved": {
+                    "value": {
+                      "traversed_to": {
+                        "path": "/Resources/SiteBucket/Properties",
+                        "value": {
+                          "BucketName": "site",
+                          "PublicAccessBlockConfiguration": {
+                            "BlockPublicAcls": false
+                          }
+                        }
+                      },
+                      "remaining_query": "BucketEncryption",
+                      "reason": "Could not find key BucketEncryption inside struct at path /Resources/SiteBucket/Properties[L:4,C:6]"
+                    },
+                    "comparison": [
+                      "Exists",
+                      false
+                    ]
+                  }
+                },
+                "context": " %buckets[*].Properties.BucketEncryption EXISTS  ",
+                "messages": {
+                  "custom_message": "",
+                  "error_message": "Check was not compliant as property [BucketEncryption] is missing. Value traversed to [Path=/Resources/SiteBucket/Properties[L:4,C:6] Value={\"BucketName\":\"site\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":false}}]."
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Rule": {
+        "name": "s3_bucket_not_public",
+        "metadata": {},
+        "messages": {
+          "custom_message": null,
+          "error_message": null
+        },
+        "checks": [
+          {
+            "Disjunctions": {
+              "checks": [
+                {
+                  "Clause": {
+                    "Binary": {
+                      "context": " %buckets[*].Properties.PublicAccessBlockConfiguration.BlockPublicAcls EQUALS  true",
+                      "messages": {
+                        "custom_message": "",
+                        "error_message": "Check was not compliant as property value [Path=/Resources/SiteBucket/Properties/PublicAccessBlockConfiguration/BlockPublicAcls[L:6,C:25] Value=false] not equal to value [Path=[L:0,C:0] Value=true]."
+                      },
+                      "check": {
+                        "Resolved": {
+                          "from": {
+                            "path": "/Resources/SiteBucket/Properties/PublicAccessBlockConfiguration/BlockPublicAcls",
+                            "value": false
+                          },
+                          "to": {
+                            "path": "",
+                            "value": true
+                          },
+                          "comparison": [
+                            "Eq",
+                            false
+                          ]
+                        }
+                      }
+                    }
+                  }
+                },
+                {
+                  "Clause": {
+                    "Binary": {
+                      "context": " %buckets[*].Properties.AccessControl EQUALS  \"Private\"",
+                      "messages": {
+                        "custom_message": "",
+                        "error_message": "Check was not compliant as property [AccessControl] to compare from is missing. Value traversed to [Path=/Resources/SiteBucket/Properties[L:4,C:6] Value={\"BucketName\":\"site\",\"PublicAccessBlockConfiguration\":{\"BlockPublicAcls\":false}}]."
+                      },
+                      "check": {
+                        "UnResolved": {
+                          "value": {
+                            "traversed_to": {
+                              "path": "/Resources/SiteBucket/Properties",
+                              "value": {
+                                "BucketName": "site",
+                                "PublicAccessBlockConfiguration": {
+                                  "BlockPublicAcls": false
+                                }
+                              }
+                            },
+                            "remaining_query": "AccessControl",
+                            "reason": "Could not find key AccessControl inside struct at path /Resources/SiteBucket/Properties[L:4,C:6]"
+                          },
+                          "comparison": [
+                            "Eq",
+                            false
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "Rule": {
+        "name": "s3_bucket_name_allowed",
+        "metadata": {},
+        "messages": {
+          "custom_message": null,
+          "error_message": null
+        },
+        "checks": [
+          {
+            "Clause": {
+              "Binary": {
+                "context": " %buckets[*].Properties.BucketName IN  [\"logs\",\"backup\"]",
+                "messages": {
+                  "custom_message": null,
+                  "error_message": "Check was not compliant as property [/Resources/SiteBucket/Properties/BucketName[L:4,C:18]] was not present in [(resolved, Path=[L:0,C:0] Value=[\"logs\",\"backup\"])]"
+                },
+                "check": {
+                  "InResolved": {
+                    "from": {
+                      "path": "/Resources/SiteBucket/Properties/BucketName",
+                      "value": "site"
+                    },
+                    "to": [
+                      {
+                        "path": "",
+                        "value": [
+                          "logs",
+                          "backup"
+                        ]
+                      }
+                    ],
+                    "comparison": [
+                      "In",
+                      false
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "not_applicable": [],
+  "compliant": []
+}
