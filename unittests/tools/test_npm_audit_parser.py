@@ -94,3 +94,31 @@ class TestNpmAuditParser(DojoTestCase):
             parser = NpmAuditParser()
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(5, len(findings))
+
+    def test_npm_audit_comma_separated_cwe(self):
+        import io
+        import json
+
+        report = {
+            "advisories": {
+                "1": {
+                    "id": 1,
+                    "title": "ReDoS",
+                    "module_name": "pkg",
+                    "vulnerable_versions": "<1.0.0",
+                    "patched_versions": ">=1.0.0",
+                    "severity": "high",
+                    "access": "public",
+                    "cves": [],
+                    "cwe": "CWE-400, CWE-1333",
+                    "overview": "Regex DoS",
+                    "recommendation": "Upgrade",
+                    "url": "https://npmjs.com/advisories/1",
+                    "findings": [{"version": "0.9.0", "paths": ["pkg"]}],
+                },
+            },
+        }
+        findings = NpmAuditParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(400, findings[0].cwe)
+        self.assertEqual([400, 1333], findings[0].unsaved_cwes)
