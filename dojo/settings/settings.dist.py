@@ -2039,6 +2039,9 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Early Light Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
     "zizmor Scan": DEDUPE_ALGO_HASH_CODE,
     "poutine Scan": DEDUPE_ALGO_HASH_CODE,
+    # unique_id_from_tool is the EyalSec event id, taken verbatim from the export. EyalSec keeps one event per flow
+    # and counts its occurrences, so the id is the same in every export.
+    "EyalSec es-python Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
