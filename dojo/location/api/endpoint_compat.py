@@ -27,7 +27,7 @@ from rest_framework.viewsets import ReadOnlyModelViewSet
 from dojo.api_v2 import serializers
 from dojo.api_v2.prefetch import PrefetchListMixin, PrefetchRetrieveMixin
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
-from dojo.api_v2.views import report_generate_response
+from dojo.api_v2.views import REPORT_GENERATE_RESPONSES, report_generate_response
 from dojo.authorization.api_permissions import check_object_permission
 from dojo.filters import OrderingFilter
 from dojo.location.api.tag_filters import (
@@ -201,7 +201,7 @@ class V3EndpointCompatibleViewSet(PrefetchListMixin, PrefetchRetrieveMixin, view
 
     @extend_schema(
         request=serializers.ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: serializers.ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=True, methods=["post"], permission_classes=[IsAuthenticated],

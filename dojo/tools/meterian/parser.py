@@ -123,7 +123,7 @@ class MeterianParser:
 
     def get_severity(self, advisory):
         # Following the CVSS Scoring per https://nvd.nist.gov/vuln-metrics/cvss
-        if "cvss" in advisory:
+        if advisory.get("cvss") is not None:
             if advisory["cvss"] <= 3.9:
                 severity = "Low"
             elif advisory["cvss"] >= 4.0 and advisory["cvss"] <= 6.9:
