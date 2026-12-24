@@ -14,13 +14,17 @@ from dojo.importers.base_location_manager import BaseLocationManager
 from dojo.location.models import AbstractLocation, Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.tags import inheritance as tag_inheritance
-from dojo.tools.locations import REPORTED_HOST_KEY, LocationAssociationData, LocationData
+from dojo.tools.locations import HOST_OS_KEY, REPORTED_HOST_KEY, LocationAssociationData, LocationData
 from dojo.url.models import URL
 
 if TYPE_CHECKING:
     from dojo.models import Dojo_User, Finding, Product
 
 logger = logging.getLogger(__name__)
+
+# relationship_data keys that describe what one finding's report said about a location (the host's other names, its
+# operating system). They belong to that finding's reference only, never to a shared location or a product reference.
+PER_FINDING_KEYS = (REPORTED_HOST_KEY, HOST_OS_KEY)
 
 
 # Unsaved locations coming from parsers. These might be existing AbstractLocations (when linking
@@ -200,7 +204,7 @@ class LocationManager(BaseLocationManager):
 
         # Lists for bulk creation
         all_finding_refs = []
-        # Existing finding refs whose reported host this report changes, by id (the last report of a ref wins)
+        # Existing finding refs whose per-finding data this report changes, by id (the last report of a ref wins)
         refs_to_refresh: dict[int, LocationFindingReference] = {}
         all_product_refs = []
         # List of all location IDs, for querying existing refs
@@ -214,7 +218,7 @@ class LocationManager(BaseLocationManager):
             # than scoped per-finding), but more straightforward than constructing a per-finding lookup. We won't create
             # any unwanted associations below anyway.
             # The refs already in the database, with their id and relationship data so a reimport can refresh the
-            # reported host on them (see _refresh_reported_host).
+            # per-finding data on them (see _refresh_per_finding_data).
             existing_finding_refs: dict[tuple[int, int, int], tuple[int, dict]] = {
                 (finding_id, location_id, test_id): (ref_id, relationship_data)
                 for ref_id, finding_id, location_id, test_id, relationship_data in LocationFindingReference.objects.filter(
@@ -234,14 +238,14 @@ class LocationManager(BaseLocationManager):
                     finding_ref_key = (finding.id, saved_loc.location_id, test_id)
                     # The saved location is shared by every finding that reports it, so its association data is one
                     # finding's copy for all of them. This finding's own cleaned instance carries the data its report
-                    # gave; use that, and the shared copy only when this instance has none, without the reported
-                    # host, which belongs to the finding that reported it.
+                    # gave; use that, and the shared copy only when this instance has none, without the per-finding
+                    # keys, which belong to the finding that reported them.
                     if hasattr(location, "_association_data"):
                         assoc = location.get_association_data()
                     else:
-                        assoc = self._without_reported_host(saved_loc.get_association_data())
+                        assoc = self._without_per_finding_data(saved_loc.get_association_data())
                     if finding_ref_key in existing_finding_refs:
-                        self._refresh_reported_host(existing_finding_refs, finding_ref_key, assoc, refs_to_refresh)
+                        self._refresh_per_finding_data(existing_finding_refs, finding_ref_key, assoc, refs_to_refresh)
                     elif finding_ref_key not in existing_finding_ref_keys:
                         all_finding_refs.append(LocationFindingReference(
                             location_id=saved_loc.location_id,
@@ -271,8 +275,8 @@ class LocationManager(BaseLocationManager):
         )
         for location in saved:
             if location.location_id not in existing_product_refs:
-                # The reported host is one finding's; a product reference does not carry it.
-                assoc = self._without_reported_host(location.get_association_data())
+                # The per-finding data is one finding's; a product reference does not carry it.
+                assoc = self._without_per_finding_data(location.get_association_data())
                 status = (
                     ProductLocationStatus.Mitigated
                     if location.location_id in new_ref_statuses and location.location_id not in newly_active
@@ -329,40 +333,40 @@ class LocationManager(BaseLocationManager):
         self._clear_location_accumulators()
 
     @staticmethod
-    def _without_reported_host(assoc: LocationAssociationData) -> LocationAssociationData:
-        """``assoc`` without the reported host: per-finding data, never shared through a location or onto a product."""
-        if REPORTED_HOST_KEY not in assoc.relationship_data:
+    def _without_per_finding_data(assoc: LocationAssociationData) -> LocationAssociationData:
+        """``assoc`` without the per-finding keys, which are never shared through a location or onto a product."""
+        if not any(key in assoc.relationship_data for key in PER_FINDING_KEYS):
             return assoc
-        data = {key: value for key, value in assoc.relationship_data.items() if key != REPORTED_HOST_KEY}
+        data = {key: value for key, value in assoc.relationship_data.items() if key not in PER_FINDING_KEYS}
         return LocationAssociationData(relationship_type=assoc.relationship_type, relationship_data=data)
 
     @staticmethod
-    def _refresh_reported_host(
+    def _refresh_per_finding_data(
         existing_finding_refs: dict[tuple[int, int, int], tuple[int, dict]],
         finding_ref_key: tuple[int, int, int],
         assoc: LocationAssociationData,
         refs_to_refresh: dict[int, LocationFindingReference],
     ) -> None:
         """
-        Queue an existing finding ref whose reported host this report changes.
+        Queue an existing finding ref when this report gives a different reported host or host OS for it.
 
-        Only the reported_host key changes, so every other key in the ref's relationship data (written by other code)
+        Only the per-finding keys change, so every other key in the ref's relationship data (written by other code)
         survives. A report that names a different reported host replaces it; a report that names none removes the one
-        the ref holds, which describes the host as an earlier report saw it and would otherwise read as current.
-        ``existing_finding_refs`` is updated with the new data so a later report of the same ref in this batch compares
-        against it.
+        the ref holds, which describes the host as an earlier report saw it and would otherwise read as current. A
+        report that omits the host OS (e.g. no OS detection this time) keeps the stored value. ``existing_finding_refs``
+        is updated with the new data so a later report of the same ref in this batch compares against it.
         """
-        reported_host = assoc.relationship_data.get(REPORTED_HOST_KEY)
         ref_id, relationship_data = existing_finding_refs[finding_ref_key]
         current = relationship_data if isinstance(relationship_data, dict) else {}
-        if not reported_host:
-            if REPORTED_HOST_KEY not in current:
-                return
-            merged = {key: value for key, value in current.items() if key != REPORTED_HOST_KEY}
-        elif current.get(REPORTED_HOST_KEY) == reported_host:
+        merged = {key: value for key, value in current.items() if key != REPORTED_HOST_KEY}
+        reported_host = assoc.relationship_data.get(REPORTED_HOST_KEY)
+        if reported_host:
+            merged[REPORTED_HOST_KEY] = reported_host
+        host_os = assoc.relationship_data.get(HOST_OS_KEY)
+        if host_os:
+            merged[HOST_OS_KEY] = host_os
+        if merged == current:
             return
-        else:
-            merged = {**current, REPORTED_HOST_KEY: reported_host}
         existing_finding_refs[finding_ref_key] = (ref_id, merged)
         refs_to_refresh[ref_id] = LocationFindingReference(id=ref_id, relationship_data=merged)
 
