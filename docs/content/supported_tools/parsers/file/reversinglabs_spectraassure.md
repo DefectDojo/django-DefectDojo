@@ -14,6 +14,8 @@ The official documentation describes all [supported report formats](https://docs
 
 **The primary purpose of this parser is extracting known vulnerabilities (CVEs) that are present in the `components` and `dependencies` sections of the `rl-json` report.**
 
+For the newer format, which also imports policy violations and deduplicates by `hash_code`, use [ReversingLabs Spectra Assure v2](/supported_tools/parsers/file/reversinglabs_spectraassure_v2/).
+
 ### File Types
 
 The parser accepts only `report.rl.json` files (the Spectra Assure [rl-json report](https://docs.secure.software/concepts/analysis-reports#rl-json)).
