@@ -1,0 +1,32 @@
+[
+  {
+    "number": 10,
+    "state": "open",
+    "rule": {
+      "id": "py/unused-local-variable",
+      "description": "Unused local variable",
+      "severity": "warning",
+      "security_severity_level": null
+    },
+    "most_recent_instance": {
+      "location": {"path": "src/example.py", "start_line": 12}
+    }
+  },
+  {
+    "number": 11,
+    "state": "open",
+    "rule": {
+      "id": "py/clear-text-storage-sensitive-data",
+      "description": "Clear-text storage of sensitive information",
+      "security_severity_level": "high"
+    }
+  },
+  {
+    "number": 12,
+    "state": "fixed",
+    "rule": {
+      "id": "py/unused-import",
+      "description": "Unused import"
+    }
+  }
+]

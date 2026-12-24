@@ -46,6 +46,21 @@ class TestGithubSASTParser(DojoTestCase):
             lines = sorted(f.line for f in findings)
             self.assertListEqual([42, 78], lines)
 
+    def test_mixed_security_severities(self):
+        with (get_unit_tests_scans_path("github_sast") / "mixed_severity.json").open(encoding="utf-8") as testfile:
+            findings = GithubSASTParser().get_findings(testfile, Test())
+
+        self.assertEqual(3, len(findings))
+        by_number = {finding.unique_id_from_tool: finding for finding in findings}
+        for number, expected in (("10", "Info"), ("11", "High"), ("12", "Info")):
+            with self.subTest(number=number):
+                finding = by_number[number]
+                self.assertEqual(expected, finding.severity)
+                self.assertIn(f"Rule Severity: {expected}", finding.description)
+        self.assertEqual("src/example.py", by_number["10"].file_path)
+        self.assertEqual(12, by_number["10"].line)
+        self.assertFalse(by_number["12"].active)
+
     def test_parse_file_invalid_format_raises(self):
         """Non-list JSON should raise"""
         bad_json = io.StringIO('{"not": "a list"}')
