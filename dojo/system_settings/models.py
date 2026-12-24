@@ -402,6 +402,13 @@ class System_Settings(models.Model):
         null=True, blank=True, default=None,
         verbose_name=_("Qualys WAS weakness is a vulnerability"),
         help_text=_("Import Qualys WAS weaknesses as findings. Empty takes DD_QUALYS_WAS_WEAKNESS_IS_VULN once, on the next read."))
+    # db_default keeps an INSERT that does not name the column (a writer older than it) working.
+    cyclonedx_component_from_purl_ref = models.BooleanField(
+        default=False, db_default=False,
+        verbose_name=_("CycloneDX: component from a purl reference"),
+        help_text=_("When a CycloneDX vulnerability points at a component missing from the BOM (a VEX kept apart from its SBOM), "
+                    "take the component name and version from the reference when it is a purl. "
+                    "Turning this on changes the identity of those existing findings once."))
     jira_webhook_allow_finding_group_reopen = models.BooleanField(
         null=True, blank=True, default=None,
         verbose_name=_("Jira webhook reopens finding groups"),
