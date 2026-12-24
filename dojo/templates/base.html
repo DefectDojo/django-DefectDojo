@@ -52,6 +52,20 @@
         <script src="{% static 'datatables.net-buttons/js/buttons.colVis.min.js' %}"></script>
         <script src="{% static 'datatables.net-buttons/js/buttons.print.min.js' %}"></script>
         <script src="{% static 'datatables.net-colreorder/js/dataTables.colReorder.min.js' %}"></script>
+        {% trans "Filter this page:" as datatables_search_label %}
+        {% trans "Rows shown on this page only" as datatables_search_placeholder %}
+        <script>
+            // DataTables' built-in search only filters the rows already rendered on this
+            // page; it does not query the server. Label it as a page filter so it is not
+            // mistaken for a search across all results (see #13205). The server-side
+            // filters above each list remain the way to search everything.
+            $.extend(true, $.fn.dataTable.defaults, {
+                language: {
+                    search: "{{ datatables_search_label|escapejs }}",
+                    searchPlaceholder: "{{ datatables_search_placeholder|escapejs }}"
+                }
+            });
+        </script>
 
         <script src="{% static "pdfmake/build/pdfmake.min.js" %}"></script>
         <script src="{% static "pdfmake/build/vfs_fonts.js" %}"></script>
