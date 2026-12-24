@@ -49,7 +49,8 @@ class SSHAuditParser:
         except ValueError:
             data = {}
 
-        target = data["target"].split(":", 1)
+        # ssh-audit does not bracket IPv6 addresses ("::1:22"), so the port is after the last colon
+        target = data["target"].rsplit(":", 1)
         host = target[0]
         port = int(target[1])
         if data != {}:
