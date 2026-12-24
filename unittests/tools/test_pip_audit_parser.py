@@ -1,3 +1,6 @@
+import json
+from io import StringIO
+
 from dojo.models import Test
 from dojo.tools.pip_audit.parser import PipAuditParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -24,6 +27,26 @@ class TestPipAuditParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
             testfile.close()
             self.assertEqual(0, len(findings))
+
+    def test_parser_optional_description(self):
+        # pip-audit --desc off omits the description key.
+        cases = [
+            ({}, "No description provided"),
+            ({"description": None}, "No description provided"),
+            ({"description": ""}, "No description provided"),
+            ({"description": "  "}, "No description provided"),
+            ({"description": "Advisory text"}, "Advisory text"),
+        ]
+        for fields, expected in cases:
+            advisory = {"id": "PYSEC-2021-76", "fix_versions": ["1.1"], **fields}
+            dependencies = [{"name": "demo", "version": "1.0", "vulns": [advisory]}]
+            for report in (dependencies, {"dependencies": dependencies, "fixes": []}):
+                with self.subTest(report=report):
+                    findings = PipAuditParser().get_findings(StringIO(json.dumps(report)), Test())
+                    self.assertEqual(1, len(findings))
+                    self.assertEqual(expected, findings[0].description)
+                    self.assertEqual("PYSEC-2021-76", findings[0].vuln_id_from_tool)
+                    self.assertEqual("Upgrade to version: 1.1", findings[0].mitigation)
 
     def test_parser_many_vulns(self):
         testfiles = [get_unit_tests_scans_path("pip_audit") / "many_vulns.json",
