@@ -8,7 +8,7 @@ import django_tagulous as tagulous
 import six
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.utils import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -119,6 +119,31 @@ class ImportStatisticsSerializer(serializers.Serializer):
     )
 
 
+def dedupe_tag_names(names):
+    """
+    Keep the first name of each group that Postgres UPPER() folds together, in input order.
+
+    Tagulous finds a tag with UPPER(name) = UPPER(%s). Postgres and Python fold some letters differently
+    (dotless i, long s, final sigma), so the fold runs in the database unless every name is ASCII.
+    """
+    if not names:
+        return []
+    if all(name.isascii() for name in names):
+        first = {}
+        for name in names:
+            first.setdefault(name.upper(), name)
+        return list(first.values())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT n FROM ("
+            " SELECT DISTINCT ON (UPPER(n)) n, i FROM unnest(%s::text[]) WITH ORDINALITY AS t(n, i)"
+            " ORDER BY UPPER(n), i"
+            ") AS first_spelling ORDER BY i",
+            [names],
+        )
+        return [row[0] for row in cursor.fetchall()]
+
+
 @extend_schema_field(
     serializers.ListField(child=serializers.CharField()),
 )  # also takes basic python types
@@ -185,6 +210,7 @@ class TagListSerializerField(serializers.ListField):
                     self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
+        data_safe = dedupe_tag_names(data_safe)
         logger.debug("result after rendering tags: %s", data_safe)
         return data_safe
 

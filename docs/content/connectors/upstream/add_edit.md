@@ -32,6 +32,8 @@ You can also edit an existing Connector under the **Configured Connectors** head
 ​
 7. Select whether you wish to **Enable Auto\-Mapping**. Enable Auto\-Mapping will create a new Asset in DefectDojo to store the data from this connector. Auto\-Mapping can be turned on or off at any time.  
 ​
+   Optionally, limit which Records the connector imports with **Include Records** and **Exclude Records** (for example, which Semgrep projects). See [Choosing which Records to import](../manage_records/#choosing-which-records-to-import).  
+​
 8. Click **Submit.**
 
 ![image](images/add_edit_connectors_3.png)
