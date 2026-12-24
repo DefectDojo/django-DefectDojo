@@ -58,8 +58,13 @@ logger = logging.getLogger(__name__)
 TEST_IMPORT_LOCK_CLASS = 0x44440001
 # First key of the lock that lets one import at a time into a test; the second is the test id.
 TEST_IMPORT_TURN_LOCK_CLASS = 0x44440002
-# How often an import waiting for its turn on a test asks again.
-TEST_IMPORT_TURN_POLL_SECONDS = 1.0
+# How soon an import waiting for its turn on a test asks again: first after the shortest wait, then twice as long
+# each time, up to the longest. A small import takes a few hundred milliseconds, so asking only once a second left
+# each queued import sleeping for most of a second after the turn was already free, and with several parallel CI
+# jobs queued on one test that overshoot added up for every one of them. The longest wait bounds the overshoot per
+# turn; each ask is one try-lock and one pg_locks read.
+TEST_IMPORT_TURN_FIRST_POLL_SECONDS = 0.05
+TEST_IMPORT_TURN_POLL_SECONDS = 0.25
 
 
 class TestImportInProgress(APIException):
@@ -270,13 +275,17 @@ def wait_for_test_import_turn(test_id, wait_seconds=None, on_taken=None):
     The lock is per connection and counted, so an import nested in another on the same connection
     (a background import run in-process) gets it at once. It is polled with a try-lock rather than
     waited for in PostgreSQL: a blocking wait would be cancelled by a statement timeout, and it
-    leaves the transaction usable whatever happens to the wait.
+    leaves the transaction usable whatever happens to the wait. The polls start
+    TEST_IMPORT_TURN_FIRST_POLL_SECONDS apart and double up to TEST_IMPORT_TURN_POLL_SECONDS, so an
+    import queued behind a short one starts soon after it, and one queued behind several starts at most one
+    TEST_IMPORT_TURN_POLL_SECONDS after its turn is free.
     """
     if not settings.SERIALIZE_TEST_IMPORTS:
         return False
     wait_seconds = max(settings.SERIALIZE_TEST_IMPORTS_WAIT_SECONDS if wait_seconds is None else wait_seconds, 0)
     deadline = time.monotonic() + wait_seconds
     waited = False
+    poll_seconds = min(TEST_IMPORT_TURN_FIRST_POLL_SECONDS, TEST_IMPORT_TURN_POLL_SECONDS)
     with connection.cursor() as cursor:
         while True:
             if _try_test_import_turn(cursor, test_id, on_taken):
@@ -301,7 +310,8 @@ def wait_for_test_import_turn(test_id, wait_seconds=None, on_taken=None):
             if not waited:
                 logger.info("test %s: another import into it is running, waiting for it to finish", test_id)
                 waited = True
-            time.sleep(min(TEST_IMPORT_TURN_POLL_SECONDS, remaining))
+            time.sleep(min(poll_seconds, remaining))
+            poll_seconds = min(poll_seconds * 2, TEST_IMPORT_TURN_POLL_SECONDS)
 
 
 def _try_test_import_turn(cursor, test_id, on_taken):
