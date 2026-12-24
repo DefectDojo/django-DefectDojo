@@ -1,3 +1,4 @@
+import contextlib
 import io
 import json
 import logging
@@ -83,23 +84,42 @@ def get_npm_cwes(item_node):
         "cwe": null
         "cwe": ["CWE-173", "CWE-200","CWE-601"]  (or [])
         "cwe": "CWE-1234"
+        "cwe": "CWE-400, CWE-1333"
         "cwe": '["CWE-173","CWE-200","CWE-601"]' (or "[]")
 
     Returns a list of ints (may be empty when no CWE is present).
     """
     cwe_node = item_node.get("cwe")
-    if cwe_node:
-        if isinstance(cwe_node, list):
-            return [int(cwe[4:]) for cwe in cwe_node if cwe]
-        if cwe_node.startswith("CWE-"):
-            cwe_string = cwe_node[4:]
-            if cwe_string:
-                return [int(cwe_string)]
-        elif cwe_node.startswith("["):
-            cwe = json.loads(cwe_node)
-            if cwe:
-                return [int(c[4:]) for c in cwe if c]
-    return []
+    if not cwe_node:
+        return []
+    if isinstance(cwe_node, list):
+        entries = cwe_node
+    elif cwe_node.startswith("CWE-"):
+        entries = [cwe_node]
+    elif cwe_node.startswith("["):
+        entries = json.loads(cwe_node)
+    else:
+        return []
+
+    cwes = []
+    for entry in entries:
+        if not entry:
+            continue
+        entry_text = str(entry)
+        if "," not in entry_text:
+            # Read a single CWE exactly as earlier releases did. The CWE is part of the
+            # hash code of some scan types (Yarn Audit), so any input that parsed before
+            # must give the same number.
+            with contextlib.suppress(ValueError):
+                cwes.append(int(entry_text[4:]))
+            continue
+        # npm v6 packs several CWEs into one comma-separated string,
+        # e.g. "cwe": "CWE-400, CWE-1333". Earlier releases failed on it.
+        for token in entry_text.split(","):
+            number = token.strip().removeprefix("CWE-").strip()
+            if number.isdecimal():
+                cwes.append(int(number))
+    return cwes
 
 
 def get_npm_cwe(item_node):
