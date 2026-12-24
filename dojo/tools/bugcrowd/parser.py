@@ -171,15 +171,19 @@ class BugCrowdParser:
                 ret["impact"] = "### Impact\n" + ret.get("impact", "")
                 impact = skip = 1
                 steps = poc = 0
+            # A substring test, so a blank line or a fragment such as "steps" also counts
+            # as this header. Lines it catches stay out of the description, which is part of
+            # the legacy hash code, so do not tighten it.
             elif (
                 lower_line in "steps to reproduce:"
                 or lower_line == "steps to reproduce"
             ):
-                ret[
-                    "steps_to_reproduce"
-                ] = "### Steps To Reproduce\n" + ret.get(
-                    "imsteps_to_reproducepact", "",
-                )
+                # Keep the steps collected so far, and add the heading only once: a blank line
+                # (for example "\r" in a CRLF export) also lands here.
+                steps_text = ret.get("steps_to_reproduce", "")
+                if not steps_text.startswith("### Steps To Reproduce\n"):
+                    steps_text = "### Steps To Reproduce\n" + steps_text
+                ret["steps_to_reproduce"] = steps_text
                 steps = skip = 1
                 poc = impact = 0
             elif lower_line == "poc":
@@ -223,6 +227,9 @@ class BugCrowdParser:
                 elif first == "PoC code":
                     ret["poc"] = item
                 else:
+                    # This repeats the sections collected so far. Bugcrowd findings dedupe on the
+                    # legacy hash code, which includes the description, so removing the repeat
+                    # would give existing findings a new identity. Keep it as it is.
                     ret["description"] += ret["description"] + item
 
         ret = self.description_parse(ret)

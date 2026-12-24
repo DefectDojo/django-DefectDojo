@@ -1,0 +1,10 @@
+reference_number,bounty_code,source,username,title,caption,priority,amount,points,paid_at,vrt_lineage,substate,state,duplicate,bug_url,description,http_request,extra_info,submitted_at,validated_at,closed_at,target_name,target_category,remediation_advice,vulnerability_references
+b5c2a1e0d9f84c7a,examplecorp,platform,researcher-01,Stored XSS in profile name,Stored XSS in profile name,3,,,,Cross-Site Scripting (XSS) > Stored,,open,,https://app.example.com/profile,"The profile name is rendered without encoding.
+---
+Any user who opens the profile runs the payload.
+
+### Steps to reproduce
+1. Set the profile name to a script payload.
+
+2. Open the profile as another user.
+",,,2026-11-02 09:15:00 UTC,,,app.example.com,website,,
