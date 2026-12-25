@@ -2300,6 +2300,31 @@ class FindingsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
         self.delete_id = 3
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
+    def test_related_fields_jira_matches_response_schema(self):
+        def jira_for(finding):
+            response = self.client.get(reverse("finding-detail", args=[finding.pk]), {"related_fields": "true"})
+            self.assertEqual(200, response.status_code)
+            return response.data["related_fields"]["jira"]
+
+        self.assertIsNone(jira_for(Finding.objects.filter(jira_issue__isnull=True).first()))
+        issue = JIRA_Issue.objects.exclude(finding=None).first()
+        self.system_settings(enable_jira=False)
+        jira = jira_for(issue.finding)
+        self.assertEqual(jira["id"], issue.pk)
+        self.assertIsNone(jira["url"])
+
+        self.system_settings(enable_jira=True)
+        issue.jira_project = JIRA_Project.objects.filter(jira_instance__isnull=False).first()
+        issue.save(update_fields=["jira_project"])
+        self.assertIsInstance(jira_for(issue.finding)["url"], str)
+
+        components = self.schema["components"]["schemas"]
+        self.assertCountEqual(components["FindingRelatedFields"]["properties"]["jira"]["oneOf"], [
+            {"$ref": "#/components/schemas/JIRAIssue"},
+            {"type": "object", "nullable": True, "enum": [None]},
+        ])
+        self.assertTrue(components["JIRAIssue"]["properties"]["url"].get("nullable"))
+
     def test_duplicate(self):
         # Reassign duplicate
         result = self.client.post(self.url + "2/original/3/")

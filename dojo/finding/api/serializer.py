@@ -302,7 +302,13 @@ class FindingRelatedFieldsSerializer(serializers.Serializer):
     def get_test(self, obj):
         return self._test_serializer.to_representation(obj.test)
 
-    @extend_schema_field(JIRAIssueSerializer)
+    # OpenAPI 3.0: marking the reference nullable does not make the referenced issue accept null.
+    @extend_schema_field({
+        "oneOf": [
+            {"$ref": "#/components/schemas/JIRAIssue"},
+            {"type": "object", "nullable": True, "enum": [None]},
+        ],
+    })
     def get_jira(self, obj):
         issue = jira_services.get_issue(obj)
         if issue is None:
