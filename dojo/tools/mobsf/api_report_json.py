@@ -186,6 +186,10 @@ class MobSFapireport:
                             }
                             mobsf_findings.append(mobsf_item)
 
+        # Network Security
+        if "network_security" in data:
+            mobsf_findings.extend(self.get_network_security_items(data["network_security"]))
+
         # Binary Analysis
         if "binary_analysis" in data:
             if isinstance(data["binary_analysis"], list):
@@ -353,6 +357,23 @@ class MobSFapireport:
             else:
                 dupes[dupe_key] = finding
         return list(dupes.values())
+
+    def get_network_security_items(self, network_security):
+        # Newer reports wrap the list: {"network_findings": [...], "network_summary": {...}}
+        if isinstance(network_security, dict):
+            network_security = network_security.get("network_findings")
+        return [
+            {
+                "category": "Network Security",
+                "title": details["description"].split(".")[0],
+                # "secure" marks a good setting and is not a DefectDojo severity
+                "severity": "Info" if details["severity"] == "secure" else details["severity"],
+                # MobSF writes null for a domain it could not read
+                "description": details["description"] + "\n\n**Scope:** " + ", ".join(filter(None, details["scope"])),
+                "file_path": None,
+            }
+            for details in network_security or []
+        ]
 
     def getSeverityForPermission(self, status):
         """
