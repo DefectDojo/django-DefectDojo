@@ -77,6 +77,30 @@ own identifier rather than the shared name.
 Remapping a Record by hand always wins. When you change a Record's Mapping yourself, the
 tool's identifier moves with it, and the next sync follows your decision.
 
+#### Which Organization a new Asset goes into
+
+When Auto-Mapping (or the **Map** action on an Unmapped Record) creates a new Asset, DefectDojo places it in the
+first Organization of this list:
+
+1. **The Organization the Record names.** Some tools report a grouping of their own (a GitHub organization, an
+AWS account's organizational unit, a Backstage System). A Connector for such a tool files each Asset in the
+Organization named after that grouping.
+2. **The Connector's Organization for New Assets.** Set it on the Connector's **Add** or **Edit** form, under
+**Enable Auto-Mapping**. It applies to every Record that names no organization of its own, which for tools
+such as Semgrep is every Record.
+3. **The Connector's default Organization**, named after the tool (for example "Semgrep Connector"). This is
+where new Assets go when the setting is empty.
+
+The setting only places Assets the Connector creates from then on. Assets already mapped stay where they are,
+and so does an existing Asset a Record is mapped to by name. Choosing an organization requires permission to add
+Assets to it. If the organization is deleted, the setting is cleared and new Assets go to the Connector's default
+organization again.
+
+To move Assets after they are created instead (for example by their name or a tag), use a Triage Engine rule
+that runs [On Asset Event](/automation/triage_engine/node_reference/#on-asset-event) (`created`) and ends in
+[Set Organization](/automation/triage_engine/node_reference/#set-organization). A rule moves the Asset, but the
+Connector still imports its Findings.
+
 #### How Auto-Mapping chooses the Product
 
 Auto-Mapping resolves each Record in a fixed order, and stops at the first answer:
@@ -114,6 +138,30 @@ own identifier rather than the shared name.
 
 Remapping a Record by hand always wins. When you change a Record's Mapping yourself, the
 tool's identifier moves with it, and the next sync follows your decision.
+
+#### Which Product Type a new Product goes into
+
+When Auto-Mapping (or the **Map** action on an Unmapped Record) creates a new Product, DefectDojo places it in the
+first Product Type of this list:
+
+1. **The Product Type the Record names.** Some tools report a grouping of their own (a GitHub organization, an
+AWS account's organizational unit, a Backstage System). A Connector for such a tool files each Product in the
+Product Type named after that grouping.
+2. **The Connector's Product Type for New Products.** Set it on the Connector's **Add** or **Edit** form, under
+**Enable Auto-Mapping**. It applies to every Record that names no product type of its own, which for tools
+such as Semgrep is every Record.
+3. **The Connector's default Product Type**, named after the tool (for example "Semgrep Connector"). This is
+where new Products go when the setting is empty.
+
+The setting only places Products the Connector creates from then on. Products already mapped stay where they are,
+and so does an existing Product a Record is mapped to by name. Choosing a product type requires permission to add
+Products to it. If the product type is deleted, the setting is cleared and new Products go to the Connector's default
+product type again.
+
+To move Products after they are created instead (for example by their name or a tag), use a Triage Engine rule
+that runs [On Asset Event](/automation/triage_engine/node_reference/#on-asset-event) (`created`) and ends in
+[Set Organization](/automation/triage_engine/node_reference/#set-organization). A rule moves the Product, but the
+Connector still imports its Findings.
 
 #### Mapping - Example Workflow:
 
