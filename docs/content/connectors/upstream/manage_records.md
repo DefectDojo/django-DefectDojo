@@ -154,7 +154,7 @@ such as Semgrep is every Record.
 where new Products go when the setting is empty.
 
 The setting only places Products the Connector creates from then on. Products already mapped stay where they are,
-and so does an existing Product a Record is mapped to by name. Choosing an product type requires permission to add
+and so does an existing Product a Record is mapped to by name. Choosing a product type requires permission to add
 Products to it. If the product type is deleted, the setting is cleared and new Products go to the Connector's default
 product type again.
 
