@@ -53,11 +53,5 @@ Parser expects a .json file structured as below.
 ### Sample Scan Data
 Sample Wazuh Scanner scans can be found [here](https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/scans/wazuh).
 
-### Default Deduplication Hashcode Fields
-By default, DefectDojo identifies duplicate Findings using these [hashcode fields](/triage_findings/finding_deduplication/about_deduplication/):
-
-- title
-- cwe
-- line
-- file path
-- description
+### Deduplication
+DefectDojo identifies duplicate Findings by their `unique_id_from_tool`. The parser builds it from the vulnerability and where it was found: the agent and, for some report formats, the package. Hashcode fields do not decide a match.
