@@ -49,7 +49,7 @@ EXPECTED: dict[type, tuple[str, list[str] | None]] = {
 # Sample reports for the parsers whose legacy field list is pinned, as (scans dir, file name).
 LEGACY_SAMPLES: dict[type, list[tuple[str, str]]] = {
     OpenscapParser: [("openscap", "many_vuln_rhsa.xml")],
-    ChefInspectParser: [("chefinspect", "many_findings.log")],
+    ChefInspectParser: [("chefinspect", "failed_controls.log")],
     ProwlerParser: [("prowler", "example_output_aws.ocsf.json"), ("prowler", "example_output_aws.csv")],
     KubeAuditParser: [("kubeaudit", "kubeaudit.json")],
     PingCastleParser: [("pingcastle", "many.xml")],
