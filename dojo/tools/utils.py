@@ -75,6 +75,25 @@ def safe_read_all_zip(file):
         zf.close()
 
 
+def cwe_numbers_from_string(cwe_string):
+    """
+    Return the CWE numbers carried by a single advisory ``cwe`` string.
+
+    Advisories use two forms: one number ("CWE-94") and, in the npm v6 envelope,
+    a comma-separated pair ("CWE-400, CWE-1333"). Anything that is not a number
+    after the prefix is skipped rather than raised on, so one odd advisory cannot
+    abort a whole import.
+    """
+    numbers = []
+    for part in cwe_string.split(","):
+        part = part.strip()
+        if part.upper().startswith("CWE-"):
+            part = part[4:].strip()
+        if part.isdigit():
+            numbers.append(int(part))
+    return numbers
+
+
 def get_npm_cwes(item_node):
     """
     Return the full list of CWE integers for an npm/yarn advisory node.
@@ -83,6 +102,7 @@ def get_npm_cwes(item_node):
         "cwe": null
         "cwe": ["CWE-173", "CWE-200","CWE-601"]  (or [])
         "cwe": "CWE-1234"
+        "cwe": "CWE-400, CWE-1333"
         "cwe": '["CWE-173","CWE-200","CWE-601"]' (or "[]")
 
     Returns a list of ints (may be empty when no CWE is present).
@@ -92,9 +112,7 @@ def get_npm_cwes(item_node):
         if isinstance(cwe_node, list):
             return [int(cwe[4:]) for cwe in cwe_node if cwe]
         if cwe_node.startswith("CWE-"):
-            cwe_string = cwe_node[4:]
-            if cwe_string:
-                return [int(cwe_string)]
+            return cwe_numbers_from_string(cwe_node)
         elif cwe_node.startswith("["):
             cwe = json.loads(cwe_node)
             if cwe:
