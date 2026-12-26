@@ -14,6 +14,7 @@
                         <i class="fa-solid fa-bug dd-card-icon" aria-hidden="true"></i>{% blocktrans %}{{ filter_name }} Findings{% endblocktrans %}
                         <div class="dropdown pull-right">
                             &nbsp;
+                            {% if not hide_export %}
                             <button class="btn btn-primary dropdown-toggle"
                                     type="button"
                                     id="downloadMenu"
@@ -40,6 +41,7 @@
                                     </a>
                                 </li>
                             </ul>
+                            {% endif %}
                             <button id="show-filters"
                                     data-toggle="collapse"
                                     data-target="#the-filters"
