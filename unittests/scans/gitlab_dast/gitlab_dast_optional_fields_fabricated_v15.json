@@ -1,0 +1,87 @@
+{
+  "version": "15.2.5",
+  "vulnerabilities": [
+    {
+      "id": "00000000-0000-0000-0000-000000000001",
+      "name": "Only the required fields",
+      "description": "Fabricated finding",
+      "identifiers": [
+        {
+          "type": "cwe",
+          "name": "CWE-79",
+          "value": "79"
+        }
+      ],
+      "location": {
+        "hostname": "http://api-server",
+        "path": "/v1/trees"
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000002",
+      "name": "Unknown severity",
+      "description": "Fabricated finding",
+      "identifiers": [
+        {
+          "type": "cwe",
+          "name": "CWE-79",
+          "value": "79"
+        }
+      ],
+      "location": {
+        "hostname": "http://api-server",
+        "path": "/v1/trees"
+      },
+      "severity": "Unknown"
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000003",
+      "name": "Evidence with a summary only",
+      "description": "Fabricated finding",
+      "identifiers": [
+        {
+          "type": "cwe",
+          "name": "CWE-79",
+          "value": "79"
+        }
+      ],
+      "location": {
+        "hostname": "http://api-server",
+        "path": "/v1/trees"
+      },
+      "severity": "Low",
+      "evidence": {
+        "summary": "Fabricated summary"
+      }
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000004",
+      "name": "Evidence without a response",
+      "description": "Fabricated finding",
+      "identifiers": [
+        {
+          "type": "cwe",
+          "name": "CWE-79",
+          "value": "79"
+        }
+      ],
+      "location": {
+        "hostname": "http://api-server",
+        "path": "/v1/trees"
+      },
+      "severity": "High",
+      "evidence": {
+        "request": {
+          "headers": [
+            {
+              "name": "Accept",
+              "value": "*/*"
+            }
+          ],
+          "method": "GET",
+          "url": "http://api-server/v1/trees"
+        }
+      }
+    }
+  ]
+}
