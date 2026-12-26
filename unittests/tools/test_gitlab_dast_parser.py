@@ -152,3 +152,28 @@ class TestGitlabDastParser(DojoTestCase):
             self.assertIn("resp", req_resp)
             self.assertIsNotNone(req_resp["resp"])
             self.assertIsInstance(req_resp["resp"], str)
+
+    def test_parse_file_with_missing_optional_fields_v15(self):
+        with (get_unit_tests_scans_path("gitlab_dast") / "gitlab_dast_optional_fields_fabricated_v15.json").open(encoding="utf-8") as testfile:
+            parser = GitlabDastParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(4, len(findings))
+            self.validate_locations(findings)
+
+            with self.subTest("only the required fields"):
+                self.assertEqual("Info", findings[0].severity)
+                self.assertIsNone(findings[0].references)
+                self.assertFalse(hasattr(findings[0], "unsaved_req_resp"))
+
+            with self.subTest("unknown severity"):
+                self.assertEqual("Info", findings[1].severity)
+
+            with self.subTest("evidence with a summary only"):
+                self.assertEqual("Low", findings[2].severity)
+                self.assertFalse(hasattr(findings[2], "unsaved_req_resp"))
+
+            with self.subTest("evidence without a response"):
+                self.assertEqual("High", findings[3].severity)
+                req_resp = findings[3].unsaved_req_resp[0]
+                self.assertIn("Request Method: GET", req_resp["req"])
+                self.assertEqual("", req_resp["resp"])
