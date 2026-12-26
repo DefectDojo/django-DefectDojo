@@ -1,0 +1,2 @@
+IP,Hostname,Port,Port Protocol,NVT Name,NVT OID,,Severity,CVSS
+192.0.2.1,example.test,443,tcp,Example Vulnerability,1.3.6.1.4.1.25623.1.0.123456,,High,8.0

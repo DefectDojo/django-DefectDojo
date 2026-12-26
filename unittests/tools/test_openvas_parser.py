@@ -34,6 +34,18 @@ class TestOpenVASParserV2(DojoTestCase):
             findings = self.setup_openvas_v2_test(f)
             self.assertEqual(0, len(findings))
 
+    def test_openvas_csv_empty_column_header(self):
+        """Ensure empty column headers do not misalign subsequent values."""
+        with openvas_open("empty_column_header.csv") as f:
+            findings = self.setup_openvas_v2_test(f)
+
+        self.assertEqual(1, len(findings))
+        finding = findings[0]
+
+        self.assertEqual("Example Vulnerability", finding.title)
+        self.assertEqual("High", finding.severity)
+        self.assertEqual(8.0, finding.cvssv3_score)
+
     def test_openvas_parser_csv_detail(self):
         """Ensure finding contains report data as expected"""
         with openvas_open("report_detail_v2.csv") as f:
