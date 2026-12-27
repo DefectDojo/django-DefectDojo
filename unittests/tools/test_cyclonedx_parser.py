@@ -547,7 +547,7 @@ class TestCyclonedxParser(DojoTestCase):
         """With the System Settings option off, a reference missing from the BOM keeps an empty component, as in earlier releases"""
         with (get_unit_tests_scans_path("cyclonedx") / "vex_bom_link_purl.json").open(encoding="utf-8") as file:
             findings = CycloneDXParser().get_findings(file, Test())
-            self.assertEqual(3, len(findings))
+            self.assertEqual(5, len(findings))
             for finding in findings:
                 self.assertIsNone(finding.component_name)
                 self.assertIsNone(finding.component_version)
@@ -562,7 +562,7 @@ class TestCyclonedxParser(DojoTestCase):
             for finding in findings:
                 self.assertIn(finding.severity, Finding.SEVERITIES)
                 finding.clean()
-            self.assertEqual(3, len(findings))
+            self.assertEqual(5, len(findings))
             with self.subTest(i=0):
                 finding = findings[0]
                 self.assertEqual("libssl3t64:3.5.4-1~deb13u1 | CVE-2025-11187", finding.title)
@@ -580,6 +580,17 @@ class TestCyclonedxParser(DojoTestCase):
                 self.assertEqual("passwd", finding.component_name)
                 self.assertEqual("1:4.17.4-2", finding.component_version)
                 self.assertEqual("High", finding.severity)
+            with self.subTest(i=3):
+                # %23 is part of the version, not the start of a subpath
+                finding = findings[3]
+                self.assertEqual("example:1.0#build | CVE-2024-56433", finding.title)
+                self.assertEqual("example", finding.component_name)
+                self.assertEqual("1.0#build", finding.component_version)
+            with self.subTest(i=4):
+                # the purl of i=2, with the whole bom-ref percent-encoded
+                finding = findings[4]
+                self.assertEqual("passwd", finding.component_name)
+                self.assertEqual("1:4.17.4-2", finding.component_version)
 
     @with_system_setting("cyclonedx_component_from_purl_ref", value=True)
     def test_cyclonedx_xml_empty_affects_ref(self):

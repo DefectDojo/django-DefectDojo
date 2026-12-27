@@ -35,6 +35,12 @@
       "affects": [
         {
           "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#pkg:deb/debian/passwd@4.17.4-2?arch=amd64&distro=debian-13.3&epoch=1"
+        },
+        {
+          "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#pkg:generic/example@1.0%23build"
+        },
+        {
+          "ref": "urn:cdx:3e671687-395b-41f5-a30f-a58921a69b79/1#pkg%3Adeb%2Fdebian%2Fpasswd%404.17.4-2%3Farch%3Damd64%26distro%3Ddebian-13.3%26epoch%3D1"
         }
       ]
     }

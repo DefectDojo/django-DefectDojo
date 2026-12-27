@@ -54,7 +54,12 @@ class Cyclonedxhelper:
             return None
         bom_ref = reference
         if reference.startswith("urn:cdx:") and "#" in reference:
-            bom_ref = unquote(reference.split("#", 1)[1])
+            bom_ref = reference.split("#", 1)[1]
+            # A purl written as is keeps its own escapes (%23 in a version) for
+            # PackageURL to decode. Some tools percent-encode the whole bom-ref
+            # instead (pkg%3A...), so decode only those.
+            if not bom_ref.startswith("pkg:"):
+                bom_ref = unquote(bom_ref)
         if not bom_ref.startswith("pkg:"):
             return None
         try:
