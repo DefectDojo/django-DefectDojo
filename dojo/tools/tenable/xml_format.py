@@ -79,7 +79,7 @@ class TenableXMLParser:
             severity = "Critical"
         elif float(cvss_score) >= 7.0:
             severity = "High"
-        elif float(cvss_score) >= 5.0:
+        elif float(cvss_score) >= 4.0:
             severity = "Medium"
         elif float(cvss_score) > 0.0:
             severity = "Low"
