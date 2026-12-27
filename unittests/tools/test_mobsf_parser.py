@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Engagement, Product, Test
 from dojo.tools.mobsf.parser import MobSFParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -165,6 +168,16 @@ class TestMobSFParser(DojoTestCase):
             ],
             [(finding.title, finding.severity) for finding in findings],
         )
+
+    def test_parse_network_security_missing_scope(self):
+        report = io.StringIO(json.dumps({"network_security": [{"description": "Text.", "severity": "high"}]}))
+        findings = MobSFParser().get_findings(report, Test())
+        self.assertEqual([("Text", "High")], [(finding.title, finding.severity) for finding in findings])
+
+    def test_parse_network_security_null_scope(self):
+        report = io.StringIO(json.dumps({"network_security": [{"description": "Text.", "severity": "high", "scope": None}]}))
+        findings = MobSFParser().get_findings(report, Test())
+        self.assertEqual([("Text", "High")], [(finding.title, finding.severity) for finding in findings])
 
     def test_parse_no_findings(self):
         with (get_unit_tests_scans_path("mobsf") / "no_findings.json").open(encoding="utf-8") as testfile:

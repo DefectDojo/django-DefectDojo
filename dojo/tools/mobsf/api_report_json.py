@@ -369,7 +369,7 @@ class MobSFapireport:
                 # "secure" marks a good setting and is not a DefectDojo severity
                 "severity": "Info" if details["severity"] == "secure" else details["severity"],
                 # MobSF writes null for a domain it could not read
-                "description": details["description"] + "\n\n**Scope:** " + ", ".join(filter(None, details["scope"])),
+                "description": details["description"] + "\n\n**Scope:** " + ", ".join(filter(None, (details.get("scope") or []))),
                 "file_path": None,
             }
             for details in network_security or []
