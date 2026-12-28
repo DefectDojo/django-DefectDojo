@@ -2061,11 +2061,10 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "poutine Scan": DEDUPE_ALGO_HASH_CODE,
     # Hardening and CIS parsers that had no entry here and so deduplicated with the legacy
     # algorithm. Their HASHCODE_FIELDS_PER_SCANNER entry pins the legacy field list.
+    # Chef Inspect Log, Prowler Scan and PingCastle stay on legacy: the description they hash
+    # carries per-run timestamps or live counts, so hash_code would churn on every reimport.
     "Openscap Vulnerability Scan": DEDUPE_ALGO_HASH_CODE,
-    "Chef Inspect Log": DEDUPE_ALGO_HASH_CODE,
-    "Prowler Scan": DEDUPE_ALGO_HASH_CODE,
     "Kubeaudit Scan": DEDUPE_ALGO_HASH_CODE,
-    "PingCastle": DEDUPE_ALGO_HASH_CODE,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 

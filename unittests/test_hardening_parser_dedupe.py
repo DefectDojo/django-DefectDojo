@@ -37,10 +37,10 @@ EXPECTED: dict[type, tuple[str, list[str] | None]] = {
     DockerBenchParser: ("hash_code", ["title", "unique_id_from_tool"]),
     KubeBenchParser: ("hash_code", ["title", "vuln_id_from_tool", "description"]),
     OpenscapParser: ("hash_code", LEGACY_FIELDS),
-    ChefInspectParser: ("hash_code", LEGACY_FIELDS),
-    ProwlerParser: ("hash_code", LEGACY_FIELDS),
+    ChefInspectParser: ("legacy", LEGACY_FIELDS),
+    ProwlerParser: ("legacy", LEGACY_FIELDS),
     KubeAuditParser: ("hash_code", LEGACY_FIELDS),
-    PingCastleParser: ("hash_code", LEGACY_FIELDS),
+    PingCastleParser: ("legacy", LEGACY_FIELDS),
     AWSProwlerParser: ("hash_code", LEGACY_FIELDS),
     CheckovParser: ("hash_code", LEGACY_FIELDS),
     LynisParser: ("hash_code", LEGACY_FIELDS),
@@ -74,7 +74,10 @@ class TestHardeningParserRegistration(DojoTestCase):
         for parser, (algorithm, _fields) in EXPECTED.items():
             scan_type = scan_type_of(parser)
             with self.subTest(scan_type=scan_type):
-                self.assertEqual(settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED.get(scan_type), algorithm)
+                self.assertEqual(
+                    settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED.get(scan_type, settings.DEDUPE_ALGO_LEGACY),
+                    algorithm,
+                )
 
     def test_each_hash_code_parser_has_its_field_list(self):
         for parser, (_algorithm, fields) in EXPECTED.items():
