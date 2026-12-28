@@ -9978,3 +9978,7 @@ msgstr "Phát hiện %(root)s bản thân đã là bản trùng lặp, vì vậy
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Tích hợp GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Công nghệ Ứng dụng"

@@ -9995,3 +9995,7 @@ msgstr "Temuan %(root)s sendiri adalah duplikat, sehingga temuan ini tidak dapat
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integrasi GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Teknologi Aplikasi"

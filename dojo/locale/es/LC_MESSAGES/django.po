@@ -10104,3 +10104,7 @@ msgstr "El hallazgo %(root)s es en sí mismo un duplicado, por lo que este halla
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integraciones de GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Tecnologías de la aplicación"

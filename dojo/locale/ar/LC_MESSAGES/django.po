@@ -9838,3 +9838,7 @@ msgstr "النتيجة %(root)s هي نفسها مكررة، لذا لا يمك�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "تكاملات GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "تقنيات التطبيق"

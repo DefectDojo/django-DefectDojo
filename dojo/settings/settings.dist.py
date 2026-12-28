@@ -2070,6 +2070,9 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "Chef Inspect Log": DEDUPE_ALGO_LEGACY,
     "Prowler Scan": DEDUPE_ALGO_LEGACY,
     "PingCastle": DEDUPE_ALGO_LEGACY,
+    # unique_id_from_tool is the EyalSec event id, taken verbatim from the export. EyalSec keeps one event per flow
+    # and counts its occurrences, so the id is the same in every export.
+    "EyalSec es-python Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 
