@@ -1,0 +1,130 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "publisher": {
+      "category": "vendor",
+      "name": "Example Product Security",
+      "namespace": "https://psirt.example.com"
+    },
+    "title": "Security update for axis",
+    "tracking": {
+      "current_release_date": "2026-06-01T12:00:00.000Z",
+      "id": "EXAMPLE-2026-0003",
+      "initial_release_date": "2026-06-01T12:00:00.000Z",
+      "revision_history": [
+        {
+          "date": "2026-06-01T12:00:00.000Z",
+          "number": "1",
+          "summary": "Initial version."
+        }
+      ],
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "SUSE",
+        "branches": [
+          {
+            "category": "product_version",
+            "name": "axis-0:1.4-290.3.1.noarch",
+            "product": {
+              "name": "axis-0:1.4-290.3.1.noarch",
+              "product_id": "axis-0:1.4-290.3.1.noarch"
+            }
+          },
+          {
+            "category": "product_name",
+            "name": "SUSE Linux Enterprise High Performance Computing 12 SP3",
+            "product": {
+              "name": "SUSE Linux Enterprise High Performance Computing 12 SP3",
+              "product_id": "SUSE Linux Enterprise High Performance Computing 12 SP3"
+            }
+          },
+          {
+            "category": "product_name",
+            "name": "SUSE Linux Enterprise Server 12 SP3",
+            "product": {
+              "name": "SUSE Linux Enterprise Server 12 SP3",
+              "product_id": "SUSE Linux Enterprise Server 12 SP3"
+            }
+          },
+          {
+            "category": "product_name",
+            "name": "SUSE Linux Enterprise Server for SAP Applications 12 SP3",
+            "product": {
+              "name": "SUSE Linux Enterprise Server for SAP Applications 12 SP3",
+              "product_id": "SUSE Linux Enterprise Server for SAP Applications 12 SP3"
+            }
+          }
+        ]
+      }
+    ],
+    "relationships": [
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "axis-0:1.4-290.3.1.noarch as component of SUSE Linux Enterprise Server 12 SP3",
+          "product_id": "SUSE Linux Enterprise High Performance Computing 12 SP3:axis-0:1.4-290.3.1.noarch"
+        },
+        "product_reference": "axis-0:1.4-290.3.1.noarch",
+        "relates_to_product_reference": "SUSE Linux Enterprise High Performance Computing 12 SP3"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "axis-0:1.4-290.3.1.noarch as component of SUSE Linux Enterprise Server 12 SP3",
+          "product_id": "SUSE Linux Enterprise Server 12 SP3:axis-0:1.4-290.3.1.noarch"
+        },
+        "product_reference": "axis-0:1.4-290.3.1.noarch",
+        "relates_to_product_reference": "SUSE Linux Enterprise Server 12 SP3"
+      },
+      {
+        "category": "default_component_of",
+        "full_product_name": {
+          "name": "axis-0:1.4-290.3.1.noarch as component of SUSE Linux Enterprise Server for SAP Applications 12 SP3",
+          "product_id": "SUSE Linux Enterprise Server for SAP Applications 12 SP3:axis-0:1.4-290.3.1.noarch"
+        },
+        "product_reference": "axis-0:1.4-290.3.1.noarch",
+        "relates_to_product_reference": "SUSE Linux Enterprise Server for SAP Applications 12 SP3"
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "cve": "CVE-2018-8032",
+      "notes": [
+        {
+          "category": "description",
+          "text": "Apache Axis is vulnerable to a cross-site scripting attack in the default servlet."
+        }
+      ],
+      "product_status": {
+        "known_affected": [
+          "SUSE Linux Enterprise High Performance Computing 12 SP3:axis-0:1.4-290.3.1.noarch",
+          "SUSE Linux Enterprise Server 12 SP3:axis-0:1.4-290.3.1.noarch",
+          "SUSE Linux Enterprise Server for SAP Applications 12 SP3:axis-0:1.4-290.3.1.noarch"
+        ]
+      },
+      "scores": [
+        {
+          "cvss_v3": {
+            "baseScore": 6.1,
+            "baseSeverity": "MEDIUM",
+            "vectorString": "CVSS:3.0/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+            "version": "3.0"
+          },
+          "products": [
+            "SUSE Linux Enterprise High Performance Computing 12 SP3:axis-0:1.4-290.3.1.noarch",
+            "SUSE Linux Enterprise Server 12 SP3:axis-0:1.4-290.3.1.noarch",
+            "SUSE Linux Enterprise Server for SAP Applications 12 SP3:axis-0:1.4-290.3.1.noarch"
+          ]
+        }
+      ]
+    }
+  ]
+}
