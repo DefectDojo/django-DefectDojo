@@ -1,0 +1,562 @@
+{
+  "projectPath": "example-app",
+  "mode": "resolved-lockfile",
+  "source": "package-lock",
+  "registry": {
+    "registry": "https://registry.npmjs.org/",
+    "sourceFile": null
+  },
+  "packageCount": 5,
+  "findingCount": 3,
+  "status": "ok",
+  "complete": true,
+  "diagnostics": [],
+  "suggestedFixCommands": {
+    "packageManager": "npm",
+    "sourceLabel": "package-lock.json",
+    "command": "npm install mkdirp@0.5.2 lodash@4.18.1 && npm install -D debug@2.6.9",
+    "sections": [
+      {
+        "key": "urgent:critical",
+        "kind": "urgent",
+        "severity": "critical",
+        "title": "Critical severity parent upgrades",
+        "command": "npm install mkdirp@0.5.2",
+        "targets": [
+          {
+            "package": "mkdirp",
+            "currentVersion": "0.5.1",
+            "targetVersion": "0.5.2",
+            "scannedVersions": null,
+            "knownVulnerableVersions": null,
+            "kind": "parent-upgrade",
+            "urgent": true,
+            "severity": "critical",
+            "adjusted": false,
+            "adjustmentNote": null,
+            "reason": "Parent upgrade for vulnerable minimist@0.0.8 for project -> mkdirp -> minimist",
+            "coverage": "complete",
+            "coveredPaths": [
+              [
+                "project",
+                "mkdirp",
+                "minimist"
+              ]
+            ],
+            "remainingPaths": [],
+            "usage": null,
+            "isDev": false,
+            "isOptional": false,
+            "chainProof": [],
+            "chainSafeVersion": "1.2.8",
+            "chainVulnerablePackage": "minimist"
+          }
+        ]
+      },
+      {
+        "key": "urgent:high",
+        "kind": "urgent",
+        "severity": "high",
+        "title": "High severity direct fixes",
+        "command": "npm install lodash@4.18.1 && npm install -D debug@2.6.9",
+        "targets": [
+          {
+            "package": "debug",
+            "currentVersion": "2.6.8",
+            "targetVersion": "2.6.9",
+            "scannedVersions": 1,
+            "knownVulnerableVersions": 0,
+            "advisoryVersion": "2.6.9",
+            "kind": "direct",
+            "urgent": true,
+            "severity": "high",
+            "adjusted": false,
+            "adjustmentNote": null,
+            "reason": "Direct upgrade target for debug@2.6.8",
+            "usage": null,
+            "isDev": true,
+            "isOptional": false,
+            "fixVersionPublishedAt": "2017-09-22T13:32:35.541Z"
+          },
+          {
+            "package": "lodash",
+            "currentVersion": "4.17.11",
+            "targetVersion": "4.18.1",
+            "scannedVersions": 14,
+            "knownVulnerableVersions": 12,
+            "advisoryVersion": "4.18.0",
+            "kind": "direct",
+            "urgent": true,
+            "severity": "high",
+            "adjusted": true,
+            "adjustmentNote": "Advisory fixed-version hint 4.18.0 is still known vulnerable for lodash; scanned 14 package versions above current version (12 still known vulnerable); using lowest known non-vulnerable version 4.18.1.",
+            "reason": "Direct upgrade target for lodash@4.17.11",
+            "usage": null,
+            "isDev": false,
+            "isOptional": false,
+            "fixVersionPublishedAt": "2026-04-01T21:01:20.458Z"
+          }
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "package": "mkdirp",
+        "currentVersion": "0.5.1",
+        "targetVersion": "0.5.2",
+        "scannedVersions": null,
+        "knownVulnerableVersions": null,
+        "kind": "parent-upgrade",
+        "urgent": true,
+        "severity": "critical",
+        "adjusted": false,
+        "adjustmentNote": null,
+        "reason": "Parent upgrade for vulnerable minimist@0.0.8 for project -> mkdirp -> minimist",
+        "coverage": "complete",
+        "coveredPaths": [
+          [
+            "project",
+            "mkdirp",
+            "minimist"
+          ]
+        ],
+        "remainingPaths": [],
+        "usage": null,
+        "isDev": false,
+        "isOptional": false,
+        "chainProof": [],
+        "chainSafeVersion": "1.2.8",
+        "chainVulnerablePackage": "minimist"
+      },
+      {
+        "package": "debug",
+        "currentVersion": "2.6.8",
+        "targetVersion": "2.6.9",
+        "scannedVersions": 1,
+        "knownVulnerableVersions": 0,
+        "advisoryVersion": "2.6.9",
+        "kind": "direct",
+        "urgent": true,
+        "severity": "high",
+        "adjusted": false,
+        "adjustmentNote": null,
+        "reason": "Direct upgrade target for debug@2.6.8",
+        "usage": null,
+        "isDev": true,
+        "isOptional": false,
+        "fixVersionPublishedAt": "2017-09-22T13:32:35.541Z"
+      },
+      {
+        "package": "lodash",
+        "currentVersion": "4.17.11",
+        "targetVersion": "4.18.1",
+        "scannedVersions": 14,
+        "knownVulnerableVersions": 12,
+        "advisoryVersion": "4.18.0",
+        "kind": "direct",
+        "urgent": true,
+        "severity": "high",
+        "adjusted": true,
+        "adjustmentNote": "Advisory fixed-version hint 4.18.0 is still known vulnerable for lodash; scanned 14 package versions above current version (12 still known vulnerable); using lowest known non-vulnerable version 4.18.1.",
+        "reason": "Direct upgrade target for lodash@4.17.11",
+        "usage": null,
+        "isDev": false,
+        "isOptional": false,
+        "fixVersionPublishedAt": "2026-04-01T21:01:20.458Z"
+      }
+    ],
+    "skipped": [],
+    "coveredFindingCount": 3,
+    "totalFindingCount": 3
+  },
+  "gateReason": "Failing: 1 vulnerability finding at or above critical (--fail-on critical).",
+  "notes": [
+    "Scanned resolved dependency versions from package-lock.json.",
+    "Dependency paths are derived from lockfile package locations.",
+    "CVE Lite CLI checks package versions against OSV advisories. It does not prove exploitability or runtime reachability.",
+    "Installed node_modules contents are not verified in this scan.",
+    "Container images, binaries, secrets, and IaC files are not scanned.",
+    "Monorepo workspace boundaries are only partially modeled in this version."
+  ],
+  "warnings": [],
+  "skippedDependencies": [],
+  "findings": [
+    {
+      "package": "minimist",
+      "version": "0.0.8",
+      "ecosystem": "npm",
+      "severity": "critical",
+      "relationship": "transitive",
+      "dev": false,
+      "firstFixedVersion": "0.2.4",
+      "validatedFirstFixedVersion": "0.2.4",
+      "fixVersionValidationNote": null,
+      "fixVersionPublishedAt": "2023-02-25T06:18:06.349Z",
+      "cooldownWarning": null,
+      "validatedTargetScannedVersions": 8,
+      "validatedTargetKnownVulnerableVersions": 7,
+      "recommendedAction": "Upgrade mkdirp from 0.5.1 to 0.5.2 to resolve vulnerable minimist@0.0.8 for project -> mkdirp -> minimist.",
+      "runnableFixCommand": "npm install mkdirp@0.5.2",
+      "primaryParent": "mkdirp",
+      "rootDependencies": [
+        "mkdirp"
+      ],
+      "recommendedParentUpgrade": {
+        "package": "mkdirp",
+        "currentVersion": "0.5.1",
+        "targetVersion": "0.5.2",
+        "viaPath": [
+          "project",
+          "mkdirp",
+          "minimist"
+        ],
+        "vulnerablePackage": "minimist",
+        "confidence": "verified",
+        "reason": "mkdirp@0.5.2 no longer allows minimist@0.0.8 and allows 1.2.8+"
+      },
+      "parentUpgradeBlockers": null,
+      "recommendedNpmTransitiveRemediation": {
+        "kind": "upgrade-parent-to-version",
+        "package": "mkdirp",
+        "currentVersion": "0.5.1",
+        "targetVersion": "0.5.2",
+        "targetChildVersion": "1.2.8",
+        "viaPath": [
+          "project",
+          "mkdirp",
+          "minimist"
+        ],
+        "reason": "mkdirp@0.5.2 no longer allows minimist@0.0.8 and allows 1.2.8+"
+      },
+      "chainResolution": {
+        "directDep": "mkdirp",
+        "directDepCurrentVersion": "0.5.1",
+        "targetVersion": "0.5.2",
+        "chain": [],
+        "safeVersion": "1.2.8",
+        "command": "npm install mkdirp@0.5.2",
+        "viaPath": [
+          "project",
+          "mkdirp",
+          "minimist"
+        ],
+        "coveredPaths": 1,
+        "totalPaths": 1
+      },
+      "cves": [
+        "CVE-2020-7598",
+        "CVE-2021-44906"
+      ],
+      "epssScores": [
+        {
+          "cve": "CVE-2020-7598",
+          "epss": 0.01931,
+          "percentile": 0.8105
+        },
+        {
+          "cve": "CVE-2021-44906",
+          "epss": 0.04581,
+          "percentile": 0.92031
+        }
+      ],
+      "prioritySignal": "fix_now",
+      "contextualSignals": {
+        "usage": null,
+        "reachabilityHint": {
+          "value": "path_depth_2",
+          "basis": "heuristic prioritization hint: lockfile path depth 2 from the project root; not a runtime reachability proof",
+          "heuristic": true
+        },
+        "exposure": {
+          "value": "not_indicated",
+          "basis": "heuristic path-name indicator only: no request-facing package-name markers found; this does not mean the package is not exposed",
+          "heuristic": true
+        }
+      },
+      "dependencyPaths": [
+        [
+          "project",
+          "mkdirp",
+          "minimist"
+        ]
+      ],
+      "usage": null,
+      "maliciousUnverifiable": false,
+      "maliciousGitSource": false,
+      "maliciousGitSourcePinned": false,
+      "unresolvedAdvisoryIds": [],
+      "vulnerabilities": [
+        {
+          "id": "GHSA-vh95-rmgr-6w4m",
+          "aliases": [
+            "CVE-2020-7598"
+          ],
+          "summary": "Prototype Pollution in minimist",
+          "severity": "medium",
+          "cvssScore": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:L"
+        },
+        {
+          "id": "GHSA-xvch-5gv4-984h",
+          "aliases": [
+            "CVE-2021-44906"
+          ],
+          "summary": "Prototype Pollution in minimist",
+          "severity": "critical",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        }
+      ]
+    },
+    {
+      "package": "debug",
+      "version": "2.6.8",
+      "ecosystem": "npm",
+      "severity": "high",
+      "relationship": "direct",
+      "dev": true,
+      "firstFixedVersion": "2.6.9",
+      "validatedFirstFixedVersion": "2.6.9",
+      "fixVersionValidationNote": null,
+      "fixVersionPublishedAt": "2017-09-22T13:32:35.541Z",
+      "cooldownWarning": null,
+      "validatedTargetScannedVersions": 1,
+      "validatedTargetKnownVulnerableVersions": 0,
+      "recommendedAction": "Upgrade debug to 2.6.9+ in this project.",
+      "runnableFixCommand": "npm install -D debug@2.6.9",
+      "primaryParent": null,
+      "rootDependencies": [],
+      "parentUpgradeBlockers": null,
+      "recommendedNpmTransitiveRemediation": null,
+      "chainResolution": null,
+      "cves": [
+        "CVE-2017-20165",
+        "CVE-2017-16137"
+      ],
+      "epssScores": [
+        {
+          "cve": "CVE-2017-20165",
+          "epss": 0.02277,
+          "percentile": 0.83976
+        },
+        {
+          "cve": "CVE-2017-16137",
+          "epss": 0.02779,
+          "percentile": 0.87062
+        }
+      ],
+      "prioritySignal": "fix_soon",
+      "contextualSignals": {
+        "usage": null,
+        "reachabilityHint": {
+          "value": "direct_dependency",
+          "basis": "heuristic prioritization hint: lockfile lists this as a direct dependency; not a runtime reachability proof",
+          "heuristic": true
+        },
+        "exposure": {
+          "value": "not_indicated",
+          "basis": "heuristic path-name indicator only: no request-facing package-name markers found; this does not mean the package is not exposed",
+          "heuristic": true
+        }
+      },
+      "dependencyPaths": [
+        [
+          "project",
+          "debug"
+        ]
+      ],
+      "usage": null,
+      "maliciousUnverifiable": false,
+      "maliciousGitSource": false,
+      "maliciousGitSourcePinned": false,
+      "unresolvedAdvisoryIds": [],
+      "vulnerabilities": [
+        {
+          "id": "GHSA-9vvw-cc9w-f27h",
+          "aliases": [
+            "CVE-2017-20165"
+          ],
+          "summary": "debug Inefficient Regular Expression Complexity vulnerability",
+          "severity": "high",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H"
+        },
+        {
+          "id": "GHSA-gxpj-cx7g-858c",
+          "aliases": [
+            "CVE-2017-16137"
+          ],
+          "summary": "Regular Expression Denial of Service in debug",
+          "severity": "low",
+          "cvssScore": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ]
+    },
+    {
+      "package": "lodash",
+      "version": "4.17.11",
+      "ecosystem": "npm",
+      "severity": "high",
+      "relationship": "direct",
+      "dev": false,
+      "firstFixedVersion": "4.18.0",
+      "validatedFirstFixedVersion": "4.18.1",
+      "fixVersionValidationNote": "Advisory fixed-version hint 4.18.0 is still known vulnerable for lodash; scanned 14 package versions above current version (12 still known vulnerable); using lowest known non-vulnerable version 4.18.1.",
+      "fixVersionPublishedAt": "2026-04-01T21:01:20.458Z",
+      "cooldownWarning": null,
+      "validatedTargetScannedVersions": 14,
+      "validatedTargetKnownVulnerableVersions": 12,
+      "recommendedAction": "Upgrade lodash to 4.18.1+ in this project.",
+      "runnableFixCommand": "npm install lodash@4.18.1",
+      "primaryParent": null,
+      "rootDependencies": [],
+      "parentUpgradeBlockers": null,
+      "recommendedNpmTransitiveRemediation": null,
+      "chainResolution": null,
+      "cves": [
+        "CVE-2020-28500",
+        "CVE-2021-23337",
+        "CVE-2020-8203",
+        "CVE-2026-4800",
+        "CVE-2025-13465"
+      ],
+      "epssScores": [
+        {
+          "cve": "CVE-2020-28500",
+          "epss": 0.07424,
+          "percentile": 0.94691
+        },
+        {
+          "cve": "CVE-2021-23337",
+          "epss": 0.20608,
+          "percentile": 0.97628
+        },
+        {
+          "cve": "CVE-2020-8203",
+          "epss": 0.05213,
+          "percentile": 0.92857
+        },
+        {
+          "cve": "CVE-2026-4800",
+          "epss": 0.03067,
+          "percentile": 0.88271
+        },
+        {
+          "cve": "CVE-2025-13465",
+          "epss": 0.01823,
+          "percentile": 0.79861
+        }
+      ],
+      "prioritySignal": "fix_now",
+      "contextualSignals": {
+        "usage": null,
+        "reachabilityHint": {
+          "value": "direct_dependency",
+          "basis": "heuristic prioritization hint: lockfile lists this as a direct dependency; not a runtime reachability proof",
+          "heuristic": true
+        },
+        "exposure": {
+          "value": "not_indicated",
+          "basis": "heuristic path-name indicator only: no request-facing package-name markers found; this does not mean the package is not exposed",
+          "heuristic": true
+        }
+      },
+      "dependencyPaths": [
+        [
+          "project",
+          "lodash"
+        ]
+      ],
+      "usage": null,
+      "maliciousUnverifiable": false,
+      "maliciousGitSource": false,
+      "maliciousGitSourcePinned": false,
+      "unresolvedAdvisoryIds": [],
+      "vulnerabilities": [
+        {
+          "id": "GHSA-29mw-wpgm-hmr9",
+          "aliases": [
+            "CVE-2020-28500"
+          ],
+          "summary": "Regular Expression Denial of Service (ReDoS) in lodash",
+          "severity": "medium",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        },
+        {
+          "id": "GHSA-35jh-r3h4-6jhm",
+          "aliases": [
+            "CVE-2021-23337"
+          ],
+          "summary": "Command Injection in lodash",
+          "severity": "high",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "id": "GHSA-jf85-cpcp-j695",
+          "aliases": [],
+          "summary": "Prototype Pollution in lodash",
+          "severity": "unknown",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N"
+        },
+        {
+          "id": "GHSA-p6mc-m468-83gw",
+          "aliases": [
+            "CVE-2020-8203"
+          ],
+          "summary": "Prototype Pollution in lodash",
+          "severity": "high",
+          "cvssScore": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:N/I:H/A:H"
+        },
+        {
+          "id": "GHSA-r5fr-rjxr-66jc",
+          "aliases": [
+            "CVE-2026-4800"
+          ],
+          "summary": "lodash vulnerable to Code Injection via `_.template` imports key names",
+          "severity": "high",
+          "cvssScore": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:H"
+        },
+        {
+          "id": "GHSA-xxjr-mmjv-4gpg",
+          "aliases": [
+            "CVE-2025-13465"
+          ],
+          "summary": "Lodash has Prototype Pollution Vulnerability in `_.unset`, `_.omit`, and `_.pullAt` functions",
+          "severity": "medium",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:L"
+        }
+      ]
+    }
+  ],
+  "overrideFindings": [],
+  "maintenanceFindings": [],
+  "cliVersion": "1.49.0",
+  "scannedAt": "2026-12-17T14:30:55.965Z",
+  "effectiveOptions": {
+    "json": true,
+    "debug": false,
+    "verbose": false,
+    "fix": false,
+    "ratchet": false,
+    "createPr": false,
+    "prodOnly": false,
+    "offline": false,
+    "all": false,
+    "onlyUsed": false,
+    "noOpen": false,
+    "noCache": false,
+    "sarif": false,
+    "cdx": false,
+    "sbomInventoryOnly": false,
+    "checkOverrides": false,
+    "checkMaintenance": false,
+    "checkLicenses": false,
+    "checkNetwork": false,
+    "allowPrivateOsvUrl": false,
+    "usage": false,
+    "failOn": "critical",
+    "failOnUnknown": false,
+    "incompletePolicy": "warn",
+    "batchSize": 100,
+    "searchDepth": 4,
+    "minSeverity": "medium",
+    "output": true
+  }
+}

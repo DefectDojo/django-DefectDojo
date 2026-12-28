@@ -19,6 +19,7 @@ These features still work. Plan to move off them before the release named in **R
 | Feature | Affects | Deprecated in | Removal | Replacement | Notice |
 |---|---|---|---|---|---|
 | Endpoints: the Endpoints menu, the Endpoint and Host list pages, and a Finding's endpoint tables | Pro only | 3.2.201 | 3.7.0 (January 4, 2027) | Locations. Turn on Locations on the Feature Flags page and run the migration. | [Migrating from Endpoints](/asset_modelling/locations/pro__migrating_from_endpoints/) |
+| Open source GitHub issue integration: GitHub Configurations, the per-Asset repository setting, and **Push to GitHub** | Open Source and Pro | 3.6.200 | 3.8.0 (February 1, 2027) | Open source: none. Pro: the [downstream Connector for GitHub](/connectors/toolreference/github/#downstream-connector), which works through GitHub Projects and is set up differently. | [3.6 upgrade notes](/releases/os_upgrading/3.6/#deprecation-github-issue-integration) |
 | `manage.py dbbackup` and `dbrestore` (django-dbbackup) | Open Source and Pro | 3.2.0 | To be confirmed | Your database's own tooling, such as `pg_dump` and `pg_restore` matched to your PostgreSQL server version, or your provider's managed backups. Self-hosted Pro: see [Backing Up a Self-Hosted Deployment](/get_started/pro/onprem/backing_up/). | [3.2 upgrade notes](/releases/os_upgrading/3.2/#deprecation-managepy-dbbackup) |
 
 ## Planned, no timeline yet
@@ -27,7 +28,6 @@ These features are on the way out, but no removal release has been chosen. Where
 
 | Feature | Affects | Status | Replacement | Notice |
 |---|---|---|---|---|
-| Open source GitHub issue integration: GitHub Configurations, the per-Asset repository setting, and **Push to GitHub** | Open Source and Pro | Planned | Open source: none. Pro: the [downstream Connector for GitHub](/connectors/toolreference/github/#downstream-connector), which works through GitHub Projects and is set up differently. | |
 | Asset Grades (the A to F grade on an Asset) | Open Source and Pro | Planned | To be announced | |
 | Classic Jira integration (per-Asset Jira instances and projects, **Connect > Jira** in Pro) | Open Source and Pro | `LEGACY` badge in Pro | Open source: none. Pro: the [downstream Connector for Jira](/connectors/toolreference/jira/). | [Menu Badges](/navigation/pro__menu_badges/) |
 | Classic Rules Engine (**Act > Triage Engine > Classic Rules**) | Pro only | `LEGACY` badge | Triage Engine, which can convert classic rules | [Converting from Rules Engine](/automation/triage_engine/converting_from_rules_engine/) |

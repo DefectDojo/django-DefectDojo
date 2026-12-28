@@ -1365,6 +1365,83 @@ def resolve_inbound_duplicate_references(chunk_ids, delete_scope_ids):
     return len(survivors)
 
 
+def lock_inbound_duplicate_references_or_skip(doomed_ids):
+    """
+    Lock, without waiting, every finding resolve_inbound_duplicate_references will write for ``doomed_ids``.
+
+    For a delete that may leave a finding for a later run (the excess-duplicate task), after it has
+    locked ``doomed_ids`` themselves. Returns the doomed ids that can be deleted now, in id order:
+    those whose surviving inbound duplicates are locked FOR NO KEY UPDATE (the lock their UPDATE
+    takes) and whose new roots are locked FOR KEY SHARE (the lock the deferred foreign key check of
+    that UPDATE takes at COMMIT). Both use SKIP LOCKED, so this never waits. A doomed finding with a
+    survivor or root that another transaction holds is left out, and so is left for a later run, as
+    the task already does for a doomed finding another transaction holds.
+
+    Without it, the delete held the doomed finding FOR UPDATE and then waited on the survivor in
+    resolve_inbound_duplicate_references. A writer that held the survivor and then needed the doomed
+    finding (an UPDATE of both, or a child row pointing at it) waited on the delete, and Postgres
+    aborted one of them with "deadlock detected ... while updating tuple ... in relation dojo_finding".
+    No fixed lock order avoids that: taking the survivors and roots in one id-ordered statement still
+    waits on the survivor while holding the doomed row, and then also deadlocks with a writer that
+    updates the survivor and then its root. Only not waiting does.
+
+    Leaving a doomed finding out turns it into a survivor of anything still doomed that it points at,
+    so the survivors are worked out again until nothing more is left out. Each pass only shrinks the
+    set; in the usual case (no finding points at an excess duplicate) the first query returns nothing.
+    """
+    scope = set(doomed_ids)
+    # Two lock strengths, kept apart. A survivor is rewritten, so it counts only once it is held FOR NO KEY
+    # UPDATE (or FOR UPDATE: the caller holds the doomed findings so). A root only needs FOR KEY SHARE, which a
+    # writer's UPDATE does not conflict with, so a finding held as a root is not thereby held as a survivor:
+    # one finding can be both (S -> D1 -> R -> D2 -> O, with D1 and D2 doomed), and counting its KEY SHARE for
+    # its survivor role left the delete waiting on it in resolve_inbound_duplicate_references.
+    held_for_update = set(scope)
+    held_for_key_share = set()
+    for _ in range(len(scope) + 1):
+        survivors = list(
+            Finding.objects
+            .filter(duplicate_finding_id__in=scope)
+            .exclude(id__in=scope)
+            .values_list("id", "duplicate_finding_id"),
+        )
+        if not survivors:
+            break
+        parent_of_doomed = _load_doomed_ancestors(list(scope), list(scope))
+        root_of = {survivor_id: _resolve_surviving_root(parent_id, parent_of_doomed) for survivor_id, parent_id in survivors}
+        survivor_ids = {survivor_id for survivor_id, _ in survivors}
+        root_ids = {root_id for survivor_id, root_id in root_of.items() if root_id is not None and root_id != survivor_id}
+        held_for_update |= _lock_skip_locked(survivor_ids - held_for_update, "FOR NO KEY UPDATE")
+        held_for_key_share |= _lock_skip_locked(root_ids - held_for_update - held_for_key_share, "FOR KEY SHARE")
+        # A root that no longer exists is not busy: resolve_inbound_duplicate_references promotes its survivors instead.
+        missing_roots = root_ids - held_for_update - held_for_key_share
+        busy_roots = set(Finding.objects.filter(id__in=missing_roots).values_list("id", flat=True)) if missing_roots else set()
+        blocked = {
+            parent_id for survivor_id, parent_id in survivors
+            if survivor_id not in held_for_update or root_of[survivor_id] in busy_roots
+        }
+        if not blocked:
+            break
+        deduplicationLogger.info(
+            "bulk delete: leaving %d finding(s) for a later run: another transaction holds a finding pointing at them",
+            len(blocked),
+        )
+        scope -= blocked
+    return sorted(scope)
+
+
+def _lock_skip_locked(finding_ids, lock_clause):
+    """Lock what can be locked now of ``finding_ids`` (id order, SKIP LOCKED); return the ids locked."""
+    if not finding_ids:
+        return set()
+    with connection.cursor() as cursor:
+        cursor.execute(
+            f"SELECT id FROM {connection.ops.quote_name(Finding._meta.db_table)} "
+            f"WHERE id = ANY(%s) ORDER BY id {lock_clause} SKIP LOCKED",
+            [sorted(finding_ids)],
+        )
+        return {row[0] for row in cursor.fetchall()}
+
+
 # A synchronous bulk delete that loses a concurrency race (deadlock or serialization
 # failure) rolls the offending chunk back and would otherwise surface as a 500 to the
 # caller. Retry that chunk a few times, mirroring async_delete_task's backstop for the

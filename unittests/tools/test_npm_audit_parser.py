@@ -1,6 +1,7 @@
 
 from dojo.models import Test
 from dojo.tools.npm_audit.parser import NpmAuditParser, censor_path_hashes
+from dojo.tools.utils import get_npm_cwe, get_npm_cwes
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -54,6 +55,15 @@ class TestNpmAuditParser(DojoTestCase):
             self.assertEqual(918, findings[0].cwe)
             self.assertEqual([918, 1333], findings[0].unsaved_cwes)
 
+    def test_npm_audit_parser_multiple_cwes_as_comma_separated_string(self):
+        # cwes formatted as one comma-separated string: "cwe": "CWE-400, CWE-1333",
+        with (get_unit_tests_scans_path("npm_audit") / "multiple_cwes_comma_string.json").open(encoding="utf-8") as testfile:
+            parser = NpmAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(1, len(findings))
+            self.assertEqual(400, findings[0].cwe)
+            self.assertEqual([400, 1333], findings[0].unsaved_cwes)
+
     def test_npm_audit_parser_with_one_criticle_vuln_has_null_as_cwe(self):
         with (get_unit_tests_scans_path("npm_audit") / "cwe_null.json").open(encoding="utf-8") as testfile:
             parser = NpmAuditParser()
@@ -94,3 +104,31 @@ class TestNpmAuditParser(DojoTestCase):
             parser = NpmAuditParser()
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(5, len(findings))
+
+    def test_get_npm_cwes_parses_comma_separated_strings(self):
+        for value, expected in (
+            ("CWE-400, CWE-1333", [400, 1333]),
+            ("CWE-77, CWE-94", [77, 94]),
+            ("CWE-94,CWE-77", [94, 77]),
+        ):
+            with self.subTest(value=value):
+                self.assertEqual(expected, get_npm_cwes({"cwe": value}))
+                self.assertEqual(expected[0], get_npm_cwe({"cwe": value}))
+
+    def test_get_npm_cwes_preserves_existing_formats(self):
+        self.assertEqual([94], get_npm_cwes({"cwe": "CWE-94"}))
+        self.assertEqual(94, get_npm_cwe({"cwe": "CWE-94"}))
+        self.assertEqual([918, 1333], get_npm_cwes({"cwe": '["CWE-918","CWE-1333"]'}))
+        self.assertEqual(918, get_npm_cwe({"cwe": '["CWE-918","CWE-1333"]'}))
+        self.assertEqual([918, 1333], get_npm_cwes({"cwe": ["CWE-918", "CWE-1333"]}))
+        self.assertEqual(918, get_npm_cwe({"cwe": ["CWE-918", "CWE-1333"]}))
+
+    def test_single_cwe_is_read_as_in_earlier_releases(self):
+        # The CWE is part of the Yarn Audit hash code, so every value that parsed before keeps its result.
+        self.assertEqual([79], get_npm_cwes({"cwe": ["XXXX79"]}))
+        self.assertEqual([], get_npm_cwes({"cwe": "79"}))
+        self.assertEqual([], get_npm_cwes({"cwe": " CWE-79"}))
+        self.assertEqual([79], get_npm_cwes({"cwe": "CWE-79 "}))
+
+    def test_comma_separated_cwes_skip_tokens_that_are_not_numbers(self):
+        self.assertEqual([79], get_npm_cwes({"cwe": "CWE-79, CWE-\u00b2"}))

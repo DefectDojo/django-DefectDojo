@@ -1,4 +1,6 @@
+import csv
 import functools
+import io
 import json
 import logging
 import pathlib
@@ -14,6 +16,7 @@ from unittest.mock import ANY, MagicMock, PropertyMock, call, patch
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.db.models import Value
 from django.test import tag as test_tag
 from django.test.utils import override_settings
 from django.urls import reverse
@@ -21,6 +24,7 @@ from django.utils import timezone
 from drf_spectacular.drainage import GENERATOR_STATS
 from drf_spectacular.settings import spectacular_settings
 from drf_spectacular.validation import validate_schema
+from openpyxl import load_workbook
 from parameterized import parameterized
 from rest_framework import status
 from rest_framework.authtoken.models import Token
@@ -106,6 +110,7 @@ from dojo.organization.api.views import (
 )
 from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
+from dojo.reports.ui.views import CSVExportView, ExcelExportView
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
 from dojo.url.api.views import URLViewSet
@@ -1084,6 +1089,59 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
             "attachment; filename=product_1_findings.csv",
             response["Content-Disposition"],
         )
+        lines = response.content.decode("utf-8").splitlines()
+        self.assertTrue(len(lines) > 0)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    def test_generate_report_csv_empty_result_has_header_row(self):
+        # Product 3 has no findings in dojo_testdata, so the export has no rows.
+        response = self.client.post(
+            "/api/v2/products/3/generate_report/",
+            {"report_type": "CSV"},
+            format="json",
+        )
+
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:1000])
+        self.assertIn("text/csv", response["Content-Type"])
+        lines = [line for line in response.content.decode("utf-8").splitlines() if line.strip()]
+        self.assertEqual(len(lines), 1)
+        self.assertNotIn("DEDUPLICATION_FIELDS", lines[0])
+        self.assertNotIn("DEDUPLICATION_DEFERRED_FIELDS", lines[0])
+
+    # An annotation on the export queryset (a subclass's add_findings_data adds computed values this way) is a
+    # column of its own: the column list comes from the class and the query, and dir(Finding) alone cannot see it.
+    def _annotated_findings(self):
+        return Finding.objects.filter(id__in=[2, 3]).order_by("id").annotate(export_extra=Value("annotated"))
+
+    def test_csv_export_includes_queryset_annotations(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(csv.reader(io.StringIO(response.content.decode())))
+        header = rows[0]
+        self.assertEqual(header.count("export_extra"), 1)
+        self.assertEqual(len(rows), 3)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
+
+    def test_csv_export_of_annotated_empty_queryset_keeps_annotation_header(self):
+        view = CSVExportView()
+        response = view.build_response(self._annotated_findings().none())
+
+        rows = [row for row in csv.reader(io.StringIO(response.content.decode())) if row]
+        self.assertEqual(len(rows), 1)
+        self.assertIn("export_extra", rows[0])
+
+    def test_excel_export_includes_queryset_annotations(self):
+        view = ExcelExportView()
+        response = view.build_response(self._annotated_findings())
+
+        rows = list(load_workbook(io.BytesIO(response.content)).active.iter_rows(values_only=True))
+        header = list(rows[0])
+        self.assertEqual(header.count("export_extra"), 1)
+        column = header.index("export_extra")
+        self.assertEqual([row[column] for row in rows[1:]], ["annotated", "annotated"])
 
     def test_generate_report_returns_excel(self):
         response = self.client.post(

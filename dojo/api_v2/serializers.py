@@ -8,7 +8,7 @@ import django_tagulous as tagulous
 import six
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.utils import IntegrityError
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
@@ -22,6 +22,7 @@ from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
+from dojo.importers.name_aliases import normalize_import_name_aliases
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
@@ -118,6 +119,31 @@ class ImportStatisticsSerializer(serializers.Serializer):
     )
 
 
+def dedupe_tag_names(names):
+    """
+    Keep the first name of each group that Postgres UPPER() folds together, in input order.
+
+    Tagulous finds a tag with UPPER(name) = UPPER(%s). Postgres and Python fold some letters differently
+    (dotless i, long s, final sigma), so the fold runs in the database unless every name is ASCII.
+    """
+    if not names:
+        return []
+    if all(name.isascii() for name in names):
+        first = {}
+        for name in names:
+            first.setdefault(name.upper(), name)
+        return list(first.values())
+    with connection.cursor() as cursor:
+        cursor.execute(
+            "SELECT n FROM ("
+            " SELECT DISTINCT ON (UPPER(n)) n, i FROM unnest(%s::text[]) WITH ORDINALITY AS t(n, i)"
+            " ORDER BY UPPER(n), i"
+            ") AS first_spelling ORDER BY i",
+            [names],
+        )
+        return [row[0] for row in cursor.fetchall()]
+
+
 @extend_schema_field(
     serializers.ListField(child=serializers.CharField()),
 )  # also takes basic python types
@@ -184,6 +210,7 @@ class TagListSerializerField(serializers.ListField):
                     self.fail("tag_too_long", max_length=max_length)
             data_safe.extend(substrings)
 
+        data_safe = dedupe_tag_names(data_safe)
         logger.debug("result after rendering tags: %s", data_safe)
         return data_safe
 
@@ -506,6 +533,18 @@ class CommonImportScanSerializer(serializers.Serializer):
         required=False,
         help_text=_("Also referred to as 'Asset' name."),
     )
+    # Aliases, translated to product_type_name / product_name before the request reaches the
+    # permission classes (dojo.importers.name_aliases). Declared so the API schema lists them.
+    organization_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_type_name. Send one or the other, or both with the same value."),
+    )
+    asset_name = serializers.CharField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as product_name. Send one or the other, or both with the same value."),
+    )
     engagement_name = serializers.CharField(required=False)
     engagement_end_date = serializers.DateField(
         required=False,
@@ -676,6 +715,11 @@ class CommonImportScanSerializer(serializers.Serializer):
         except ValueError as ve:
             raise Exception(ve)
 
+    def to_internal_value(self, data):
+        # The import views translate the aliases before their permission checks; this covers callers
+        # that use the serializer directly, and keeps the aliases out of validated_data.
+        return super().to_internal_value(normalize_import_name_aliases(data))
+
     def validate(self, data: dict) -> dict:
         scan_type = data.get("scan_type")
         file = data.get("file")
@@ -790,6 +834,11 @@ class ImportScanSerializer(CommonImportScanSerializer):
                     "This only affects findings within the same product."
                     "By default, it is false meaning that only old findings of the same type in the engagement are in scope."),
     )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
+    )
     version = serializers.CharField(
         required=False, help_text=_("Version that was scanned."),
     )
@@ -870,6 +919,11 @@ class ReImportScanSerializer(CommonImportScanSerializer):
         required=False,
         default=False,
         help_text=_("This has no effect on reimport"),
+    )
+    close_old_findings_asset_scope = serializers.BooleanField(
+        required=False,
+        write_only=True,
+        help_text=_("Same as close_old_findings_product_scope. Send one or the other, or both with the same value."),
     )
     version = serializers.CharField(
         required=False,

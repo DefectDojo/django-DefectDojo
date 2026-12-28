@@ -25,6 +25,7 @@ from dojo.deprecations import (
     overdue_deprecations,
     register_deprecation,
 )
+from dojo.github.ui import views as github_views
 
 
 def widgets(**overrides):
@@ -105,6 +106,30 @@ class TestOverdue(SimpleTestCase):
             "delete its declaration, set removed=True while a migration path remains, or move removal_version to "
             "a later release in dojo/deprecations.py.",
         )
+
+
+class TestOpenSourceDeclarations(SimpleTestCase):
+    def test_the_github_integration_goes_in_3_8_0(self):
+        entry = get_deprecation("github_integration")
+        self.assertEqual("3.8.0", entry.removal_version)
+        self.assertEqual(
+            "https://docs.defectdojo.com/releases/os_upgrading/3.6/#deprecation-github-issue-integration",
+            entry.notice_url,
+        )
+        self.assertEqual(
+            "GitHub Integrations are deprecated and will be removed in DefectDojo 3.8.0 (February 2027). "
+            "Please plan to migrate away from this feature.",
+            entry.message(),
+        )
+
+    def test_every_github_configuration_page_names_the_declaration(self):
+        for view in (github_views.github, github_views.new_github, github_views.delete_github):
+            with self.subTest(view=view.__name__):
+                self.assertEqual("github_integration", getattr(view, "deprecation", None))
+
+    def test_the_github_webhook_stays_undecorated(self):
+        # A webhook answers GitHub, not a person, so a message there would only pile up in a session.
+        self.assertIsNone(getattr(github_views.webhook, "deprecation", None))
 
 
 class TestDeprecationMessage(SimpleTestCase):

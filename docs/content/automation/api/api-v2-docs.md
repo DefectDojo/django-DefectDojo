@@ -274,6 +274,8 @@ An import can be performed by specifying the names of these entities in the API 
 
 When `auto_create_context` is `True`, the Asset, engagement, and environment will be created if needed. Make sure your user has sufficient [permissions](/admin/user_management/about_perms_and_roles/) to do this.
 
+Import and reimport also accept the Asset and Organization names for these fields: `asset_name` for `product_name`, `organization_name` for `product_type_name`, and `close_old_findings_asset_scope` for `close_old_findings_product_scope`. `endpoint_meta_import` accepts `asset_name`. Send either spelling of a field. Sending both with different values returns 400. Responses keep the `product_*` field names.
+
 A classic way of importing a scan is by specifying the ID of the engagement instead:
 
 ```JSON
