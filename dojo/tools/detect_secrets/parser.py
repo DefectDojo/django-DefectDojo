@@ -4,7 +4,7 @@ import json
 import dateutil.parser
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Finding
+from dojo.models import Finding, get_current_date
 from dojo.tools.locations import LocationData
 
 
@@ -24,13 +24,22 @@ class DetectSecretsParser:
     def get_findings(self, filename, test):
         data = json.load(filename)
         dupes = {}
+        # Default to the current date so a report without "generated_at"
+        # (or with a null value) does not leave find_date unbound.
+        find_date = get_current_date()
         if data.get("generated_at"):
             find_date = dateutil.parser.parse(data.get("generated_at"))
-        for detect_file in data.get("results"):
-            for item in data.get("results").get(detect_file):
-                item_type = item.get("type")
-                file = item.get("filename")
-                hashed_secret = item.get("hashed_secret")
+        # "results" and the per-file lists may be missing or null; treat those
+        # as "no findings" instead of iterating over None.
+        results = data.get("results") or {}
+        for detect_file in results:
+            for item in results.get(detect_file) or []:
+                # Optional fields may be missing or null; fall back to empty
+                # strings so building the description and dedupe key never
+                # concatenates None.
+                item_type = item.get("type") or ""
+                file = item.get("filename") or ""
+                hashed_secret = item.get("hashed_secret") or ""
                 is_verified = item.get("is_verified")
                 line = item.get("line_number")
                 description = "Detected potential secret with the following related data:\n"
@@ -53,7 +62,7 @@ class DetectSecretsParser:
                         cwe=798,
                         date=find_date,
                         severity="High",
-                        verified=is_verified,
+                        verified=bool(is_verified),
                         active=("is_secret" in item
                         and item["is_secret"] is True)
                         or "is_secret" not in item,

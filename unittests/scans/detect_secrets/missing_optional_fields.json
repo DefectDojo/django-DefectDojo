@@ -1,0 +1,25 @@
+{
+  "version": "1.5.0",
+  "plugins_used": [
+    {
+      "name": "KeywordDetector",
+      "keyword_exclude": ""
+    }
+  ],
+  "results": {
+    "app/config.py": [
+      {
+        "type": "Secret Keyword",
+        "line_number": 10
+      },
+      {
+        "type": null,
+        "filename": null,
+        "hashed_secret": null,
+        "is_verified": null,
+        "line_number": 20
+      }
+    ],
+    "app/empty.py": null
+  }
+}
