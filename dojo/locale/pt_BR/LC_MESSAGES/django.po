@@ -11318,3 +11318,7 @@ msgstr "O achado %(root)s é ele próprio uma duplicata, portanto este achado n�
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Integrações com o GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Tecnologias de aplicação"

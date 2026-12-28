@@ -10111,3 +10111,7 @@ msgstr "கண்டுபிடிப்பு %(root)s தானே ஒரு 
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ஒருங்கிணைப்புகள்"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "பயன்பாட்டு தொழில்நுட்பங்கள்"

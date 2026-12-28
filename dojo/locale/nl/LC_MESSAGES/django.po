@@ -10073,3 +10073,7 @@ msgstr "Bevinding %(root)s is zelf een duplicaat, dus deze bevinding kan niet al
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub-integraties"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Applicatietechnologieën"

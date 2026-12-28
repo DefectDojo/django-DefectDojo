@@ -9976,3 +9976,7 @@ msgstr "ফাইন্ডিং %(root)s নিজেই একটি সদৃ
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "GitHub ইন্টিগ্রেশন"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "অ্যাপ্লিকেশন প্রযুক্তিসমূহ"

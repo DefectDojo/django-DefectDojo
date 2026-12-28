@@ -9398,3 +9398,7 @@ msgstr ""
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr ""
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr ""
