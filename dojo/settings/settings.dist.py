@@ -1341,6 +1341,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # docker-bench's report names no host either, so hosts are told apart the same way: by the import's
     # `service` (always hashed) or its endpoint (compared by DEDUPE_ALGO_ENDPOINT_FIELDS). `severity` and
     # `description` are left out because they move between runs (status -> severity, details, actual values).
+    # `title` is hashed, so a docker-bench release that rewords a check makes reimport close the old finding and open a new one.
     "docker-bench-security Scan": ["title", "unique_id_from_tool"],
     "Threagile risks report": ["title", "cwe", "severity"],
     "Trufflehog Scan": ["title", "description", "line"],
@@ -2061,10 +2062,14 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     "poutine Scan": DEDUPE_ALGO_HASH_CODE,
     # Hardening and CIS parsers that had no entry here and so deduplicated with the legacy
     # algorithm. Their HASHCODE_FIELDS_PER_SCANNER entry pins the legacy field list.
-    # Chef Inspect Log, Prowler Scan and PingCastle stay on legacy: the description they hash
-    # carries per-run timestamps or live counts, so hash_code would churn on every reimport.
     "Openscap Vulnerability Scan": DEDUPE_ALGO_HASH_CODE,
     "Kubeaudit Scan": DEDUPE_ALGO_HASH_CODE,
+    # These three stay on legacy, named explicitly so their pinned field list has an algorithm: the
+    # description they hash carries per-run timestamps or live counts, so hash_code would close and
+    # recreate their findings on every reimport.
+    "Chef Inspect Log": DEDUPE_ALGO_LEGACY,
+    "Prowler Scan": DEDUPE_ALGO_LEGACY,
+    "PingCastle": DEDUPE_ALGO_LEGACY,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 

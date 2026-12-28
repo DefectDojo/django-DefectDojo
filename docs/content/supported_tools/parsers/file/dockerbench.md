@@ -14,7 +14,7 @@ By default, DefectDojo identifies duplicate Findings using these [hashcode field
 - title
 - unique id from tool
 
-The unique id from tool is the CIS test number, for example `1.1.1`. A check that has no test number (reported as "No test number - ...") has no unique id from tool, so its title tells it apart from other checks.
+The unique id from tool is the CIS test number, for example `1.1.1`. A check that has no test number (reported as "No test number - ...") has no unique id from tool, so its title tells it apart from other checks. Because the title is part of the hash, a docker-bench-security release that rewords a check makes reimport close the old Finding and open a new one.
 
 ### Separating hosts
 docker-bench-security's report does not name the host it scanned. When you import the results of several hosts into one Product, give each import its own `service` or its own endpoint. DefectDojo hashes the `service` and compares endpoints, so each host keeps its own findings. If the imports have neither, the results of the hosts deduplicate against each other and merge into one set of findings.

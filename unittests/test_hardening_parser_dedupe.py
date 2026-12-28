@@ -74,10 +74,9 @@ class TestHardeningParserRegistration(DojoTestCase):
         for parser, (algorithm, _fields) in EXPECTED.items():
             scan_type = scan_type_of(parser)
             with self.subTest(scan_type=scan_type):
-                self.assertEqual(
-                    settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED.get(scan_type, settings.DEDUPE_ALGO_LEGACY),
-                    algorithm,
-                )
+                # Every entry is explicit: a field list without an algorithm trips the dojo.W001 check.
+                self.assertIn(scan_type, settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED)
+                self.assertEqual(settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED[scan_type], algorithm)
 
     def test_each_hash_code_parser_has_its_field_list(self):
         for parser, (_algorithm, fields) in EXPECTED.items():
