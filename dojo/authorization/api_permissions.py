@@ -523,8 +523,22 @@ class UserHasBurpRawRequestResponsePermission(permissions.BasePermission):
         )
 
 
+# Shown when parsing an import request trips DATA_UPLOAD_MAX_NUMBER_FIELDS / DATA_UPLOAD_MAX_MEMORY_SIZE.
+SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE = (
+    "The scan import request exceeded the server's upload limits "
+    "(too many form fields, or the request body is too large). Reduce the "
+    "number of fields in the request, or ask your administrator to increase "
+    "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
+)
+
+
 class UserHasImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager.for_request(request)
@@ -546,13 +560,7 @@ class UserHasImportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -601,6 +609,11 @@ class UserHasImportPermission(permissions.BasePermission):
 
 class UserHasMetaImportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager()
@@ -621,13 +634,7 @@ class UserHasMetaImportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)
@@ -731,6 +738,11 @@ class UserHasOrganizationPermission(permissions.BasePermission):
 
 class UserHasReimportPermission(permissions.BasePermission):
     def has_permission(self, request, view):
+        # Only POST names an import target, and this view is create-only. DRF runs the
+        # check for every method, OPTIONS included, whose empty body has no target to
+        # resolve: answer the metadata request instead of the missing-parameter error.
+        if request.method == "OPTIONS":
+            return True
         # permission check takes place before validation, so we don't have access to serializer.validated_data()
         # and we have to validate ourselves unfortunately
         auto_create = AutoCreateContextManager.for_request(request)
@@ -767,13 +779,7 @@ class UserHasReimportPermission(permissions.BasePermission):
             # while this permission check parses request.data. Surface it as a clear client
             # error instead of letting the SuspiciousOperation escape as an opaque 400 that
             # also pages on-call via error reporting.
-            msg = (
-                "The scan import request exceeded the server's upload limits "
-                "(too many form fields, or the request body is too large). Reduce the "
-                "number of fields in the request, or ask your administrator to increase "
-                "DD_DATA_UPLOAD_MAX_NUMBER_FIELDS / DD_DATA_UPLOAD_MAX_MEMORY_SIZE."
-            )
-            raise ValidationError(msg) from e
+            raise ValidationError(SCAN_IMPORT_UPLOAD_LIMIT_MESSAGE) from e
         except (ValueError, TypeError) as e:
             # Raise an explicit drf exception here
             raise ValidationError(e)

@@ -11189,3 +11189,7 @@ msgstr "lead"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Ipakita o itago ang magkakatulad na natuklasan"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Mga Teknolohiya ng Application"

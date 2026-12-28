@@ -10,8 +10,10 @@ import json
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
+from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.models import Development_Environment, Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 
 from .dojo_test_case import DojoTestCase
@@ -150,3 +152,57 @@ class TestImportTargetAuthorization(DojoTestCase):
             product_id=self.own_product.id,
         )
         self.assertEqual(response.status_code, 400, response.content[:500])
+
+    def _post_unknown_product(self, path):
+        report = json.dumps({"findings": []}).encode()
+        return self._post(
+            path,
+            SimpleUploadedFile("report.json", report, "application/json"),
+            scan_type=SCAN_TYPE,
+            auto_create_context="false",
+            product_type_name=self.own_product.prod_type.name,
+            product_name="Import Target Unknown Product",
+            engagement_name="Import Target Unknown Engagement",
+        )
+
+    def test_import_auto_create_false_unknown_product_is_400(self):
+        response = self._post_unknown_product("import-scan")
+        self.assertEqual(400, response.status_code, response.content)
+        self.assertIn(b"does not exist", response.content)
+        self.assertFalse(Product.objects.filter(name="Import Target Unknown Product").exists())
+
+    def test_reimport_auto_create_false_unknown_product_is_400(self):
+        response = self._post_unknown_product("reimport-scan")
+        self.assertEqual(400, response.status_code, response.content)
+        self.assertIn(b"does not exist", response.content)
+        self.assertFalse(Product.objects.filter(name="Import Target Unknown Product").exists())
+
+    def test_convert_querydict_to_dict_normalizes_auto_create_context(self):
+        manager = AutoCreateContextManager()
+        for raw, expected in (("false", False), ("False", False), ("0", False), ("true", True), ("True", True), ("1", True), (True, True)):
+            with self.subTest(raw=raw):
+                converted = manager.convert_querydict_to_dict({"auto_create_context": raw})
+                self.assertIs(expected, converted["auto_create_context"])
+        self.assertNotIn("auto_create_context", manager.convert_querydict_to_dict({}))
+
+    def test_auto_create_context_not_a_boolean_names_the_field(self):
+        report = json.dumps({"findings": []}).encode()
+        for path in ("import-scan", "reimport-scan"):
+            with self.subTest(path=path):
+                response = self._post(
+                    path,
+                    SimpleUploadedFile("report.json", report, "application/json"),
+                    scan_type=SCAN_TYPE,
+                    auto_create_context="maybe",
+                    product_type_name=self.own_product.prod_type.name,
+                    product_name="Import Target Unknown Product",
+                    engagement_name="Import Target Unknown Engagement",
+                )
+                self.assertEqual(400, response.status_code, response.content)
+                self.assertIn("auto_create_context", response.json())
+                self.assertFalse(Product.objects.filter(name="Import Target Unknown Product").exists())
+
+    def test_convert_querydict_to_dict_names_auto_create_context_when_invalid(self):
+        with self.assertRaises(ValidationError) as raised:
+            AutoCreateContextManager().convert_querydict_to_dict({"auto_create_context": "maybe"})
+        self.assertIn("auto_create_context", raised.exception.detail)

@@ -11031,3 +11031,7 @@ msgstr "prowadzących"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Pokaż lub ukryj podobne wykrycia"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Technologie aplikacji"

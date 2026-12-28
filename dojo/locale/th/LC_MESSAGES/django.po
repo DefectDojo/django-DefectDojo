@@ -10902,3 +10902,7 @@ msgstr "ผู้รับผิดชอบ"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "แสดงหรือซ่อนสิ่งที่ตรวจพบที่คล้ายกัน"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "เทคโนโลยีแอปพลิเคชัน"

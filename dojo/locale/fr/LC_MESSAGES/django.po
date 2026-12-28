@@ -11214,3 +11214,7 @@ msgstr "responsables"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Afficher ou masquer les constatations similaires"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Technologies applicatives"

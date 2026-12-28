@@ -63,6 +63,15 @@ class TestYarnAuditParser(DojoTestCase):
             self.assertEqual(findings[1].cve, None)
             self.assertEqual(findings[1].unsaved_vulnerability_ids[0], "CVE-2021-3807")
 
+    def test_yarn_audit_parser_with_multiple_cwes_as_comma_separated_string(self):
+        # cwes formatted as one comma-separated string: "cwe": "CWE-400, CWE-1333",
+        with (get_unit_tests_scans_path("yarn_audit") / "yarn_audit_multiple_cwes_comma_string.json").open(encoding="utf-8") as testfile:
+            parser = YarnAuditParser()
+            findings = parser.get_findings(testfile, self.get_test())
+            self.assertEqual(2, len(findings))
+            self.assertEqual(findings[0].cwe, 400)
+            self.assertEqual(findings[0].unsaved_cwes, [400, 1333])
+
     def test_yarn_audit_parser_empty_with_error(self):
         with self.assertRaises(ValueError) as context, \
           (get_unit_tests_scans_path("yarn_audit") / "empty_with_error.json").open(encoding="utf-8") as testfile:

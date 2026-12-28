@@ -10511,3 +10511,7 @@ msgstr "位負責人"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "顯示或隱藏相似發現項"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "應用程式技術"

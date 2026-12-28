@@ -12307,3 +12307,7 @@ msgstr "руководителей"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Показать или скрыть похожие обнаружения"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Технологии приложения"

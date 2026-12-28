@@ -10868,3 +10868,7 @@ msgstr "مسؤولين"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "إظهار النتائج المشابهة أو إخفاؤها"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "تقنيات التطبيق"

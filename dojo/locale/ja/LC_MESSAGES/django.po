@@ -10547,3 +10547,7 @@ msgstr "人のリード"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "類似の検出事項を表示または非表示"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "アプリケーションテクノロジー"

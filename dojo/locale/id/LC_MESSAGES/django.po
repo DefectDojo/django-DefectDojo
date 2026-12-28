@@ -11025,3 +11025,7 @@ msgstr "penanggung jawab"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Tampilkan atau sembunyikan temuan serupa"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Teknologi Aplikasi"

@@ -34,6 +34,10 @@ class ChefInspectParser:
         for line in loglines:
             if len(line) != 0:
                 json_object = json.loads(line)
+                # InSpec reports every control; only a failed one is a finding.
+                status = json_object.get("status")
+                if isinstance(status, str) and status in {"passed", "skipped"}:
+                    continue
                 description = str(json_object.get("description")) + "\n\n"
                 description += "batch_runtime: " + str(json_object.get("batch_runtime")) + "\n"
                 description += "application_group: " + str(json_object.get("application_group")) + "\n"

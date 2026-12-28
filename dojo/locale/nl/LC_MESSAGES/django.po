@@ -11103,3 +11103,7 @@ msgstr "verantwoordelijken"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Vergelijkbare bevindingen tonen of verbergen"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Applicatietechnologieën"

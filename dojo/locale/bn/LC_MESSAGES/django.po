@@ -11006,3 +11006,7 @@ msgstr "দায়িত্বপ্রাপ্ত"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "অনুরূপ অনুসন্ধানগুলো দেখান বা লুকান"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "অ্যাপ্লিকেশন প্রযুক্তিসমূহ"

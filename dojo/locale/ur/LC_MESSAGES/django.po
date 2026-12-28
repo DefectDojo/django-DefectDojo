@@ -10944,3 +10944,7 @@ msgstr "ذمہ دار"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "ملتے جلتے نتائج دکھائیں یا چھپائیں"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "ایپلیکیشن ٹیکنالوجیز"

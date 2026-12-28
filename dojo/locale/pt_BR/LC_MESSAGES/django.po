@@ -12345,3 +12345,7 @@ msgstr "responsáveis"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Mostrar ou ocultar achados semelhantes"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Tecnologias de aplicação"

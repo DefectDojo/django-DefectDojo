@@ -11006,3 +11006,7 @@ msgstr "sorumlu"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "Benzer bulguları göster veya gizle"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Uygulama Teknolojileri"

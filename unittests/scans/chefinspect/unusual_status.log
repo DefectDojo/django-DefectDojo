@@ -1,0 +1,5 @@
+{"title": "No status", "impact": 0.5}
+{"title": "Null status", "status": null, "impact": 0.5}
+{"title": "Error status", "status": "error", "impact": 0.5}
+{"title": "Capitalised status", "status": "Passed", "impact": 0.5}
+{"title": "List status", "status": ["passed"], "impact": 0.5}

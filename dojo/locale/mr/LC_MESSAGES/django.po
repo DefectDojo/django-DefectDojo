@@ -10965,3 +10965,7 @@ msgstr "प्रमुख"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "समान निष्कर्ष दाखवा किंवा लपवा"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "अनुप्रयोग तंत्रज्ञान"

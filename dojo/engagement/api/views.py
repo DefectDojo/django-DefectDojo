@@ -11,7 +11,13 @@ from rest_framework.response import Response
 from dojo.api_v2 import serializers as api_v2_serializers
 from dojo.api_v2.prefetch.prefetcher import _Prefetcher
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
-from dojo.api_v2.views import DojoModelViewSet, PrefetchDojoModelViewSet, report_generate_response, schema_with_prefetch
+from dojo.api_v2.views import (
+    REPORT_GENERATE_RESPONSES,
+    DojoModelViewSet,
+    PrefetchDojoModelViewSet,
+    report_generate_response,
+    schema_with_prefetch,
+)
 from dojo.authorization import api_permissions as permissions
 from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.celery_dispatch import dojo_dispatch_task
@@ -125,7 +131,7 @@ class EngagementViewSet(
 
     @extend_schema(
         request=api_v2_serializers.ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: api_v2_serializers.ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=True, methods=["post"],

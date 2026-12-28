@@ -11141,3 +11141,7 @@ msgstr "பொறுப்பாளர்கள்"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "ஒத்த கண்டறிதல்களைக் காட்டு அல்லது மறை"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "பயன்பாட்டு தொழில்நுட்பங்கள்"

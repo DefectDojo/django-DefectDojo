@@ -10582,3 +10582,7 @@ msgstr "명의 담당자"
 #: dojo/templates/dojo/view_finding.html
 msgid "Show or hide similar findings"
 msgstr "유사한 발견 항목 표시 또는 숨기기"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "애플리케이션 기술"

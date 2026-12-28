@@ -178,6 +178,7 @@ Excess duplicates are deleted by a background task that runs every minute. Two k
 
 - Duplicates in a Test that an import or reimport is working on right now. The import holds a database lock on its Test until it finishes, and the task skips that Test's duplicates while the lock is held. The next run after the import ends deletes them, so a Test that is reimported every few minutes is still cleaned up between reimports.
 - A Finding saved in the last minute, so a request that is still writing it (for example a Finding created through the API) can finish first.
+- A duplicate that another Finding still points at as its original, while another database transaction (an import, or an edit to that Finding) is writing the Finding that points at it, or holds the Finding it would be re-pointed to. Deleting the duplicate re-points that Finding, and waiting for the writer could deadlock with it, so the duplicate is left for a later run.
 
 Every other excess duplicate is deleted on the next run, as before.
 
@@ -186,6 +187,8 @@ Self-hosted instances can tune this with three environment variables:
 - `DD_DUPE_DELETE_GRACE_MINUTES` (default `1`) sets how long after its last save a duplicate waits. `0` turns the wait off.
 - `DD_DUPE_DELETE_SKIP_TESTS_UNDER_IMPORT` (default `True`) turns the import lock on. Set it to `False` only if DefectDojo reaches PostgreSQL through a connection pooler in transaction mode (such as PgBouncer with `pool_mode = transaction`), where the lock cannot be held across an import. Without the lock, an import can fail if the task deletes Findings it is still writing.
 - `DD_DUPE_DELETE_ABANDONED_IMPORT_LOCK_MINUTES` (default `30`) is a safety valve. If every connection holding a Test's import lock has been idle for this long, no import is running, so the task deletes that Test's duplicates anyway and logs a warning naming the database connections involved. `0` turns the valve off.
+
+Only one run of the task deletes at a time. A run that starts while another is still deleting skips its turn. The marker that enforces this lives in the cache, so it covers every worker process only when `DD_CACHE_URL` points at a shared cache such as Redis or Valkey. Without `DD_CACHE_URL`, each worker process has its own in-memory cache, two processes can run the task at once, and each process logs a warning saying so the first time it runs the task.
 
 ### When an Asset is held
 
