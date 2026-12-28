@@ -102,6 +102,16 @@ class DependencyTrackParser:
             return None
         return self._build_message(chosen_range)
 
+    @staticmethod
+    def _optional_score(value, maximum):
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            score = float(value)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return score if 0 <= score <= maximum else None
+
     def _convert_dependency_track_finding_to_dojo_finding(self, dependency_track_finding, test):
         """
         Converts a Dependency Track finding to a DefectDojo finding
@@ -207,25 +217,16 @@ class DependencyTrackParser:
             logger.warning("Detected severity of %s that could not be mapped for %s. Defaulting to Informational!", dependency_track_severity, title)
             vulnerability_severity = "Informational"
 
-        # Get the cvss score of the vulnerabililty
-        cvss_score = dependency_track_finding["vulnerability"].get("cvssV3BaseScore")
-
-        cvssv3 = None
-        if "cvssV3Vector" in dependency_track_finding["vulnerability"]:
-            cvss_vector = dependency_track_finding["vulnerability"]["cvssV3Vector"]
-            cvss_data = parse_cvss_data(cvss_vector)
-            if cvss_data:
-                cvssv3 = cvss_data.get("cvssv3")
-                cvss_score = cvss_data.get("cvssv3_score")
-
-        cvssv4 = None
-        cvssv4_score = None
-        if "cvssV4Vector" in dependency_track_finding["vulnerability"]:
-            cvss_vector = dependency_track_finding["vulnerability"]["cvssV4Vector"]
-            cvss_data = parse_cvss_data(cvss_vector)
-            if cvss_data:
-                cvssv4 = cvss_data.get("cvssv4")
-                cvssv4_score = cvss_data.get("cvssv4_score")
+        # FPF can report a score without a vector. Prefer the vector when available.
+        vulnerability = dependency_track_finding["vulnerability"]
+        cvssv3 = parse_cvss_data(vulnerability.get("cvssV3Vector"))
+        cvssv4 = parse_cvss_data(vulnerability.get("cvssV4Vector"))
+        cvssv3_score = cvssv3.get("cvssv3_score")
+        if cvssv3_score is None:
+            cvssv3_score = self._optional_score(vulnerability.get("cvssV3BaseScore"), 10)
+        cvssv4_score = cvssv4.get("cvssv4_score")
+        if cvssv4_score is None:
+            cvssv4_score = self._optional_score(vulnerability.get("cvssV4Score"), 10)
 
         # Use the analysis state from Dependency Track to determine if the finding has already been marked as a false positive upstream
         analysis = dependency_track_finding.get("analysis")
@@ -233,11 +234,6 @@ class DependencyTrackParser:
 
         if analysis is not None and analysis.get("detail"):
             vulnerability_description += f"\nAudit Detail: {analysis['detail']}"
-
-        # Get the EPSS details
-        epss_percentile = dependency_track_finding["vulnerability"].get("epssPercentile", None)
-
-        epss_score = dependency_track_finding["vulnerability"].get("epssScore", None)
 
         references = dependency_track_finding["vulnerability"].get("references")
         if references:
@@ -254,6 +250,12 @@ class DependencyTrackParser:
             description=vulnerability_description,
             mitigation=self._derive_mitigation_from_affected_versions(dependency_track_finding),
             severity=vulnerability_severity,
+            cvssv3=cvssv3.get("cvssv3"),
+            cvssv3_score=cvssv3_score,
+            cvssv4=cvssv4.get("cvssv4"),
+            cvssv4_score=cvssv4_score,
+            epss_score=self._optional_score(vulnerability.get("epssScore"), 1),
+            epss_percentile=self._optional_score(vulnerability.get("epssPercentile"), 1),
             false_p=is_false_positive,
             component_name=component_name,
             component_version=component_version,
@@ -271,23 +273,8 @@ class DependencyTrackParser:
         if vulnerability_id:
             finding.unsaved_vulnerability_ids = vulnerability_id
 
-        if cvss_score:
-            finding.cvssv3_score = cvss_score
-        if cvssv3:
-            finding.cvssv3 = cvssv3
-
-        if cvssv4_score:
-            finding.cvssv4_score = cvssv4_score
-        if cvssv4:
-            finding.cvssv4 = cvssv4
-
         if published:
             finding.publish_date = parser.parse(published).date()
-
-        if epss_score:
-            finding.epss_score = epss_score
-        if epss_percentile:
-            finding.epss_percentile = epss_percentile
 
         if locations_enabled():
             if component_purl := dependency_track_finding.get("component", {}).get("purl"):
