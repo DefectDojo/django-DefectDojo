@@ -82,6 +82,7 @@ from dojo.models import (
     Engagement,
     FileUpload,
     Finding,
+    Finding_Group,
     Finding_Template,
     JIRA_Instance,
     JIRA_Issue,
@@ -2739,8 +2740,8 @@ class JiraIssuesTest(BaseClass.BaseClassTest):
         self.viewname = "jira_issue"
         self.viewset = JiraIssuesViewSet
         self.payload = {
-            "jira_id": "JIRA 1",
-            "jira_key": "SOME KEY",
+            "jira_id": "JIRA-1",
+            "jira_key": "JIRA-1",
             "finding": 2,
         }
         self.update_fields = {"jira_change": "2022-01-02T13:47:38.021481Z"}
@@ -2814,6 +2815,116 @@ class JiraIssueProjectScopingTest(DojoAPITestCase):
         self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:500])
         issue.refresh_from_db()
         self.assertEqual(self.project_a.id, issue.jira_project_id)
+
+
+@versioned_fixtures
+class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
+
+    """A mapping cannot point at a Jira issue that an object in another product already holds."""
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        super().setUp()
+        self.user = Dojo_User.objects.create(username="jira-linked-user", is_staff=False, is_superuser=False)
+        Test_Type.objects.get_or_create(name="linked-tt")
+        self.jira_instance = self._instance("linked-jira")
+        self.engagement, self.finding, self.group, self.project = self._product("a")
+        _, self.other_finding, _, self.other_project = self._product("b")
+        self.engagement.product.authorized_users.add(self.user)
+        self.held = JIRA_Issue.objects.create(
+            jira_project=self.other_project, jira_id="10001", jira_key="BBB-1", finding=self.other_finding,
+        )
+
+        token = Token.objects.create(user=self.user)
+        self.client = APIClient()
+        self.client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
+        self.url = reverse("jira_issue-list")
+
+    def _instance(self, name):
+        return JIRA_Instance.objects.create(
+            configuration_name=name, url=f"https://{name}.example.com", username="u",
+            default_issue_type="Bug", epic_name_id=1, open_status_key=1, close_status_key=2,
+            info_mapping_severity="Low", low_mapping_severity="Low", medium_mapping_severity="Low",
+            high_mapping_severity="Low", critical_mapping_severity="Low",
+        )
+
+    def _product(self, name):
+        product = self.create_product(f"linked-prod-{name}", prod_type=self.create_product_type(f"linked-pt-{name}"))
+        engagement = self.create_engagement(f"linked-eng-{name}", product)
+        test = self.create_test(engagement=engagement, scan_type="linked-tt", title=f"linked-test-{name}")
+        finding = self._finding(test)
+        group = Finding_Group.objects.create(name=f"linked-group-{name}", test=test, creator=self.user)
+        project = JIRA_Project.objects.create(
+            product=product, project_key=name.upper() * 3, jira_instance=self.jira_instance,
+        )
+        return engagement, finding, group, project
+
+    def _finding(self, test):
+        return Finding.objects.create(
+            title="linked-finding", test=test, severity="Low", numerical_severity="S3", reporter=self.user,
+        )
+
+    def _post(self, **payload):
+        return self.client.post(self.url, payload, format="json")
+
+    def _assert_refused(self, response):
+        self.assertEqual(status.HTTP_400_BAD_REQUEST, response.status_code, response.content[:500])
+
+    def test_create_refuses_a_held_issue_however_it_is_named(self):
+        parents = {"finding": self.finding.id}, {"finding_group": self.group.id}, {"engagement": self.engagement.id}
+        names = (
+            ("10001", "BBB-1"), ("BBB-1", "BBB-1"), ("bbb-1", "AAA-9"), ("10001", "AAA-9"), ("AAA-9", "BBB-1"),
+        )
+        projects = {"jira_project": self.project.id}, {}
+        before = JIRA_Issue.objects.count()
+        for parent in parents:
+            for jira_id, jira_key in names:
+                for project in projects:
+                    with self.subTest(parent=parent, jira_id=jira_id, jira_key=jira_key, project=project):
+                        self._assert_refused(self._post(jira_id=jira_id, jira_key=jira_key, **parent, **project))
+        self.assertEqual(before, JIRA_Issue.objects.count())
+
+    def test_create_refuses_a_jira_id_that_is_not_an_id_or_key(self):
+        for jira_id in ("10001?a", "10001/", "./10001", "%310001", "010001", "BBB-01", "+10001", "\u0661\u0660"):
+            with self.subTest(jira_id=jira_id):
+                self._assert_refused(self._post(jira_id=jira_id, jira_key="AAA-9", finding=self.finding.id))
+
+    def test_update_refuses_a_held_issue(self):
+        own = JIRA_Issue.objects.create(
+            jira_project=self.project, jira_id="10009", jira_key="AAA-9", finding=self.finding,
+        )
+        for payload in ({"jira_id": "10001"}, {"jira_id": "BBB-1"}, {"jira_key": "BBB-1"}):
+            with self.subTest(payload=payload):
+                self._assert_refused(self.client.patch(f"{self.url}{own.id}/", payload, format="json"))
+        own.refresh_from_db()
+        self.assertEqual(("10009", "AAA-9"), (own.jira_id, own.jira_key))
+
+    def test_existing_shared_link_stays_editable(self):
+        shared = JIRA_Issue.objects.create(
+            jira_project=self.project, jira_id="10001", jira_key="BBB-1", finding=self.finding,
+        )
+        response = self.client.patch(
+            f"{self.url}{shared.id}/", {"jira_id": "10001", "jira_change": "2026-01-02T13:47:38Z"}, format="json",
+        )
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:500])
+
+    def test_create_allows_an_issue_nothing_holds(self):
+        response = self._post(jira_id="10002", jira_key="BBB-2", finding=self.finding.id)
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+
+    def test_create_allows_the_same_id_on_another_jira_server(self):
+        self.project.jira_instance = self._instance("linked-jira-2")
+        self.project.save()
+        response = self._post(jira_id="10001", jira_key="AAA-1", finding=self.finding.id)
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+
+    def test_objects_in_one_product_can_share_an_issue_except_two_findings(self):
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10003", jira_key="AAA-3", finding=self.finding)
+        response = self._post(jira_id="10003", jira_key="AAA-3", finding_group=self.group.id)
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+        second = self._finding(self.finding.test)
+        self._assert_refused(self._post(jira_id="10003", jira_key="AAA-3", finding=second.id))
 
 
 @versioned_fixtures
