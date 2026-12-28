@@ -167,16 +167,22 @@ def do_clean_cwe(value):
     return cwes
 
 
+def get_location_parameter(location):
+    """The text between the first "[" and the last "]" of the first line that has both, in that order."""
+    for line in location.split("\n"):
+        start, end = line.find("["), line.rfind("]")
+        if -1 < start < end:
+            return line[start + 1:end]
+    return None
+
+
 def get_item(item_node, test):
     serial_number = item_node.findall("serialNumber")[0].text
     vuln_id_from_tool = item_node.findall("type")[0].text
     url = item_node.get("url")
     path = item_node.findall("path")[0].text
     location = item_node.findall("location")[0].text
-    rparameter = re.search(r"(?<=\[)(.*)(\])", location)
-    parameter = None
-    if rparameter:
-        parameter = rparameter.group(1)
+    parameter = get_location_parameter(location)
 
     unsaved_req_resp = []
     for request_response in item_node.findall("./requestresponse"):
