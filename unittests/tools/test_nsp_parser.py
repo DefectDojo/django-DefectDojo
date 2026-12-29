@@ -1,5 +1,5 @@
 from dojo.models import Test
-from dojo.tools.nsp.parser import NspParser
+from dojo.tools.nsp.parser import NspParser, get_item
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -39,3 +39,29 @@ class TestNspParser(DojoTestCase):
 
         self.assertEqual(codeExec, 1)
         self.assertEqual(dos, 8)
+
+    def test_severity_on_score_boundaries(self):
+        """A score on a CVSS band boundary gets that band's severity, as in CVSS v3.1"""
+        for score, severity in [
+            (3.9, "Low"),
+            (4.0, "Medium"),
+            (6.9, "Medium"),
+            (7.0, "High"),
+            (8.9, "High"),
+            (9.0, "Critical"),
+        ]:
+            with self.subTest(score=score):
+                node = {
+                    "title": "Prototype Pollution",
+                    "module": "lodash",
+                    "version": "4.17.4",
+                    "vulnerable_versions": "<4.17.5",
+                    "patched_versions": ">=4.17.5",
+                    "path": ["app", "lodash"],
+                    "overview": "overview",
+                    "recommendation": "Update to 4.17.5 or later.",
+                    "advisory": "https://nodesecurity.io/advisories/577",
+                    "cvss_score": score,
+                    "cvss_vector": "",
+                }
+                self.assertEqual(severity, get_item(node, Test()).severity)
