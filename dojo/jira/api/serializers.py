@@ -20,6 +20,7 @@ from dojo.system_settings.behaviour import jira_issue_type_choices
 from dojo.utils import parse_json_string
 
 JIRA_ID_OR_KEY = re.compile(r"(?:[A-Z][A-Z0-9_]*-)?[1-9][0-9]*", re.IGNORECASE | re.ASCII)
+JIRA_KEY = re.compile(r"[A-Z][A-Z0-9_]*-[1-9][0-9]*", re.IGNORECASE | re.ASCII)
 
 
 class JIRAIssueSerializer(serializers.ModelSerializer):
@@ -54,6 +55,14 @@ class JIRAIssueSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError(msg)
         return value
 
+    def validate_jira_key(self, value):
+        if self.instance is not None and value == self.instance.jira_key:
+            return value
+        if not JIRA_KEY.fullmatch(value):
+            msg = "Enter the key of a JIRA issue, for example ABC-1."
+            raise serializers.ValidationError(msg)
+        return value
+
     def validate(self, data):
         if self.context["request"].method == "PATCH":
             engagement = data.get("engagement", self.instance.engagement)
@@ -80,8 +89,11 @@ class JIRAIssueSerializer(serializers.ModelSerializer):
             field: data.get(field, getattr(self.instance, field, None))
             for field in ("jira_id", "jira_key", "jira_project")
         }
-        # A saved link stays editable as long as the request does not point it at another Jira issue.
-        if self.instance is None or any(getattr(self.instance, field) != value for field, value in link.items()):
+        mapped = {"finding": finding, "finding_group": finding_group, "engagement": engagement}
+        # A saved link stays editable as long as the request points it at the same Jira issue and the same object.
+        if self.instance is None or any(
+            getattr(self.instance, field) != value for field, value in (link | mapped).items()
+        ):
             linked = jira_services.already_linked(
                 finding or finding_group or engagement,
                 link["jira_key"],

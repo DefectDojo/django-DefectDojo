@@ -1954,8 +1954,17 @@ def add_simple_jira_comment_by_id(jira_id, jira_instance_id, comment, **_kwargs)
 
 
 def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, exclude_id=None) -> JIRA_Issue | None:
-    """Return the link that already holds this Jira issue, for a finding, finding group or engagement about to link to it."""
-    product = obj.product if isinstance(obj, Engagement) else obj.test.engagement.product
+    """
+    Return the link that already holds this Jira issue, for a finding, finding group or engagement about to link to it.
+
+    ``obj`` is None for a finding that is not saved yet, which then belongs to the product of ``jira_project``.
+    """
+    if obj is None:
+        product = jira_project.product or jira_project.engagement.product
+    elif isinstance(obj, Engagement):
+        product = obj.product
+    else:
+        product = obj.test.engagement.product
 
     # Jira accepts the id and the key interchangeably, so either one can name the same issue.
     same_issue = Q()
@@ -1964,7 +1973,8 @@ def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, excl
     if not same_issue:
         return None
 
-    jira_issues = JIRA_Issue.objects.filter(same_issue)
+    # Every saved link holds its issue, including one a default queryset filter leaves out.
+    jira_issues = JIRA_Issue.unfiltered.filter(same_issue)
 
     # Two Jira servers can use the same ids and keys for different issues.
     projects = (jira_project, get_jira_project(obj, jira_enabled=True))
@@ -1975,12 +1985,14 @@ def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, excl
         )
 
     # Inside one product, an engagement or a finding group can share an issue with other objects.
+    # Only two findings cannot share one, whichever of the two linked first.
     jira_issues = jira_issues.exclude(engagement__product=product)
+    jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
     if isinstance(obj, Finding):
-        jira_issues = jira_issues.exclude(finding=obj)
-    else:
+        if obj.pk:
+            jira_issues = jira_issues.exclude(finding=obj)
+    elif obj is not None:
         jira_issues = jira_issues.exclude(finding__test__engagement__product=product)
-        jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
 
     if exclude_id:
         jira_issues = jira_issues.exclude(id=exclude_id)

@@ -67,6 +67,7 @@ from dojo.finding.api.views import (
     FindingTemplatesViewSet,
     FindingViewSet,
 )
+from dojo.jira.forms import JIRAFindingForm
 from dojo.location.api.endpoint_compat import V3EndpointCompatibleViewSet, V3EndpointStatusCompatibleViewSet
 from dojo.location.api.views import LocationFindingReferenceViewSet, LocationProductReferenceViewSet, LocationViewSet
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
@@ -111,6 +112,7 @@ from dojo.organization.api.views import (
 )
 from dojo.product.api.views import ProductViewSet
 from dojo.product_type.api.views import ProductTypeViewSet
+from dojo.query_hooks import _DEFAULT_QUERYSET_FILTERS, register_default_queryset_filter  # noqa: PLC2701
 from dojo.reports.ui.views import CSVExportView, ExcelExportView
 from dojo.risk_acceptance.api.views import RiskAcceptanceViewSet
 from dojo.test.api.views import TestsViewSet, TestTypesViewSet
@@ -2925,6 +2927,76 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
         self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
         second = self._finding(self.finding.test)
         self._assert_refused(self._post(jira_id="10003", jira_key="AAA-3", finding=second.id))
+
+    def test_a_finding_can_share_an_issue_its_product_finding_group_holds(self):
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10004", jira_key="AAA-4", finding_group=self.group)
+        response = self._post(jira_id="10004", jira_key="AAA-4", finding=self.finding.id)
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+
+    def test_update_that_moves_a_mapping_to_another_finding_is_checked(self):
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10005", jira_key="AAA-5", finding=self.finding)
+        second = self._finding(self.finding.test)
+        group_link = JIRA_Issue.objects.create(
+            jira_project=self.project, jira_id="10005", jira_key="AAA-5", finding_group=self.group,
+        )
+        response = self.client.patch(
+            f"{self.url}{group_link.id}/", {"finding": second.id, "finding_group": None}, format="json",
+        )
+        self._assert_refused(response)
+        group_link.refresh_from_db()
+        self.assertEqual((None, self.group.id), (group_link.finding_id, group_link.finding_group_id))
+
+    def test_a_mapping_the_default_manager_hides_still_holds_its_issue(self):
+        saved = {label: dict(funcs) for label, funcs in _DEFAULT_QUERYSET_FILTERS.items()}
+        held_id = self.held.id
+        register_default_queryset_filter("dojo.JIRA_Issue", "hide-held", lambda qs: qs.exclude(pk=held_id))
+        try:
+            self._assert_refused(self._post(jira_id="10001", jira_key="BBB-1", finding=self.finding.id))
+        finally:
+            _DEFAULT_QUERYSET_FILTERS.clear()
+            _DEFAULT_QUERYSET_FILTERS.update(saved)
+
+    def test_create_refuses_a_jira_key_that_is_not_a_key(self):
+        keys = ("BBB-1?a", "BBB-1/", "./BBB-1", "BBB-01", "10001", "BBB 1", "-1", "BBB-\u0661")
+        for number, jira_key in enumerate(keys, start=20001):
+            with self.subTest(jira_key=jira_key):
+                finding = self._finding(self.finding.test)
+                self._assert_refused(self._post(jira_id=str(number), jira_key=jira_key, finding=finding.id))
+
+    def test_update_keeps_an_unchanged_jira_key(self):
+        own = JIRA_Issue.objects.create(
+            jira_project=self.project, jira_id="10010", jira_key="legacy key", finding=self.finding,
+        )
+        response = self.client.patch(
+            f"{self.url}{own.id}/", {"jira_key": "legacy key", "jira_change": "2026-01-02T13:47:38Z"}, format="json",
+        )
+        self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:500])
+
+    def _form_is_valid(self, finding, jira_issue_key, jira_issue_id):
+        form = JIRAFindingForm(
+            {"jiraform-jira_issue": jira_issue_key}, prefix="jiraform", instance=finding,
+            jira_project=self.project, push_all=False,
+        )
+        with patch("dojo.jira.services.jira_get_issue", return_value=MagicMock(id=jira_issue_id)):
+            return form.is_valid(), form.errors
+
+    def test_finding_form_applies_the_same_rule_as_the_api(self):
+        engagement_holder, _, _, engagement_project = self._product("c")
+        JIRA_Issue.objects.create(
+            jira_project=engagement_project, jira_id="10006", jira_key="CCC-6", engagement=engagement_holder,
+        )
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10007", jira_key="AAA-7", finding_group=self.group)
+        cases = (
+            (self.finding, "BBB-1", "10001", False),  # held by a finding in another product
+            (self.finding, "CCC-6", "10006", False),  # held by an engagement in another product
+            (self.finding, "AAA-7", "10007", True),  # held by a finding group in the same product
+            (None, "BBB-1", "10001", False),  # a new finding, held by a finding in another product
+            (None, "AAA-7", "10007", True),  # a new finding, held by a finding group in the same product
+        )
+        for finding, key, jira_id, expected in cases:
+            with self.subTest(finding=finding, key=key):
+                valid, errors = self._form_is_valid(finding, key, jira_id)
+                self.assertEqual(expected, valid, errors)
 
 
 @versioned_fixtures
