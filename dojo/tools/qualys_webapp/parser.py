@@ -65,12 +65,11 @@ def attach_unique_extras(
         query = parsedUrl.query
         fragment = parsedUrl.fragment
         path = parsedUrl.path
-        port = ""  # Set port to empty string by default
-        # Split the returned network address into host and
-        try:  # If there is port number attached to host address
-            host, port = parsedUrl.netloc.split(":")
-        except BaseException:  # there's no port attached to address
-            host = parsedUrl.netloc
+        host = parsedUrl.hostname or ""
+        try:
+            port = parsedUrl.port
+        except ValueError:
+            port = None
 
         if locations_enabled():
             finding.unsaved_locations.append(
