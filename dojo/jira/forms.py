@@ -438,8 +438,8 @@ class JIRAFindingForm(forms.Form):
                     raise ValidationError("JIRA issue " + jira_issue_key_new + " does not exist or cannot be retrieved")
 
                 logger.debug("checking if provided jira issue id already is linked to another object")
-                # the same rule as the API: the finding being edited is excluded, and so are
-                # engagements and finding groups of its own product
+                # the same rule as the API: no other finding or finding group may hold the issue, in any
+                # product; only the finding being edited and engagements of its own product are left out
                 linked = jira_services.already_linked(
                     finding, jira_issue_key_new, str(jira_issue_new.id), jira_project=jira_project,
                 )

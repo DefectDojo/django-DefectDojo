@@ -2822,7 +2822,12 @@ class JiraIssueProjectScopingTest(DojoAPITestCase):
 @versioned_fixtures
 class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
 
-    """A mapping cannot point at a Jira issue that an object in another product already holds."""
+    """
+    Which objects may share a Jira issue.
+
+    A finding or a finding group cannot take an issue that another finding or finding group holds, in any
+    product. Inside one product, only an engagement can share an issue with the other objects.
+    """
 
     fixtures = ["dojo_testdata.json"]
 
@@ -3007,6 +3012,25 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
             with self.subTest(finding=finding, key=key):
                 valid, errors = self._form_is_valid(finding, key, jira_id)
                 self.assertEqual(expected, valid, errors)
+
+    def test_finding_group_page_applies_the_same_rule_as_the_api(self):
+        self.system_settings(enable_jira=True)
+        own = JIRA_Issue.objects.create(
+            jira_project=self.project, jira_id="10050", jira_key="AAA-50", finding_group=self.group,
+        )
+        admin = Dojo_User.objects.create(username="jira-linked-admin", is_staff=True, is_superuser=True)
+        self.client.force_login(admin)
+        held_issue = MagicMock(id="10001", key="BBB-1")
+        with patch("dojo.jira.helper.jira_get_issue", return_value=held_issue):
+            response = self.client.post(
+                reverse("view_finding_group", args=(self.group.id,)), {"name": self.group.name, "jira_issue": "BBB-1"},
+                follow=True,
+            )
+        self.assertRedirects(response, reverse("view_finding_group", args=(self.group.id,)))
+        self.assertIn(
+            "JIRA issue BBB-1 is already linked to another object.", [str(m) for m in response.context["messages"]],
+        )
+        self.assertEqual([own.id], list(JIRA_Issue.objects.filter(finding_group=self.group).values_list("id", flat=True)))
 
 
 @versioned_fixtures
