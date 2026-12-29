@@ -1,3 +1,5 @@
+import io
+import json
 from datetime import date
 
 from dojo.models import Finding, Test
@@ -283,6 +285,23 @@ class TestAnchoreGrypeParser(DojoTestCase):
             self.assertEqual(1, len(findings))
             self.assertEqual(findings[0].fix_available, True)
             self.assertEqual(findings[0].fix_version, "1.2.3")
+
+    def test_grype_multiple_fix_versions(self):
+        report = json.loads((get_unit_tests_scans_path("anchore_grype") / "fix_available.json").read_text(encoding="utf-8"))
+        fix = report["matches"][0]["vulnerability"]["fix"]
+        long_list = [f"{major}.10.100" for major in range(10, 30)]
+        for versions, expected in (
+            (["5.0.14", "6.0.16", "6.2.6"], "5.0.14, 6.0.16, 6.2.6"),
+            # the column holds 100 characters
+            (long_list, ", ".join(long_list[:8]) + ", ..."),
+        ):
+            with self.subTest(versions=versions):
+                fix["versions"] = versions
+                finding = AnchoreGrypeParser().get_findings(io.StringIO(json.dumps(report)), Test())[0]
+                self.assertTrue(finding.fix_available)
+                self.assertEqual(expected, finding.fix_version)
+                self.assertLessEqual(len(finding.fix_version), 100)
+                self.assertEqual("\n- ".join(["Upgrade to version:", *versions]), finding.mitigation)
 
     def test_grype_issue_9942(self):
         with (get_unit_tests_scans_path("anchore_grype") / "issue_9942.json").open(encoding="utf-8") as testfile:

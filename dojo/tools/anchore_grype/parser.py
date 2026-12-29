@@ -1,5 +1,6 @@
 import json
 import logging
+import textwrap
 from datetime import datetime
 
 from cvss import parser as cvss_parser
@@ -135,9 +136,10 @@ class AnchoreGrypeParser:
                     finding_mitigation += f" {vuln_fix_versions[0]}"
                     fix_version = vuln_fix_versions[0]
                 else:
-                    fix_version = ", ".join(vuln_fix_versions)
-                    for fix_version in vuln_fix_versions:
-                        finding_mitigation += f"\n- {fix_version}"
+                    # Finding.fix_version holds 100 characters; the mitigation always lists every version
+                    fix_version = textwrap.shorten(", ".join(vuln_fix_versions), width=100, placeholder=" ...")
+                    for version in vuln_fix_versions:
+                        finding_mitigation += f"\n- {version}"
 
             finding_references = ""
             if vuln_datasource:
