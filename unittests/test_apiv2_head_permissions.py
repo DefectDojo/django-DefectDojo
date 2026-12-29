@@ -10,7 +10,12 @@ from unittests.dojo_test_case import DojoTestCase
 
 class HeadPermissionTest(DojoTestCase):
 
-    """HEAD answers with the same status as GET on every API v2 list and detail route."""
+    """
+    HEAD answers with the same status as GET for a user without permissions on each API v2 route.
+
+    The detail requests share one id, so many of them stop at 404 before an object permission runs.
+    test_head_with_view_permission covers a granted permission on two routes.
+    """
 
     @classmethod
     def setUpTestData(cls):
