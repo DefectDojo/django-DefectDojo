@@ -110,7 +110,7 @@ Puede encontrar un ejemplo en funcionamiento de DefectDojo (edición Open-Source
 ### Demo de Pro
 
 Puede encontrar un ejemplo en funcionamiento de DefectDojo Pro en
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/).
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo).
 
 ## Aprenda a usar DefectDojo
 

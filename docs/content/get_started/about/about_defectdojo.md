@@ -63,7 +63,7 @@ A running example of DefectDojo (Open-Source Edition) is available at [https://d
 ### Pro Demo
 
 A running example of DefectDojo Pro is available at
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/).
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo).
 
 ---
 Here are some examples of ways DefectDojo can be implemented, with DefectDojo co-founder and CTO Matt Tesauro:

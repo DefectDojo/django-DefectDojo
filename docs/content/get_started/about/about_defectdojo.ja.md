@@ -110,7 +110,7 @@ DefectDojo(Open-Source版)の稼働例は[https://demo.defectdojo.org/](https://
 ### Proデモ
 
 DefectDojo Proの稼働例は
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/)でご覧いただけます。
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo)でご覧いただけます。
 
 ## DefectDojoを学ぶ
 
