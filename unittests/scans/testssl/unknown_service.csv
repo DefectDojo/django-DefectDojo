@@ -1,0 +1,6 @@
+"id","fqdn/ip","port","severity","finding","cve","cwe"
+"service","example.com/127.0.0.1","4432","DEBUG","Couldn't determine service, skipping all HTTP checks","",""
+"cert_chain_of_trust","example.com/127.0.0.1","4432","CRITICAL","failed (self signed).","",""
+"cert_expirationStatus","example.com/127.0.0.1","4432","HIGH","expires < 30 days (29)","",""
+"cert_notAfter","example.com/127.0.0.1","4432","HIGH","2027-01-28 02:07","",""
+"cert_revocation","example.com/127.0.0.1","4432","HIGH","Neither CRL nor OCSP URI provided","",""
