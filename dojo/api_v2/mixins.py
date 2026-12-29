@@ -94,8 +94,9 @@ class DeletePreviewRows:
     COUNT per model, and a slice loads and renders only the rows inside it.
     """
 
-    def __init__(self, obj):
+    def __init__(self, obj, user=None):
         self.obj = obj
+        self.user = user
         self._parts = None
 
     def _counted_parts(self):
@@ -123,12 +124,11 @@ class DeletePreviewRows:
             offset += n
         return rows
 
-    @staticmethod
-    def _row(x):
+    def _row(self, x):
         return {
             "model": type(x).__name__,
             "id": x.id if hasattr(x, "id") else None,
-            "name": delete_preview_label(x),
+            "name": delete_preview_label(x, self.user),
         }
 
 
@@ -166,6 +166,6 @@ class DeletePreviewModelMixin:
                 setattr(paginator, attr, min(current or DELETE_PREVIEW_MAX_PAGE_SIZE, DELETE_PREVIEW_MAX_PAGE_SIZE))
 
         with Endpoint.allow_endpoint_init():  # TODO: Delete this after the move to Locations
-            page = self.paginate_queryset(DeletePreviewRows(obj))
+            page = self.paginate_queryset(DeletePreviewRows(obj, request.user))
             serializer = serializers.DeletePreviewSerializer(page, many=True)
             return self.get_paginated_response(serializer.data)

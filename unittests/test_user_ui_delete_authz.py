@@ -5,7 +5,7 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from single_session.models import UserSession
 
-from dojo.models import User
+from dojo.models import Finding, Notes, User
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
 
@@ -49,6 +49,24 @@ class UserDeletePageAuthzTest(DojoTestCase):
         self.assertNotIn(session_key, body)
         self.assertIn("APITokenIsHidden", body)
         self.assertIn("SessionIsHidden", body)
+
+    def test_delete_page_hides_private_notes_the_reader_cannot_see(self):
+        finding = Finding.objects.first()
+        finding.notes.add(
+            Notes.objects.create(entry="target private note", author=self.regular_target, private=True),
+            Notes.objects.create(entry="target public note", author=self.regular_target),
+        )
+        for acting_user in (self.staff, self.delegate):
+            with self.subTest(acting_user=acting_user.username):
+                r = self._get(acting_user, self.regular_target)
+                self.assertContains(r, "target public note")
+                self.assertContains(r, "PrivateNoteIsHidden")
+                self.assertNotContains(r, "target private note")
+        self.assertContains(self._get(User.objects.get(username="admin"), self.regular_target), "target private note")
+
+    def test_delete_page_shows_the_readers_own_private_note(self):
+        Notes.objects.create(entry="reader private note", author=self.staff, editor=self.regular_target, private=True)
+        self.assertContains(self._get(self.staff, self.regular_target), "reader private note")
 
     def test_superuser_can_still_delete_superuser(self):
         admin = User.objects.get(username="admin")
