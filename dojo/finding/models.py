@@ -13,7 +13,7 @@ from django.conf import settings
 from django.contrib.postgres.indexes import GinIndex, OpClass
 from django.contrib.postgres.search import SearchVector
 from django.core.validators import MaxValueValidator, MinValueValidator
-from django.db import models, transaction
+from django.db import models, router, transaction
 from django.db.models.functions import Upper
 from django.urls import reverse
 from django.utils import timezone
@@ -25,6 +25,7 @@ from django_tagulous.models import TagField
 from titlecase import titlecase
 
 from dojo.base_models.base import BaseManager, BaseModel
+from dojo.base_models.deletion import EmptyRelationSkippingCollector
 from dojo.finding.cwe import cwe_label, finding_cwe_labels
 from dojo.finding.vulnerability_id import resolve_vulnerability_id_type
 
@@ -51,6 +52,11 @@ def locations_enabled() -> bool:
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 DELETE_JIRA_SYNC_UNSET = object()
+
+
+def _model_delete_arguments(using=None, keep_parents=False):  # noqa: FBT002 - Model.delete()'s own signature
+    """Model.delete()'s own arguments, read the way Model.delete() reads them (positional or by name)."""
+    return using, keep_parents
 
 
 class Finding(BaseModel):
@@ -835,7 +841,15 @@ class Finding(BaseModel):
             if not finding_helper.lock_findings_for_delete([self.pk]):
                 return
             bulk_remove_all_tags(Finding, Finding.objects.filter(pk=self.pk))
-            super().delete(*args, **kwargs)
+            # Model.delete(), with a Collector that checks the finding's ~70 relations for rows in one statement
+            # instead of one each (dojo.base_models.deletion). The probe runs under the lock taken above.
+            using, keep_parents = _model_delete_arguments(*args, **kwargs)
+            collector = EmptyRelationSkippingCollector(
+                using=using or router.db_for_write(Finding, instance=self),
+                origin=self,
+            )
+            collector.collect([self], keep_parents=keep_parents)
+            collector.delete()
         if product_grading_option:
             from dojo.models import (  # noqa: PLC0415 -- lazy import, avoids circular dependency
                 Engagement,
