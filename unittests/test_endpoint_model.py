@@ -1,11 +1,15 @@
 import datetime
 from unittest import skip
+from unittest.mock import patch
 
+import hyperlink
 from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
+from dojo.endpoint import models as endpoint_models
+from dojo.endpoint.models import endpoint_url
 from dojo.endpoint.utils import endpoint_get_or_create, remove_broken_endpoint_statuses
 from dojo.models import Endpoint, Endpoint_Status, Engagement, Finding, Product, Product_Type, Test
 
@@ -203,6 +207,33 @@ class TestEndpointModel(DojoTestCase):
         # Verify e1 and e2 are not equal
         # Because the products are different, the endpoint objects are not the same
         self.assertNotEqual(e1, e3)
+
+    def test_url_is_normalized_once_per_distinct_url(self):
+        # A reimport hashes and compares each endpoint of each matched finding several times, and each
+        # __hash__ and __eq__ reads str(). Normalizing is a hyperlink build plus idna, so it runs once
+        # per distinct URL however many endpoints carry it and however often they are compared.
+        endpoint_url.cache_clear()
+        endpoints = [Endpoint(protocol="https", host="once.example.com", path=f"p/{i % 3}") for i in range(30)]
+        with patch.object(endpoint_models.hyperlink, "EncodedURL", side_effect=hyperlink.EncodedURL) as built:
+            distinct = set(endpoints)
+            for endpoint in endpoints:
+                self.assertIn(endpoint, distinct)
+        self.assertEqual(3, len(distinct))
+        self.assertEqual(3, built.call_count)
+
+    def test_str_follows_a_changed_field(self):
+        endpoint = Endpoint(protocol="https", host="before.example.com", port=443)
+        self.assertEqual("https://before.example.com", str(endpoint))
+        endpoint.host = "after.example.com"
+        endpoint.port = 8443
+        self.assertEqual("https://after.example.com:8443", str(endpoint))
+        self.assertNotEqual(Endpoint(protocol="https", host="before.example.com"), endpoint)
+
+    def test_str_of_an_unparseable_endpoint_is_unchanged(self):
+        # The fallback for a URL hyperlink rejects joins the parts as given, cached like any other.
+        endpoint = Endpoint(protocol="https", host="bad host.example.com", path="a b")
+        self.assertEqual("https://bad host.example.com/a b", str(endpoint))
+        self.assertEqual("https://bad host.example.com/a b", str(endpoint))
 
 
 @skip("Outdated - this class was testing clean-up broken entries in old version of model; new version of model doesn't to store broken entries")

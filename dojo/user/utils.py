@@ -1,4 +1,6 @@
 from dojo.labels import get_labels
+from dojo.notes.helper import visible_notes
+from dojo.notes.models import Notes
 from dojo.utils import get_system_setting
 
 labels = get_labels()
@@ -143,6 +145,8 @@ _HIDDEN_DELETE_PREVIEW_ROWS = {
 }
 
 
-def delete_preview_label(obj):
-    """The text a delete preview shows for obj. Rows whose str() is a credential are hidden."""
+def delete_preview_label(obj, user):
+    """The text a delete preview shows user for obj. Credentials and private notes user cannot see are hidden."""
+    if isinstance(obj, Notes) and not visible_notes([obj], user):
+        return "<PrivateNoteIsHidden>"
     return _HIDDEN_DELETE_PREVIEW_ROWS.get(obj._meta.label) or str(obj)

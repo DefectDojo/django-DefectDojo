@@ -551,7 +551,7 @@ def delete_user(request, uid):
     if display_preview:
         collector = NestedObjects(using=DEFAULT_DB_ALIAS)
         collector.collect([user])
-        rels = collector.nested(delete_preview_label)
+        rels = collector.nested(lambda obj: delete_preview_label(obj, request.user))
 
     add_breadcrumb(title=_("Delete User"), top_level=False, request=request)
     return render(request, "dojo/delete_user.html",

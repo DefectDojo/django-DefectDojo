@@ -21,6 +21,20 @@ class TestPnpmAuditParser(DojoTestCase):
         """A clean audit reports an empty advisories object plus a zeroed metadata block."""
         self.assertEqual(0, len(self.parse("pnpm_audit_no_vuln.json")))
 
+    def test_failed_audit_is_not_a_clean_scan(self):
+        # pnpm audit --json writes a JSON error object when the lockfile is missing.
+        report = io.StringIO(json.dumps({"error": {
+            "code": "ERR_PNPM_AUDIT_NO_LOCKFILE",
+            "message": "No pnpm-lock.yaml found: Cannot audit a project without a lockfile",
+        }}))
+        with self.assertRaisesRegex(ValueError, "advisories"):
+            PnpmAuditParser().get_findings(report, Test())
+
+    def test_advisories_must_be_an_object(self):
+        for invalid in (None, []):
+            with self.subTest(advisories=invalid), self.assertRaisesRegex(ValueError, "advisories"):
+                PnpmAuditParser().get_findings(io.StringIO(json.dumps({"advisories": invalid})), Test())
+
     def test_one_vuln(self):
         """One declared dependency, but minimist 1.2.0 carries two separate advisories."""
         self.assertEqual(2, len(self.parse("pnpm_audit_one_vuln.json")))
