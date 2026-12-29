@@ -51,7 +51,7 @@ class JIRAHelperTest(TestCase):
         user_get_or_create,
     ):
         product = Mock(enable_simple_risk_acceptance=False, enable_full_risk_acceptance=True)
-        engagement = Mock(spec=["product"], product=product)
+        engagement = Mock(spec=["product", "risk_acceptance"], product=product)
         finding = Mock(
             active=True,
             risk_accepted=False,
