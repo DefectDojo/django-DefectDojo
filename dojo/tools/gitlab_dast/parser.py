@@ -121,14 +121,13 @@ class GitlabDastParser:
             finding.unsaved_cwes = unsaved_cwes
 
         # references
-        if vuln["links"]:
-            ref = "".join(f"{link['url']}\n" for link in vuln["links"])
+        if links := vuln.get("links"):
+            ref = "".join(f"{link['url']}\n" for link in links)
             ref = ref[:-1]
             finding.references = ref
 
         # severity
-        if "severity" in vuln:
-            finding.severity = vuln["severity"]
+        finding.severity = self.normalise_severity(vuln.get("severity"))
 
         # location
         location = vuln.get("location", {})
@@ -146,19 +145,40 @@ class GitlabDastParser:
 
         return finding
 
+    def normalise_severity(self, severity):
+        """
+        Normalise GitLab's severity to DefectDojo's
+        (Critical, High, Medium, Low, Unknown, Info) -> (Critical, High, Medium, Low, Info)
+        The severity is optional in the report, so a missing one is also set to Info
+        """
+        if severity is None or severity in {"Undefined", "Unknown"}:
+            return "Info"
+        return severity
+
     def prepare_request_response(self, evidence):
-        if evidence == []:
+        # The evidence is optional, and so are the request and the response in it
+        if not evidence:
             return None, None
         request = evidence.get("request")
+        response = evidence.get("response")
+        if not request and not response:
+            return None, None
+        return self.format_request(request), self.format_response(response)
+
+    def format_request(self, request):
+        if not request:
+            return ""
         request_headers = request.get("headers", [])
         reqHeaders = ""
         for header in request_headers:
             reqHeaders += "                name: " + header["name"] + " | value: " + header["value"] + "\n"
-        returnrequest = "Request Headers:\n" + str(reqHeaders) + "\nRequest Method: " + str(request.get("method")) + "\nRequest URL: " + str(request.get("url"))
-        response = evidence.get("response")
+        return "Request Headers:\n" + str(reqHeaders) + "\nRequest Method: " + str(request.get("method")) + "\nRequest URL: " + str(request.get("url"))
+
+    def format_response(self, response):
+        if not response:
+            return ""
         response_headers = response.get("headers", [])
         respHeaders = ""
         for header in response_headers:
             respHeaders += "                name: " + header["name"] + " | value: " + header["value"] + "\n"
-        returnresponse = "Response Headers:\n" + str(respHeaders) + "\nResponse Phrase: " + str(response.get("reason_phrase")) + "\nResponse Status Code: " + str(response.get("status_code"))
-        return returnrequest, returnresponse
+        return "Response Headers:\n" + str(respHeaders) + "\nResponse Phrase: " + str(response.get("reason_phrase")) + "\nResponse Status Code: " + str(response.get("status_code"))
