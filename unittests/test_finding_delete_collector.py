@@ -1,12 +1,14 @@
 import re
 
 from django.apps import apps
+from django.conf import settings
 from django.db import connection, transaction
 from django.db.models.deletion import Collector
 from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from dojo.base_models.deletion import EmptyRelationSkippingCollector
+from dojo.location.models import LocationFindingReference
 from dojo.models import (
     Dojo_User,
     Endpoint,
@@ -20,6 +22,7 @@ from dojo.models import (
     Test_Type,
     Vulnerability_Id,
 )
+from dojo.url.models import URL
 from unittests.dojo_test_case import DojoTestCase
 
 
@@ -76,8 +79,13 @@ class EmptyRelationSkippingCollectorTest(DojoTestCase):
             for index in range(2):
                 finding.notes.add(Notes.objects.create(entry=f"note {index}", author=self.user))
                 Vulnerability_Id.objects.create(finding=finding, vulnerability_id=f"CVE-2026-{1000 + index}")
-            endpoint = Endpoint.objects.create(host="host.example.com", product=self.test.engagement.product)
-            finding.endpoints.add(endpoint)
+            # Endpoint is deprecated (and refuses to instantiate) under V3_FEATURE_LOCATIONS, where a location
+            # reference is the equivalent child row.
+            if settings.V3_FEATURE_LOCATIONS:
+                URL.get_or_create_from_values(host="host.example.com").location.associate_with_finding(finding)
+            else:
+                endpoint = Endpoint.objects.create(host="host.example.com", product=self.test.engagement.product)
+                finding.endpoints.add(endpoint)
             finding.found_by.add(self.test.test_type)
         return finding
 
@@ -95,6 +103,11 @@ class EmptyRelationSkippingCollectorTest(DojoTestCase):
         stock, _ = self._collect(Collector, finding)
         probing, _ = self._collect(EmptyRelationSkippingCollector, finding)
         self.assertIn(("delete", "dojo.Vulnerability_Id"), stock, msg="the finding built here has child rows")
+        location_child = "dojo.LocationFindingReference" if settings.V3_FEATURE_LOCATIONS else "dojo.Endpoint_Status"
+        self.assertTrue(
+            any(key[1] == location_child for key in stock),
+            msg=f"the finding built here has a {location_child} row: {sorted(stock)}",
+        )
         self.assertEqual(probing, stock)
 
     def test_reads_only_relations_that_have_rows(self):
@@ -112,12 +125,17 @@ class EmptyRelationSkippingCollectorTest(DojoTestCase):
     def test_delete_removes_the_child_rows(self):
         finding = self._finding(with_children=True)
         note_ids = list(finding.notes.values_list("id", flat=True))
+        if settings.V3_FEATURE_LOCATIONS:
+            self.assertTrue(LocationFindingReference.objects.filter(finding_id=finding.pk).exists())
+        else:
+            self.assertTrue(Endpoint_Status.objects.filter(finding_id=finding.pk).exists())
         finding.delete()
         self.assertFalse(Finding.objects.filter(pk=finding.pk).exists())
         leftovers = {
             "notes": Notes.objects.filter(id__in=note_ids).count(),
             "vulnerability ids": Vulnerability_Id.objects.filter(finding_id=finding.pk).count(),
             "endpoint statuses": Endpoint_Status.objects.filter(finding_id=finding.pk).count(),
+            "location references": LocationFindingReference.objects.filter(finding_id=finding.pk).count(),
             "found by": Finding.found_by.through.objects.filter(finding_id=finding.pk).count(),
         }
         self.assertEqual(leftovers, dict.fromkeys(leftovers, 0), msg=f"rows left behind: {leftovers}")
