@@ -2,6 +2,7 @@ import json
 import re
 
 from cvss import CVSS3
+from packageurl import PackageURL
 
 from dojo.location.feature import locations_enabled
 from dojo.models import Finding
@@ -72,6 +73,33 @@ def get_dependency_info(name):
     if match is None:
         return None
     return match[1], match[2], match[3]
+
+
+def get_dependency_purl(component_id):
+    dependency = get_dependency_info(component_id)
+    if not dependency:
+        return None
+    component_type, name, version = dependency
+    purl_type = JFROG_XRAY_TYPE_TO_PURL.get(component_type.lower())
+    if not purl_type:
+        return None
+
+    namespace = None
+    qualifiers = None
+    if purl_type == "maven":
+        namespace, _, name = name.partition(":")
+        if not namespace or not name:
+            return None
+    elif purl_type == "apk":
+        # Xray prefixes the package name with the Alpine release, not the vendor.
+        namespace = "alpine"
+        release, _, name = name.rpartition(":")
+        if not name:
+            return None
+        if release:
+            qualifiers = {"distro": f"alpine-{release}"}
+
+    return PackageURL(type=purl_type, namespace=namespace, name=name, version=version, qualifiers=qualifiers).to_string()
 
 
 def get_severity(vulnerability):
@@ -211,14 +239,8 @@ def get_item_set(vulnerability):
         if vulnerability_ids:
             finding.unsaved_vulnerability_ids = vulnerability_ids
 
-        if locations_enabled() and (dependency_info := get_dependency_info(component_name_with_version)):
-            component_type, component_name, component_version = dependency_info
-            purl_type = JFROG_XRAY_TYPE_TO_PURL.get(component_type.lower())
-            if purl_type and component_name:
-                purl_string = f"pkg:{purl_type}/{component_name}/{component_version}"
-                finding.unsaved_locations.append(
-                    LocationData.dependency(purl=purl_string),
-                )
+        if locations_enabled() and (purl := get_dependency_purl(component_name_with_version)):
+            finding.unsaved_locations.append(LocationData.dependency(purl=purl))
 
         item_set.append(finding)
     return item_set
