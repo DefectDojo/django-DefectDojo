@@ -88,7 +88,7 @@ class ZapParser:
                         item.findtext("riskcode"),
                     ),
                     scanner_confidence=self.MAPPING_CONFIDENCE.get(
-                        item.findtext("riskcode"),
+                        item.findtext("confidence"),
                     ),
                     mitigation=html2text(item.findtext("solution")),
                     references=html2text(item.findtext("reference")),
