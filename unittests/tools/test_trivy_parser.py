@@ -384,6 +384,35 @@ Number  Content
                 self.assertEqual("CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N", finding.cvssv4)
                 self.assertEqual(6.3, finding.cvssv4_score)
 
+    def test_cwe_placeholders_are_skipped(self):
+        def vulnerability(vuln_id, cwe_ids):
+            return {
+                "VulnerabilityID": vuln_id,
+                "PkgName": "openssl",
+                "InstalledVersion": "3.0.11-1",
+                "Severity": "HIGH",
+                "CweIDs": cwe_ids,
+            }
+
+        report = {
+            "SchemaVersion": 2,
+            "ArtifactName": "example:latest",
+            "Results": [
+                {
+                    "Target": "example:latest (debian 12)",
+                    "Class": "os-pkgs",
+                    "Type": "debian",
+                    "Vulnerabilities": [
+                        vulnerability("CVE-2023-0001", ["NVD-CWE-noinfo"]),
+                        vulnerability("CVE-2023-0002", ["NVD-CWE-Other", "CWE-79", "CWE-80"]),
+                    ],
+                },
+            ],
+        }
+        findings = TrivyParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual([0, 79], [finding.cwe for finding in findings])
+        self.assertEqual([79, 80], findings[1].unsaved_cwes)
+
 
 class TestTrivyParserDependencyLocations(DojoTestCase):
 
