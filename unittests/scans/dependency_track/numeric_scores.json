@@ -1,0 +1,57 @@
+{
+  "findings": [
+    {
+      "component": {"name": "example"},
+      "vulnerability": {
+        "vulnId": "EXAMPLE-1",
+        "source": "INTERNAL",
+        "severity": "HIGH",
+        "cvssV4Score": 8.2
+      }
+    },
+    {
+      "component": {"name": "example"},
+      "vulnerability": {
+        "vulnId": "EXAMPLE-2",
+        "source": "INTERNAL",
+        "severity": "INFO",
+        "cvssV3BaseScore": 0.0,
+        "cvssV4Score": 0,
+        "epssScore": 0.0,
+        "epssPercentile": 0
+      }
+    },
+    {
+      "component": {"name": "example"},
+      "vulnerability": {
+        "vulnId": "EXAMPLE-3",
+        "source": "INTERNAL",
+        "severity": "INFO",
+        "cvssV4Score": 8.2,
+        "cvssV4Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:N/SC:N/SI:N/SA:N"
+      }
+    },
+    {
+      "component": {"name": "example"},
+      "vulnerability": {
+        "vulnId": "EXAMPLE-4",
+        "source": "INTERNAL",
+        "severity": "LOW",
+        "cvssV4Score": null,
+        "epssScore": null
+      }
+    },
+    {
+      "component": {"name": "example"},
+      "vulnerability": {
+        "vulnId": "EXAMPLE-5",
+        "source": "INTERNAL",
+        "severity": "LOW",
+        "cvssV3BaseScore": "",
+        "cvssV4Score": "N/A",
+        "epssScore": false,
+        "epssPercentile": 1.2
+      }
+    }
+  ]
+}
