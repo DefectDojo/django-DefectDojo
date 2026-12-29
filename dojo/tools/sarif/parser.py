@@ -164,9 +164,7 @@ class SarifParser:
         # if finding is suppressed, mark it as False Positive
         # Note: see
         # https://docs.oasis-open.org/sarif/sarif/v2.0/csprd02/sarif-v2.0-csprd02.html#_Toc10127852
-        suppressed = False
-        if result.get("suppressions"):
-            suppressed = True
+        suppressed = is_suppressed(result)
 
         # if there is a location get all files into files list
         files = []
@@ -655,6 +653,17 @@ def cvss_to_severity(cvss):
     if cvss > 0:
         return severity_mapping.get(2)
     return severity_mapping.get(1)
+
+
+def is_suppressed(result):
+    """
+    A suppression only takes effect once it is accepted, which is what a missing status means too.
+    One that is still "underReview" or was "rejected" leaves the result open (SARIF 2.1.0, 3.27.23 and 3.35.3).
+    """
+    suppressions = result.get("suppressions")
+    if not suppressions:
+        return False
+    return all(suppression.get("status") not in {"underReview", "rejected"} for suppression in suppressions)
 
 
 def get_severity(result, rule):
