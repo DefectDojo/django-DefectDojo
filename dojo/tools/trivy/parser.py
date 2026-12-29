@@ -321,17 +321,18 @@ class TrivyParser:
                             break
                     # Parse the CVSS class if it is not None
                     if cvssclass is not None:
-                        # First parse the CVSSv4 vector if present, then CVSSv3 vector, then CVSSv3 score, then CVSSv2 score to determine severity and CVSS scores and vectors
+                        # Record the CVSSv4 and the CVSSv3 data that the source gives, a vector before a bare
+                        # score. The severity comes from CVSSv4 first, then CVSSv3, then the CVSSv2 score.
                         if cvss_data := parse_cvss_data(cvssclass.get("V40Vector", "")):
                             cvssv4 = cvss_data.get("cvssv4")
                             cvssv4_score = cvss_data.get("cvssv4_score")
                             if severity is None:
                                 severity = cvss_data.get("severity")
-                        elif (cvss_v4_score := cvssclass.get("V4Score")) is not None:
+                        elif (cvss_v4_score := cvssclass.get("V40Score", cvssclass.get("V4Score"))) is not None:
                             cvssv4_score = cvss_v4_score
                             if severity is None:
                                 severity = self.convert_cvss_score(cvss_v4_score)
-                        elif cvss_data := parse_cvss_data(cvssclass.get("V3Vector", "")):
+                        if cvss_data := parse_cvss_data(cvssclass.get("V3Vector", "")):
                             cvssv3 = cvss_data.get("cvssv3")
                             cvssv3_score = cvss_data.get("cvssv3_score")
                             if severity is None:
@@ -340,9 +341,8 @@ class TrivyParser:
                             cvssv3_score = cvss_v3_score
                             if severity is None:
                                 severity = self.convert_cvss_score(cvss_v3_score)
-                        elif (cvss_v2_score := cvssclass.get("V2Score")) is not None:
-                            if severity is None:
-                                severity = self.convert_cvss_score(cvss_v2_score)
+                        if severity is None and (cvss_v2_score := cvssclass.get("V2Score")) is not None:
+                            severity = self.convert_cvss_score(cvss_v2_score)
                     if severity is None:
                         severity = self.convert_cvss_score(None)
                     if target_class in {"os-pkgs", "lang-pkgs"}:

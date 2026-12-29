@@ -1,0 +1,145 @@
+{
+  "SchemaVersion": 2,
+  "Trivy": {
+    "Version": "0.69.1"
+  },
+  "ReportID": "019c8e79-cf0f-75cc-8c6e-b806652074c5",
+  "CreatedAt": "2026-02-24T07:07:53.487381Z",
+  "ArtifactName": "lib/catalina.jar",
+  "ArtifactType": "filesystem",
+  "Results": [
+    {
+      "Target": "Java",
+      "Class": "lang-pkgs",
+      "Type": "jar",
+      "Packages": [
+        {
+          "Name": "org.apache.tomcat:tomcat-catalina",
+          "Identifier": {
+            "PURL": "pkg:maven/org.apache.tomcat/tomcat-catalina@9.0.109",
+            "UID": "ac2f42ab8f82e098"
+          },
+          "Version": "9.0.109",
+          "FilePath": "catalina.jar",
+          "AnalyzedBy": "jar"
+        }
+      ],
+      "Vulnerabilities": [
+        {
+          "VulnerabilityID": "CVE-2025-66614",
+          "VendorIDs": [
+            "GHSA-fpj8-gq4v-p354"
+          ],
+          "PkgName": "org.apache.tomcat:tomcat-catalina",
+          "PkgPath": "catalina.jar",
+          "PkgIdentifier": {
+            "PURL": "pkg:maven/org.apache.tomcat/tomcat-catalina@9.0.109",
+            "UID": "ac2f42ab8f82e098"
+          },
+          "InstalledVersion": "9.0.109",
+          "FixedVersion": "11.0.14, 10.1.49, 9.0.112",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-66614",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory Maven",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven"
+          },
+          "Fingerprint": "sha256:e57258930e76fa6f68fd091192d82af0c355c745b9e1472000db245e96a5191c",
+          "Title": "tomcat: Client certificate verification bypass due to virtual host mapping",
+          "Description": "Improper Input Validation vulnerability.\n\nThis issue affects Apache Tomcat: from 11.0.0-M1 through 11.0.14, from 10.1.0-M1 through 10.1.49, from 9.0.0-M1 through 9.0.112.\n\nThe following versions were EOL at the time the CVE was created but are \nknown to be affected: 8.5.0 through 8.5.100. Older EOL versions are not affected.\nTomcat did not validate that the host name provided via the SNI \nextension was the same as the host name provided in the HTTP host header \nfield. If Tomcat was configured with more than one virtual host and the \nTLS configuration for one of those hosts did not require client \ncertificate authentication but another one did, it was possible for a \nclient to bypass the client certificate authentication by sending \ndifferent host names in the SNI extension and the HTTP host header field.\n\n\n\nThe vulnerability only applies if client certificate authentication is \nonly enforced at the Connector. It does not apply if client certificate \nauthentication is enforced at the web application.\n\n\nUsers are recommended to upgrade to version 11.0.15 or later, 10.1.50 or later or 9.0.113 or later, which fix the issue.",
+          "Severity": "MEDIUM",
+          "CweIDs": [
+            "CWE-20"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "redhat": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V3Vector": "CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N",
+              "V3Score": 5.3,
+              "V40Vector": "CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N",
+              "V40Score": 6.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-66614",
+            "https://github.com/apache/tomcat",
+            "https://github.com/apache/tomcat/commit/152c14885d45f5e0a8b59bd9f93c289cfe20ce30",
+            "https://github.com/apache/tomcat/commit/258a591b61f8cf5c22109e21e5a2a38b63454fd2",
+            "https://github.com/apache/tomcat/commit/5053fa82a1b2b52756810601227984a8b71888a4",
+            "https://github.com/apache/tomcat/commit/9276b5e783c8cd5b3fe2bb716306b65004bdd940",
+            "https://github.com/apache/tomcat/commit/972f9a5e2a07674d92610c478aac1b205d60724e",
+            "https://github.com/apache/tomcat/commit/a4aa74232e826028cd2f7ba0445caf8a8b52c509",
+            "https://lists.apache.org/thread/vw6lxtlh2qbqwpb61wd3sv1flm2nttw7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66614",
+            "https://tomcat.apache.org/security-10.html",
+            "https://tomcat.apache.org/security-11.html",
+            "https://tomcat.apache.org/security-9.html",
+            "https://www.cve.org/CVERecord?id=CVE-2025-66614"
+          ],
+          "PublishedDate": "2026-02-17T19:21:55.31Z",
+          "LastModifiedDate": "2026-02-18T17:51:53.51Z"
+        },
+        {
+          "VulnerabilityID": "CVE-2025-61795",
+          "VendorIDs": [
+            "GHSA-fpj8-gq4v-p354"
+          ],
+          "PkgName": "org.apache.tomcat:tomcat-catalina",
+          "PkgPath": "catalina.jar",
+          "PkgIdentifier": {
+            "PURL": "pkg:maven/org.apache.tomcat/tomcat-catalina@9.0.109",
+            "UID": "ac2f42ab8f82e098"
+          },
+          "InstalledVersion": "9.0.109",
+          "FixedVersion": "11.0.14, 10.1.49, 9.0.112",
+          "Status": "fixed",
+          "SeveritySource": "nvd",
+          "PrimaryURL": "https://avd.aquasec.com/nvd/cve-2025-66614",
+          "DataSource": {
+            "ID": "ghsa",
+            "Name": "GitHub Security Advisory Maven",
+            "URL": "https://github.com/advisories?query=type%3Areviewed+ecosystem%3Amaven"
+          },
+          "Fingerprint": "sha256:e57258930e76fa6f68fd091192d82af0c355c745b9e1472000db245e96a5191c",
+          "Title": "tomcat: Client certificate verification bypass due to virtual host mapping",
+          "Description": "Improper Input Validation vulnerability.\n\nThis issue affects Apache Tomcat: from 11.0.0-M1 through 11.0.14, from 10.1.0-M1 through 10.1.49, from 9.0.0-M1 through 9.0.112.\n\nThe following versions were EOL at the time the CVE was created but are \nknown to be affected: 8.5.0 through 8.5.100. Older EOL versions are not affected.\nTomcat did not validate that the host name provided via the SNI \nextension was the same as the host name provided in the HTTP host header \nfield. If Tomcat was configured with more than one virtual host and the \nTLS configuration for one of those hosts did not require client \ncertificate authentication but another one did, it was possible for a \nclient to bypass the client certificate authentication by sending \ndifferent host names in the SNI extension and the HTTP host header field.\n\n\n\nThe vulnerability only applies if client certificate authentication is \nonly enforced at the Connector. It does not apply if client certificate \nauthentication is enforced at the web application.\n\n\nUsers are recommended to upgrade to version 11.0.15 or later, 10.1.50 or later or 9.0.113 or later, which fix the issue.",
+          "CweIDs": [
+            "CWE-20"
+          ],
+          "VendorSeverity": {
+            "ghsa": 2,
+            "redhat": 2
+          },
+          "CVSS": {
+            "nvd": {
+              "V40Score": 2.3
+            }
+          },
+          "References": [
+            "https://access.redhat.com/security/cve/CVE-2025-66614",
+            "https://github.com/apache/tomcat",
+            "https://github.com/apache/tomcat/commit/152c14885d45f5e0a8b59bd9f93c289cfe20ce30",
+            "https://github.com/apache/tomcat/commit/258a591b61f8cf5c22109e21e5a2a38b63454fd2",
+            "https://github.com/apache/tomcat/commit/5053fa82a1b2b52756810601227984a8b71888a4",
+            "https://github.com/apache/tomcat/commit/9276b5e783c8cd5b3fe2bb716306b65004bdd940",
+            "https://github.com/apache/tomcat/commit/972f9a5e2a07674d92610c478aac1b205d60724e",
+            "https://github.com/apache/tomcat/commit/a4aa74232e826028cd2f7ba0445caf8a8b52c509",
+            "https://lists.apache.org/thread/vw6lxtlh2qbqwpb61wd3sv1flm2nttw7",
+            "https://nvd.nist.gov/vuln/detail/CVE-2025-66614",
+            "https://tomcat.apache.org/security-10.html",
+            "https://tomcat.apache.org/security-11.html",
+            "https://tomcat.apache.org/security-9.html",
+            "https://www.cve.org/CVERecord?id=CVE-2025-66614"
+          ],
+          "PublishedDate": "2026-02-17T19:21:55.31Z",
+          "LastModifiedDate": "2026-02-18T17:51:53.51Z"
+        }
+      ]
+    }
+  ]
+}

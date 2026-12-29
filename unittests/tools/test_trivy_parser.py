@@ -346,6 +346,25 @@ Number  Content
                 self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:N", finding.cvssv3)
                 self.assertEqual(7.5, finding.cvssv3_score)
 
+    def test_cvssv3_and_cvssv4_from_the_same_source(self):
+        """A source that gives both a CVSSv4 and a CVSSv3 vector keeps both, and a bare V40Score is read"""
+        with sample_path("cvssv3_and_cvssv4_same_source.json").open(encoding="utf-8") as test_file:
+            parser = TrivyParser()
+            findings = parser.get_findings(test_file, Test())
+            self.assertEqual(len(findings), 2)
+            with self.subTest("CVSSv4 and CVSSv3 vectors"):
+                finding = findings[0]
+                self.assertEqual("Medium", finding.severity)
+                self.assertEqual("CVSS:4.0/AV:N/AC:L/AT:P/PR:N/UI:N/VC:L/VI:L/VA:N/SC:N/SI:N/SA:N", finding.cvssv4)
+                self.assertEqual(6.3, finding.cvssv4_score)
+                self.assertEqual("CVSS:3.1/AV:N/AC:H/PR:N/UI:R/S:U/C:H/I:N/A:N", finding.cvssv3)
+                self.assertEqual(5.3, finding.cvssv3_score)
+            with self.subTest("CVSSv4 score only"):
+                finding = findings[1]
+                self.assertEqual("Low", finding.severity)
+                self.assertIsNone(finding.cvssv4)
+                self.assertEqual(2.3, finding.cvssv4_score)
+
     def test_severity_prio(self):
         # this tests issue #13647. The unittest file is just a copy of cvss_severity_source.json with edited severities
         with sample_path("severity_prio.json").open(encoding="utf-8") as test_file:
