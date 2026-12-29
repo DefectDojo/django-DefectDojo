@@ -1984,15 +1984,16 @@ def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, excl
             Q(jira_project__jira_instance__in=instance_ids) | Q(jira_project__jira_instance__isnull=True),
         )
 
-    # Inside one product, an engagement or a finding group can share an issue with other objects.
-    # Only two findings cannot share one, whichever of the two linked first.
+    # Inside one product, an engagement can share an issue with the other objects of the product.
+    # A finding or a finding group cannot share one with another finding or finding group, in any product.
     jira_issues = jira_issues.exclude(engagement__product=product)
-    jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
-    if isinstance(obj, Finding):
-        if obj.pk:
-            jira_issues = jira_issues.exclude(finding=obj)
-    elif obj is not None:
+    if isinstance(obj, Engagement):
         jira_issues = jira_issues.exclude(finding__test__engagement__product=product)
+        jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
+    elif isinstance(obj, Finding_Group):
+        jira_issues = jira_issues.exclude(finding_group=obj)
+    elif obj is not None and obj.pk:
+        jira_issues = jira_issues.exclude(finding=obj)
 
     if exclude_id:
         jira_issues = jira_issues.exclude(id=exclude_id)

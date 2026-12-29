@@ -2921,17 +2921,24 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
         response = self._post(jira_id="10001", jira_key="AAA-1", finding=self.finding.id)
         self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
 
-    def test_objects_in_one_product_can_share_an_issue_except_two_findings(self):
+    def test_only_an_engagement_can_share_an_issue_inside_its_product(self):
         JIRA_Issue.objects.create(jira_project=self.project, jira_id="10003", jira_key="AAA-3", finding=self.finding)
-        response = self._post(jira_id="10003", jira_key="AAA-3", finding_group=self.group.id)
-        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
         second = self._finding(self.finding.test)
+        self._assert_refused(self._post(jira_id="10003", jira_key="AAA-3", finding_group=self.group.id))
         self._assert_refused(self._post(jira_id="10003", jira_key="AAA-3", finding=second.id))
-
-    def test_a_finding_can_share_an_issue_its_product_finding_group_holds(self):
-        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10004", jira_key="AAA-4", finding_group=self.group)
-        response = self._post(jira_id="10004", jira_key="AAA-4", finding=self.finding.id)
+        response = self._post(jira_id="10003", jira_key="AAA-3", engagement=self.engagement.id)
         self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+
+    def test_a_finding_or_group_cannot_take_an_issue_a_finding_group_holds(self):
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10004", jira_key="AAA-4", finding_group=self.group)
+        member = self._finding(self.finding.test)
+        self.group.findings.add(member)
+        other_group = Finding_Group.objects.create(name="linked-group-a2", test=self.finding.test, creator=self.user)
+        for parent in ({"finding": member.id}, {"finding": self.finding.id}, {"finding_group": other_group.id}):
+            with self.subTest(parent=parent):
+                response = self._post(jira_id="10004", jira_key="AAA-4", **parent)
+                JIRA_Issue.objects.filter(jira_id="10004").exclude(finding_group=self.group).delete()
+                self._assert_refused(response)
 
     def test_update_that_moves_a_mapping_to_another_finding_is_checked(self):
         JIRA_Issue.objects.create(jira_project=self.project, jira_id="10005", jira_key="AAA-5", finding=self.finding)
@@ -2986,12 +2993,15 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
             jira_project=engagement_project, jira_id="10006", jira_key="CCC-6", engagement=engagement_holder,
         )
         JIRA_Issue.objects.create(jira_project=self.project, jira_id="10007", jira_key="AAA-7", finding_group=self.group)
+        JIRA_Issue.objects.create(jira_project=self.project, jira_id="10008", jira_key="AAA-8", engagement=self.engagement)
         cases = (
             (self.finding, "BBB-1", "10001", False),  # held by a finding in another product
             (self.finding, "CCC-6", "10006", False),  # held by an engagement in another product
-            (self.finding, "AAA-7", "10007", True),  # held by a finding group in the same product
+            (self.finding, "AAA-7", "10007", False),  # held by a finding group in the same product
+            (self.finding, "AAA-8", "10008", True),  # held by the engagement of the same product
             (None, "BBB-1", "10001", False),  # a new finding, held by a finding in another product
-            (None, "AAA-7", "10007", True),  # a new finding, held by a finding group in the same product
+            (None, "AAA-7", "10007", False),  # a new finding, held by a finding group in the same product
+            (None, "AAA-8", "10008", True),  # a new finding, held by the engagement of the same product
         )
         for finding, key, jira_id, expected in cases:
             with self.subTest(finding=finding, key=key):
