@@ -158,6 +158,13 @@ def _expire_now(risk_acceptance, user=None, reason=None, run=None):
                 # A duplicate the acceptance never accepted (see not_held): it was not inactive because of the
                 # acceptance, so its expiry has nothing to give back.
                 logger.debug("%i:%s: duplicate never accepted, no changes made.", finding.id, finding)
+            elif not finding.active and closed_for_another_reason(finding):
+                # Mitigated, false positive or out of scope as well: Bulk Edit and the API can close a member without
+                # taking it out. The acceptance comes off it and it stays closed. It is not pushed to JIRA, where a
+                # closed finding and an accepted one are both resolved.
+                logger.debug("%i:%s: closed for another reason, not reactivating.", finding.id, finding)
+                release_finding(finding)
+                finding.save(dedupe_option=False)
             elif not finding.active:  # not sure why this is important
                 logger.debug("%i:%s: unaccepting/reactivating finding.", finding.id, finding)
                 finding.active = True
@@ -225,11 +232,11 @@ def findings_closed_since_expiry(risk_acceptance):
     An acceptance that reactivates its findings clears their ``risk_accepted`` flag on expiry but keeps them as
     members. Closing one of them afterwards (mitigated, false positive, out of scope, or marked as an inactive
     duplicate) leaves it listed, and reinstating does not accept it again because it is not active. Kept as a
-    member, the next expiry would set it active again: its save would clear a mitigation, and a duplicate would
-    read active while still a duplicate. A duplicate the acceptance never accepted is counted the same way: the
-    expiry left it inactive (see not_held), so it reads exactly like a held member marked a duplicate since, and
-    reinstating leaves it out. Without reactivation the expiry reopens nothing and the members keep their flag, so
-    none counts: a member this acceptance never accepted (a duplicate it skipped) stays listed.
+    member, it would be listed in an acceptance that does not hold it. A member closed before the expiry, while it
+    was accepted, and a duplicate the acceptance never accepted are counted the same way: the expiry left them
+    inactive (see not_held), so they read exactly like a member closed or marked a duplicate since, and reinstating
+    leaves them out. Without reactivation the expiry reopens nothing and the members keep their flag, so none
+    counts: a member this acceptance never accepted (a duplicate it skipped) stays listed.
     """
     if not risk_acceptance.reactivate_expired:
         return risk_acceptance.accepted_findings.none()
@@ -263,10 +270,10 @@ def _reinstate(risk_acceptance, old_expiration_date, user=None, reason=None):
                 len(accepted_elsewhere),
             )
             risk_acceptance.accepted_findings.remove(*accepted_elsewhere)
-        # A member closed since the expiry, or a duplicate the acceptance never accepted, stays as it is and leaves too.
+        # A member that is closed, or a duplicate the acceptance never accepted, stays as it is and leaves too.
         if closed_since := list(findings_closed_since_expiry(risk_acceptance)):
             logger.info(
-                "Reinstating risk acceptance %i:%s leaves out %i findings closed since it expired or never accepted",
+                "Reinstating risk acceptance %i:%s leaves out %i findings that are closed or were never accepted",
                 risk_acceptance.id,
                 risk_acceptance,
                 len(closed_since),
@@ -312,10 +319,12 @@ def closed_for_another_reason(finding: Finding) -> bool:
     Whether a finding is closed for a reason other than a risk acceptance: mitigated, false positive or out of scope.
 
     An acceptance that reactivates its findings clears their ``risk_accepted`` flag on expiry but keeps them as
-    members, so a member can be closed afterwards and stay listed. Such a member is not inactive because of the
-    acceptance, so taking it out of the acceptance must not reopen it.
+    members, so a member can be closed afterwards and stay listed. It can also be closed while it is accepted, by an
+    edit that does not take it out of the acceptance. Such a member is not inactive because of the acceptance, so
+    neither taking it out of the acceptance nor the expiry must reopen it. ``is_mitigated`` decides whether it is
+    mitigated, as in findings_closed_since_expiry: an open finding can carry a ``mitigated`` date left from before.
     """
-    return bool(finding.is_mitigated or finding.mitigated or finding.false_p or finding.out_of_scope)
+    return bool(finding.is_mitigated or finding.false_p or finding.out_of_scope)
 
 
 def not_held(finding: Finding) -> bool:
