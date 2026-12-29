@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Finding, Test
 from dojo.tools.csaf.parser import CsafParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -160,9 +163,6 @@ class TestCsafParser(DojoTestCase):
         self.assertIn("CVRF", str(context.exception))
 
     def test_remediation_with_group_ids(self):
-        import io
-        import json
-
         doc = {
             "document": {"csaf_version": "2.0", "title": "Group Remediation Advisory"},
             "product_tree": {
