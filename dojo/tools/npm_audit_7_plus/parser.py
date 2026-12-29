@@ -121,14 +121,15 @@ def get_item(item_node, tree, test):
         component_name = title
 
     elif item_node["via"] and isinstance(item_node["via"][0], dict):
-        title = item_node["via"][0]["title"]
+        advisory = item_node["via"][0]
+        title = advisory["title"]
         component_name = item_node["nodes"][0]
-        via_cwes = item_node["via"][0]["cwe"]
-        cwe = via_cwes[0] if len(via_cwes) > 0 else None
+        via_cwes = advisory.get("cwe") or []
+        cwe = via_cwes[0] if via_cwes else None
         cwes = [int(c.split("-")[1]) for c in via_cwes if c]
-        references.append(item_node["via"][0]["url"])
-        unique_id_from_tool = str(item_node["via"][0]["source"])
-        cvssv3 = item_node["via"][0]["cvss"]["vectorString"]
+        references.append(advisory["url"])
+        unique_id_from_tool = str(advisory["source"])
+        cvssv3 = (advisory.get("cvss") or {}).get("vectorString")
 
     if isinstance(item_node["fixAvailable"], dict):
         fix_name = item_node["fixAvailable"]["name"]
