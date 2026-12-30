@@ -187,6 +187,10 @@ link to `https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/s
 default severity, sample link). **Do not put source-code line numbers in the field-mapping
 table** — they drift and get rejected in review.
 
+Do not write the `Default Deduplication Hashcode Fields` section by hand. After you add or change the
+scan type's settings in `settings.dist.py`, run `python3 scripts/docs_parser_dedupe.py --write`.
+`unittests.test_docs_parser_dedupe` fails if a page does not match the settings.
+
 The meta-test does not check search fields, so also give the page a `description:` that names the
 tool and the file format ("Import Trivy JSON scan results into DefectDojo"), and link other docs
 pages by their current path (`/triage_findings/finding_deduplication/about_deduplication/`), never an
