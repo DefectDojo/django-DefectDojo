@@ -176,5 +176,13 @@ class TestMain(unittest.TestCase):
         self.assertIn("foo.md", output)
 
 
+class TestParserPages(unittest.TestCase):
+    def test_every_page_matches_the_settings(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            result = docs.main([])
+        self.assertEqual(0, result, output.getvalue())
+
+
 if __name__ == "__main__":
     unittest.main()
