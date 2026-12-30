@@ -133,6 +133,10 @@ preview = true
     "T201",    # print statements are fine for console output scripts
     "INP001",  # a standalone script the docs CI runs, not a package
 ]
+"scripts/docs_parser_dedupe.py" = [
+    "T201",    # print statements are fine for console output scripts
+    "INP001",  # a standalone script, not a package
+]
 "scripts/check_migration_leaves.py" = [
     "T201",   # print statements are fine for console output scripts
     "EXE001", # git won't commit the executable flag I don't know why

@@ -46,3 +46,6 @@ _Add a link to the unit tests or sample scan data folder in the GitHub repositor
 ### Link To Tool
 _Provide a link to the scanner or tool itself (e.g., GitHub repository, vendor website, or documentation). For example:_
 - [Tool Name](https://www.example.com/)
+
+### Default Deduplication Hashcode Fields
+_Do not write this section by hand. After you add the parser and its deduplication settings, run `python3 scripts/docs_parser_dedupe.py --write` from the repository root. If you change the deduplication settings of a parser later, run it again._
