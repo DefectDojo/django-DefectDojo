@@ -1,3 +1,7 @@
+import io
+import json
+import zipfile
+
 from dojo.models import Engagement, Product, Test
 from dojo.tools.sonarqube.parser import SonarQubeParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -744,3 +748,142 @@ class TestSonarQubeParser(DojoTestCase):
             [item.title for item in findings],
         )
         my_file_handle.close()
+
+    def test_parse_json_file_from_api_skips_unrecognized_issue_types(self):
+        vuln_issue = {
+            "key": "vuln-1",
+            "rule": "java:S3649",
+            "severity": "CRITICAL",
+            "component": "app:second.java",
+            "project": "app",
+            "line": 12,
+            "status": "OPEN",
+            "message": "SQL injection issue",
+            "creationDate": "2024-01-10T10:00:00+0000",
+            "type": "VULNERABILITY",
+            "scope": "MAIN",
+        }
+        unknown_issue = {
+            "key": "unknown-1",
+            "rule": "java:S9999",
+            "severity": "MINOR",
+            "component": "app:third.java",
+            "project": "app",
+            "line": 20,
+            "status": "OPEN",
+            "message": "Unknown issue type",
+            "creationDate": "2024-01-10T10:00:00+0000",
+            "type": "SECURITY_HOTSPOT",
+            "scope": "MAIN",
+        }
+        bug_issue = {
+            "key": "bug-1",
+            "rule": "java:S2259",
+            "severity": "MINOR",
+            "component": "app:fourth.java",
+            "project": "app",
+            "line": 30,
+            "status": "OPEN",
+            "message": "Null pointer dereference",
+            "creationDate": "2024-01-10T10:00:00+0000",
+            "type": "BUG",
+            "scope": "MAIN",
+        }
+        cases = [
+            ("unknown-first", [unknown_issue, vuln_issue, bug_issue]),
+            ("unknown-after-valid", [vuln_issue, unknown_issue, bug_issue]),
+        ]
+        for case_name, issues in cases:
+            with self.subTest(case=case_name):
+                payload = {
+                    "paging": {"pageIndex": 1, "pageSize": 100, "total": len(issues)},
+                    "components": [{"key": "app"}],
+                    "issues": issues,
+                }
+                report = io.StringIO(json.dumps(payload))
+                report.name = "report.json"
+                test = Test(engagement=Engagement(product=Product()))
+                findings = SonarQubeParser().get_findings(report, test)
+                self.assertEqual(["vuln-1", "bug-1"], [item.unique_id_from_tool for item in findings])
+
+    def test_parse_json_file_from_api_cvss_score_boundaries(self):
+        cases = [
+            ("cvss-10-0", "CVSS Score: 10.0 | Category: CWE-502", "10.0"),
+            ("cvss-10-int", "CVSS Score: 10 | Category: CWE-502", "10"),
+            ("cvss-zero", "CVSS Score: 0.0 | Category: CWE-200", "0.0"),
+            ("cvss-two-decimals", "CVSS Score: 9.81 | Category: CWE-79", "9.81"),
+            ("cvss-trailing-period", "Risk rated CVSS Score: 7.5.", "7.5"),
+            ("cvss-non-dot-separator", "CVSS Score: 7a5 | Category: CWE-79", None),
+            ("cvss-dash-separator", "CVSS Score: 9-1 | Category: CWE-79", None),
+            ("cvss-over-10", "CVSS Score: 10.1 | Category: CWE-79", None),
+            ("cvss-two-digits", "CVSS Score: 12.3 | Category: CWE-79", None),
+            ("cvss-version-like", "CVSS Score: 7.5.1 | Category: CWE-79", None),
+        ]
+        for key, message, expected_score in cases:
+            with self.subTest(case=key):
+                payload = {
+                    "paging": {"pageIndex": 1, "pageSize": 100, "total": 1},
+                    "components": [{"key": "testapp"}],
+                    "issues": [
+                        {
+                            "key": key,
+                            "rule": "OWASP:UsingComponentWithKnownVulnerability",
+                            "severity": "BLOCKER",
+                            "component": "testapp",
+                            "project": "testapp",
+                            "status": "OPEN",
+                            "message": message,
+                            "creationDate": "2024-01-10T10:00:00+0000",
+                            "type": "VULNERABILITY",
+                            "scope": "MAIN",
+                        },
+                    ],
+                }
+                report = io.StringIO(json.dumps(payload))
+                report.name = "report.json"
+                test = Test(engagement=Engagement(product=Product()))
+                findings = SonarQubeParser().get_findings(report, test)
+                self.assertEqual(1, len(findings))
+                self.assertEqual(expected_score, findings[0].cvssv3_score)
+
+    def test_parse_zip_file_from_api_without_components_and_missing_severity(self):
+        payload = {
+            "paging": {"pageIndex": 1, "pageSize": 100, "total": 1},
+            "issues": [
+                {
+                    "key": "issue-no-components",
+                    "rule": "java:S1192",
+                    "component": "testapp:src/Main.java",
+                    "project": "testapp",
+                    "line": 5,
+                    "status": "OPEN",
+                    "message": "Duplicate literal",
+                    "creationDate": "2024-01-10T10:00:00+0000",
+                    "type": "CODE_SMELL",
+                    "scope": "MAIN",
+                },
+            ],
+            "hotspots": [
+                {
+                    "key": "hotspot-no-probability",
+                    "component": "testapp:src/Main.java",
+                    "project": "testapp",
+                    "securityCategory": "weak-cryptography",
+                    "status": "TO_REVIEW",
+                    "line": 9,
+                    "message": "Check hash algorithm",
+                    "ruleKey": "java:S4790",
+                    "creationDate": "2024-01-10T10:00:00+0000",
+                },
+            ],
+        }
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, "w") as zf:
+            zf.writestr("issues.json", json.dumps(payload))
+        buf.seek(0)
+        buf.name = "report.zip"
+        test = Test(engagement=Engagement(product=Product()))
+        findings = SonarQubeParser().get_findings(buf, test)
+        self.assertEqual(2, len(findings))
+        self.assertEqual("Info", findings[0].severity)
+        self.assertEqual("Info", findings[1].severity)
