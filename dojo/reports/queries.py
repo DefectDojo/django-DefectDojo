@@ -1,13 +1,26 @@
 
-from django.db.models import Prefetch, QuerySet
+from django.db.models import Exists, OuterRef, Prefetch, QuerySet
 
 from dojo.authorization.roles_permissions import Permissions
 from dojo.finding.queries import get_authorized_findings, prefetch_for_findings
 from dojo.location.feature import locations_enabled
 from dojo.location.models import LocationFindingReference
-from dojo.location.queries import annotate_location_counts_and_status
+from dojo.location.queries import annotate_location_counts_and_status, authorized_finding_references
 from dojo.location.status import FindingLocationStatus
 from dojo.models import Finding
+
+
+def active_location_reference(user, product=None):
+    """
+    Condition for a Location with an active finding the user may see.
+
+    A Location is shared by every product that recorded it, so the status of findings
+    in other products must not make it show up as vulnerable here.
+    """
+    references = authorized_finding_references(user).filter(location=OuterRef("pk"), status=FindingLocationStatus.Active)
+    if product is not None:
+        references = references.filter(finding__test__engagement__product=product)
+    return Exists(references)
 
 
 def prefetch_related_findings_for_report(findings: QuerySet) -> QuerySet:
