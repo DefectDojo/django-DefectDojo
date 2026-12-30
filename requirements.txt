@@ -38,7 +38,7 @@ Pillow==13.0.0  # required by django-imagekit
 psycopg[c]==3.3.10
 cryptography==50.0.2
 python-dateutil==4.0.0
-redis==8.1.0
+redis==8.2.1
 requests==2.34.2
 sqlalchemy==2.1.10  # Required by Celery broker transport
 urllib3==2.8.1
