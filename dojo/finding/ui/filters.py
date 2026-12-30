@@ -68,6 +68,7 @@ from dojo.product.queries import get_authorized_products
 from dojo.product_attributes.choices import lifecycle_value_choices
 from dojo.product_type.queries import get_authorized_product_types
 from dojo.risk_acceptance.queries import get_authorized_risk_acceptances
+from dojo.tags.queries import limit_tag_choices
 from dojo.test.queries import get_authorized_tests
 from dojo.user.queries import get_authorized_users
 from dojo.utils import get_visible_scan_types
@@ -828,6 +829,7 @@ class MetricsFindingFilterWithoutObjectLookups(FindingFilterWithoutObjectLookups
                 args[0]._mutable = False
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self.form)
 
     class Meta(FindingFilterWithoutObjectLookups.Meta):
         model = Finding
