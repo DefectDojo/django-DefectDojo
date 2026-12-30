@@ -83,29 +83,35 @@ class CargoAuditParser:
         data = json.load(filename)
         dupes = {}
         if data.get("vulnerabilities"):
-            for item in data.get("vulnerabilities").get("list"):
-                advisory = item.get("advisory")
+            for item in data.get("vulnerabilities").get("list") or []:
+                advisory = item.get("advisory") or {}
                 vuln_id = advisory.get("id")
-                vulnerability_ids = [advisory.get("id")]
-                categories = f"**Categories:** {', '.join(advisory['categories'])}" if "categories" in advisory else ""
+                vulnerability_ids = [vuln_id]
+                categories_list = advisory.get("categories") or []
+                categories = f"**Categories:** {', '.join(categories_list)}" if categories_list else ""
                 description = categories + f"\n**Description:** `{advisory.get('description')}`"
 
-                if item["affected"] is not None and "functions" in item["affected"]:
+                affected = item.get("affected") or {}
+                functions = affected.get("functions") or {}
+                if functions:
                     affected_func = [
-                        f"{func}: {', '.join(versions)}" for func, versions in item["affected"]["functions"].items()
+                        f"{func}: {', '.join(versions)}" for func, versions in functions.items()
                     ]
                     description += f"\n**Affected functions**: {', '.join(affected_func)}"
 
-                references = f"{advisory.get('url')}\n" + "\n".join(
-                    advisory["references"],
-                )
+                ref_parts = []
+                if advisory.get("url"):
+                    ref_parts.append(advisory["url"])
+                ref_parts.extend(advisory.get("references") or [])
+                references = "\n".join(ref_parts)
                 date = advisory.get("date")
 
-                for alias in advisory.get("aliases", []):
+                for alias in advisory.get("aliases") or []:
                     vulnerability_ids.append(alias)
 
-                package_name = item.get("package").get("name")
-                package_version = item.get("package").get("version")
+                package = item.get("package") or {}
+                package_name = package.get("name")
+                package_version = package.get("version")
                 title = f"[{package_name} {package_version}] {advisory.get('title')}"
                 # The advisory may carry a CVSS vector (v3.x or v4.0). When present, use it
                 # to populate the CVSS fields and derive severity; otherwise fall back to "High".
@@ -117,13 +123,14 @@ class CargoAuditParser:
                     except Exception:
                         cvss_data = {}
                 severity = cvss_data.get("severity") or "High"
-                tags = advisory.get("keywords") if "keywords" in advisory else []
-                try:
-                    mitigation = f"**Update {package_name} to** {', '.join(item['versions']['patched'])}"
-                except KeyError:
+                tags = advisory.get("keywords") or []
+                patched = (item.get("versions") or {}).get("patched")
+                if patched is not None:
+                    mitigation = f"**Update {package_name} to** {', '.join(patched)}"
+                else:
                     mitigation = "No information about patched version"
                 dupe_key = hashlib.sha256(
-                    (vuln_id + date + package_name + package_version).encode(
+                    ((vuln_id or "") + (date or "") + (package_name or "") + (package_version or "")).encode(
                         "utf-8",
                     ),
                 ).hexdigest()

@@ -1,3 +1,5 @@
+import io
+
 from dojo.models import Test
 from dojo.tools.cargo_audit.parser import CargoAuditParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -113,3 +115,43 @@ class TestCargoAuditParser(DojoTestCase):
                 self.assertIsNone(finding.cvssv3_score)
                 self.assertIsNone(finding.cvssv4)
                 self.assertIsNone(finding.cvssv4_score)
+
+    def test_parse_missing_and_null_optional_fields(self):
+        report = """{
+            "vulnerabilities": {
+                "found": true,
+                "count": 1,
+                "list": [
+                    {
+                        "advisory": {
+                            "id": "RUSTSEC-2026-0001",
+                            "title": "Example advisory with missing and null optional fields",
+                            "description": "Minimal repro report.",
+                            "date": null,
+                            "aliases": null,
+                            "categories": null,
+                            "keywords": null,
+                            "url": null
+                        },
+                        "versions": {
+                            "patched": null
+                        },
+                        "package": {
+                            "name": "example-crate",
+                            "version": "1.0.0"
+                        }
+                    }
+                ]
+            }
+        }"""
+        parser = CargoAuditParser()
+        findings = parser.get_findings(io.StringIO(report), Test())
+        self.assertEqual(1, len(findings))
+        finding = findings[0]
+        self.assertEqual("[example-crate 1.0.0] Example advisory with missing and null optional fields", finding.title)
+        self.assertEqual("RUSTSEC-2026-0001", finding.vuln_id_from_tool)
+        self.assertEqual("example-crate", finding.component_name)
+        self.assertEqual("1.0.0", finding.component_version)
+        self.assertEqual([], finding.unsaved_tags)
+        self.assertNotIn("None", finding.references)
+        self.assertEqual("No information about patched version", finding.mitigation)
