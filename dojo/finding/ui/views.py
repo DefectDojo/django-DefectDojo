@@ -198,6 +198,7 @@ class BaseListFindings:
         test_id: int | None = None,
         order_by: str = "numerical_severity",
         prefetch_type: str = "all",
+        finding_group_id: int | None = None,
     ):
         self.filter_name = filter_name
         self.product_id = product_id
@@ -205,6 +206,7 @@ class BaseListFindings:
         self.test_id = test_id
         self.order_by = order_by
         self.prefetch_type = prefetch_type
+        self.finding_group_id = finding_group_id
 
     def get_filter_name(self):
         if not hasattr(self, "filter_name"):
@@ -236,6 +238,11 @@ class BaseListFindings:
             self.test_id = None
         return self.test_id
 
+    def get_finding_group_id(self):
+        if not hasattr(self, "finding_group_id"):
+            self.finding_group_id = None
+        return self.finding_group_id
+
     def filter_findings_by_object(self, findings: QuerySet[Finding]):
         if product_id := self.get_product_id():
             return findings.filter(test__engagement__product__id=product_id)
@@ -243,6 +250,8 @@ class BaseListFindings:
             return findings.filter(test__engagement=engagement_id)
         if test_id := self.get_test_id():
             return findings.filter(test=test_id)
+        if finding_group_id := self.get_finding_group_id():
+            return findings.filter(finding_group=finding_group_id)
         return findings
 
     def filter_findings_by_filter_name(self, findings: QuerySet[Finding]):
