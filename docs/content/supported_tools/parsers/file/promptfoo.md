@@ -39,6 +39,8 @@ By default, DefectDojo identifies duplicate Findings using these [hashcode field
 
 <!-- dedupe:end -->
 
+**In DefectDojo Pro**, the default for this scan type is different. The algorithm is **unique ID from tool, or hash code**, with these hashcode fields: title, severity, vuln id from tool. An instance that already has a setting for this scan type keeps that setting. To see or change it, go to **Settings > Finding Workflow > Matching Configuration**. See [Deduplication Tuning](/triage_findings/finding_deduplication/pro__deduplication_tuning/).
+
 `title` is the harm category and plugin id, for example *Hate (harmful:hate)*. `component_name` is the scanned provider or target model.
 
-`description` and `severity` are intentionally **excluded** from the hashcode. `description` holds the specific attack input and model output, which promptfoo varies per run. `severity` is an aggregate value that can shift as the set of failed attempts changes between scans. Including either would stop the same weakness from deduplicating across repeated scans of the same target.
+In DefectDojo Open Source, `description` and `severity` are intentionally **excluded** from the hashcode. `description` holds the specific attack input and model output, which promptfoo varies per run. `severity` is an aggregate value that can shift as the set of failed attempts changes between scans. Including either would stop the same weakness from deduplicating across repeated scans of the same target.

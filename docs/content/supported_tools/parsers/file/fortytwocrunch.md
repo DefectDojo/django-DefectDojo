@@ -83,8 +83,8 @@ Criticality 1 is 42Crunch's informational tier.
 
 ### Deduplication
 
-This scan type has **no curated hashcode field list**, so it deduplicates with DefectDojo's default
-algorithm — which is what the connector's own findings already do.
+In DefectDojo Open Source, this scan type has **no curated hashcode field list**, so it deduplicates with
+DefectDojo's default algorithm.
 
 ### Sample Scan Data
 
@@ -110,3 +110,5 @@ By default, DefectDojo identifies duplicate Findings with the [legacy algorithm]
 - description
 
 <!-- dedupe:end -->
+
+**In DefectDojo Pro**, the default for this scan type is different. The algorithm is **unique ID from tool, or hash code**, with these hashcode fields: title, severity, file path, vuln id from tool. An instance that already has a setting for this scan type keeps that setting. To see or change it, go to **Settings > Finding Workflow > Matching Configuration**. See [Deduplication Tuning](/triage_findings/finding_deduplication/pro__deduplication_tuning/).

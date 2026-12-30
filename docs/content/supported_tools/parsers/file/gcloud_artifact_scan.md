@@ -28,3 +28,5 @@ By default, DefectDojo identifies duplicate Findings with the [legacy algorithm]
 - description
 
 <!-- dedupe:end -->
+
+**In DefectDojo Pro**, the default for this scan type is different. The algorithm is **unique ID from tool, or hash code**, with these hashcode fields: title, severity, component name. An instance that already has a setting for this scan type keeps that setting. To see or change it, go to **Settings > Finding Workflow > Matching Configuration**. See [Deduplication Tuning](/triage_findings/finding_deduplication/pro__deduplication_tuning/).
