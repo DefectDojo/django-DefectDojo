@@ -4,6 +4,8 @@ import unittest
 from base_test_class import BaseTestCase
 from selenium.common.exceptions import NoSuchElementException
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions
+from selenium.webdriver.support.ui import WebDriverWait
 
 
 class UserTest(BaseTestCase):
@@ -81,13 +83,17 @@ class UserTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="User added successfully.")
             or self.is_help_message_present(text="A user with that username already exists."))
 
-    def enable_user_profile_writing(self):
+    def _set_user_profile_writing(self, *, enabled: bool):
         self.login_page()
         driver = self.driver
         driver.get(self.base_url + "system_settings")
-        checkbox = driver.find_element(By.ID, "id_enable_user_profile_editable")
-        if not checkbox.is_selected():
+        checkbox = WebDriverWait(driver, 10).until(
+            expected_conditions.element_to_be_clickable((By.ID, "id_enable_user_profile_editable")),
+        )
+        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", checkbox)
+        if checkbox.is_selected() != enabled:
             checkbox.click()
+        self.assertEqual(checkbox.is_selected(), enabled)
         self.click_submit(driver)
         # Wait for the save to land before logging out. click_submit() only clicks,
         # so without this the logout() below navigates away while the POST is still
@@ -95,23 +101,15 @@ class UserTest(BaseTestCase):
         # helper reads a field in the wrong state. is_success_message_present()
         # waits for the banner, so it is the barrier as well as the check.
         self.assertTrue(self.is_success_message_present(text="Settings saved."))
+        saved_checkbox = driver.find_element(By.ID, "id_enable_user_profile_editable")
+        self.assertEqual(saved_checkbox.is_selected(), enabled)
         self.logout()
 
+    def enable_user_profile_writing(self):
+        self._set_user_profile_writing(enabled=True)
+
     def disable_user_profile_writing(self):
-        self.login_page()
-        driver = self.driver
-        driver.get(self.base_url + "system_settings")
-        checkbox = driver.find_element(By.ID, "id_enable_user_profile_editable")
-        if checkbox.is_selected():
-            checkbox.click()
-        self.click_submit(driver)
-        # Wait for the save to land before logging out. click_submit() only clicks,
-        # so without this the logout() below navigates away while the POST is still
-        # in flight, the setting is never persisted, and the test that called this
-        # helper reads a field in the wrong state. is_success_message_present()
-        # waits for the banner, so it is the barrier as well as the check.
-        self.assertTrue(self.is_success_message_present(text="Settings saved."))
-        self.logout()
+        self._set_user_profile_writing(enabled=False)
 
     def test_user_edit_permissions(self):
         # Login to the site. Password will have to be modified
