@@ -1,6 +1,7 @@
 import contextlib
 import logging
 import re
+from functools import lru_cache
 from urllib.parse import urlparse
 
 import hyperlink
@@ -23,6 +24,71 @@ from dojo.models import copy_model_util, get_current_date, get_current_datetime
 from dojo.query_hooks import HookedManager, UnfilteredManager
 
 logger = logging.getLogger(__name__)
+
+
+# Distinct endpoint URLs kept normalized. An entry is a few hundred bytes, so this stays a few MB.
+ENDPOINT_URL_CACHE_SIZE = 8192
+
+
+@lru_cache(maxsize=ENDPOINT_URL_CACHE_SIZE, typed=True)
+def endpoint_url(protocol, userinfo, host, port, path, query, fragment):
+    """
+    The normalized URL of an endpoint with these parts, as ``str(endpoint)`` returns it.
+
+    Normalizing builds a hyperlink URL and runs it through idna, about a quarter of a millisecond,
+    and ``Endpoint.__hash__`` and ``__eq__`` call it on every comparison: a reimport hashes and
+    compares each endpoint of each matched finding several times. The result depends on the parts
+    alone, so it is cached on them; an endpoint whose fields change reads the new value.
+    """
+    try:
+        if host:
+            dummy_scheme = "dummy-scheme"  # workaround for https://github.com/python-hyper/hyperlink/blob/b8c9152cd826bbe8e6cc125648f3738235019705/src/hyperlink/_url.py#L988
+            url = hyperlink.EncodedURL(
+                scheme=protocol or dummy_scheme,
+                userinfo=userinfo or "",
+                host=host,
+                port=port,
+                path=tuple(path.split("/")) if path else (),
+                query=tuple(
+                    (
+                        qe.split("=", 1)
+                        if "=" in qe
+                        else (qe, None)
+                    )
+                    for qe in query.split("&")
+                ) if query else (),  # inspired by https://github.com/python-hyper/hyperlink/blob/b8c9152cd826bbe8e6cc125648f3738235019705/src/hyperlink/_url.py#L1427
+                fragment=fragment or "",
+            )
+            # Return a normalized version of the URL to avoid differences where there shouldn't be any difference.
+            # Example: https://google.com and https://google.com:443
+            normalize_path = path  # it used to add '/' at the end of host
+            clean_url = url.normalize(scheme=True, host=True, path=normalize_path, query=True, fragment=True, userinfo=True, percents=True).to_uri().to_text()
+            if not protocol:
+                if clean_url[:len(dummy_scheme) + 3] == (dummy_scheme + "://"):
+                    clean_url = clean_url[len(dummy_scheme) + 3:]
+                else:
+                    msg = "hyperlink lib did not create URL as was expected"
+                    raise ValueError(msg)
+            return clean_url
+        msg = "Missing host"
+        raise ValueError(msg)
+    except (ValueError, ValidationError):
+        url = ""
+        if protocol:
+            url += f"{protocol}://"
+        if userinfo:
+            url += f"{userinfo}@"
+        if host:
+            url += host
+        if port:
+            url += f":{port}"
+        if path:
+            url += "{}{}".format("/" if path[0] != "/" else "", path)
+        if query:
+            url += f"?{query}"
+        if fragment:
+            url += f"#{fragment}"
+        return url
 
 
 class Endpoint_Params(models.Model):
@@ -204,55 +270,7 @@ class Endpoint(models.Model):
         return NotImplemented
 
     def __str__(self):
-        try:
-            if self.host:
-                dummy_scheme = "dummy-scheme"  # workaround for https://github.com/python-hyper/hyperlink/blob/b8c9152cd826bbe8e6cc125648f3738235019705/src/hyperlink/_url.py#L988
-                url = hyperlink.EncodedURL(
-                    scheme=self.protocol or dummy_scheme,
-                    userinfo=self.userinfo or "",
-                    host=self.host,
-                    port=self.port,
-                    path=tuple(self.path.split("/")) if self.path else (),
-                    query=tuple(
-                        (
-                            qe.split("=", 1)
-                            if "=" in qe
-                            else (qe, None)
-                        )
-                        for qe in self.query.split("&")
-                    ) if self.query else (),  # inspired by https://github.com/python-hyper/hyperlink/blob/b8c9152cd826bbe8e6cc125648f3738235019705/src/hyperlink/_url.py#L1427
-                    fragment=self.fragment or "",
-                )
-                # Return a normalized version of the URL to avoid differences where there shouldn't be any difference.
-                # Example: https://google.com and https://google.com:443
-                normalize_path = self.path  # it used to add '/' at the end of host
-                clean_url = url.normalize(scheme=True, host=True, path=normalize_path, query=True, fragment=True, userinfo=True, percents=True).to_uri().to_text()
-                if not self.protocol:
-                    if clean_url[:len(dummy_scheme) + 3] == (dummy_scheme + "://"):
-                        clean_url = clean_url[len(dummy_scheme) + 3:]
-                    else:
-                        msg = "hyperlink lib did not create URL as was expected"
-                        raise ValueError(msg)
-                return clean_url
-            msg = "Missing host"
-            raise ValueError(msg)
-        except (ValueError, ValidationError):
-            url = ""
-            if self.protocol:
-                url += f"{self.protocol}://"
-            if self.userinfo:
-                url += f"{self.userinfo}@"
-            if self.host:
-                url += self.host
-            if self.port:
-                url += f":{self.port}"
-            if self.path:
-                url += "{}{}".format("/" if self.path[0] != "/" else "", self.path)
-            if self.query:
-                url += f"?{self.query}"
-            if self.fragment:
-                url += f"#{self.fragment}"
-            return url
+        return endpoint_url(self.protocol, self.userinfo, self.host, self.port, self.path, self.query, self.fragment)
 
     def get_absolute_url(self):
         return reverse("view_endpoint", args=[str(self.id)])

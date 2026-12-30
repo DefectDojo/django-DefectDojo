@@ -2238,7 +2238,7 @@ def process_resolution_from_jira(
             and resolution_name in jira_instance.accepted_resolutions
             and (
             finding.test.engagement.product.enable_simple_risk_acceptance
-            or finding.test.engagement.enable_full_risk_acceptance
+            or finding.test.engagement.product.enable_full_risk_acceptance
             )
         ):
             if not finding.risk_accepted:

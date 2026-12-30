@@ -102,8 +102,12 @@ class FindingExtendedTest(BaseTestCase):
         # Set a remediation date
         driver.find_element(By.ID, "id_planned_remediation_date").clear()
         driver.find_element(By.ID, "id_planned_remediation_date").send_keys("2030-12-31")
-        # Dismiss the datepicker overlay before clicking submit
-        driver.find_element(By.ID, "id_planned_remediation_date").send_keys(Keys.ESCAPE)
+        # Close the date picker so its calendar does not cover the Save button.
+        # flatpickr runs with allowInput, so it ignores Escape while the input has focus.
+        driver.execute_script("document.getElementById('id_planned_remediation_date')._flatpickr.close()")
+        WebDriverWait(driver, 5).until(
+            expected_conditions.invisibility_of_element_located((By.CSS_SELECTOR, ".flatpickr-calendar.open")),
+        )
         self.click_submit(driver)
 
         self.assertTrue(

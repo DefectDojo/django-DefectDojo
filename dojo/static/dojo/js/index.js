@@ -17,7 +17,7 @@
     }
 
     function closeAllDropdowns(except) {
-        document.querySelectorAll('.open').forEach(function (el) {
+        document.querySelectorAll('.open:not(.flatpickr-calendar)').forEach(function (el) {
             if (el !== except) {
                 el.classList.remove('open');
                 fireJQueryEvent(el, 'hide.bs.dropdown');
