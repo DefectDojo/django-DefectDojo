@@ -17,12 +17,30 @@ from collections.abc import Iterable
 
 from django.conf import settings
 from django.db import connection, connections, models, router, transaction
+from django.dispatch import Signal
 from django_tagulous.models.managers import TagRelatedManagerMixin
 from django_tagulous.utils import parse_tags
 
 from dojo.models import Product  # local import to avoid circulars at import time
 
 logger = logging.getLogger(__name__)
+
+# Sent after bulk_add_tags_to_instances, bulk_remove_tags_from_instances or bulk_add_tag_mapping wrote any through-table
+# row. Those helpers send no m2m_changed, so this is how an app hears a tag change they made. Keyword arguments:
+# ``instance_ids`` (the pks of the instances the call was given), ``tag_names`` (the names added or removed),
+# ``tag_field_name`` and ``action`` ("add" or "remove"). ``sender`` is the model class. bulk_remove_all_tags sends
+# nothing: its callers delete the instances.
+bulk_tags_changed = Signal()
+
+
+def _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, action) -> None:
+    bulk_tags_changed.send(
+        sender=model_class,
+        instance_ids=sorted({instance.pk for instance in instances}),
+        tag_names=[str(name) for name in tag_names],
+        tag_field_name=tag_field_name,
+        action=action,
+    )
 
 
 def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "tags", batch_size: int | None = None) -> int:
@@ -184,6 +202,8 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
                         if prefetch_cache is not None:
                             prefetch_cache.pop(tag_field_name, None)
 
+    if total_created:
+        _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, "add")
     return total_created
 
 
@@ -296,6 +316,8 @@ def bulk_remove_tags_from_instances(tag_or_tags, instances, tag_field_name: str 
                         if prefetch_cache is not None:
                             prefetch_cache.pop(tag_field_name, None)
 
+    if total_removed:
+        _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, "remove")
     return total_removed
 
 
@@ -473,6 +495,8 @@ def bulk_add_tag_mapping(
         if prefetch_cache is not None:
             prefetch_cache.pop(tag_field_name, None)
 
+    if total_created:
+        _send_bulk_tags_changed(model_class, all_instances, list(tag_to_instances), tag_field_name, "add")
     return total_created
 
 
@@ -568,7 +592,7 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
             )
 
 
-__all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_parser_tags", "bulk_remove_all_tags", "bulk_remove_tags_from_instances"]
+__all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_parser_tags", "bulk_remove_all_tags", "bulk_remove_tags_from_instances", "bulk_tags_changed"]
 
 
 def install_tag_add_dedupe():
