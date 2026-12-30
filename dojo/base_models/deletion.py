@@ -8,13 +8,15 @@ statements finding nothing.
 
 ``EmptyRelationSkippingCollector`` asks the question once. The first time it is asked for a relation of a batch, it
 checks every candidate relation of that batch in one ``SELECT EXISTS(...), EXISTS(...), ...``, built from the very
-querysets the stock Collector would run, and answers a relation it found empty with ``.none()``. Django's Collector
-issues no query for an empty queryset on any path (cascade, SET_NULL/SET/SET_DEFAULT update, fast delete), so an
-empty relation costs nothing beyond its share of the one statement; a relation with rows is handled exactly as before.
+querysets the stock Collector would run, and answers a relation it found empty with ``.none()``, which Django's
+Collector never queries: an empty relation costs nothing beyond its share of the one statement, and a relation with
+rows is handled exactly as before.
 
-What it asks is what Django would ask, at the moment Django would first ask it. Run it where the deleted rows are
-locked (``Finding.delete`` holds them FOR UPDATE): a new row that references a locked row needs a key-share lock on it,
-so no row can appear in an empty relation between the probe and the commit.
+It answers only the relations the stock Collector itself reads while collecting (a cascade, PROTECT, RESTRICT): there
+the probe asks what Django would ask, at the moment Django would first ask it, so the outcome is the same. A SET_NULL,
+SET or SET_DEFAULT relation and a fast delete are left to Django, which touches them later, in the delete phase: a row
+that appears in between (one a pre_delete receiver writes in the same transaction, or a child of a row that is not
+locked) is then still updated or deleted, as it always was, instead of failing the commit on its foreign key.
 """
 
 from django.db import connections
@@ -46,11 +48,18 @@ class EmptyRelationSkippingCollector(Collector):
             self._empty_relations[key] = self._probe(model, objs)
         return self._empty_relations[key]
 
+    def _read_while_collecting(self, related_model, field):
+        """Whether the stock Collector reads this relation's rows during collect(), rather than in delete()."""
+        on_delete = field.remote_field.on_delete
+        if on_delete is DO_NOTHING or getattr(on_delete, "lazy_sub_objs", False):
+            return False
+        return not self.can_fast_delete(related_model, from_field=field)
+
     def _probe(self, model, objs):
         relations = [
             (related.related_model, related.field)
             for related in get_candidate_relations_to_delete(model._meta)
-            if related.field.remote_field.on_delete is not DO_NOTHING
+            if self._read_while_collecting(related.related_model, related.field)
         ]
         if len(relations) < MIN_RELATIONS_TO_PROBE:
             return frozenset()
