@@ -120,7 +120,7 @@ class TestCargoAuditParser(DojoTestCase):
         report = """{
             "vulnerabilities": {
                 "found": true,
-                "count": 1,
+                "count": 2,
                 "list": [
                     {
                         "advisory": {
@@ -131,7 +131,11 @@ class TestCargoAuditParser(DojoTestCase):
                             "aliases": null,
                             "categories": null,
                             "keywords": null,
+                            "references": null,
                             "url": null
+                        },
+                        "affected": {
+                            "functions": null
                         },
                         "versions": {
                             "patched": null
@@ -140,13 +144,26 @@ class TestCargoAuditParser(DojoTestCase):
                             "name": "example-crate",
                             "version": "1.0.0"
                         }
+                    },
+                    {
+                        "advisory": {
+                            "id": null,
+                            "title": "Advisory without id",
+                            "description": "Null id and versions."
+                        },
+                        "versions": null,
+                        "affected": null,
+                        "package": {
+                            "name": "other-crate",
+                            "version": "0.1.0"
+                        }
                     }
                 ]
             }
         }"""
         parser = CargoAuditParser()
         findings = parser.get_findings(io.StringIO(report), Test())
-        self.assertEqual(1, len(findings))
+        self.assertEqual(2, len(findings))
         finding = findings[0]
         self.assertEqual("[example-crate 1.0.0] Example advisory with missing and null optional fields", finding.title)
         self.assertEqual("RUSTSEC-2026-0001", finding.vuln_id_from_tool)
@@ -155,3 +172,7 @@ class TestCargoAuditParser(DojoTestCase):
         self.assertEqual([], finding.unsaved_tags)
         self.assertNotIn("None", finding.references)
         self.assertEqual("No information about patched version", finding.mitigation)
+
+        finding_no_id = findings[1]
+        self.assertEqual([], finding_no_id.unsaved_vulnerability_ids)
+        self.assertEqual("No information about patched version", finding_no_id.mitigation)

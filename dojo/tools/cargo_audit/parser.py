@@ -86,7 +86,7 @@ class CargoAuditParser:
             for item in data.get("vulnerabilities").get("list") or []:
                 advisory = item.get("advisory") or {}
                 vuln_id = advisory.get("id")
-                vulnerability_ids = [vuln_id]
+                vulnerability_ids = [vuln_id] if vuln_id else []
                 categories_list = advisory.get("categories") or []
                 categories = f"**Categories:** {', '.join(categories_list)}" if categories_list else ""
                 description = categories + f"\n**Description:** `{advisory.get('description')}`"
