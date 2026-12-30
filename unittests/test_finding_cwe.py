@@ -4,6 +4,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from django.test import SimpleTestCase, override_settings
+from parameterized import parameterized
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -221,11 +222,15 @@ class TestFindingCwesAPI(DojoAPITestCase):
         self.assertTrue(all(entry["cwe"].startswith("CWE-") for entry in cwes))
         self.assertEqual({"CWE-79", "CWE-89"}, {entry["cwe"] for entry in cwes})
 
-    def test_reimport_unchanged_report_keeps_secondary_cwes(self):
+    @parameterized.expand([
+        ("NPM Audit Scan", "scans/npm_audit/multiple_cwes2.json"),
+        ("Yarn Audit Scan", "scans/yarn_audit/yarn_audit_multiple_cwes2.json"),
+    ])
+    def test_reimport_unchanged_report_keeps_secondary_cwes(self, scan_type, scan):
         # An identical reimport matches the existing findings; their parser-supplied extra CWEs
         # must survive the reconcile instead of being reduced to the primary CWE.
-        scan = "scans/npm_audit/multiple_cwes2.json"
-        test_id = self.import_scan_with_params(scan, scan_type="NPM Audit Scan")["test"]
+        scan = get_unit_tests_path() / scan
+        test_id = self.import_scan_with_params(scan, scan_type=scan_type)["test"]
 
         def cwes_by_finding():
             return {
@@ -235,16 +240,24 @@ class TestFindingCwesAPI(DojoAPITestCase):
 
         before = cwes_by_finding()
         self.assertIn({"CWE-918", "CWE-1333"}, before.values())
-        self.reimport_scan_with_params(test_id, get_unit_tests_path() / scan, scan_type="NPM Audit Scan")
+        self.reimport_scan_with_params(test_id, scan, scan_type=scan_type)
         self.assertEqual(before, cwes_by_finding())
 
         # A label dropped from the next report must not be kept.
-        report = json.loads((get_unit_tests_path() / scan).read_text(encoding="utf-8"))
-        report["advisories"]["1064843"]["cwe"] = ["CWE-918"]
+        # The Yarn report is NDJSON, with one record per path to the advisory.
+        def drop_cwe(value):
+            if value == ["CWE-918", "CWE-1333"]:
+                return ["CWE-918"]
+            if isinstance(value, dict):
+                return {key: drop_cwe(item) for key, item in value.items()}
+            return [drop_cwe(item) for item in value] if isinstance(value, list) else value
+
+        text = scan.read_text(encoding="utf-8")
+        reports = [json.loads(line) for line in text.splitlines()] if scan_type == "Yarn Audit Scan" else [json.loads(text)]
         with TemporaryDirectory() as directory:
             changed = Path(directory) / "changed.json"
-            changed.write_text(json.dumps(report), encoding="utf-8")
-            self.reimport_scan_with_params(test_id, changed, scan_type="NPM Audit Scan")
+            changed.write_text("\n".join(json.dumps(drop_cwe(report)) for report in reports), encoding="utf-8")
+            self.reimport_scan_with_params(test_id, changed, scan_type=scan_type)
         expected = {pk: labels - {"CWE-1333"} for pk, labels in before.items()}
         self.assertEqual(expected, cwes_by_finding())
 
