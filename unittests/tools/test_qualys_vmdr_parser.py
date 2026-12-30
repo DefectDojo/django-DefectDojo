@@ -1,8 +1,9 @@
+import time
 from unittest.mock import patch
 
 from dojo.models import Test
 from dojo.tools.locations import LocationData
-from dojo.tools.qualys_vmdr.helpers import parse_locations
+from dojo.tools.qualys_vmdr.helpers import parse_locations, strip_html
 from dojo.tools.qualys_vmdr.parser import QualysVMDRParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -327,3 +328,20 @@ class TestQualysVMDRParser(DojoTestCase):
                 hosts = [location for location in findings[0].unsaved_locations if location.type == "host"]
                 self.assertEqual(1, len(hosts))
                 self.assertEqual(findings[0].component_name, hosts[0].data["hostname"])
+
+    def test_strip_html_long_text_is_linear_time(self):
+        start = time.perf_counter()
+        text = strip_html("<" * 120000)
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual("<" * 120000, text)
+
+    def test_strip_html(self):
+        for text, cleaned in (
+            ("a<P>b</P> c ", "ab c"),
+            ("a<b\nc>d", "ad"),
+            ("a <> b", "a <> b"),
+            ("a < b", "a < b"),
+            ("<i>a</i> < b", "a < b"),
+        ):
+            with self.subTest(text=text):
+                self.assertEqual(cleaned, strip_html(text))

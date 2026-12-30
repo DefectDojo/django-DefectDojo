@@ -72,7 +72,7 @@ class DsopParser:
                 items.append(finding)
 
     def __parse_oval(self, test, items, sheet):
-        severity_pattern = re.compile(r"\((.*)\)")
+        severity_pattern = re.compile(r"^[^(\n]*\((.*)\)", re.MULTILINE)
         headers = {}
         first = True
         for row in sheet.iter_rows(min_row=1, values_only=True):

@@ -1,3 +1,5 @@
+import time
+
 from dojo.models import Test
 from dojo.tools.whitehat_sentinel.parser import WhiteHatSentinelParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -30,3 +32,20 @@ class TestWhiteHatSentinelParser(DojoTestCase):
           (get_unit_tests_scans_path("whitehat_sentinel") / "invalid_data.txt").open(encoding="utf-8") as testfile:
             parser = WhiteHatSentinelParser()
             parser.get_findings(testfile, Test())
+
+    def test_long_solution_parses_in_linear_time(self):
+        start = time.perf_counter()
+        solution = WhiteHatSentinelParser()._parse_solution({"solution": "<" * 100000})
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual("<" * 100000, solution)
+
+    def test_solution_text(self):
+        for solution, text in (
+            ("a <p>b</p> c", "a  c"),
+            ("<p>a</p>\nb <i>c\nd > e", "\nb c\nd > e"),
+            ("a <> b", "a <> b"),
+            ("a <> b > c", "a  c"),
+            ("a > b < c", "a > b < c"),
+        ):
+            with self.subTest(solution=solution):
+                self.assertEqual(text, WhiteHatSentinelParser()._parse_solution({"solution": solution}))

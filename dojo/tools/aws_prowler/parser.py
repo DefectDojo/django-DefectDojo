@@ -9,6 +9,11 @@ from datetime import date
 
 from dojo.models import Finding
 
+# A title is "[check11] Avoid the use of the root account". Both patterns start at the beginning of a
+# line, so a title with many "[" is read once.
+CHECK_NUMBER = re.compile(r"^[^\[\n]*\[(.*?)\]", re.MULTILINE)
+CHECK_PREFIX = re.compile(r"^([^\[\n]*)\[.*\]\s", re.MULTILINE)
+
 
 class AWSProwlerParser:
     def get_scan_types(self):
@@ -60,10 +65,10 @@ class AWSProwlerParser:
             documentation = row.get("CHECK_DOC")
             security_domain = row.get("CHECK_CAF_EPIC")
             # get prowler check number, usefull for exceptions
-            prowler_check_number = re.search(r"\[(.*?)\]", title_text).group(1)
+            prowler_check_number = CHECK_NUMBER.search(title_text).group(1)
             # remove '[check000] ' at the start of each title
             # title = re.sub(r"\[.*\]\s", "", result_extended)
-            control = re.sub(r"\[.*\]\s", "", title_text)
+            control = CHECK_PREFIX.sub(r"\1", title_text)
             sev = self.getCriticalityRating(result, level, severity)
             active = result not in {"INFO", "PASS"}
 
@@ -149,8 +154,8 @@ class AWSProwlerParser:
             security_domain = deserialized.get("CAF Epic")
             timestamp = deserialized.get("Timestamp")
             # get prowler check number, usefull for exceptions
-            prowler_check_number = re.search(r"\[(.*?)\]", title_text).group(1)
-            control = re.sub(r"\[.*\]\s", "", title_text)
+            prowler_check_number = CHECK_NUMBER.search(title_text).group(1)
+            control = CHECK_PREFIX.sub(r"\1", title_text)
             sev = self.getCriticalityRating("FAIL", level, severity)
 
             # creating description early will help with duplication control
