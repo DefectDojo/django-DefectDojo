@@ -92,14 +92,21 @@
                     <a href="#tabs-10" role="tab" @click.prevent="activeTab = 'tabs-10'">{% trans "Tagged" %} ({{ tagged_count }})</a>
                 </li>
             {% endif %}
-            {% if generic %}
+            {% if generic is not None %}
                 <li role="presentation" :class="activeTab === 'tabs-11' && 'active'">
-                    <a href="#tabs-11" role="tab" @click.prevent="activeTab = 'tabs-11'">Experimental ({{ generic|length }})</a>
+                    <a href="#tabs-11" role="tab" @click.prevent="activeTab = 'tabs-11'">{% trans "Experimental" %} ({{ generic|length }})</a>
+                </li>
+            {% elif experimental_available %}
+                <li role="presentation">
+                    <a href="{% querystring tab='experimental' %}#tabs-11" role="tab">{% trans "Experimental" %}</a>
                 </li>
             {% endif %}
         </ul>
         <!-- Tab panes -->
         <div class="tab-content">
+            {% if activetab == 'generic' and experimental_available and generic is None %}
+                <p>{% trans "No results in the standard search tabs." %}</p>
+            {% endif %}
             {% if findings %}
                 <div role="tabpanel" class="table-responsive tab-pane" id="tabs-1" :class="activeTab === 'tabs-1' && 'active'">
                     {% comment %} include inherits the current context so findings, filtered and other variables {% endcomment %}
@@ -438,7 +445,7 @@
                     </table>
                 </div>
             {% endif %}
-            {% if generic %}
+            {% if generic is not None %}
                 <div role="tabpanel" class="table-responsive tab-pane"
                      id="tabs-11" :class="activeTab === 'tabs-11' && 'active'">
                     <table class="table table-striped">
@@ -509,6 +516,8 @@
                                     </td>
                                 </tr>
                             {% endif %}
+                        {% empty %}
+                            <tr><td colspan="8">{% trans "No experimental results." %}</td></tr>
                         {% endfor %}
                         </tbody>
                     </table>
