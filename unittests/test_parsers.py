@@ -2,9 +2,13 @@ import ast
 import os
 from pathlib import Path
 
+from django.conf import settings
 from django.test import tag as test_tag
 
+from dojo.tools.factory import PARSERS
+
 from .dojo_test_case import DojoTestCase, get_unit_tests_path
+from .test_docs_parser_dedupe import docs as docs_parser_dedupe
 
 basedir = get_unit_tests_path().parent
 
@@ -237,3 +241,11 @@ class TestParsers(DojoTestCase):
                         Path(parser).is_file(),
                         f"Parser '{parser}' is missing or using different name",
                                     )
+
+    def test_docs_script_reads_the_real_configuration(self):
+        algorithms, fields = docs_parser_dedupe.load_settings(basedir)
+        self.assertEqual(settings.DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED, algorithms)
+        self.assertEqual(settings.HASHCODE_FIELDS_PER_SCANNER_SHIPPED, fields)
+        registered = {name for name, parser in PARSERS.items() if type(parser).__module__.startswith("dojo.tools.")}
+        documented = {name for names in docs_parser_dedupe.page_scan_types(basedir).values() for name in names}
+        self.assertEqual(registered, documented)
