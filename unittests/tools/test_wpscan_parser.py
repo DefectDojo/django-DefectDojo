@@ -98,6 +98,41 @@ class TestWpscanParser(DojoTestCase):
                 self.assertEqual(True, finding.fix_available)
                 self.assertEqual("", finding.get_scanner_confidence_text())  # data are => 100%
 
+    def test_parse_file_with_vuln_in_themes(self):
+        """The active theme, its parent and the enumerated themes are read; the active theme is also enumerated"""
+        with (get_unit_tests_scans_path("wpscan") / "wordpress_vuln_themes.json").open(encoding="utf-8") as testfile:
+            parser = WpscanParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            self.assertEqual(3, len(findings))
+
+            with self.subTest("active theme, also listed in the enumerated themes"):
+                finding = findings[0]
+                self.assertEqual("Example Child < 1.3 - Reflected Cross-Site Scripting", finding.title)
+                self.assertEqual("11111111-1111-4111-8111-111111111111", finding.unique_id_from_tool)
+                self.assertEqual("Medium", finding.severity)
+                self.assertEqual("example-child", finding.component_name)
+                self.assertEqual("1.2", finding.component_version)
+                self.assertIn("**Theme:** `example-child`", finding.description)
+                self.assertIn("**Location:** `http://example.com/wp-content/themes/example-child/`", finding.description)
+                self.assertEqual("fixed in : 1.3", finding.mitigation)
+                self.assertEqual(["CVE-2024-0001"], finding.unsaved_vulnerability_ids)
+                self.assertEqual(3, finding.scanner_confidence)
+                self.assertEqual(1, finding.nb_occurences)
+
+            with self.subTest("parent theme"):
+                finding = findings[1]
+                self.assertEqual("Example Parent < 2.1 - Unauthenticated SQL Injection", finding.title)
+                self.assertEqual("example-parent", finding.component_name)
+                self.assertEqual("2.0", finding.component_version)
+
+            with self.subTest("enumerated theme without a detected version or a fix"):
+                finding = findings[2]
+                self.assertEqual("Example Other - Arbitrary File Upload", finding.title)
+                self.assertEqual("example-other", finding.component_name)
+                self.assertIsNone(finding.component_version)
+                self.assertFalse(finding.fix_available)
+
     def test_parse_file_issue5774(self):
         with (get_unit_tests_scans_path("wpscan") / "issue5774.json").open(encoding="utf-8") as testfile:
             parser = WpscanParser()
