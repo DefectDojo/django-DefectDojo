@@ -23,6 +23,8 @@ By default, DefectDojo identifies duplicate Findings with the [legacy algorithm]
 
 <!-- dedupe:end -->
 
+Inside one report, the parser merges results that have the same `match_based_id`. If a result has no `match_based_id`, the parser compares the title, file path and line. The merged finding counts the occurrences.
+
 ### Fields Mapped
 The following fields are mapped from the Semgrep Pro JSON report:
 

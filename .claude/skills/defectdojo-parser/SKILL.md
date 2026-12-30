@@ -187,8 +187,9 @@ link to `https://github.com/DefectDojo/django-DefectDojo/tree/master/unittests/s
 default severity, sample link). **Do not put source-code line numbers in the field-mapping
 table** — they drift and get rejected in review.
 
-Do not write the `Default Deduplication Hashcode Fields` section by hand. After you add or change the
-scan type's settings in `settings.dist.py`, run `python3 scripts/docs_parser_dedupe.py --write`.
+Do not write the `Default Deduplication Hashcode Fields` section by hand. After you add the
+parser, or change its settings in `settings.dist.py`, run
+`python3 scripts/docs_parser_dedupe.py --write`. A parser with no settings entry needs the section too.
 `unittests.test_docs_parser_dedupe` fails if a page does not match the settings.
 
 The meta-test does not check search fields, so also give the page a `description:` that names the

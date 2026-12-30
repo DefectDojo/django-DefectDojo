@@ -120,3 +120,5 @@ By default, DefectDojo identifies duplicate Findings with the [legacy algorithm]
 - description
 
 <!-- dedupe:end -->
+
+The parser also sets its own hash code: the SHA-256 of the title and the component file path. An import keeps that value and does not calculate the hash from the fields above. A reimport does calculate the hash from the fields above.

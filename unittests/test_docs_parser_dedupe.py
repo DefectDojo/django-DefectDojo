@@ -148,6 +148,18 @@ class TestMain(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "foo/parser.py"):
                     docs.page_scan_types(self.root)
 
+    def test_missing_scan_types_name_the_file(self):
+        sources = {
+            "no return": "class FooParser:\n    def get_scan_types(self):\n        pass\n",
+            "inherited": "class FooParser(BaseParser):\n    pass\n",
+            "string": parser("'Foo Scan'"),
+        }
+        for name, source in sources.items():
+            with self.subTest(name):
+                self.make_root({"foo": source})
+                with self.assertRaisesRegex(ValueError, "foo/parser.py"):
+                    docs.page_scan_types(self.root)
+
     def test_check_then_write(self):
         page = self.make_root({"foo": parser("['Foo Scan']")}, {"foo": "# Foo\n"})["foo"]
         result, output = self.run_main()

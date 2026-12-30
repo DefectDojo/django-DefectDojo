@@ -97,18 +97,23 @@ def scan_types(path):
         for method in cls.body:
             if isinstance(method, ast.FunctionDef) and method.name == "get_scan_types":
                 try:
-                    found += next(resolve(node.value, scope) for node in ast.walk(method) if isinstance(node, ast.Return))
-                except (KeyError, ValueError) as error:
-                    msg = f"{path}: cannot read get_scan_types(). Return a list of strings or constants."
-                    raise ValueError(msg) from error
+                    value = next(resolve(node.value, scope) for node in ast.walk(method) if isinstance(node, ast.Return))
+                except (KeyError, StopIteration, ValueError):
+                    return []
+                if not isinstance(value, list):
+                    return []
+                found += value
     return found
 
 
 def page_scan_types(root):
     pages = {}
     for path in sorted((root / "dojo/tools").glob("*/parser.py")):
-        if names := scan_types(path):
-            pages.setdefault(DOCUMENTED_ON.get(path.parent.name, path.parent.name), []).extend(names)
+        names = scan_types(path)
+        if not names:
+            msg = f"{path}: cannot read get_scan_types(). Return a list of strings or constants."
+            raise ValueError(msg)
+        pages.setdefault(DOCUMENTED_ON.get(path.parent.name, path.parent.name), []).extend(names)
     return pages
 
 

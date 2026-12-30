@@ -48,4 +48,4 @@ _Provide a link to the scanner or tool itself (e.g., GitHub repository, vendor w
 - [Tool Name](https://www.example.com/)
 
 ### Default Deduplication Hashcode Fields
-_Do not write this section by hand. After you add your scan type to `settings.dist.py`, run `python3 scripts/docs_parser_dedupe.py --write` from the repository root. If you change the deduplication settings of a parser later, run it again._
+_Do not write this section by hand. After you add the parser and its deduplication settings, run `python3 scripts/docs_parser_dedupe.py --write` from the repository root. If you change the deduplication settings of a parser later, run it again._
