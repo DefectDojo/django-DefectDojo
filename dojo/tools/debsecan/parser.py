@@ -25,7 +25,7 @@ class DebsecanParser:
     CVE_AND_PACKAGE = re.compile(r"^(?P<cve>(?:CVE|TEMP)-[\w.-]+)\s+(?P<package>\S+)\s*(?P<flags>.*)$")
     INSTALLED = re.compile(r"^\s+installed:\s+(?P<package>\S+)(?:\s+(?P<version>\S+))?\s*$")
     BUILT_FROM = re.compile(r"^\s+\(built from (?P<source>.+)\)\s*$")
-    FIXED = re.compile(r"^\s+fixed (?P<where>in \S+|on branch):\s*(?P<detail>.+?)\s*$")
+    FIXED = re.compile(r"^\s+fixed (?P<where>in \S+|on branch):\s*(?P<detail>.+)$")
 
     def get_scan_types(self):
         return ["debsecan Scan"]
@@ -83,7 +83,7 @@ class DebsecanParser:
                 continue
             fixed = self.FIXED.match(line)
             if fixed:
-                current["fixes"].append(f"fixed {fixed.group('where')}: {fixed.group('detail')}")
+                current["fixes"].append(f"fixed {fixed.group('where')}: {fixed.group('detail').rstrip()}")
                 continue
             if line.strip():
                 current["description"].append(line.strip())

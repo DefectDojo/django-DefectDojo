@@ -1,5 +1,6 @@
 from dojo.models import Test
 from dojo.tools.ossindex_devaudit.parser import OssIndexDevauditParser
+from dojo.utils import parse_cvss_data
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -162,3 +163,15 @@ class TestOssIndexDevauditParser(DojoTestCase):
         if len(findings) > 0:
             for item in findings:
                 self.assertEqual(item.severity, "Low")
+
+    def test_ossindex_devaudit_parser_keeps_a_valid_cvssv3_vector(self):
+        """The vector keeps its CVSS:3.0 prefix, so it is a CVSS3 vector that DefectDojo can score"""
+        with (get_unit_tests_scans_path("ossindex_devaudit") / "ossindex_devaudit_multiple_vulns.json").open(encoding="utf-8") as testfile:
+            findings = OssIndexDevauditParser().get_findings(testfile, Test())
+        self.assertGreater(len(findings), 1)
+        for finding in findings:
+            with self.subTest(title=finding.title):
+                self.assertTrue(finding.cvssv3.startswith("CVSS:3.0/AV:N/"), finding.cvssv3)
+                cvss_data = parse_cvss_data(finding.cvssv3)
+                self.assertEqual(finding.cvssv3, cvss_data["cvssv3"])
+                self.assertIsNotNone(cvss_data["cvssv3_score"])
