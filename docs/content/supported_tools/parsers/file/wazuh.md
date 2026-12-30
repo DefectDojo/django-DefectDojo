@@ -55,3 +55,6 @@ Sample Wazuh Scanner scans can be found [here](https://github.com/DefectDojo/dja
 
 ### Deduplication
 DefectDojo identifies duplicate Findings by their `unique_id_from_tool`. The parser builds it from the vulnerability and where it was found: the agent and, for some report formats, the package. Hashcode fields do not decide a match.
+
+### Separating Wazuh servers
+For Wazuh 4.8 and later, the `unique_id_from_tool` is the CVE and the agent ID. Each Wazuh server numbers its own agents, so two servers can use the same agent ID for different hosts. When you import the results of several Wazuh servers into one Product, those hosts' findings for the same CVE deduplicate against each other. A `service` or an endpoint does not keep them apart. Import each server into its own Product, or into its own Engagement with **Deduplication within this engagement only** enabled.
