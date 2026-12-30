@@ -25,19 +25,25 @@ class BearerCLIParser:
         dupes = set()
 
         for content in data:
+            # Bearer also has a "warning" level, which DefectDojo does not
+            # have, so it (and anything unknown) becomes Info.
             severity = content.capitalize()
+            if severity not in Finding.SEVERITIES:
+                severity = "Info"
             for bearerfinding in data[content]:
 
                 if bearerfinding["fingerprint"] in dupes:
                     continue
                 dupes.add(bearerfinding["fingerprint"])
 
+                cwe_ids = bearerfinding.get("cwe_ids") or []
+                snippet = bearerfinding.get("snippet") or bearerfinding.get("code_extract") or ""
                 finding = Finding(
                     title=bearerfinding["title"] + " in " + bearerfinding["filename"] + ":" + str(bearerfinding["line_number"]),
                     test=test,
-                    description=bearerfinding["description"] + "\n Detected code snippet: \n" + bearerfinding.get("snippet", bearerfinding.get("code_extract")),
+                    description=bearerfinding["description"] + "\n Detected code snippet: \n" + snippet,
                     severity=severity,
-                    cwe=bearerfinding["cwe_ids"][0],
+                    cwe=cwe_ids[0] if cwe_ids else None,
                     static_finding=True,
                     dynamic_finding=False,
                     references=bearerfinding["documentation_url"],
@@ -56,13 +62,13 @@ class BearerCLIParser:
                         LocationData.code(
                             file_path=bearerfinding["filename"],
                             line=bearerfinding["line_number"],
-                            snippet=bearerfinding.get("snippet", bearerfinding.get("code_extract")) or "",
+                            snippet=snippet,
                             source_file_path=bearerfinding["filename"],
                             source_line=bearerfinding["source"]["start"],
                         ),
                     )
-                if bearerfinding["cwe_ids"]:
-                    finding.unsaved_cwes = bearerfinding["cwe_ids"]
+                if cwe_ids:
+                    finding.unsaved_cwes = cwe_ids
 
                 items.append(finding)
 

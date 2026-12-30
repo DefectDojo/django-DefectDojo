@@ -35,20 +35,25 @@ class SysdigCLIParser:
                 data = json.loads(str(scan_data, "utf-8"))
             except Exception:
                 data = json.loads(scan_data)
-                if "result" in data:
-                    return self.parse_json(data=data, test=test)
 
-                if "data" in data:
-                    msg = "JSON file is not in the expected format, it looks like a Sysdig Vulnerability Report."
-                else:
-                    msg = "JSON file is not in the expected format, expected data result element"
+            if "result" in data:
+                return self.parse_json(data=data, test=test)
 
-                raise ValueError(msg)
+            if "data" in data:
+                msg = "JSON file is not in the expected format, it looks like a Sysdig Vulnerability Report."
+            else:
+                msg = "JSON file is not in the expected format, expected data result element"
+
+            raise ValueError(msg)
         return ()
 
     def parse_json(self, data, test):
         findings = []
-        packages = data.get("result", {}).get("packages", [])
+        result = data["result"]
+        packages = result.get("packages", []) if isinstance(result, dict) else None
+        if not isinstance(packages, list):
+            msg = "JSON file is not in the expected format, expected a list of packages in the result element"
+            raise ValueError(msg)  # noqa: TRY004 - the importer reports a ValueError as a 400, a TypeError as a 500
 
         for package in packages:
             # print(package)

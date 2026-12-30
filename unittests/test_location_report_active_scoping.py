@@ -5,6 +5,8 @@ A Location is shared by every product that recorded it. A host that is mitigated
 caller's product but still active in another product must not appear in the caller's
 "vulnerable endpoints" report, since that would tell them about the other product.
 """
+import json
+
 from django.test import Client
 from django.urls import reverse
 from django.utils.timezone import now
@@ -64,6 +66,18 @@ class LocationReportActiveScopingTest(DojoTestCase):
         self.assertEqual(200, response.status_code)
         return response.content.decode()
 
+    def _custom_report(self, user):
+        options = {"report_name": "r", "include_finding_notes": "0", "include_finding_images": "0", "report_type": "HTML"}
+        widgets = [
+            {"report-options": [{"name": name, "value": value} for name, value in options.items()]},
+            {"endpoint-list": []},
+        ]
+        client = Client()
+        client.force_login(user)
+        response = client.post(reverse("custom_report"), {"json": json.dumps(widgets)})
+        self.assertEqual(200, response.status_code)
+        return response.content.decode()
+
     def test_product_endpoint_report_lists_only_hosts_active_in_the_product(self):
         body = self._get(self.alice, "product_endpoint_report", self.mine.id)
         self.assertIn(OWN_HOST, body)
@@ -76,4 +90,14 @@ class LocationReportActiveScopingTest(DojoTestCase):
 
     def test_superuser_still_sees_the_host_active_elsewhere(self):
         body = self._get(self.admin, "report_endpoints")
+        self.assertIn(SHARED_HOST, body)
+
+    def test_custom_report_lists_only_hosts_active_for_the_user(self):
+        body = self._custom_report(self.alice)
+        self.assertIn(OWN_HOST, body)
+        self.assertNotIn(SHARED_HOST, body)
+
+    def test_custom_report_still_lists_the_host_active_elsewhere_for_a_superuser(self):
+        body = self._custom_report(self.admin)
+        self.assertIn(OWN_HOST, body)
         self.assertIn(SHARED_HOST, body)

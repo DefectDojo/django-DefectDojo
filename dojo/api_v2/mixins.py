@@ -11,7 +11,7 @@ from rest_framework.request import clone_request
 
 from dojo.api_v2 import serializers
 from dojo.models import Endpoint
-from dojo.user.utils import delete_preview_label
+from dojo.user.utils import delete_preview_label, hidden_note_ids
 
 logger = logging.getLogger(__name__)
 
@@ -119,16 +119,18 @@ class DeletePreviewRows:
             if offset >= stop:
                 break
             if start < offset + n:
-                objects = [self.obj] if queryset is None else queryset[max(start - offset, 0) : stop - offset]
-                rows.extend(map(self._row, objects))
+                objects = [self.obj] if queryset is None else list(queryset[max(start - offset, 0) : stop - offset])
+                hidden_notes = hidden_note_ids(objects, self.user)
+                rows.extend(self._row(obj, hidden_notes) for obj in objects)
             offset += n
         return rows
 
-    def _row(self, x):
+    @staticmethod
+    def _row(x, hidden_notes=()):
         return {
             "model": type(x).__name__,
             "id": x.id if hasattr(x, "id") else None,
-            "name": delete_preview_label(x, self.user),
+            "name": delete_preview_label(x, hidden_notes),
         }
 
 

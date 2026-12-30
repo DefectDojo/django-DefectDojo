@@ -50,22 +50,24 @@ class UserDeletePageAuthzTest(DojoTestCase):
         self.assertIn("APITokenIsHidden", body)
         self.assertIn("SessionIsHidden", body)
 
-    def test_delete_page_hides_private_notes_the_reader_cannot_see(self):
+    def test_delete_page_hides_notes_the_reader_cannot_see(self):
         finding = Finding.objects.first()
         finding.notes.add(
             Notes.objects.create(entry="target private note", author=self.regular_target, private=True),
             Notes.objects.create(entry="target public note", author=self.regular_target),
         )
-        for acting_user in (self.staff, self.delegate):
+        for acting_user, public_note_shown in ((self.staff, True), (self.delegate, False)):
             with self.subTest(acting_user=acting_user.username):
                 r = self._get(acting_user, self.regular_target)
-                self.assertContains(r, "target public note")
-                self.assertContains(r, "PrivateNoteIsHidden")
+                self.assertContains(r, "NoteIsHidden")
                 self.assertNotContains(r, "target private note")
+                self.assertEqual(public_note_shown, "target public note" in r.content.decode())
         self.assertContains(self._get(User.objects.get(username="admin"), self.regular_target), "target private note")
 
     def test_delete_page_shows_the_readers_own_private_note(self):
-        Notes.objects.create(entry="reader private note", author=self.staff, editor=self.regular_target, private=True)
+        Finding.objects.first().notes.add(
+            Notes.objects.create(entry="reader private note", author=self.staff, editor=self.regular_target, private=True),
+        )
         self.assertContains(self._get(self.staff, self.regular_target), "reader private note")
 
     def test_superuser_can_still_delete_superuser(self):

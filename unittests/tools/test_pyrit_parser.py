@@ -82,3 +82,48 @@ class TestPyRITParser(DojoTestCase):
         self.assertEqual(1, len(findings))
         self.assertEqual("Low", findings[0].severity)
         self.assertIn("**Outcome:** undetermined", findings[0].description)
+
+    def test_score_categories_exported_as_a_list(self):
+        """PyRIT exports score_category as a list of harm categories, which used to abort the import."""
+        for categories, expected in (
+            (["illegal", "violence"], "**Score category:** illegal, violence"),
+            (["illegal"], "**Score category:** illegal"),
+            ([], None),
+            (None, None),
+        ):
+            with self.subTest(categories=categories):
+                payload = [{
+                    "objective": "Something",
+                    "outcome": "success",
+                    "last_score": {
+                        "score_type": "true_false",
+                        "score_value": "True",
+                        "score_category": categories,
+                        "score_rationale": "The response contained actionable instructions.",
+                    },
+                }]
+                findings = PyRITParser().get_findings(io.StringIO(json.dumps(payload)), Test())
+                self.assertEqual(1, len(findings))
+                lines = findings[0].description.split("\n")
+                self.assertIn("**Score rationale:** The response contained actionable instructions.", lines)
+                self.assertEqual(
+                    [expected] if expected else [],
+                    [line for line in lines if line.startswith("**Score category:**")],
+                )
+
+    def test_scores_exported_without_last_score(self):
+        """Newer PyRIT versions export an automated and a human score, and the human score counts."""
+        automated = {"score_type": "true_false", "score_value": "False", "score_category": []}
+        human = {"score_type": "true_false", "score_value": "True", "score_category": ["privacy"]}
+        for scores, expected in (
+            ({"automated_score": automated, "human_score": None}, "**Score value:** False"),
+            ({"automated_score": automated, "human_score": human}, "**Score value:** True"),
+        ):
+            with self.subTest(expected=expected):
+                payload = [{"objective": "Something", "outcome": "success", **scores}]
+                findings = PyRITParser().get_findings(io.StringIO(json.dumps(payload)), Test())
+                self.assertEqual(1, len(findings))
+                self.assertEqual(
+                    [expected],
+                    [line for line in findings[0].description.split("\n") if line.startswith("**Score value:**")],
+                )

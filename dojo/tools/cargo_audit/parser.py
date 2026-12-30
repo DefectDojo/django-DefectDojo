@@ -82,30 +82,36 @@ class CargoAuditParser:
     def get_findings(self, filename, test):
         data = json.load(filename)
         dupes = {}
-        if data.get("vulnerabilities"):
-            for item in data.get("vulnerabilities").get("list"):
-                advisory = item.get("advisory")
+        vulnerabilities = data.get("vulnerabilities")
+        if vulnerabilities:
+            for item in vulnerabilities.get("list") or []:
+                advisory = item.get("advisory") or {}
                 vuln_id = advisory.get("id")
-                vulnerability_ids = [advisory.get("id")]
-                categories = f"**Categories:** {', '.join(advisory['categories'])}" if "categories" in advisory else ""
+                vulnerability_ids = [vuln_id] if vuln_id else []
+                categories_list = advisory.get("categories") or []
+                categories = f"**Categories:** {', '.join(categories_list)}" if categories_list else ""
                 description = categories + f"\n**Description:** `{advisory.get('description')}`"
 
-                if item["affected"] is not None and "functions" in item["affected"]:
+                affected = item.get("affected")
+                affected_functions = affected.get("functions") if isinstance(affected, dict) else None
+                if affected_functions:
                     affected_func = [
-                        f"{func}: {', '.join(versions)}" for func, versions in item["affected"]["functions"].items()
+                        f"{func}: {', '.join(versions)}" for func, versions in affected_functions.items()
                     ]
                     description += f"\n**Affected functions**: {', '.join(affected_func)}"
 
-                references = f"{advisory.get('url')}\n" + "\n".join(
-                    advisory["references"],
-                )
+                reference_links = []
+                if url := advisory.get("url"):
+                    reference_links.append(url)
+                reference_links.extend(advisory.get("references") or [])
+                references = "\n".join(reference_links)
                 date = advisory.get("date")
 
-                for alias in advisory.get("aliases", []):
-                    vulnerability_ids.append(alias)
+                vulnerability_ids.extend(advisory.get("aliases") or [])
 
-                package_name = item.get("package").get("name")
-                package_version = item.get("package").get("version")
+                package = item.get("package") or {}
+                package_name = package.get("name")
+                package_version = package.get("version")
                 title = f"[{package_name} {package_version}] {advisory.get('title')}"
                 # The advisory may carry a CVSS vector (v3.x or v4.0). When present, use it
                 # to populate the CVSS fields and derive severity; otherwise fall back to "High".
@@ -117,15 +123,15 @@ class CargoAuditParser:
                     except Exception:
                         cvss_data = {}
                 severity = cvss_data.get("severity") or "High"
-                tags = advisory.get("keywords") if "keywords" in advisory else []
-                try:
-                    mitigation = f"**Update {package_name} to** {', '.join(item['versions']['patched'])}"
-                except KeyError:
-                    mitigation = "No information about patched version"
+                tags = advisory.get("keywords") or []
+                patched_versions = (item.get("versions") or {}).get("patched")
+                mitigation = (
+                    f"**Update {package_name} to** {', '.join(patched_versions)}"
+                    if patched_versions is not None
+                    else "No information about patched version"
+                )
                 dupe_key = hashlib.sha256(
-                    (vuln_id + date + package_name + package_version).encode(
-                        "utf-8",
-                    ),
+                    f"{vuln_id or ''}{date or ''}{package_name or ''}{package_version or ''}".encode(),
                 ).hexdigest()
 
                 if dupe_key in dupes:
