@@ -192,6 +192,15 @@ class RiskAcceptanceSerializer(serializers.ModelSerializer):
                 if risk_acceptance_engagement.id != new_findings_engagement.id:
                     msg = f"Risk Acceptance belongs to engagement {risk_acceptance_engagement.id}. Cannot add findings from engagement {new_findings_engagement.id}"
                     raise ValidationError(msg)
+
+            # Enforce product.enable_full_risk_acceptance when adding new findings
+            existing_ids = set(existing_findings.values_list("id", flat=True))
+            added_findings = finding_objects.exclude(id__in=existing_ids)
+            if added_findings.exists():
+                engagement = added_findings.first().test.engagement
+                if not engagement.product.enable_full_risk_acceptance:
+                    msg = "Full risk acceptance is not enabled for this product"
+                    raise PermissionDenied(msg)
         return data
 
     class Meta:
