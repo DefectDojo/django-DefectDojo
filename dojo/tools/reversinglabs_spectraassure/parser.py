@@ -1,5 +1,4 @@
 # noqa: RUF100
-import hashlib
 import logging
 from typing import Any
 
@@ -25,21 +24,13 @@ class ReversinglabsSpectraassureParser:
     # --------------------------------------------
     # This class MUST have an empty constructor or no constructor
 
-    def _find_duplicate(self, key: str) -> Finding | None:
+    def _find_duplicate(self, key: tuple[str, str]) -> Finding | None:
         logger.debug("")
 
         if key in self._duplicates:
             return self._duplicates
 
         return None
-
-    def _make_hash(
-        self,
-        data: str,
-    ) -> str:
-        # Calculate SHA-256 hash
-        d = data.encode()
-        return hashlib.sha256(d).hexdigest()
 
     def _one_finding(
         self,
@@ -49,7 +40,6 @@ class ReversinglabsSpectraassureParser:
     ) -> Finding:
         logger.debug("%s", node)
 
-        key = self._make_hash(node.title + " " + node.component_file_path)
         cve = node.cve
         finding = Finding(
             date=node.scan_date,
@@ -63,7 +53,6 @@ class ReversinglabsSpectraassureParser:
             component_name=node.component_name,
             component_version=node.component_version,
             nb_occurences=1,
-            hash_code=key,  # sha256 on title
             references=None,  # future: urls
             active=True,  # this is the DefectDojo active field, nothing to do with node.active field
             test=test,
@@ -104,7 +93,7 @@ class ReversinglabsSpectraassureParser:
         rl_json_info_instance.get_cve_active_all()
 
         self._findings: list[Finding] = []
-        self._duplicates: dict[str, Finding] = {}
+        self._duplicates: dict[tuple[str, str], Finding] = {}
 
         for cve_info_node_instance in rl_json_info_instance.get_results_list():
             finding = self._one_finding(
@@ -114,7 +103,7 @@ class ReversinglabsSpectraassureParser:
             if finding is None:
                 continue
 
-            key = finding.hash_code
+            key = (finding.title, finding.file_path)
             if key not in self._duplicates:
                 self._findings.append(finding)
                 self._duplicates[key] = finding
