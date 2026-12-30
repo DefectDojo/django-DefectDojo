@@ -80,6 +80,23 @@ class TestWazuhParser(DojoTestCase):
             self.assertIsNone(no_package.component_name)
             self.assertIsNone(no_package.component_version)
 
+    def test_parse_v4_8_keeps_every_package_of_a_cve(self):
+        with (get_unit_tests_scans_path("wazuh") / "v4-8_one_cve_many_packages.json").open(encoding="utf-8") as testfile:
+            parser = WazuhParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            # the last document repeats the first one, so it adds nothing
+            self.assertEqual(
+                [
+                    ("CVE-2024-7264", "curl", "8.5.0-2ubuntu10.1"),
+                    ("CVE-2024-7264", "libcurl4t64", "8.5.0-2ubuntu10.1"),
+                    ("CVE-2025-27558", "linux-image-6.8.0-60-generic", "6.8.0-60.63"),
+                    ("CVE-2025-27558", "linux-image-6.8.0-62-generic", "6.8.0-62.65"),
+                ],
+                [(finding.unsaved_vulnerability_ids[0], finding.component_name, finding.component_version) for finding in findings],
+            )
+            self.assertEqual(4, len({finding.unique_id_from_tool for finding in findings}))
+
     def test_parse_wazuh_abnormal_severity(self):
         with (get_unit_tests_scans_path("wazuh") / "wazuh_abnormal_severity.json").open(encoding="utf-8") as testfile:
             parser = WazuhParser()

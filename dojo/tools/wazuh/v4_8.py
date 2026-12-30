@@ -12,8 +12,17 @@ class WazuhV4_8:
             vuln = item.get("vulnerability")
             cve = vuln.get("id")
 
-            # Construct a unique key for deduplication
+            # OS detections may carry no package section at all, and a package
+            # entry only carries the keys the agent reported
+            package = item.get("package") or {}
+            package_name = package.get("name")
+            package_version = package.get("version")
+
+            # Wazuh reports a CVE once for each affected package on an agent, so
+            # the package is part of what identifies a finding
             dupe_key = f"{cve}-{item.get('agent', {}).get('id')}"
+            if package_name:
+                dupe_key += f"-{package_name}-{package_version}"
 
             if dupe_key in dupes:
                 continue  # Skip if this finding has already been processed
@@ -44,11 +53,6 @@ class WazuhV4_8:
             # Get DefectDojo severity and default to "Info" if severity is not in the mapping
             severity = SEVERITY_MAP.get(severity, "Info")
 
-            # OS detections may carry no package section at all, and a package
-            # entry only carries the keys the agent reported
-            package = item.get("package") or {}
-            package_name = package.get("name")
-            package_version = package.get("version")
             title = f"{cve} affects (version: {package_version})" if package_version else cve
 
             find = Finding(

@@ -1,0 +1,189 @@
+{
+  "took": 8,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 5,
+      "relation": "eq"
+    },
+    "max_score": 1.0,
+    "hits": [
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_CVE-2024-7264",
+        "_score": 1.0,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "web-1",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "package": {
+            "architecture": "amd64",
+            "name": "curl",
+            "type": "deb",
+            "version": "8.5.0-2ubuntu10.1"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "libcurl's ASN1 parser code has the GTime2str() function, used for parsing an ASN.1 Generalized Time field.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2024-7264",
+            "published_at": "2024-07-31T08:15:02Z",
+            "reference": "https://ubuntu.com/security/CVE-2024-7264, https://www.cve.org/CVERecord?id=CVE-2024-7264",
+            "score": {
+              "base": 6.5,
+              "version": "3.1"
+            },
+            "severity": "Medium"
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb_CVE-2024-7264",
+        "_score": 1.0,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "web-1",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "package": {
+            "architecture": "amd64",
+            "name": "libcurl4t64",
+            "type": "deb",
+            "version": "8.5.0-2ubuntu10.1"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "libcurl's ASN1 parser code has the GTime2str() function, used for parsing an ASN.1 Generalized Time field.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2024-7264",
+            "published_at": "2024-07-31T08:15:02Z",
+            "reference": "https://ubuntu.com/security/CVE-2024-7264, https://www.cve.org/CVERecord?id=CVE-2024-7264",
+            "score": {
+              "base": 6.5,
+              "version": "3.1"
+            },
+            "severity": "Medium"
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_cccccccccccccccccccccccccccccccccccccccc_CVE-2025-27558",
+        "_score": 1.0,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "web-1",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "package": {
+            "architecture": "amd64",
+            "name": "linux-image-6.8.0-60-generic",
+            "type": "deb",
+            "version": "6.8.0-60.63"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against mesh networks.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-27558",
+            "published_at": "2025-05-21T19:16:08Z",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical"
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_dddddddddddddddddddddddddddddddddddddddd_CVE-2025-27558",
+        "_score": 1.0,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "web-1",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "package": {
+            "architecture": "amd64",
+            "name": "linux-image-6.8.0-62-generic",
+            "type": "deb",
+            "version": "6.8.0-62.65"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against mesh networks.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-27558",
+            "published_at": "2025-05-21T19:16:08Z",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical"
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_CVE-2024-7264",
+        "_score": 1.0,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "web-1",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "package": {
+            "architecture": "amd64",
+            "name": "curl",
+            "type": "deb",
+            "version": "8.5.0-2ubuntu10.1"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "libcurl's ASN1 parser code has the GTime2str() function, used for parsing an ASN.1 Generalized Time field.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2024-7264",
+            "published_at": "2024-07-31T08:15:02Z",
+            "reference": "https://ubuntu.com/security/CVE-2024-7264, https://www.cve.org/CVERecord?id=CVE-2024-7264",
+            "score": {
+              "base": 6.5,
+              "version": "3.1"
+            },
+            "severity": "Medium"
+          }
+        }
+      }
+    ]
+  }
+}
