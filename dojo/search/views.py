@@ -103,6 +103,7 @@ def simple_search(request):
     # call at the end -- including the HEAD and OPTIONS requests that monitoring and
     # link-preview bots send, which CSRF does not turn away.
     generic = None
+    experimental_available = False
     activetab = "generic"
 
     # if request.method == 'GET' and "query" in request.GET:
@@ -345,7 +346,8 @@ def simple_search(request):
             else:
                 app_analysis = None
 
-            if keywords_query:
+            experimental_available = bool(keywords_query)
+            if experimental_available and request.GET.get("tab") == "experimental":
                 logger.debug("searching generic")
                 logger.debug("going generic with: %s", keywords_query)
                 generic = watson.search(keywords_query, models=(
@@ -373,11 +375,12 @@ def simple_search(request):
 
         add_breadcrumb(title=_("Simple Search"), top_level=True, request=request)
 
-        # The tab to open on load: the first facet that has results. Every name here has
+        # Open the requested Experimental tab (even for zero matches), or the first facet with results. Every name here has
         # to be one the template knows how to map to a pane, otherwise it falls through to
         # the "no pane opens" case and the results area looks empty until the visitor
         # clicks a tab themselves.
         activetab = next((name for name, results in (
+            ("generic", generic is not None),
             ("findings", findings),
             ("products", products),
             ("engagements", engagements),
@@ -421,6 +424,7 @@ def simple_search(request):
         "activetab": activetab,
         "show_product_column": True,
         "generic": generic,
+        "experimental_available": experimental_available,
         "bulk_edit_form": FindingBulkUpdateForm(request.GET),
         })
 
