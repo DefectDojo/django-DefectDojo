@@ -1,3 +1,6 @@
+import io
+import time
+
 from dojo.models import Test
 from dojo.tools.spotbugs.parser import SpotbugsParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -117,3 +120,21 @@ class TestSpotbugsParser(DojoTestCase):
             self.assertIsNone(finding.file_path)  # manage special case where file = 'N/A'
             self.assertIsNone(finding.line)
             self.assertEqual("Medium", finding.severity)
+
+    def references_report(self, references):
+        return io.StringIO(
+            '<BugCollection><BugPattern type="A"><Details>References&lt;br/&gt;\n'
+            f'{references}</Details></BugPattern><BugInstance type="A" priority="1"/></BugCollection>',
+        )
+
+    def test_long_references_parse_in_linear_time(self):
+        report = self.references_report(")" * 40000)
+        start = time.perf_counter()
+        findings = SpotbugsParser().get_findings(report, Test())
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual(1, len(findings))
+
+    def test_references_are_split_into_lines(self):
+        report = self.references_report("[a](b)  [c](d) end")
+        findings = SpotbugsParser().get_findings(report, Test())
+        self.assertEqual("[a](b)\n[c](d) end", findings[0].references.strip())

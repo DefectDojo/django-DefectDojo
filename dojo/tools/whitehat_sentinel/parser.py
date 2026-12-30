@@ -139,7 +139,7 @@ class WhiteHatSentinelParser:
         """
         solution_html = whitehat_sentinel_vuln_solution["solution"]
 
-        solution_text = re.sub(r"<.+>", "", solution_html)
+        solution_text = re.sub(r"^([^<\n]*)<.+>", r"\1", solution_html, flags=re.MULTILINE)
 
         solution_text = solution_text.split("References")[0]
 

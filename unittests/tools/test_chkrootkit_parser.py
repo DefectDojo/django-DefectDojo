@@ -1,4 +1,5 @@
 import io
+import time
 
 from dojo.models import Finding, Test
 from dojo.tools.chkrootkit.parser import ChkrootkitParser
@@ -139,3 +140,21 @@ class TestChkrootkitParser(DojoTestCase):
 
     def test_empty_report(self):
         self.assertEqual([], list(ChkrootkitParser().get_findings(io.StringIO(""), Test())))
+
+    def test_long_lines_parse_in_linear_time(self):
+        gap = " " * 40000
+        for label, line in (
+            ("verdict", f"Checking `ls'... x{gap}y"),
+            ("warning", f"WARNING: x{gap}y"),
+        ):
+            with self.subTest(label):
+                start = time.perf_counter()
+                findings = list(ChkrootkitParser().get_findings(io.StringIO(line), Test()))
+                self.assertLess(time.perf_counter() - start, 1)
+                self.assertEqual(1, len(findings))
+
+    def test_spaces_after_a_verdict_or_a_warning_are_dropped(self):
+        report = io.StringIO("Checking `ls'...   INFECTED  \nWARNING:  look at  ls  \n")
+        findings = list(ChkrootkitParser().get_findings(report, Test()))
+        self.assertEqual(["Checking `ls': INFECTED"], [finding.title for finding in findings])
+        self.assertTrue(findings[0].description.endswith("**Warning:** look at  ls"))
