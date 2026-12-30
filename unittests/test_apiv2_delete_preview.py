@@ -346,7 +346,7 @@ class DeletePreviewConfigurationPermissionTest(DojoTestCase):
 @versioned_fixtures
 class DeletePreviewNoteVisibilityTest(DojoTestCase):
 
-    """A delete preview other than a user's labels a private note the reader did not write with a placeholder."""
+    """A delete preview other than a user's labels a note the reader may not read with a placeholder."""
 
     fixtures = ["dojo_testdata.json"]
 
@@ -357,9 +357,18 @@ class DeletePreviewNoteVisibilityTest(DojoTestCase):
         self.reader.user_permissions.set(
             Permission.objects.filter(content_type__app_label="dojo", codename__in=["view_note_type", "delete_note_type"]),
         )
-        Notes.objects.create(entry="author private note", author=author, private=True, note_type=self.note_type)
-        Notes.objects.create(entry="author public note", author=author, note_type=self.note_type)
-        Notes.objects.create(entry="reader private note", author=self.reader, private=True, note_type=self.note_type)
+        readable = Finding.objects.first()
+        readable.test.engagement.product.authorized_users.add(self.reader.pk)
+        other = Finding.objects.exclude(test__engagement__product=readable.test.engagement.product).first()
+        for finding, entry, note_author, private in (
+            (readable, "author private note", author, True),
+            (readable, "author public note", author, False),
+            (readable, "reader private note", self.reader, True),
+            (other, "other product note", author, False),
+        ):
+            finding.notes.add(
+                Notes.objects.create(entry=entry, author=note_author, private=private, note_type=self.note_type),
+            )
 
     def _note_names(self, user):
         client = APIClient()
@@ -368,11 +377,14 @@ class DeletePreviewNoteVisibilityTest(DojoTestCase):
         self.assertEqual(200, response.status_code, response.content[:500])
         return sorted(row["name"] for row in response.json()["results"] if row["model"] == "Notes")
 
-    def test_note_type_preview_hides_private_notes_the_reader_cannot_see(self):
-        self.assertEqual(["<PrivateNoteIsHidden>", "author public note", "reader private note"], self._note_names(self.reader))
+    def test_note_type_preview_hides_notes_the_reader_cannot_see(self):
+        self.assertEqual(
+            ["<NoteIsHidden>", "<NoteIsHidden>", "author public note", "reader private note"],
+            self._note_names(self.reader),
+        )
 
     def test_note_type_preview_shows_every_note_to_a_superuser(self):
         self.assertEqual(
-            ["author private note", "author public note", "reader private note"],
+            ["author private note", "author public note", "other product note", "reader private note"],
             self._note_names(User.objects.get(username="admin")),
         )
