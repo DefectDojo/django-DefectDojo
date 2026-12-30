@@ -436,3 +436,15 @@ class TestAnchoreGrypeParserImageLocations(DojoTestCase):
         for finding in findings:
             images = [loc.data for loc in finding.unsaved_locations if loc.type == "image"]
             self.assertEqual([expected], images)
+
+    @skip_unless_v3
+    def test_a_source_or_target_that_is_not_an_object_attaches_no_image(self):
+        with (get_unit_tests_scans_path("anchore_grype") / "many_vulns.json").open(encoding="utf-8") as test_file:
+            report = json.load(test_file)
+        for source in ("sbom", {"type": "image", "target": "python:3.6"}, {"type": "image"}):
+            with self.subTest(source=source):
+                report["source"] = source
+                findings = AnchoreGrypeParser().get_findings(io.StringIO(json.dumps(report)), Test())
+                self.assertTrue(findings)
+                for finding in findings:
+                    self.assertEqual([], [loc for loc in finding.unsaved_locations if loc.type == "image"])
