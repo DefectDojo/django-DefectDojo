@@ -8,6 +8,7 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from dojo.base_models.deletion import EmptyRelationSkippingCollector
+from dojo.cicd_infrastructure.models import CICDInfrastructure
 from dojo.location.models import LocationFindingReference
 from dojo.models import (
     Dojo_User,
@@ -139,3 +140,19 @@ class EmptyRelationSkippingCollectorTest(DojoTestCase):
             "found by": Finding.found_by.through.objects.filter(finding_id=finding.pk).count(),
         }
         self.assertEqual(leftovers, dict.fromkeys(leftovers, 0), msg=f"rows left behind: {leftovers}")
+
+    def test_a_set_null_row_written_after_collecting_is_still_nulled(self):
+        # Django sets SET_NULL references in the delete phase, not while collecting: a reference written in between
+        # (by a pre_delete receiver in the same transaction, say) must still be nulled, as the stock Collector does,
+        # rather than left pointing at a deleted row.
+        server = CICDInfrastructure.objects.create(name="build server")
+        engagement = self.test.engagement
+        with transaction.atomic():
+            collector = EmptyRelationSkippingCollector(using="default", origin=server)
+            collector.collect([server])
+            Engagement.objects.filter(pk=engagement.pk).update(cicd_build_server=server)
+            collector.delete()
+            with connection.cursor() as cursor:
+                cursor.execute("SET CONSTRAINTS ALL IMMEDIATE")
+        engagement.refresh_from_db()
+        self.assertIsNone(engagement.cicd_build_server_id)
