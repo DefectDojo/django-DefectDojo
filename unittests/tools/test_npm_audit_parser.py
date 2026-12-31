@@ -132,3 +132,9 @@ class TestNpmAuditParser(DojoTestCase):
 
     def test_comma_separated_cwes_skip_tokens_that_are_not_numbers(self):
         self.assertEqual([79], get_npm_cwes({"cwe": "CWE-79, CWE-\u00b2"}))
+    def test_get_npm_cwes_parses_comma_separated_values_in_list(self):
+        self.assertEqual([400, 1333], get_npm_cwes({"cwe": ["CWE-400, CWE-1333"]}))
+        self.assertEqual(400, get_npm_cwe({"cwe": ["CWE-400, CWE-1333"]}))
+    def test_get_npm_cwes_parses_comma_separated_values_in_json_string(self):
+        self.assertEqual([400, 1333], get_npm_cwes({"cwe": '["CWE-400, CWE-1333"]'}))
+        self.assertEqual(400, get_npm_cwe({"cwe": '["CWE-400, CWE-1333"]'}))
