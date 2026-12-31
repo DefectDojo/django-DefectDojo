@@ -1,3 +1,4 @@
+from io import StringIO
 
 from dojo.models import Test
 from dojo.tools.testssl.parser import TestsslParser
@@ -40,6 +41,21 @@ class TestTestsslParser(DojoTestCase):
             self.assertEqual("CVE-2013-0169", finding.unsaved_vulnerability_ids[2])
             self.assertEqual("CVE-2013-0169", finding.unsaved_vulnerability_ids[3])
             self.assertEqual(310, finding.cwe)
+
+    def test_repeated_cves_and_whitespace_do_not_add_occurrences(self):
+        report = StringIO(
+            "id,fqdn/ip,port,severity,finding,cve,cwe\n"
+            'DROWN,example.org,443,HIGH,first," CVE-2016-0800  CVE-2016-0703\tCVE-2016-0800 ",CWE-310\n'
+            'OTHER,example.org,443,LOW,second,"  ",\n',
+        )
+        findings = TestsslParser().get_findings(report, Test())
+        self.assertEqual(3, len(findings))
+        self.assertEqual(["CVE-2016-0800"], findings[0].unsaved_vulnerability_ids)
+        self.assertEqual(["CVE-2016-0703"], findings[1].unsaved_vulnerability_ids)
+        self.assertEqual(1, findings[0].nb_occurences)
+        self.assertEqual("OTHER", findings[2].title)
+        self.assertFalse(findings[2].unsaved_vulnerability_ids)
+        self.assertEqual(1, findings[2].nb_occurences)
 
     def test_parse_file_with_many_cves(self):
         with (get_unit_tests_scans_path("testssl") / "many_cves.csv").open(encoding="utf-8") as testfile:
