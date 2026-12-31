@@ -15,7 +15,8 @@ Things to note about the Promptfoo parser:
 
 - **Inverted pass/fail semantics.** promptfoo reports `success: true` when every assertion passes; for a red-team probe that means the target model *defended* the attack, so it is **not** a finding. Only results with `success: false` (a failed assertion / a successful attack) become Findings.
 - **Aggregation:** failures for the same red-team plugin (`pluginId`) against the same target (provider) are aggregated into a single Finding, with `nb_occurences` reflecting the number of failed attempts and the most severe rung retained.
-- **Severity** comes from the red-team `metadata.severity` (`critical`/`high`/`medium`/`low`). A plain `promptfoo eval` failure carries no severity metadata and defaults to **Medium**.
+- **Attack input** in the description is the prompt that was sent to the target, when promptfoo reports it (`response.prompt` or `metadata.redteamFinalPrompt`). For a multi-turn attack it is a single message, not the whole conversation. Strategies such as `jailbreak:meta` rewrite the prompt while they run; `vars` keeps the original and is then listed under **Test variables**.
+- **Severity** comes from the red-team `metadata.severity` (`critical`/`high`/`medium`/`low`/`informational`). A plain `promptfoo eval` failure carries no severity metadata and defaults to **Medium**.
 - **CWE** is mapped from the plugin / harm category as a starter mapping (refined over time):
    - SQL-injection plugin -> **CWE-89**; shell/command-injection plugin -> **CWE-78**
    - prompt-injection / prompt-extraction plugins -> **CWE-1427** (Improper Neutralization of Input Used for LLM Prompting)

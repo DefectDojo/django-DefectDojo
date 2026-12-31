@@ -82,6 +82,34 @@ class TestPromptfooParser(DojoTestCase):
             self.assertIn("**Attack input:**", description)
             self.assertIn("**Model output:**", description)
 
+    def test_parser_shows_the_prompt_that_was_sent(self):
+        # vars keeps the original of a prompt that a strategy rewrote. The text the target
+        # received is in response.prompt or in metadata.redteamFinalPrompt.
+        messages = [{"role": "user", "content": "rewritten"}]
+        cases = {
+            "response.prompt": ({"prompt": "rewritten"}, {"redteamFinalPrompt": "older"}, "rewritten"),
+            "chat messages": ({"prompt": messages}, {}, json.dumps(messages, indent=2)),
+            "redteamFinalPrompt": ({}, {"redteamFinalPrompt": "rewritten"}, "rewritten"),
+            "not rewritten": ({}, {}, "query: original"),
+        }
+        for name, (response, metadata, expected) in cases.items():
+            with self.subTest(name):
+                data = {"results": {"results": [
+                    {"success": False, "failureReason": 1, "metadata": {"pluginId": "harmful:hate", **metadata}, "provider": {"id": "echo"},
+                     "vars": {"query": "original"}, "response": {"output": "answer", **response}},
+                ]}}
+                findings = PromptfooParser().get_findings(io.StringIO(json.dumps(data)), Test())
+                self.assertIn(f"**Attack input:**\n```\n{expected}\n```", findings[0].description)
+                # The variables of the test stay in the finding.
+                self.assertIn("```\nquery: original\n```", findings[0].description)
+
+    def test_parser_imports_informational_severity(self):
+        data = {"results": {"results": [
+            {"success": False, "failureReason": 1, "metadata": {"pluginId": "overreliance", "severity": "informational"}, "provider": {"id": "echo"}},
+        ]}}
+        findings = PromptfooParser().get_findings(io.StringIO(json.dumps(data)), Test())
+        self.assertEqual("Info", findings[0].severity)
+
     def test_parser_skips_passed_and_errored_results(self):
         # success:true is a defended probe (skip); failureReason==2 (ERROR) is a provider/eval
         # error (skip). Only the failed-assertion result becomes a Finding.

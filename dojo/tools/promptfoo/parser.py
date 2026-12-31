@@ -11,6 +11,7 @@ SEVERITY_MAP = {
     "high": "High",
     "medium": "Medium",
     "low": "Low",
+    "informational": "Info",
 }
 # Severity for a failed result that carries no red-team severity (a plain `promptfoo eval`
 # assertion failure has no pluginId/severity metadata). Medium is a neutral middle rung.
@@ -237,24 +238,38 @@ class PromptfooParser:
         reason = (result.get("gradingResult") or {}).get("reason")
         if reason:
             parts.append(f"**Why it failed:** {reason}")
-        prompt_text = self._prompt_text(result)
+        prompt_text = self._prompt_text(result, metadata)
         if prompt_text:
             parts.append(f"**Attack input:**\n```\n{prompt_text}\n```")
+        variables = self._variables_text(result)
+        if variables and variables != prompt_text:
+            parts.append(f"**Test variables:**\n```\n{variables}\n```")
         output_text = self._output_text(result)
         if output_text:
             parts.append(f"**Model output:**\n```\n{output_text}\n```")
         return "\n\n".join(parts)
 
-    def _prompt_text(self, result):
-        variables = result.get("vars")
-        if isinstance(variables, dict) and variables:
-            return "\n".join(f"{key}: {value}" for key, value in variables.items())
-        if isinstance(variables, str):
+    def _prompt_text(self, result, metadata):
+        # Strategies such as jailbreak:meta rewrite the prompt while they run, and vars keeps the
+        # original, so prefer the text that promptfoo reports as sent to the target.
+        response = result.get("response")
+        sent = response.get("prompt") if isinstance(response, dict) else None
+        sent = sent or metadata.get("redteamFinalPrompt")
+        if sent:
+            return sent if isinstance(sent, str) else json.dumps(sent, indent=2)
+        variables = self._variables_text(result)
+        if variables:
             return variables
         prompt = result.get("prompt")
         if isinstance(prompt, dict):
             return prompt.get("raw") or prompt.get("label") or ""
         return ""
+
+    def _variables_text(self, result):
+        variables = result.get("vars")
+        if isinstance(variables, dict) and variables:
+            return "\n".join(f"{key}: {value}" for key, value in variables.items())
+        return variables if isinstance(variables, str) else ""
 
     def _output_text(self, result):
         response = result.get("response")
