@@ -159,6 +159,28 @@ class TestDependencyTrackParser(DojoTestCase):
         self.assertIn("CVE-2022-42004", findings[0].unsaved_vulnerability_ids)
         self.assertEqual(8.3, findings[0].cvssv3_score)
 
+    def test_dependency_track_numeric_scores(self):
+        with (get_unit_tests_scans_path("dependency_track") / "numeric_scores.json").open(encoding="utf-8") as testfile:
+            score_only, zero, vector, missing, invalid = DependencyTrackParser().get_findings(testfile, Test())
+
+        self.assertEqual(score_only.cvssv4_score, 8.2)
+        self.assertIsNone(score_only.cvssv4)
+
+        self.assertEqual(zero.cvssv3_score, 0.0)
+        self.assertEqual(zero.cvssv4_score, 0.0)
+        self.assertEqual(zero.epss_score, 0.0)
+        self.assertEqual(zero.epss_percentile, 0.0)
+
+        # A parsed vector takes precedence even when it yields zero.
+        self.assertIsNotNone(vector.cvssv4)
+        self.assertEqual(vector.cvssv4_score, 0.0)
+
+        for finding in (missing, invalid):
+            self.assertIsNone(finding.cvssv3_score)
+            self.assertIsNone(finding.cvssv4_score)
+            self.assertIsNone(finding.epss_score)
+            self.assertIsNone(finding.epss_percentile)
+
     def test_dependency_track_parser_findings_with_epss_score(self):
         with (get_unit_tests_scans_path("dependency_track") / "dependency_track_4.10_2024_02_11.json").open(encoding="utf-8") as testfile:
             parser = DependencyTrackParser()

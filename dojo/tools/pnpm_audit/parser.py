@@ -81,8 +81,14 @@ class PnpmAuditParser:
             )
             raise TypeError(msg)
 
+        advisories = data.get("advisories")
+        if not isinstance(advisories, dict):
+            # A failed pnpm audit emits an error object, not an empty audit.
+            msg = "Invalid pnpm audit report: expected an 'advisories' object."
+            raise ValueError(msg)  # noqa: TRY004 -- the importer converts ValueError to a validation error
+
         findings = {}
-        for advisory in (data.get("advisories") or {}).values():
+        for advisory in advisories.values():
             if not isinstance(advisory, dict):
                 continue
             module = advisory.get("module_name") or ""

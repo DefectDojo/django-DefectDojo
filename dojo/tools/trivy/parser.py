@@ -5,6 +5,7 @@ import logging
 
 from packageurl import PackageURL
 
+from dojo.finding.cwe import cwe_number
 from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData, split_image_reference
@@ -364,7 +365,9 @@ class TrivyParser:
                     fix_available = False
                 impact = vuln.get("Status", "")
                 status_fields = self.convert_trivy_status(vuln.get("Status", ""))
-                cwe = int(vuln["CweIDs"][0].split("-")[1]) if len(vuln.get("CweIDs", [])) > 0 else 0
+                # NVD also uses placeholders without a number, such as NVD-CWE-noinfo
+                cwes = [number for cwe_id in vuln.get("CweIDs") or [] if (number := cwe_number(cwe_id)) is not None]
+                cwe = cwes[0] if cwes else 0
                 vul_type = target_data.get("Type", "")
                 title = f"{vuln_id} {package_name} {package_version}"
                 description = DESCRIPTION_TEMPLATE.format(
@@ -399,9 +402,8 @@ class TrivyParser:
                 finding.unsaved_tags = [tag for tag in (vul_type, target_class) if tag]
 
                 # Persist the full list of CWEs via the Finding_CWE relation
-                cwe_ids = vuln.get("CweIDs", [])
-                if cwe_ids:
-                    finding.unsaved_cwes = [int(c.split("-")[1]) for c in cwe_ids]
+                if cwes:
+                    finding.unsaved_cwes = cwes
 
                 if vuln_id:
                     finding.unsaved_vulnerability_ids = [vuln_id]

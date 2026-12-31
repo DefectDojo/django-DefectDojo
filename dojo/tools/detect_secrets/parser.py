@@ -24,19 +24,23 @@ class DetectSecretsParser:
     def get_findings(self, filename, test):
         data = json.load(filename)
         dupes = {}
+        find_date = None
         if data.get("generated_at"):
-            find_date = dateutil.parser.parse(data.get("generated_at"))
-        for detect_file in data.get("results"):
-            for item in data.get("results").get(detect_file):
-                item_type = item.get("type")
-                file = item.get("filename")
-                hashed_secret = item.get("hashed_secret")
-                is_verified = item.get("is_verified")
+            find_date = dateutil.parser.parse(data["generated_at"])
+        results = data.get("results") or {}
+        for detect_file, items in results.items():
+            if not items:
+                continue
+            for item in items:
+                item_type = item.get("type") or ""
+                file = item.get("filename") or detect_file or ""
+                hashed_secret = item.get("hashed_secret") or ""
+                is_verified = bool(item.get("is_verified"))
                 line = item.get("line_number")
                 description = "Detected potential secret with the following related data:\n"
-                description += "**Filename:** " + file + "\n"
-                description += "**Line:** " + str(line) + "\n"
-                description += "**Type:** " + item_type + "\n"
+                description += f"**Filename:** {file}\n"
+                description += f"**Line:** {line}\n"
+                description += f"**Type:** {item_type}\n"
 
                 dupe_key = hashlib.sha256(
                     (item_type + file + str(line) + hashed_secret).encode("utf-8"),
@@ -51,18 +55,17 @@ class DetectSecretsParser:
                         test=test,
                         description=description,
                         cwe=798,
-                        date=find_date,
                         severity="High",
                         verified=is_verified,
-                        active=("is_secret" in item
-                        and item["is_secret"] is True)
+                        active=("is_secret" in item and item["is_secret"] is True)
                         or "is_secret" not in item,
                         file_path=file,
                         line=line,
                         nb_occurences=1,
-                        false_p="is_secret" in item
-                        and item["is_secret"] is False,
+                        false_p="is_secret" in item and item["is_secret"] is False,
                     )
+                    if find_date is not None:
+                        finding.date = find_date
                     if locations_enabled() and file:
                         finding.unsaved_locations.append(
                             LocationData.code(file_path=file, line=line),

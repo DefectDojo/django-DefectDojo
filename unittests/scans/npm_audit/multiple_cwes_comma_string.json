@@ -57,7 +57,7 @@
       "recommendation": "Update to version 1.10.2 or later.",
       "references": "[Issue #60](https://github.com/tj/node-growl/issues/60)\n[PR #61](https://github.com/tj/node-growl/pull/61)",
       "access": "public",
-      "severity": "high",
+      "severity": "critical",
       "cwe": "CWE-400, CWE-1333",
       "metadata": {
         "module_type": "CLI.Library",

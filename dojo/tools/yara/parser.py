@@ -20,7 +20,7 @@ SEVERITIES = {
 MATCH = re.compile(
     r"^(?P<rule>[A-Za-z_][A-Za-z0-9_]*)"
     r"(?:\s+\[(?P<meta>.*)\])?"
-    r"\s+(?P<path>\S.*?)\s*$",
+    r"\s+(?P<path>\S.*)$",
 )
 
 # With -s, each match is followed by its offsets: "0x1f:$bash: bash -i >& /dev/tcp/". The matched text
@@ -29,10 +29,11 @@ STRING_MATCH = re.compile(r"^(?P<offset>0x[0-9a-fA-F]+):(?P<identifier>\$[A-Za-z
 
 # yara prints metadata as one bracketed list, and a value may contain a comma or an escaped quote, so
 # splitting on commas is wrong. Integer values are printed as "key =90" - with a space before the "="
-# but not after - while string and boolean values get no space at all, hence \s* on both sides.
+# but not after - while string and boolean values get no space at all, hence \s* on both sides. The
+# value is optional so that a key without one is skipped whole, not retried from each of its letters.
 METADATA = re.compile(
-    r'(?P<key>[A-Za-z_][A-Za-z0-9_]*)\s*=\s*'
-    r'(?:"(?P<text>(?:[^"\\]|\\.)*)"|(?P<other>[^,\]]*))',
+    r'(?P<key>[A-Za-z_][A-Za-z0-9_]*)'
+    r'(?:\s*=\s*(?:"(?P<text>(?:[^"\\]|\\.)*)"|(?P<other>[^,\]]*)))?',
 )
 
 

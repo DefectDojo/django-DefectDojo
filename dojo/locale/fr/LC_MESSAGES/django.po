@@ -10184,3 +10184,7 @@ msgstr "La vulnérabilité %(root)s est elle-même un doublon, cette vulnérabil
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "Intégrations GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "Technologies applicatives"

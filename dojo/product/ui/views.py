@@ -58,6 +58,7 @@ from dojo.forms import (
     ProductNotificationsForm,
     SLA_Configuration,
 )
+from dojo.github.services import get_github_product
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
@@ -1007,14 +1008,10 @@ def edit_product(request, pid):
     jira_project = None
     jform = None
     github_enabled = system_settings.enable_github
-    github_inst = None
     gform = None
     error = False
 
-    try:
-        github_inst = GITHUB_PKey.objects.get(product=product)
-    except:
-        github_inst = None
+    github_inst = get_github_product(product) or GITHUB_PKey.objects.filter(product=product).first()
 
     if request.method == "POST":
         form = ProductForm(request.POST, instance=product)
@@ -1042,12 +1039,13 @@ def edit_product(request, pid):
                 gform = GITHUB_Product_Form(request.POST)
                 if gform.is_valid():
                     new_conf = gform.save(commit=False)
-                    new_conf.product_id = pid
-                    new_conf.save()
-                    messages.add_message(request,
-                                         messages.SUCCESS,
-                                         _("GITHUB information updated successfully."),
-                                         extra_tags="alert-success")
+                    if new_conf.git_conf is not None and new_conf.git_project:
+                        new_conf.product_id = pid
+                        new_conf.save()
+                        messages.add_message(request,
+                                             messages.SUCCESS,
+                                             _("GITHUB information updated successfully."),
+                                             extra_tags="alert-success")
 
             if not error:
                 return HttpResponseRedirect(reverse("view_product", args=(pid,)))

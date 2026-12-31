@@ -90,9 +90,9 @@ class Cyclonedxhelper:
         return " OR ".join(parts)
 
     def fix_severity(self, severity):
-        severity = severity.capitalize()
         if severity is None:
-            severity = "Medium"
-        elif severity in {"Unknown", "None"}:
+            return "Medium"
+        severity = severity.capitalize()
+        if severity in {"Unknown", "None"}:
             severity = "Info"
         return severity

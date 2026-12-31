@@ -19,18 +19,22 @@ def validate_github_credentials(api_key):
     return user.login
 
 
+def get_github_product(product):
+    """
+    The GitHub settings of a product, or None. Nothing keeps a product from having several records,
+    and saving the product form used to add blank ones.
+    """
+    return GITHUB_PKey.objects.filter(product=product, git_conf__isnull=False).first()
+
+
 def reopen_external_issue_github(find, note, prod, eng):
     # Ensure the system setting for GitHub integration is enabled
     from dojo.utils import get_system_setting  # noqa: PLC0415 circular import
     if not get_system_setting("enable_github"):
         return
     # Check if we have github info related to the product
-    if not GITHUB_PKey.objects.filter(product=prod).exists():
-        return
-    # Get the GitHub product configuration
-    github_product = GITHUB_PKey.objects.get(product=prod)
+    github_product = get_github_product(prod)
     if github_product is None:
-        logger.error("Unable to get project key")
         return
     # Check if we have github info related to the finding
     if not GITHUB_Issue.objects.filter(finding=find).exists():
@@ -60,12 +64,8 @@ def close_external_issue_github(find, note, prod, eng):
     if not get_system_setting("enable_github"):
         return
     # Check if we have github info related to the product
-    if not GITHUB_PKey.objects.filter(product=prod).exists():
-        return
-    # Get the GitHub product configuration
-    github_product = GITHUB_PKey.objects.get(product=prod)
+    github_product = get_github_product(prod)
     if github_product is None:
-        logger.error("Unable to get project key")
         return
     # Check if we have github info related to the finding
     if not GITHUB_Issue.objects.filter(finding=find).exists():
@@ -95,12 +95,8 @@ def update_external_issue_github(find, prod, eng):
     if not get_system_setting("enable_github"):
         return
     # Check if we have github info related to the product
-    if not GITHUB_PKey.objects.filter(product=prod).exists():
-        return
-    # Get the GitHub product configuration
-    github_product = GITHUB_PKey.objects.get(product=prod)
+    github_product = get_github_product(prod)
     if github_product is None:
-        logger.error("Unable to get project key")
         return
     # Check if we have github info related to the finding
     if not GITHUB_Issue.objects.filter(finding=find).exists():
@@ -127,18 +123,14 @@ def add_external_issue_github(find, prod, eng):
     if not get_system_setting("enable_github"):
         return
     # Check if we have github info related to the product
-    if not GITHUB_PKey.objects.filter(product=prod).exists():
-        return
-    # Get the GitHub product configuration
-    github_product = GITHUB_PKey.objects.get(product=prod)
+    github_product = get_github_product(prod)
     if github_product is None:
-        logger.error("Unable to get project key")
         return
     # We push only active and verified issues
     if "Active" in find.status() and ("Verified" in find.status() and get_system_setting("enforce_verified_status", True)):
         eng = Engagement.objects.get(test=find.test)
         prod = Product.objects.get(engagement=eng)
-        github_product_key = GITHUB_PKey.objects.get(product=prod)
+        github_product_key = get_github_product(prod)
         logger.info("Create issue with github profile: " + str(github_product_key.git_conf) + " on product: " + str(github_product_key))
 
         try:

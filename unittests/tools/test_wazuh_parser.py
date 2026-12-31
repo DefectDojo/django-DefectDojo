@@ -59,6 +59,27 @@ class TestWazuhParser(DojoTestCase):
             self.assertEqual("Critical", findings[0].severity)
             self.assertEqual(9.1, findings[0].cvssv3_score)
 
+    def test_parse_v4_8_missing_optional_fields(self):
+        with (get_unit_tests_scans_path("wazuh") / "v4-8_missing_optional_fields.json").open(encoding="utf-8") as testfile:
+            parser = WazuhParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(4, len(findings))
+            self.validate_locations(findings)
+            complete = findings[0]
+            self.assertEqual("CVE-2025-1111 affects (version: 6.8.0-60.63)", complete.title)
+            self.assertEqual("2025-05-21", complete.publish_date)
+            no_publish_date = findings[1]
+            self.assertEqual("CVE-2025-2222 affects (version: 6.8.0-60.63)", no_publish_date.title)
+            self.assertIsNone(no_publish_date.publish_date)
+            no_package_version = findings[2]
+            self.assertEqual("CVE-2025-3333", no_package_version.title)
+            self.assertEqual("linux-image-6.8.0-60-generic", no_package_version.component_name)
+            self.assertIsNone(no_package_version.component_version)
+            no_package = findings[3]
+            self.assertEqual("CVE-2025-4444", no_package.title)
+            self.assertIsNone(no_package.component_name)
+            self.assertIsNone(no_package.component_version)
+
     def test_parse_wazuh_abnormal_severity(self):
         with (get_unit_tests_scans_path("wazuh") / "wazuh_abnormal_severity.json").open(encoding="utf-8") as testfile:
             parser = WazuhParser()

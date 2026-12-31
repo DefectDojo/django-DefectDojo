@@ -72,30 +72,43 @@ class BrakemanParser:
         except BaseException:
             data = json.loads(tree)
         dupes = {}
-        find_date = parser.parse(data["scan_info"]["end_time"])
+        scan_info = data.get("scan_info") or {}
+        end_time = scan_info.get("end_time")
+        find_date = parser.parse(end_time) if end_time else None
 
-        for item in data["warnings"]:
+        for item in data.get("warnings") or []:
             impact = ""
             findingdetail = ""
 
-            title = item["warning_type"] + ". " + item["message"]
+            warning_type = item.get("warning_type") or ""
+            message = item.get("message") or ""
+            title = f"{warning_type}. {message}" if warning_type and message else (warning_type or message)
+
+            file_path = item.get("file")
+            line = item.get("line")
+            confidence = item.get("confidence")
+            code = item.get("code")
+            user_input = item.get("user_input")
+            render_path = item.get("render_path")
 
             # Finding details information
-            findingdetail += "Filename: " + item["file"] + "\n"
-            if item["line"] is not None:
-                findingdetail += "Line number: " + str(item["line"]) + "\n"
-            findingdetail += "Issue Confidence: " + item["confidence"] + "\n\n"
-            if item["code"] is not None:
-                findingdetail += "Code:\n" + item["code"] + "\n"
-            if item["user_input"] is not None:
-                findingdetail += "User input:\n" + item["user_input"] + "\n"
-            if item["render_path"] is not None:
+            if file_path is not None:
+                findingdetail += f"Filename: {file_path}\n"
+            if line is not None:
+                findingdetail += f"Line number: {line}\n"
+            if confidence is not None:
+                findingdetail += f"Issue Confidence: {confidence}\n\n"
+            if code is not None:
+                findingdetail += f"Code:\n{code}\n"
+            if user_input is not None:
+                findingdetail += f"User input:\n{user_input}\n"
+            if render_path is not None:
                 findingdetail += "Render path details:\n"
-                findingdetail += json.dumps(item["render_path"], indent=4)
+                findingdetail += json.dumps(render_path, indent=4)
             sev = "Medium"
-            references = item["link"]
+            references = item.get("link")
 
-            dupe_key = item["fingerprint"]
+            dupe_key = item.get("fingerprint") or (title, file_path, line)
 
             if dupe_key in dupes:
                 find = dupes[dupe_key]
@@ -109,17 +122,17 @@ class BrakemanParser:
                     severity=sev,
                     impact=impact,
                     references=references,
-                    file_path=item["file"],
-                    line=item["line"],
+                    file_path=file_path,
+                    line=line,
                     date=find_date,
                     static_finding=True,
                 )
-                if locations_enabled() and item["file"]:
+                if locations_enabled() and file_path:
                     find.unsaved_locations.append(
                         LocationData.code(
-                            file_path=item["file"],
-                            line=item["line"],
-                            snippet=item["code"] or "",
+                            file_path=file_path,
+                            line=line,
+                            snippet=code or "",
                         ),
                     )
 

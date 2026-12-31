@@ -22,6 +22,7 @@ from dojo.models import (
     Engagement,
     Engagement_Survey,
     Finding,
+    Note_Type,
     Notes,
     Product,
     Regulation,
@@ -340,3 +341,50 @@ class DeletePreviewConfigurationPermissionTest(DojoTestCase):
     def test_delete_permission_allows_delete_preview(self):
         client = self._client(["view_regulation", "delete_regulation"])
         self.assertEqual(200, client.get(reverse("regulations-delete-preview", args=(self.regulation.id,))).status_code)
+
+
+@versioned_fixtures
+class DeletePreviewNoteVisibilityTest(DojoTestCase):
+
+    """A delete preview other than a user's labels a note the reader may not read with a placeholder."""
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        self.note_type = Note_Type.objects.create(name="Delete preview note type")
+        author = User.objects.create(username="delete-preview-note-author")
+        self.reader = User.objects.create(username="delete-preview-note-reader")
+        self.reader.user_permissions.set(
+            Permission.objects.filter(content_type__app_label="dojo", codename__in=["view_note_type", "delete_note_type"]),
+        )
+        readable = Finding.objects.first()
+        readable.test.engagement.product.authorized_users.add(self.reader.pk)
+        other = Finding.objects.exclude(test__engagement__product=readable.test.engagement.product).first()
+        for finding, entry, note_author, private in (
+            (readable, "author private note", author, True),
+            (readable, "author public note", author, False),
+            (readable, "reader private note", self.reader, True),
+            (other, "other product note", author, False),
+        ):
+            finding.notes.add(
+                Notes.objects.create(entry=entry, author=note_author, private=private, note_type=self.note_type),
+            )
+
+    def _note_names(self, user):
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION="Token " + Token.objects.get_or_create(user=user)[0].key)
+        response = client.get(reverse("note_type-delete-preview", args=(self.note_type.id,)))
+        self.assertEqual(200, response.status_code, response.content[:500])
+        return sorted(row["name"] for row in response.json()["results"] if row["model"] == "Notes")
+
+    def test_note_type_preview_hides_notes_the_reader_cannot_see(self):
+        self.assertEqual(
+            ["<NoteIsHidden>", "<NoteIsHidden>", "author public note", "reader private note"],
+            self._note_names(self.reader),
+        )
+
+    def test_note_type_preview_shows_every_note_to_a_superuser(self):
+        self.assertEqual(
+            ["author private note", "author public note", "other product note", "reader private note"],
+            self._note_names(User.objects.get(username="admin")),
+        )
