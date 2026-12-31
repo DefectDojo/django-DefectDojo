@@ -1,6 +1,7 @@
 import csv
 import io
 import json
+from ipaddress import IPv6Address
 from urllib.parse import urlparse
 
 from dojo.location.feature import locations_enabled
@@ -59,15 +60,18 @@ class CloudflareInsightsParser:
         s = subject.strip()
         if not s:
             return None
-        parsed = urlparse(s)
-        netloc = parsed.netloc
-        if not netloc and ("." in s or ":" in s or s.startswith("localhost")):
-            parsed2 = urlparse(f"http://{s}")
-            netloc = parsed2.netloc
-        host = netloc or s
-        if ":" in host:
-            host = host.split(":", 1)[0]
-        return host.strip().strip("/") or None
+        if s.count(":") >= 2:
+            try:
+                IPv6Address(s)
+            except ValueError:
+                pass
+            else:
+                return s
+        try:
+            parsed = urlparse(s if "://" in s or s.startswith("//") else f"//{s}")
+            return parsed.hostname or s.strip("/") or None
+        except ValueError:
+            return None
 
     def _is_inactive_status(self, status: str) -> bool:
         inactive_markers = {"resolved", "mitigated", "closed", "fixed"}
