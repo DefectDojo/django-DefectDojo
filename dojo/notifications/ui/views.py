@@ -18,6 +18,7 @@ from dojo.notifications.ui.forms import (
     NotificationsWebhookForm,
 )
 from dojo.utils import add_breadcrumb, get_enabled_notifications_list, get_system_setting
+from dojo.utils_ssrf import describe_request_failure
 
 logger = logging.getLogger(__name__)
 
@@ -223,7 +224,7 @@ class AddNotificationWebhooksView(NotificationWebhooksView):
                 messages.add_message(
                     request,
                     messages.ERROR,
-                    _("Test of endpoint was not successful: %(error)s") % {"error": str(e)},
+                    _("Test of endpoint was not successful: %(error)s") % {"error": describe_request_failure(e)},
                     extra_tags="alert-danger",
                 )
                 return request, False
@@ -312,7 +313,7 @@ class EditNotificationWebhooksView(NotificationWebhooksView):
                 messages.add_message(
                     request,
                     messages.ERROR,
-                    _("Test of endpoint was not successful: %(error)s") % {"error": str(e)},
+                    _("Test of endpoint was not successful: %(error)s") % {"error": describe_request_failure(e)},
                     extra_tags="alert-danger",
                 )
                 return request, False
