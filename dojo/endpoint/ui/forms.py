@@ -7,6 +7,7 @@ from dojo.endpoint.utils import endpoint_filter, endpoint_get_or_create, validat
 from dojo.labels import get_labels
 from dojo.models import Finding, Product
 from dojo.product.queries import get_authorized_products
+from dojo.tags.queries import limit_tag_choices
 from dojo.validators import tag_validator
 
 labels = get_labels()
@@ -46,6 +47,7 @@ class EditEndpointForm(forms.ModelForm):
         self.product = None
         self.endpoint_instance = None
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
         if "instance" in kwargs:
             self.endpoint_instance = kwargs.pop("instance")
             self.product = self.endpoint_instance.product

@@ -5,6 +5,7 @@ from dojo.engagement.queries import get_authorized_engagements
 from dojo.labels import get_labels
 from dojo.models import Engagement, Engagement_Presets, Product
 from dojo.product.queries import get_authorized_products
+from dojo.tags.queries import limit_tag_choices
 from dojo.user.queries import get_authorized_users, get_authorized_users_for_product_and_product_type
 from dojo.utils import get_system_setting
 from dojo.validators import tag_validator
@@ -47,6 +48,7 @@ class EngForm(forms.ModelForm):
             self.user = kwargs.pop("user")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         if product:
             self.fields["preset"] = forms.ModelChoiceField(help_text=_("Settings and notes for performing this engagement."), required=False, queryset=Engagement_Presets.objects.filter(product=product))
