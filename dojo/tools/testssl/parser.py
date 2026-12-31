@@ -55,9 +55,7 @@ class TestsslParser:
             if severity in {"Warn", "Fatal", "Debug"}:
                 severity = "Info"
             # detect CVEs
-            cves = row["cve"].split(" ")
-            if len(cves) == 0:
-                cves = [None]
+            cves = dict.fromkeys(row["cve"].split() or [None])
 
             for vulnerability in cves:
                 finding = Finding(
