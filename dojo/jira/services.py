@@ -421,13 +421,15 @@ def escape_text(text):
     return _get_helper().escape_for_jira(text)
 
 
-def already_linked(finding, jira_issue_key, jira_id):
+def already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, exclude_id=None):
     """
-    Check if a finding is already linked to a Jira issue.
+    Get the existing link to a Jira issue that a finding, finding group or engagement is about to link to.
 
     Wraps: jira_helper.jira_already_linked
     """
-    return _get_helper().jira_already_linked(finding, jira_issue_key, jira_id)
+    return _get_helper().jira_already_linked(
+        obj, jira_issue_key, jira_id, jira_project=jira_project, exclude_id=exclude_id,
+    )
 
 
 def get_qualified_findings(finding_group):

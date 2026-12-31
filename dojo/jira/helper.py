@@ -10,6 +10,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -1952,9 +1953,50 @@ def add_simple_jira_comment_by_id(jira_id, jira_instance_id, comment, **_kwargs)
     return True
 
 
-def jira_already_linked(finding, jira_issue_key, jira_id) -> Finding | None:
-    jira_issues = JIRA_Issue.objects.filter(jira_id=jira_id, jira_key=jira_issue_key).exclude(engagement__isnull=False)
-    jira_issues = jira_issues.exclude(finding=finding)
+def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, exclude_id=None) -> JIRA_Issue | None:
+    """
+    Return the link that already holds this Jira issue, for a finding, finding group or engagement about to link to it.
+
+    ``obj`` is None for a finding that is not saved yet, which then belongs to the product of ``jira_project``.
+    """
+    if obj is None:
+        product = jira_project.product or jira_project.engagement.product
+    elif isinstance(obj, Engagement):
+        product = obj.product
+    else:
+        product = obj.test.engagement.product
+
+    # Jira accepts the id and the key interchangeably, so either one can name the same issue.
+    same_issue = Q()
+    for identifier in filter(None, (jira_id, jira_issue_key)):
+        same_issue |= Q(jira_id__iexact=identifier) | Q(jira_key__iexact=identifier)
+    if not same_issue:
+        return None
+
+    # Every saved link holds its issue, including one a default queryset filter leaves out.
+    jira_issues = JIRA_Issue.unfiltered.filter(same_issue)
+
+    # Two Jira servers can use the same ids and keys for different issues.
+    projects = (jira_project, get_jira_project(obj, jira_enabled=True))
+    instance_ids = {project.jira_instance_id for project in projects if project and project.jira_instance_id}
+    if instance_ids:
+        jira_issues = jira_issues.filter(
+            Q(jira_project__jira_instance__in=instance_ids) | Q(jira_project__jira_instance__isnull=True),
+        )
+
+    # Inside one product, an engagement can share an issue with the other objects of the product.
+    # A finding or a finding group cannot share one with another finding or finding group, in any product.
+    jira_issues = jira_issues.exclude(engagement__product=product)
+    if isinstance(obj, Engagement):
+        jira_issues = jira_issues.exclude(finding__test__engagement__product=product)
+        jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
+    elif isinstance(obj, Finding_Group):
+        jira_issues = jira_issues.exclude(finding_group=obj)
+    elif obj is not None and obj.pk:
+        jira_issues = jira_issues.exclude(finding=obj)
+
+    if exclude_id:
+        jira_issues = jira_issues.exclude(id=exclude_id)
 
     return jira_issues.first()
 
