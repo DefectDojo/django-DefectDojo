@@ -298,6 +298,26 @@ class BaseTestCase(unittest.TestCase):
         driver.find_element(By.CSS_SELECTOR, f'[data-testid="product-tab-{tab}"]').click()
         return driver
 
+    # Resolves once the element has held its place for 100 ms, or after 3 s.
+    _CENTRE_AND_SETTLE = """
+        const [el, done] = arguments;
+        const settled = () => new Promise((resolve) => {
+            const start = performance.now();
+            let top = null;
+            let since = start;
+            (function check() {
+                const now = performance.now();
+                const current = el.getBoundingClientRect().top;
+                if (current !== top) { top = current; since = now; }
+                if (now - since >= 100 || now - start >= 3000) resolve();
+                else requestAnimationFrame(check);
+            })();
+        });
+        const centre = () => el.scrollIntoView({block: "center"});
+        centre();
+        settled().then(() => { centre(); return settled(); }).then(() => done());
+    """
+
     def click_centered(self, driver, element):
         """
         Click an element after centring it in the viewport.
@@ -314,8 +334,12 @@ class BaseTestCase(unittest.TestCase):
         the form unsubmitted. A lost click on a checkbox is worse: the submit
         still happens, so the form saves with the checkbox in its old state and
         the setting silently does not change.
+
+        A scroll can still be running at this point: a space typed while a button or
+        a help icon has the focus scrolls the page, with an animation. A click aimed
+        during it misses, so wait for the element to hold still first.
         """
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        driver.execute_async_script(self._CENTRE_AND_SETTLE, element)
         element.click()
         return driver
 
