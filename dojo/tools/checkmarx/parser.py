@@ -449,6 +449,18 @@ class CheckmarxParser:
             return datetime.datetime.fromtimestamp(value.get("seconds"), datetime.UTC).date()
         return None
 
+    @staticmethod
+    def _sca_component(package_name, version):
+        # Checkmarx encodes ecosystem-name-version, and both name and version can contain hyphens.
+        if version and package_name.endswith(f"-{version}"):
+            name = package_name.removesuffix(f"-{version}")
+        else:
+            name, separator, suffix = package_name.rpartition("-")
+            if not separator:
+                return package_name, version
+            version = suffix
+        return name.split("-", 1)[-1], version
+
     def _get_findings_json(self, file, test):
         """"""
         data = json.load(file)
@@ -503,9 +515,9 @@ class CheckmarxParser:
                             findings.append(finding)
             if result_type == "sca" and results.get(result_type) is not None:
                 for package in results[result_type].get("packages", []):
-                    component_name = package.get("name").split("-")[-2]
-                    component_version = package.get("name").split("-")[-1]
+                    package_name = package["name"]
                     for vulnerability in package.get("vulnerabilities", []):
+                        component_name, component_version = self._sca_component(package_name, vulnerability.get("version"))
                         cve = vulnerability.get("cveId")
                         finding = Finding(
                             title=f"{component_name}:{component_version} | {cve}",

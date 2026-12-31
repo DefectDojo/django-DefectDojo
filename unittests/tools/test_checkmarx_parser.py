@@ -1,5 +1,7 @@
 # ruff: noqa: RUF001
 import datetime
+import json
+from io import StringIO
 from unittest.mock import patch
 
 from dojo.models import Engagement, Product, Test
@@ -774,6 +776,14 @@ class TestCheckmarxParser(DojoTestCase):
         # "SAST": 669,
         # "SCA": 117
         self.assertEqual(817, len(findings))
+        by_id = {finding.unique_id_from_tool: finding for finding in findings}
+        guava = by_id["sUXp6E0+WRJVkbx77S9LYrdv16M="]
+        self.assertEqual("com.google.guava:guava", guava.component_name)
+        self.assertEqual("25.0-jre", guava.component_version)
+        jquery = by_id["SQeYGoqLuPvE7daCDtZCBKPlxAs="]
+        self.assertEqual("jquery-ui", jquery.component_name)
+        self.assertEqual("jquery-ui:1.10.4 | CVE-2021-41184", jquery.title)
+        self.assertEqual("org.springframework:spring-web", by_id["DB8KZF919ObIQyKHfKt2ctG5H+E="].component_name)
         with self.subTest(i=0):
             finding = findings[0]
             self.assertEqual("Reflected XSS All Clients", finding.title)
@@ -845,3 +855,14 @@ class TestCheckmarxParser(DojoTestCase):
         findings = parser.get_findings(my_file_handle, test)
         self.teardown(my_file_handle)
         self.assertEqual(findings[0].date, datetime.date(2022, 2, 25))
+
+    def test_sca_component_without_explicit_version(self):
+        package = {
+            "name": "Npm-@example/my-package-2.0.0",
+            "vulnerabilities": [{"severity": "HIGH"}],
+        }
+        report = StringIO(json.dumps({"scanResults": {"sca": {"packages": [package]}}}))
+        report.name = "report.json"
+        finding, = CheckmarxParser().get_findings(report, Test())
+        self.assertEqual("@example/my-package", finding.component_name)
+        self.assertEqual("2.0.0", finding.component_version)
