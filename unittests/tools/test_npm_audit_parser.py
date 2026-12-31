@@ -111,3 +111,12 @@ class TestNpmAuditParser(DojoTestCase):
         self.assertEqual([77, 94], get_npm_cwes({"cwe": "CWE-77, CWE-94"}))
         self.assertEqual([94], get_npm_cwes({"cwe": "CWE-94"}))
         self.assertEqual(1035, get_npm_cwe({"cwe": None}))
+
+    def test_get_npm_cwes_parses_comma_separated_values_in_list_and_json_array(self):
+        for value in (
+            ["CWE-400, CWE-1333"],
+            '["CWE-400, CWE-1333"]',
+        ):
+            with self.subTest(value=value):
+                self.assertEqual([400, 1333], get_npm_cwes({"cwe": value}))
+                self.assertEqual(400, get_npm_cwe({"cwe": value}))
