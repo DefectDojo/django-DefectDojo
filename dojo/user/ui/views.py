@@ -43,7 +43,7 @@ from dojo.forms import (
 )
 from dojo.labels import get_labels
 from dojo.middleware import set_language_cookie
-from dojo.models import Alerts, Dojo_User, Product, Product_Type, UserContactInfo
+from dojo.models import Alerts, Dojo_User, Notes, Product, Product_Type, UserContactInfo
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.user import email_ownership
 from dojo.user.authentication import reset_token_for_user, revoke_api_token, token_expires_at
@@ -55,7 +55,7 @@ from dojo.user.ui.forms import (
     EditDojoUserForm,
     UserContactInfoForm,
 )
-from dojo.user.utils import delete_preview_label, user_may_delete_account
+from dojo.user.utils import delete_preview_label, hidden_note_ids, user_may_delete_account
 from dojo.utils import (
     add_breadcrumb,
     get_page_items,
@@ -551,7 +551,8 @@ def delete_user(request, uid):
     if display_preview:
         collector = NestedObjects(using=DEFAULT_DB_ALIAS)
         collector.collect([user])
-        rels = collector.nested(delete_preview_label)
+        hidden_notes = hidden_note_ids(collector.data.get(Notes, ()), request.user)
+        rels = collector.nested(lambda obj: delete_preview_label(obj, hidden_notes))
 
     add_breadcrumb(title=_("Delete User"), top_level=False, request=request)
     return render(request, "dojo/delete_user.html",

@@ -9718,3 +9718,7 @@ msgstr "הממצא %(root)s הוא בעצמו כפילות, ולכן לא נית
 #: dojo/deprecations.py
 msgid "GitHub Integrations"
 msgstr "שילובי GitHub"
+
+#: dojo/templates/dojo/simple_search.html
+msgid "Application Technologies"
+msgstr "טכנולוגיות יישום"

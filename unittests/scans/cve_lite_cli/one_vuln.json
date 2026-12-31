@@ -1,0 +1,186 @@
+{
+  "projectPath": "example-app",
+  "mode": "resolved-lockfile",
+  "source": "package-lock",
+  "registry": {
+    "registry": "https://registry.npmjs.org/",
+    "sourceFile": null
+  },
+  "packageCount": 1,
+  "findingCount": 1,
+  "status": "ok",
+  "complete": true,
+  "diagnostics": [],
+  "suggestedFixCommands": {
+    "packageManager": "npm",
+    "sourceLabel": "package-lock.json",
+    "command": "npm install ms@2.0.0",
+    "sections": [
+      {
+        "key": "direct:medium",
+        "kind": "direct",
+        "severity": "medium",
+        "title": "Medium severity direct fixes",
+        "command": "npm install ms@2.0.0",
+        "targets": [
+          {
+            "package": "ms",
+            "currentVersion": "1.0.0",
+            "targetVersion": "2.0.0",
+            "scannedVersions": 1,
+            "knownVulnerableVersions": 0,
+            "advisoryVersion": "2.0.0",
+            "kind": "direct",
+            "urgent": false,
+            "severity": "medium",
+            "adjusted": false,
+            "adjustmentNote": null,
+            "reason": "Direct upgrade target for ms@1.0.0",
+            "usage": null,
+            "isDev": false,
+            "isOptional": false,
+            "fixVersionPublishedAt": "2017-05-16T12:26:06.610Z"
+          }
+        ]
+      }
+    ],
+    "targets": [
+      {
+        "package": "ms",
+        "currentVersion": "1.0.0",
+        "targetVersion": "2.0.0",
+        "scannedVersions": 1,
+        "knownVulnerableVersions": 0,
+        "advisoryVersion": "2.0.0",
+        "kind": "direct",
+        "urgent": false,
+        "severity": "medium",
+        "adjusted": false,
+        "adjustmentNote": null,
+        "reason": "Direct upgrade target for ms@1.0.0",
+        "usage": null,
+        "isDev": false,
+        "isOptional": false,
+        "fixVersionPublishedAt": "2017-05-16T12:26:06.610Z"
+      }
+    ],
+    "skipped": [],
+    "coveredFindingCount": 1,
+    "totalFindingCount": 1
+  },
+  "gateReason": null,
+  "notes": [
+    "Scanned resolved dependency versions from package-lock.json.",
+    "Dependency paths are derived from lockfile package locations.",
+    "CVE Lite CLI checks package versions against OSV advisories. It does not prove exploitability or runtime reachability.",
+    "Installed node_modules contents are not verified in this scan.",
+    "Container images, binaries, secrets, and IaC files are not scanned.",
+    "Monorepo workspace boundaries are only partially modeled in this version."
+  ],
+  "warnings": [],
+  "skippedDependencies": [],
+  "findings": [
+    {
+      "package": "ms",
+      "version": "1.0.0",
+      "ecosystem": "npm",
+      "severity": "medium",
+      "relationship": "direct",
+      "dev": false,
+      "firstFixedVersion": "2.0.0",
+      "validatedFirstFixedVersion": "2.0.0",
+      "fixVersionValidationNote": null,
+      "fixVersionPublishedAt": "2017-05-16T12:26:06.610Z",
+      "cooldownWarning": null,
+      "validatedTargetScannedVersions": 1,
+      "validatedTargetKnownVulnerableVersions": 0,
+      "recommendedAction": "Upgrade ms to 2.0.0+ in this project.",
+      "runnableFixCommand": "npm install ms@2.0.0",
+      "primaryParent": null,
+      "rootDependencies": [],
+      "parentUpgradeBlockers": null,
+      "recommendedNpmTransitiveRemediation": null,
+      "chainResolution": null,
+      "cves": [
+        "CVE-2017-20162"
+      ],
+      "epssScores": [
+        {
+          "cve": "CVE-2017-20162",
+          "epss": 0.01107,
+          "percentile": 0.67436
+        }
+      ],
+      "prioritySignal": "low_priority",
+      "contextualSignals": {
+        "usage": null,
+        "reachabilityHint": {
+          "value": "direct_dependency",
+          "basis": "heuristic prioritization hint: lockfile lists this as a direct dependency; not a runtime reachability proof",
+          "heuristic": true
+        },
+        "exposure": {
+          "value": "not_indicated",
+          "basis": "heuristic path-name indicator only: no request-facing package-name markers found; this does not mean the package is not exposed",
+          "heuristic": true
+        }
+      },
+      "dependencyPaths": [
+        [
+          "project",
+          "ms"
+        ]
+      ],
+      "usage": null,
+      "maliciousUnverifiable": false,
+      "maliciousGitSource": false,
+      "maliciousGitSourcePinned": false,
+      "unresolvedAdvisoryIds": [],
+      "vulnerabilities": [
+        {
+          "id": "GHSA-w9mr-4mfr-499f",
+          "aliases": [
+            "CVE-2017-20162"
+          ],
+          "summary": "Vercel ms Inefficient Regular Expression Complexity vulnerability",
+          "severity": "medium",
+          "cvssScore": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:L"
+        }
+      ]
+    }
+  ],
+  "overrideFindings": [],
+  "maintenanceFindings": [],
+  "cliVersion": "1.49.0",
+  "scannedAt": "2026-12-17T14:30:53.125Z",
+  "effectiveOptions": {
+    "json": true,
+    "debug": false,
+    "verbose": false,
+    "fix": false,
+    "ratchet": false,
+    "createPr": false,
+    "prodOnly": false,
+    "offline": false,
+    "all": false,
+    "onlyUsed": false,
+    "noOpen": false,
+    "noCache": false,
+    "sarif": false,
+    "cdx": false,
+    "sbomInventoryOnly": false,
+    "checkOverrides": false,
+    "checkMaintenance": false,
+    "checkLicenses": false,
+    "checkNetwork": false,
+    "allowPrivateOsvUrl": false,
+    "usage": false,
+    "failOn": "critical",
+    "failOnUnknown": false,
+    "incompletePolicy": "warn",
+    "batchSize": 100,
+    "searchDepth": 4,
+    "minSeverity": "medium",
+    "output": true
+  }
+}

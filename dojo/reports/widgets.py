@@ -19,9 +19,12 @@ from dojo.finding.ui.filters import (
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
-from dojo.location.status import FindingLocationStatus
 from dojo.models import Endpoint, Finding
-from dojo.reports.queries import prefetch_related_endpoints_for_report, prefetch_related_findings_for_report
+from dojo.reports.queries import (
+    active_location_reference,
+    prefetch_related_endpoints_for_report,
+    prefetch_related_findings_for_report,
+)
 from dojo.reports.ui.forms import CustomReportOptionsForm
 from dojo.url.filters import URLFilter
 from dojo.utils import get_page_items, get_system_setting, get_words_for_field
@@ -398,7 +401,7 @@ def report_widget_factory(
         if list(widget.keys())[0] == "endpoint-list":
             d = convert_to_querydict(widget.get(list(widget.keys())[0]))
             if locations_enabled():
-                endpoints = Location.objects.filter(findings__status=FindingLocationStatus.Active).distinct()
+                endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
                 endpoints = URLFilter(d, queryset=endpoints, user=request.user)
             else:
                 # TODO: Delete this after the move to Locations

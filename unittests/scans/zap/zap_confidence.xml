@@ -1,0 +1,39 @@
+<?xml version="1.0"?>
+<OWASPZAPReport version="2.16.1">
+  <site name="https://example.com" host="example.com" port="443" ssl="true">
+    <alerts>
+        <alertitem>
+          <pluginid>10038</pluginid>
+          <alert>Info risk, high confidence</alert>
+          <riskcode>0</riskcode>
+          <confidence>3</confidence>
+          <desc>&lt;p&gt;Example description&lt;/p&gt;</desc>
+          <instances>
+            <instance>
+              <uri>https://example.com/</uri>
+              <method>GET</method>
+            </instance>
+          </instances>
+          <solution>&lt;p&gt;Example solution&lt;/p&gt;</solution>
+          <reference>&lt;p&gt;https://example.com/reference&lt;/p&gt;</reference>
+          <cweid>693</cweid>
+        </alertitem>
+        <alertitem>
+          <pluginid>40018</pluginid>
+          <alert>High risk, low confidence</alert>
+          <riskcode>3</riskcode>
+          <confidence>1</confidence>
+          <desc>&lt;p&gt;Example description&lt;/p&gt;</desc>
+          <instances>
+            <instance>
+              <uri>https://example.com/</uri>
+              <method>GET</method>
+            </instance>
+          </instances>
+          <solution>&lt;p&gt;Example solution&lt;/p&gt;</solution>
+          <reference>&lt;p&gt;https://example.com/reference&lt;/p&gt;</reference>
+          <cweid>693</cweid>
+        </alertitem>
+    </alerts>
+  </site>
+</OWASPZAPReport>

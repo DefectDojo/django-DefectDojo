@@ -1,4 +1,5 @@
 import io
+import time
 
 from dojo.models import Finding, Test
 from dojo.tools.yara.parser import YaraParser
@@ -173,3 +174,27 @@ class TestYaraParser(DojoTestCase):
         findings = list(YaraParser().get_findings(report, Test()))
         self.assertEqual(1, len(findings))
         self.assertEqual("High", findings[0].severity)
+
+    def test_long_lines_parse_in_linear_time(self):
+        for label, line in (
+            ("metadata without a value", f"Rule_A [{'a' * 40000}] /scan/x"),
+            ("spaces inside the path", f"Rule_A /scan/x{' ' * 40000}y"),
+        ):
+            with self.subTest(label):
+                start = time.perf_counter()
+                findings = list(YaraParser().get_findings(io.StringIO(line), Test()))
+                self.assertLess(time.perf_counter() - start, 1)
+                self.assertEqual(1, len(findings))
+
+    def test_metadata_values(self):
+        for raw, metadata in (
+            ('a="1",b =2', {"a": "1", "b": "2"}),
+            ("flag,b=2", {"b": "2"}),
+            ("flag b=2", {"b": "2"}),
+            ("1a=2", {"a": "2"}),
+            ("a=,b=2", {"b": "2"}),
+            ('a="1', {"a": '"1'}),
+            ("a", {}),
+        ):
+            with self.subTest(raw=raw):
+                self.assertEqual(metadata, YaraParser().parse_metadata(raw))

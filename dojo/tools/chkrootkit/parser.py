@@ -16,7 +16,7 @@ DEFAULT_SEVERITY = "Medium"
 #   Checking `basename'...                                      not infected
 #   Searching for for hidden directories using chkdirs...       WARNING
 RESULT = re.compile(
-    r"^\s*(?P<check>(?:Checking|Searching for|Verifying)\b.*?)\.\.\.\s+(?P<result>\S.*?)\s*$",
+    r"^\s*(?P<check>(?:Checking|Searching for|Verifying)\b.*?)\.\.\.\s+(?P<result>\S.*)$",
 )
 
 # Verdicts that mean nothing was found. Everything else is treated as a problem, so a verdict this
@@ -39,7 +39,7 @@ CLEAN_RESULTS = {
 }
 
 # Explanatory lines, which appear on their own and are the ONLY output `chkrootkit -q` produces.
-WARNING_LINE = re.compile(r"(?:^|\s)WARNING:\s*(?P<text>.+?)\s*$")
+WARNING_LINE = re.compile(r"(?:^|\s)WARNING:\s*(?P<text>.+)$")
 
 
 class ChkrootkitParser:

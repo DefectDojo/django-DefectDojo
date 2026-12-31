@@ -10,6 +10,7 @@ import json
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.utils import timezone
 from rest_framework.authtoken.models import Token
+from rest_framework.exceptions import ValidationError
 from rest_framework.test import APIClient
 
 from dojo.importers.auto_create_context import AutoCreateContextManager
@@ -183,3 +184,25 @@ class TestImportTargetAuthorization(DojoTestCase):
                 converted = manager.convert_querydict_to_dict({"auto_create_context": raw})
                 self.assertIs(expected, converted["auto_create_context"])
         self.assertNotIn("auto_create_context", manager.convert_querydict_to_dict({}))
+
+    def test_auto_create_context_not_a_boolean_names_the_field(self):
+        report = json.dumps({"findings": []}).encode()
+        for path in ("import-scan", "reimport-scan"):
+            with self.subTest(path=path):
+                response = self._post(
+                    path,
+                    SimpleUploadedFile("report.json", report, "application/json"),
+                    scan_type=SCAN_TYPE,
+                    auto_create_context="maybe",
+                    product_type_name=self.own_product.prod_type.name,
+                    product_name="Import Target Unknown Product",
+                    engagement_name="Import Target Unknown Engagement",
+                )
+                self.assertEqual(400, response.status_code, response.content)
+                self.assertIn("auto_create_context", response.json())
+                self.assertFalse(Product.objects.filter(name="Import Target Unknown Product").exists())
+
+    def test_convert_querydict_to_dict_names_auto_create_context_when_invalid(self):
+        with self.assertRaises(ValidationError) as raised:
+            AutoCreateContextManager().convert_querydict_to_dict({"auto_create_context": "maybe"})
+        self.assertIn("auto_create_context", raised.exception.detail)

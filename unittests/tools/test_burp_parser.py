@@ -1,6 +1,8 @@
+import io
+import time
 
 from dojo.models import Test
-from dojo.tools.burp.parser import BurpParser
+from dojo.tools.burp.parser import BurpParser, get_location_parameter
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
@@ -116,3 +118,29 @@ class TestBurpParser(DojoTestCase):
                 native_titles_per_type.setdefault(finding.vuln_id_from_tool, []).append(finding.title)
         for vuln_id, titles in native_titles_per_type.items():
             self.assertEqual(1, len(titles), f"type {vuln_id} produced more than one finding: {titles}")
+
+    def test_burp_long_location_parses_in_linear_time(self):
+        report = (get_unit_tests_scans_path("burp") / "one_finding.xml").read_text(encoding="utf-8")
+        head, rest = report.split("<location>", 1)
+        tail = rest.split("</location>", 1)[1]
+        report = io.StringIO(f"{head}<location>/{'[' * 40000}</location>{tail}")
+        start = time.perf_counter()
+        findings = BurpParser().get_findings(report, Test())
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual(1, len(findings))
+
+    def test_burp_location_parameter(self):
+        for location, parameter in (
+            ("/path [id parameter]", "id parameter"),
+            ("/path [a[0] parameter]", "a[0] parameter"),
+            ("/path [a] [b]", "a] [b"),
+            ("/path ] [id]", "id"),
+            ("/path []", ""),
+            ("/path [a\n[id]", "id"),
+            ("/path", None),
+            ("/path [id", None),
+            ("/path id]", None),
+            ("/path ] [id", None),
+        ):
+            with self.subTest(location=location):
+                self.assertEqual(parameter, get_location_parameter(location))

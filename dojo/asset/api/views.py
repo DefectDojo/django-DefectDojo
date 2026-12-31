@@ -10,9 +10,10 @@ from rest_framework.response import Response
 
 import dojo.api_v2.mixins as dojo_mixins
 from dojo.api_v2 import prefetch
-from dojo.api_v2.serializers import ReportGenerateOptionSerializer, ReportGenerateSerializer
+from dojo.api_v2.serializers import ReportGenerateOptionSerializer
 from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import (
+    REPORT_GENERATE_RESPONSES,
     report_generate_response,
     schema_with_prefetch,
 )
@@ -98,7 +99,7 @@ class AssetViewSet(
 
     @extend_schema(
         request=ReportGenerateOptionSerializer,
-        responses={status.HTTP_200_OK: ReportGenerateSerializer},
+        responses=REPORT_GENERATE_RESPONSES,
     )
     @action(
         detail=True, methods=["post"], permission_classes=[IsAuthenticated],

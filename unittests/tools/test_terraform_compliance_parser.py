@@ -1,3 +1,6 @@
+import io
+import time
+
 from dojo.models import Test
 from dojo.tools.terraform_compliance.parser import TerraformComplianceParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -97,3 +100,26 @@ class TestTerraformComplianceParser(DojoTestCase):
         with self.subTest("a message in another shape does not raise"):
             self.assertEqual((None, None), parser._resource_and_property("Something else failed"))
             self.assertEqual((None, None), parser._resource_and_property(None))
+
+    def junit_report(self, text):
+        return io.StringIO(
+            '<testsuite><testcase name="scenario" classname="feature">'
+            f'<failure message="step">{text}</failure></testcase></testsuite>',
+        )
+
+    def test_long_failure_text_parses_in_linear_time(self):
+        for label, text in (
+            ("one long word", f"Failure: {'x' * 40000}"),
+            ("blank lines", "\n" * 40000 + "x"),
+        ):
+            with self.subTest(label):
+                start = time.perf_counter()
+                findings = TerraformComplianceParser().get_findings(self.junit_report(text), Test())
+                self.assertLess(time.perf_counter() - start, 1)
+                self.assertEqual(1, len(findings))
+
+    def test_the_resource_is_found_after_other_text(self):
+        text = "Given x\n\n   Failure: Note: acl property in aws_s3_bucket.logs resource is wrong. More"
+        finding = TerraformComplianceParser().get_findings(self.junit_report(text), Test())[0]
+        self.assertEqual("aws_s3_bucket.logs", finding.component_name)
+        self.assertIn("**Property:** acl", finding.description)

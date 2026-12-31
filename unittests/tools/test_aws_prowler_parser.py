@@ -1,4 +1,8 @@
+import csv
 import datetime
+import io
+import json
+import time
 
 from dojo.models import Test
 from dojo.tools.aws_prowler.parser import AWSProwlerParser
@@ -111,3 +115,43 @@ class TestAwsProwlerParser(DojoTestCase):
         with self.subTest(i=3):
             self.assertEqual("eu-central-1: prod.config_read.iam has inline policy directly attached", findings[3].title)
             self.assertEqual("Low", findings[3].severity)
+
+    def csv_report(self, title):
+        with (get_unit_tests_scans_path("aws_prowler") / "one_vuln.csv").open(encoding="utf-8") as testfile:
+            row = next(csv.DictReader(testfile))
+        report = io.StringIO()
+        report.name = "report.csv"
+        writer = csv.DictWriter(report, row)
+        writer.writeheader()
+        writer.writerow(row | {"TITLE_TEXT": title})
+        report.seek(0)
+        return report
+
+    def json_report(self, title):
+        with (get_unit_tests_scans_path("aws_prowler") / "one_vuln.json").open(encoding="utf-8") as testfile:
+            row = json.loads(testfile.readline())
+        report = io.StringIO(json.dumps(row | {"Control": title}))
+        report.name = "report.json"
+        return report
+
+    def test_aws_prowler_parser_long_title_parses_in_linear_time(self):
+        for build in (self.csv_report, self.json_report):
+            for title in ("[check11] " + "[" * 100000, "[" * 100000 + "\n[check11] x"):
+                with self.subTest(build=build.__name__, title=title[:3]):
+                    start = time.perf_counter()
+                    findings = AWSProwlerParser().get_findings(build(title), Test())
+                    self.assertLess(time.perf_counter() - start, 1)
+                    self.assertIn("**Prowler check:** check11", findings[0].description)
+
+    def test_aws_prowler_parser_check_number_and_control(self):
+        for title, check, control in (
+            ("[check11] Avoid root", "check11", "Avoid root"),
+            ("a [check11] b", "check11", "a b"),
+            ("[check11] a [b] c", "check11", "c"),
+            ("[check11]", "check11", "[check11]"),
+            ("[a\n[check11] b", "check11", "[a\nb"),
+        ):
+            with self.subTest(title=title):
+                description = AWSProwlerParser().get_findings(self.csv_report(title), Test())[0].description
+                self.assertIn(f"**Prowler check:** {check}\n", description)
+                self.assertIn(f"**Control:** {control}\n**AWS Account:**", description)

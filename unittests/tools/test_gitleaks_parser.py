@@ -1,9 +1,23 @@
+from io import StringIO
+
 from dojo.models import Test
 from dojo.tools.gitleaks.parser import GitleaksParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestGitleaksParser(DojoTestCase):
+
+    def test_current_report_without_secret_or_commit_metadata(self):
+        report = StringIO('[{"Description": "API token", "File": "settings.py", "StartLine": 12}]')
+        findings = GitleaksParser().get_findings(report, Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual("API token", findings[0].description)
+        self.assertEqual(12, findings[0].line)
+
+    def test_null_secret_preserves_rule_id(self):
+        report = StringIO('[{"Description": "API token", "File": "settings.py", "Secret": null, "RuleID": "token"}]')
+        findings = GitleaksParser().get_findings(report, Test())
+        self.assertEqual("**Rule Id:** token", findings[0].description)
 
     def test_parse_file_legacy_with_no_findings(self):
         with (get_unit_tests_scans_path("gitleaks") / "no_findings.json").open(encoding="utf-8") as testfile:

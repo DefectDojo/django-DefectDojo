@@ -6,6 +6,7 @@ from django.core.files import File
 from django.db import transaction
 from django.http.request import QueryDict
 from django.utils import timezone
+from rest_framework.exceptions import ValidationError
 from rest_framework.fields import BooleanField
 
 from dojo.importers.test_type_names import accepted_test_type_names
@@ -492,6 +493,10 @@ class AutoCreateContextManager:
                 copy[key] = copy[key].strip()
         # The serializers read this flag with BooleanField, where the string "false" is False
         if "auto_create_context" in copy:
-            copy["auto_create_context"] = BooleanField().to_internal_value(copy["auto_create_context"])
+            try:
+                copy["auto_create_context"] = BooleanField().to_internal_value(copy["auto_create_context"])
+            except ValidationError as exc:
+                # The permission check runs before the serializer: name the field, as the serializer would
+                raise ValidationError({"auto_create_context": exc.detail}) from exc
         # Convert to a regular dict
         return copy

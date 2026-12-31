@@ -37,3 +37,13 @@ class TestBearerParser(TestCase):
         # The multi-CWE vulnerability is the first entry in the file and therefore the first finding.
         self.assertEqual("79", findings[0].cwe)
         self.assertEqual(["79", "80"], findings[0].unsaved_cwes)
+
+    def test_bearer_parser_with_warning_and_no_cwe(self):
+        testfile = (get_unit_tests_scans_path("bearer_cli") / "bearer_cli_warning_no_cwe.json").open(encoding="utf-8")
+        parser = BearerCLIParser()
+        findings = parser.get_findings(testfile, Test())
+        testfile.close()
+        self.assertEqual(1, len(findings))
+        # Bearer "warning" has no DefectDojo severity, so it becomes Info.
+        self.assertEqual("Info", findings[0].severity)
+        self.assertIsNone(findings[0].cwe)

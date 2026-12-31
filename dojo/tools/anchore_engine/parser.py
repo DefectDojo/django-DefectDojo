@@ -27,7 +27,7 @@ class AnchoreEngineParser:
     def get_findings_with_metadata(self, data, test):
         dupes = {}
         metadata = data.get("metadata", {})
-        details = f"**Image hash**: {metadata.get('imageDigest', metadata.get('image_digest', 'None'))} \n\n"
+        image_hash = f"**Image hash**: {metadata.get('imageDigest', metadata.get('image_digest', 'None'))} \n\n"
 
         for item in data.get("securityEvaluation", []):
             vulnerability_id = item.get("vulnerabilityId", "Unknown")
@@ -36,6 +36,7 @@ class AnchoreEngineParser:
                 vulnerability_id + "-" + item.get("package", "Unknown") + "(" + item.get("packageType", "Unknown") + ")"
             )
 
+            details = image_hash
             details += f"**Package**: {item.get('package', 'Unknown')}\n\n"
             details += f"**Package path**: {item.get('path', 'Unknown')}\n\n"
             details += f"**Package type**: {item.get('packageType', 'Unknown')}\n\n"

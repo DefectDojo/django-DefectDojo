@@ -85,7 +85,7 @@ class SonarQubeRESTAPIJSON:
                             cwe = cwes[0]
                     cvss = None
                     if "CVSS Score: " in message:
-                        cvss_pattern = r"CVSS Score: \d{1}.\d{1}"
+                        cvss_pattern = r"CVSS Score: (?:10(?:\.0+)?|[0-9](?:\.[0-9]+)?)(?![\w-]|\.\d)"
                         cvsss = re.findall(cvss_pattern, message)
                         if cvsss:
                             cvss = cvsss[0].split("CVSS Score: ")[1]
@@ -221,6 +221,8 @@ class SonarQubeRESTAPIJSON:
                             LocationData.code(file_path=component, line=line),
                         )
                     item.unsaved_tags = ["code_smell"]
+                else:
+                    continue
                 items.append(item)
         if json_content.get("hotspots"):
             for hotspot in json_content.get("hotspots"):
@@ -288,6 +290,8 @@ class SonarQubeRESTAPIJSON:
         return message[0:507] + "..." if len(message) > 511 else message
 
     def severitytranslator(self, severity):
+        if not severity:
+            return "Info"
         if severity == "BLOCKER":
             return "High"
         if severity == "MAJOR":
@@ -297,7 +301,7 @@ class SonarQubeRESTAPIJSON:
         return severity.lower().capitalize()
 
     def returncomponent(self, json_content, key):
-        components = json_content.get("components")
+        components = json_content.get("components") or []
         description = ""
         for comp in components:
             if comp.get("key") == key:

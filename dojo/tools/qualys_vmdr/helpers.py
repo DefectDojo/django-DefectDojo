@@ -20,7 +20,9 @@ def strip_html(text):
     """Remove HTML tags from text and clean up whitespace."""
     if not text:
         return text
-    cleaned = re.sub(r"<[^>]+>", "", text)
+    # A tag needs a closing ">", so the text after the last one is kept as it is.
+    end = text.rfind(">") + 1
+    cleaned = re.sub(r"<[^>]+>", "", text[:end]) + text[end:]
     return cleaned.strip()
 
 

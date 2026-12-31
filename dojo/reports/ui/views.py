@@ -5,9 +5,9 @@ from tempfile import NamedTemporaryFile
 
 from dateutil.relativedelta import relativedelta
 from django.core.exceptions import PermissionDenied
-from django.db.models import Exists, OuterRef
 from django.http import Http404, HttpRequest, HttpResponse, QueryDict
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views import View
 from openpyxl import Workbook
@@ -31,12 +31,14 @@ from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.queries import (
     annotate_location_counts_and_status,
-    authorized_finding_references,
     get_authorized_locations,
 )
-from dojo.location.status import FindingLocationStatus
-from dojo.models import Dojo_User, Endpoint, Engagement, Finding, Product, Product_Type, Test
-from dojo.reports.queries import prefetch_related_endpoints_for_report, prefetch_related_findings_for_report
+from dojo.models import Dojo_User, Endpoint, Engagement, Finding, Finding_Group, Product, Product_Type, Test
+from dojo.reports.queries import (
+    active_location_reference,
+    prefetch_related_endpoints_for_report,
+    prefetch_related_findings_for_report,
+)
 from dojo.reports.ui.forms import ReportOptionsForm
 from dojo.reports.widgets import (
     CoverPage,
@@ -217,19 +219,6 @@ def report_findings(request):
                    "title": "finding-list",
                    "asset_label": labels.ASSET_LABEL,
                    })
-
-
-def active_location_reference(user, product=None):
-    """
-    Condition for a Location with an active finding the user may see.
-
-    A Location is shared by every product that recorded it, so the status of findings
-    in other products must not make it show up as vulnerable here.
-    """
-    references = authorized_finding_references(user).filter(location=OuterRef("pk"), status=FindingLocationStatus.Active)
-    if product is not None:
-        references = references.filter(finding__test__engagement__product=product)
-    return Exists(references)
 
 
 def report_endpoints(request):
@@ -721,10 +710,11 @@ def get_list_index(full_list, index):
 
 def get_findings(request):
     url = request.META.get("QUERY_STRING")
+    msg = "Please use the report button when viewing findings"
     if not url:
-        msg = "Please use the report button when viewing findings"
         raise Http404(msg)
-    url = url.removeprefix("url=")
+    # The page address includes the URL prefix of the installation, if there is one
+    url = url.removeprefix("url=").removeprefix(reverse("home"))
 
     views = ["all", "open", "inactive", "verified",
              "closed", "accepted", "out_of_scope",
@@ -754,7 +744,7 @@ def get_findings(request):
         query = get_list_index(path_items, 2)
         # Try to catch a mix up
         query = query if view in views else view
-    # This is a test or engagement only
+    # This is a test, engagement or finding group only
     elif finding_index == -1:
         # path_items ['test', '1', 'test__engagement__product=1']
         obj_name = get_list_index(path_items, 0)
@@ -778,9 +768,14 @@ def get_findings(request):
         elif view == "false_positive":
             filter_name = "False Positive"
 
-    obj = pid = eid = tid = None
-    if obj_id:
-        if "product" in obj_name:
+    obj = pid = eid = tid = fgid = None
+    # The second item is not always an id: /finding_group/open is a list of groups
+    if obj_id and obj_id.isdecimal():
+        if obj_name == "finding_group":
+            fgid = obj_id
+            obj = get_object_or_404(Finding_Group, id=fgid)
+            user_has_permission_or_403(request.user, obj, "view")
+        elif "product" in obj_name:
             pid = obj_id
             obj = get_object_or_404(Product, id=pid)
             user_has_permission_or_403(request.user, obj, "view")
@@ -793,12 +788,17 @@ def get_findings(request):
             obj = get_object_or_404(Test, id=tid)
             user_has_permission_or_403(request.user, obj, "view")
 
+    # Without an object to scope to, any page but a findings list would export every finding
+    if obj is None and obj_name != "finding":
+        raise Http404(msg)
+
     request.GET = QueryDict(query)
     list_findings = BaseListFindings(
         filter_name=filter_name,
         product_id=pid,
         engagement_id=eid,
-        test_id=tid)
+        test_id=tid,
+        finding_group_id=fgid)
     findings = list_findings.get_fully_filtered_findings(request).qs
 
     return findings, obj

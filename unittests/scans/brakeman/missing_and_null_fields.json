@@ -1,0 +1,19 @@
+{
+  "scan_info": {
+    "end_time": null
+  },
+  "warnings": [
+    {
+      "warning_type": "SQL Injection",
+      "message": "Possible SQL injection",
+      "file": null,
+      "confidence": null
+    },
+    {
+      "warning_type": "Cross-Site Scripting",
+      "message": null,
+      "file": "app/views/index.html.erb",
+      "line": 12
+    }
+  ]
+}

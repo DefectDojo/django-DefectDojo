@@ -536,3 +536,12 @@ class TestCyclonedxParser(DojoTestCase):
             # The score will be evaluated when the finding save method is ran
             # self.assertEqual(10.0, finding.cvssv3_score)
             self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H", finding.cvssv3)
+
+    def test_cyclonedx_xml_no_severity(self):
+        """CycloneDX version 1.4 XML format, where the severity of a rating is optional"""
+        with (get_unit_tests_scans_path("cyclonedx") / "no-severity.xml").open(encoding="utf-8") as file:
+            findings = CycloneDXParser().get_findings(file, Test())
+        self.assertEqual(
+            {"CVE-2021-44228": "Critical", "CVE-2021-45046": "Medium"},
+            {finding.unsaved_vulnerability_ids[0]: finding.severity for finding in findings},
+        )

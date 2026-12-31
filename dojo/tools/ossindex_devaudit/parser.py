@@ -107,7 +107,7 @@ def get_item(
         severity=get_severity(vulnerability.get("cvssScore", "")),
         description=vulnerability["title"],
         cwe=cwe,
-        cvssv3=vulnerability["cvssVector"].replace("CVSS:3.0", ""),
+        cvssv3=vulnerability["cvssVector"],
         mitigation="Upgrade the component to the latest non-vulnerable version, or remove the package if it is not in use.",
         references=vulnerability.get("reference", ""),
         false_p=False,
