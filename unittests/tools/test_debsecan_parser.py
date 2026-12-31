@@ -1,4 +1,5 @@
 import io
+import time
 
 from dojo.models import Test
 from dojo.tools.debsecan.parser import DebsecanParser
@@ -68,3 +69,15 @@ class TestDebsecanParser(DojoTestCase):
         self.assertEqual(1, len(findings))
         self.assertEqual("TEMP-0000000-ABCDEF", findings[0].vuln_id_from_tool)
         self.assertFalse(findings[0].unsaved_vulnerability_ids)
+
+    def test_a_long_fix_line_parses_in_linear_time(self):
+        report = io.StringIO(f"CVE-2026-0001\n  fixed in unstable: x{' ' * 40000}y\n")
+        start = time.perf_counter()
+        findings = DebsecanParser().get_findings(report, Test())
+        self.assertLess(time.perf_counter() - start, 1)
+        self.assertEqual(1, len(findings))
+
+    def test_spaces_around_a_fix_are_dropped(self):
+        report = io.StringIO("CVE-2026-0001\n  fixed in unstable:  pkg 1.0  \n")
+        findings = DebsecanParser().get_findings(report, Test())
+        self.assertEqual("fixed in unstable: pkg 1.0", findings[0].mitigation)

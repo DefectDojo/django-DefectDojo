@@ -25,11 +25,11 @@ SECTION_NAME = re.compile(r"^(?P<name>Added entries|Removed entries|Changed entr
 # An entry line is an attribute-change mask, then a colon, then the path:
 #   f++++++++++++++++++: /watched/d.txt
 #   f > ... ....H      : /watched/a.txt
-ENTRY = re.compile(r"^(?P<mask>\S[^:]*?)\s*:\s*(?P<path>/\S.*?)\s*$")
+ENTRY = re.compile(r"^(?P<mask>\S[^:]*):\s*(?P<path>/\S.*)$")
 
 # The detail section repeats each changed path followed by its attribute diffs.
-DETAIL_FILE = re.compile(r"^File:\s*(?P<path>/\S.*?)\s*$")
-DETAIL_ATTR = re.compile(r"^\s+(?P<attr>\S+)\s*:\s*(?P<values>.+?)\s*$")
+DETAIL_FILE = re.compile(r"^File:\s*(?P<path>/\S.*)$")
+DETAIL_ATTR = re.compile(r"^\s+(?P<attr>\S+)\s*:\s*(?P<values>.+)$")
 
 
 class AideParser:
@@ -68,7 +68,7 @@ class AideParser:
                 continue
             if section is None or not line.strip() or set(line.strip()) == {"-"}:
                 continue
-            if match := ENTRY.match(line):
+            if match := ENTRY.match(line.rstrip()):
                 entries.append((match.group("path"), section, match.group("mask").strip()))
         return entries
 

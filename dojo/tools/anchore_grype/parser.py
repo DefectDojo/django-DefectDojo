@@ -1,5 +1,6 @@
 import json
 import logging
+import textwrap
 from datetime import datetime
 
 from cvss import parser as cvss_parser
@@ -135,9 +136,10 @@ class AnchoreGrypeParser:
                     finding_mitigation += f" {vuln_fix_versions[0]}"
                     fix_version = vuln_fix_versions[0]
                 else:
-                    fix_version = ", ".join(vuln_fix_versions)
-                    for fix_version in vuln_fix_versions:
-                        finding_mitigation += f"\n- {fix_version}"
+                    # Finding.fix_version holds 100 characters; the mitigation always lists every version
+                    fix_version = textwrap.shorten(", ".join(vuln_fix_versions), width=100, placeholder=" ...")
+                    for version in vuln_fix_versions:
+                        finding_mitigation += f"\n- {version}"
 
             finding_references = ""
             if vuln_datasource:
@@ -236,9 +238,13 @@ class AnchoreGrypeParser:
         The scanned image as Image locations: one per repo digest when Grype recorded
         them, else the manifest digest with the user's reference, else the reference alone.
         """
-        if not locations_enabled() or source.get("type") != "image":
+        # Grype writes "source" and its "target" as objects for an image scan, but a report from
+        # another producer (an SBOM, a directory) can carry a bare string in either place.
+        if not locations_enabled() or not isinstance(source, dict) or source.get("type") != "image":
             return []
-        target = source.get("target") or {}
+        target = source.get("target")
+        if not isinstance(target, dict):
+            target = {}
         tags = [tag for tag in (target.get("tags") or []) if tag]
         user_input = target.get("userInput") or (tags[0] if tags else "")
         reference = split_image_reference(user_input)

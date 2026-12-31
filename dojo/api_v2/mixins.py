@@ -11,7 +11,7 @@ from rest_framework.request import clone_request
 
 from dojo.api_v2 import serializers
 from dojo.models import Endpoint
-from dojo.user.utils import delete_preview_label
+from dojo.user.utils import delete_preview_label, hidden_note_ids
 
 logger = logging.getLogger(__name__)
 
@@ -94,8 +94,9 @@ class DeletePreviewRows:
     COUNT per model, and a slice loads and renders only the rows inside it.
     """
 
-    def __init__(self, obj):
+    def __init__(self, obj, user=None):
         self.obj = obj
+        self.user = user
         self._parts = None
 
     def _counted_parts(self):
@@ -118,17 +119,18 @@ class DeletePreviewRows:
             if offset >= stop:
                 break
             if start < offset + n:
-                objects = [self.obj] if queryset is None else queryset[max(start - offset, 0) : stop - offset]
-                rows.extend(map(self._row, objects))
+                objects = [self.obj] if queryset is None else list(queryset[max(start - offset, 0) : stop - offset])
+                hidden_notes = hidden_note_ids(objects, self.user)
+                rows.extend(self._row(obj, hidden_notes) for obj in objects)
             offset += n
         return rows
 
     @staticmethod
-    def _row(x):
+    def _row(x, hidden_notes=()):
         return {
             "model": type(x).__name__,
             "id": x.id if hasattr(x, "id") else None,
-            "name": delete_preview_label(x),
+            "name": delete_preview_label(x, hidden_notes),
         }
 
 
@@ -166,6 +168,6 @@ class DeletePreviewModelMixin:
                 setattr(paginator, attr, min(current or DELETE_PREVIEW_MAX_PAGE_SIZE, DELETE_PREVIEW_MAX_PAGE_SIZE))
 
         with Endpoint.allow_endpoint_init():  # TODO: Delete this after the move to Locations
-            page = self.paginate_queryset(DeletePreviewRows(obj))
+            page = self.paginate_queryset(DeletePreviewRows(obj, request.user))
             serializer = serializers.DeletePreviewSerializer(page, many=True)
             return self.get_paginated_response(serializer.data)

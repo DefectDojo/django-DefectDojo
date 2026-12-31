@@ -5,7 +5,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 from single_session.models import UserSession
 
-from dojo.models import User
+from dojo.models import Finding, Notes, User
 from unittests.dojo_test_case import versioned_fixtures
 
 
@@ -125,3 +125,27 @@ class UserDeleteAuthzTest(APITestCase):
         self.assertEqual(r.status_code, 200, r.content[:1000])
         self.assertNotIn(token, r.content.decode())
         self.assertNotIn(session_key, r.content.decode())
+
+    def _note_names(self, client):
+        r = client.get(self._preview_url(self.regular_target.id))
+        self.assertEqual(r.status_code, 200, r.content[:1000])
+        return sorted(row["name"] for row in r.json()["results"] if row["model"] == "Notes")
+
+    def test_delete_preview_hides_notes_the_reader_cannot_see(self):
+        readable = Finding.objects.first()
+        readable.test.engagement.product.authorized_users.add(self.delegate.pk)
+        other = Finding.objects.exclude(test__engagement__product=readable.test.engagement.product).first()
+        readable.notes.add(
+            Notes.objects.create(entry="target private note", author=self.regular_target, private=True),
+            Notes.objects.create(entry="target public note", author=self.regular_target),
+            Notes.objects.create(entry="reader private note", author=self.delegate, editor=self.regular_target, private=True),
+        )
+        other.notes.add(Notes.objects.create(entry="other product note", author=self.regular_target))
+        self.assertEqual(
+            self._note_names(self.client),
+            ["<NoteIsHidden>", "<NoteIsHidden>", "reader private note", "target public note"],
+        )
+        self.assertEqual(
+            self._note_names(self._superuser_client()),
+            ["other product note", "reader private note", "target private note", "target public note"],
+        )

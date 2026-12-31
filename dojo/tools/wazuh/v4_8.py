@@ -21,8 +21,14 @@ class WazuhV4_8:
             description = vuln.get("description")
             severity = vuln.get("severity")
             cvssv3_score = vuln.get("score").get("base") if vuln.get("score") else None
-            publish_date = vuln.get("published_at").split("T")[0]
-            detection_time = vuln.get("detected_at").split("T")[0]
+            # published_at and detected_at are only present in the document when
+            # the feed supplied them, so split the date out only when they exist
+            publish_date = vuln.get("published_at")
+            if publish_date:
+                publish_date = publish_date.split("T")[0]
+            detection_time = vuln.get("detected_at")
+            if detection_time:
+                detection_time = detection_time.split("T")[0]
             references = vuln.get("reference")
 
             # Map Wazuh severity to its equivalent in DefectDojo
@@ -38,9 +44,12 @@ class WazuhV4_8:
             # Get DefectDojo severity and default to "Info" if severity is not in the mapping
             severity = SEVERITY_MAP.get(severity, "Info")
 
-            title = (
-                cve + " affects (version: " + item.get("package").get("version") + ")"
-            )
+            # OS detections may carry no package section at all, and a package
+            # entry only carries the keys the agent reported
+            package = item.get("package") or {}
+            package_name = package.get("name")
+            package_version = package.get("version")
+            title = f"{cve} affects (version: {package_version})" if package_version else cve
 
             find = Finding(
                 title=title,
@@ -49,16 +58,17 @@ class WazuhV4_8:
                 severity=severity,
                 references=references,
                 static_finding=True,
-                component_name=item.get("package").get("name"),
-                component_version=item.get("package").get("version"),
+                component_name=package_name,
+                component_version=package_version,
                 cvssv3_score=cvssv3_score,
                 publish_date=publish_date,
                 unique_id_from_tool=dupe_key,
-                date=detection_time,
             )
+            if detection_time:
+                find.date = detection_time
 
             # Create endpoint from agent name
-            agent_name = item.get("agent").get("name")
+            agent_name = item.get("agent", {}).get("name")
             if agent_name is not None:
                 if locations_enabled():
                     find.unsaved_locations = [LocationData.url(host=agent_name)]

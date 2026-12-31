@@ -30,7 +30,8 @@ class GithubSASTParser:
             html_url = vuln.get("html_url")
             rule_id = rule.get("id")
             title = f"{rule.get('description')} ({rule_id})"
-            severity = rule.get("security_severity_level", "Info").title()
+            security_level = rule.get("security_severity_level")
+            severity = security_level.title() if security_level is not None else "Info"
             active = vuln.get("state") == "open"
 
             # Build description with context

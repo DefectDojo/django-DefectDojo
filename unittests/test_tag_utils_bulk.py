@@ -16,6 +16,8 @@ from dojo.tags.utils import (
     bulk_add_tags_to_instances,
     bulk_apply_parser_tags,
     bulk_remove_all_tags,
+    bulk_remove_tags_from_instances,
+    bulk_tags_changed,
 )
 from dojo.url.models import URL
 from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
@@ -844,3 +846,65 @@ class BulkAddTagsToInstancesLockOrderTest(TestCase):
                 f"cannot deadlock; got {locked_order} "
                 f"(tag ids: {sorted(tag_ids_by_name.items(), key=itemgetter(1))})",
         )
+
+
+class BulkTagsChangedSignalTest(TestCase):
+
+    """The bulk helpers send no m2m_changed, so they say what they wrote through bulk_tags_changed."""
+
+    def setUp(self):
+        product_type = Product_Type.objects.create(name="PT-Bulk-Signal")
+        self.product = Product.objects.create(name="Bulk Signal Product", description="test", prod_type=product_type)
+        self.instances = [
+            BulkTagUtilsTest._make_location(self, f"signal-{i}.example.com", self.product) for i in range(3)
+        ]
+        self.model_class = type(self.instances[0])
+        self.sent = []
+
+        def record(sender, **kwargs):
+            kwargs.pop("signal", None)
+            self.sent.append((sender, kwargs))
+
+        bulk_tags_changed.connect(record, weak=False, dispatch_uid="test-bulk-tags-changed")
+        self.addCleanup(bulk_tags_changed.disconnect, dispatch_uid="test-bulk-tags-changed")
+
+    def _expected(self, tag_names, action):
+        return (
+            self.model_class,
+            {
+                "instance_ids": sorted(instance.pk for instance in self.instances),
+                "tag_names": tag_names,
+                "tag_field_name": "tags",
+                "action": action,
+            },
+        )
+
+    def test_an_add_is_sent_once(self):
+        bulk_add_tags_to_instances("signal-a", self.instances)
+        self.assertEqual(self.sent, [self._expected(["signal-a"], "add")])
+
+    def test_an_add_that_writes_nothing_sends_nothing(self):
+        bulk_add_tags_to_instances("signal-a", self.instances)
+        self.sent.clear()
+        bulk_add_tags_to_instances("signal-a", self.instances)
+        self.assertEqual(self.sent, [])
+
+    def test_a_remove_is_sent(self):
+        bulk_add_tags_to_instances("signal-a", self.instances)
+        self.sent.clear()
+        bulk_remove_tags_from_instances("signal-a", self.instances)
+        self.assertEqual(self.sent, [self._expected(["signal-a"], "remove")])
+
+    def test_a_remove_that_writes_nothing_sends_nothing(self):
+        bulk_remove_tags_from_instances("signal-absent", self.instances)
+        self.assertEqual(self.sent, [])
+
+    def test_a_mapping_is_sent_with_every_name(self):
+        bulk_add_tag_mapping({"signal-a": self.instances[:2], "signal-b": self.instances[2:]})
+        self.assertEqual(self.sent, [self._expected(["signal-a", "signal-b"], "add")])
+
+    def test_removing_every_tag_sends_nothing(self):
+        bulk_add_tags_to_instances("signal-a", self.instances)
+        self.sent.clear()
+        bulk_remove_all_tags(self.model_class, self.model_class.objects.filter(pk__in=[i.pk for i in self.instances]))
+        self.assertEqual(self.sent, [])

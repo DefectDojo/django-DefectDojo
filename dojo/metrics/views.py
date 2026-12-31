@@ -174,74 +174,36 @@ def simple_metrics(request):
     else:
         form = SimpleMetricsForm({"date": now})
 
-    findings_by_product_type = collections.OrderedDict()
-
-    # for each product type find each product with open findings and
-    # count the S0, S1, S2 and S3
-    # legacy code calls has 'prod_type' as 'related_name' for product.... so weird looking prefetch
     product_types = get_authorized_product_types("view")
-    product_types = product_types.prefetch_related("prod_type")
-    for pt in product_types:
-        total_critical = []
-        total_high = []
-        total_medium = []
-        total_low = []
-        total_info = []
-        total_opened = []
-        findings_broken_out = {}
+    findings = Finding.objects.filter(
+        test__engagement__product__prod_type__in=product_types,
+        false_p=False, duplicate=False, out_of_scope=False,
+    )
+    if get_system_setting("enforce_verified_status", True) or get_system_setting("enforce_verified_status_metrics", True):
+        findings = findings.filter(verified=True)
 
-        total = Finding.objects.filter(test__engagement__product__prod_type=pt,
-                                       false_p=False,
-                                       duplicate=False,
-                                       out_of_scope=False,
-                                       date__month=now.month,
-                                       date__year=now.year,
-                                       )
+    # A finding can be closed this month even if it was opened much earlier.
+    # Group each population separately so the report never fetches Finding instances.
+    org_id = "test__engagement__product__prod_type_id"
+    opened = (findings.filter(date__year=now.year, date__month=now.month)
+              .order_by().values_list(org_id).annotate(
+                  total=Count("pk", distinct=True),
+                  critical=Count("pk", filter=Q(severity="Critical"), distinct=True),
+                  high=Count("pk", filter=Q(severity="High"), distinct=True),
+                  medium=Count("pk", filter=Q(severity="Medium"), distinct=True),
+                  low=Count("pk", filter=Q(severity="Low"), distinct=True),
+              ))
+    closed = (findings.filter(active=False, is_mitigated=True, mitigated__year=now.year, mitigated__month=now.month)
+              .order_by().values_list(org_id).annotate(count=Count("pk", distinct=True)))
 
-        closed = Finding.objects.filter(test__engagement__product__prod_type=pt,
-                                       false_p=False,
-                                       duplicate=False,
-                                       out_of_scope=False,
-                                       active=False,
-                                       is_mitigated=True,
-                                       mitigated__isnull=False,
-                                       mitigated__month=now.month,
-                                       mitigated__year=now.year,
-                                       )
-
-        if get_system_setting("enforce_verified_status", True) or get_system_setting("enforce_verified_status_metrics", True):
-            total = total.filter(verified=True)
-            closed = closed.filter(verified=True)
-
-        total = total.distinct()
-        closed = closed.distinct()
-
-        for f in total:
-            if f.severity == "Critical":
-                total_critical.append(f)
-            elif f.severity == "High":
-                total_high.append(f)
-            elif f.severity == "Medium":
-                total_medium.append(f)
-            elif f.severity == "Low":
-                total_low.append(f)
-            else:
-                total_info.append(f)
-
-            if f.date.year == now.year and f.date.month == now.month:
-                total_opened.append(f)
-
-        findings_broken_out["Total"] = len(total)
-        findings_broken_out["S0"] = len(total_critical)
-        findings_broken_out["S1"] = len(total_high)
-        findings_broken_out["S2"] = len(total_medium)
-        findings_broken_out["S3"] = len(total_low)
-        findings_broken_out["S4"] = len(total_info)
-
-        findings_broken_out["Opened"] = len(total_opened)
-        findings_broken_out["Closed"] = len(closed)
-
-        findings_by_product_type[pt] = findings_broken_out
+    counts = collections.defaultdict(lambda: dict.fromkeys(("Total", "Opened", "Closed", "S0", "S1", "S2", "S3", "S4"), 0))
+    for pt_id, total, critical, high, medium, low in opened:
+        # The legacy report includes non-standard severities in its Info bucket.
+        counts[pt_id].update(Total=total, Opened=total, S0=critical, S1=high, S2=medium, S3=low,
+                             S4=total - critical - high - medium - low)
+    for pt_id, count in closed:
+        counts[pt_id]["Closed"] = count
+    findings_by_product_type = {pt: counts[pt.pk] for pt in product_types}
 
     add_breadcrumb(title=page_name, top_level=True, request=request)
 

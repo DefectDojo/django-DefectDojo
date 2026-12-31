@@ -5,6 +5,20 @@ from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestNancyParser(DojoTestCase):
+    def test_references_are_scoped_to_each_advisory(self):
+        with (get_unit_tests_scans_path("nancy") / "nancy_many_findings.json").open(encoding="utf-8") as testfile:
+            findings = NancyParser().get_findings(testfile, Test())
+
+        etcd = [finding for finding in findings if finding.component_name == "golang/github.com/etcd-io/etcd"]
+        self.assertEqual(3, len(etcd))
+        self.assertEqual(
+            [
+                "https://ossindex.sonatype.org/component/pkg:golang/github.com/etcd-io/etcd@3.3.0",
+                "https://ossindex.sonatype.org/vuln/8a190129-526c-4ee0-b663-92f38139c165",
+            ],
+            etcd[1].references.splitlines(),
+        )
+
     def test_nancy_parser_with_no_vuln_has_no_findings(self):
         with (get_unit_tests_scans_path("nancy") / "nancy_no_findings.json").open(encoding="utf-8") as testfile:
             parser = NancyParser()

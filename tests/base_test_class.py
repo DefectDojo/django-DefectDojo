@@ -88,7 +88,16 @@ class BaseTestCase(unittest.TestCase):
             desired["goog:loggingPrefs"] = {"browser": "ALL"}
 
             # set automatic downloads to test csv and excel export
-            prefs = {"download.default_directory": cls.export_path}
+            prefs = {
+                "download.default_directory": cls.export_path,
+                # Keep Chrome from saving and autofilling login credentials. The tests sign in
+                # as admin and as a standard user in the same browser; Chrome ignores
+                # autocomplete="off" on login forms, and an autofill that lands after the
+                # helper has typed sends the other account's credentials.
+                "credentials_enable_service": False,
+                "profile.password_manager_enabled": False,
+                "autofill.profile_enabled": False,
+            }
             dd_driver_options.add_experimental_option("prefs", prefs)
 
             # change path of chromedriver according to which directory you have chromedriver.
@@ -120,16 +129,27 @@ class BaseTestCase(unittest.TestCase):
         self.driver.execute_script("console.clear()")
         # clear browser console logs?
 
-    def login_page(self):
+    def _login_as(self, username, password):
         driver = self.driver
         driver.get(self.base_url + "login")
-        driver.find_element(By.ID, "id_username").clear()
-        driver.find_element(By.ID, "id_username").send_keys(os.environ["DD_ADMIN_USER"])
-        driver.find_element(By.ID, "id_password").clear()
-        driver.find_element(By.ID, "id_password").send_keys(
-            os.environ["DD_ADMIN_PASSWORD"],
-        )
+        username_field = driver.find_element(By.ID, "id_username")
+        password_field = driver.find_element(By.ID, "id_password")
+        username_field.clear()
+        username_field.send_keys(username)
+        password_field.clear()
+        password_field.send_keys(password)
+        # Submit only what this helper typed: if anything refilled the form, fail here
+        # instead of signing in as another account and failing later on its permissions.
+        self.assertEqual(username_field.get_attribute("value"), username)
         driver.find_element(By.CSS_SELECTOR, "button.login-btn, button.btn-success").click()
+        # click() does not wait for the POST. Wait for it to land (the browser leaves the
+        # login page, or the page shows an error) so the caller's next navigation does not
+        # race the sign-in.
+        login_url = self.base_url + "login"
+        WebDriverWait(driver, 10).until(
+            lambda d: not d.current_url.split("?")[0].startswith(login_url)
+            or self.is_element_by_css_selector_present(".alert-danger"),
+        )
 
         self.assertFalse(
             self.is_element_by_css_selector_present(
@@ -137,22 +157,12 @@ class BaseTestCase(unittest.TestCase):
             ),
         )
         return driver
+
+    def login_page(self):
+        return self._login_as(os.environ["DD_ADMIN_USER"], os.environ["DD_ADMIN_PASSWORD"])
 
     def login_standard_page(self):
-        driver = self.driver
-        driver.get(self.base_url + "login")
-        driver.find_element(By.ID, "id_username").clear()
-        driver.find_element(By.ID, "id_username").send_keys("propersahm")
-        driver.find_element(By.ID, "id_password").clear()
-        driver.find_element(By.ID, "id_password").send_keys("Def3ctD0jo&")
-        driver.find_element(By.CSS_SELECTOR, "button.login-btn, button.btn-success").click()
-
-        self.assertFalse(
-            self.is_element_by_css_selector_present(
-                ".alert-danger", "Please enter a correct username and password",
-            ),
-        )
-        return driver
+        return self._login_as("propersahm", "Def3ctD0jo&")
 
     def test_login(self):
         return self.login_page()
