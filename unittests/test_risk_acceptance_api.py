@@ -310,6 +310,58 @@ class TestRiskAcceptanceApi(APITestCase):
         # Verify no risk acceptance was created
         self.assertEqual(0, self.engagement_disabled.risk_acceptance.count())
 
+    def test_update_risk_acceptance_product_disabled_after_creation_fails(self):
+        """Adding findings through PATCH/PUT must honour enable_full_risk_acceptance like POST does"""
+        ra = Risk_Acceptance.objects.create(
+            name="RA product later disabled",
+            recommendation="A",
+            decision="A",
+            accepted_by="Test User",
+            owner=self.user,
+        )
+        ra.accepted_findings.add(self.finding_a1)
+        self.engagement_a.risk_acceptance.add(ra)
+
+        self.product_enabled.enable_full_risk_acceptance = False
+        self.product_enabled.save()
+
+        payload = {
+            "name": ra.name,
+            "recommendation": "A",
+            "decision": "A",
+            "accepted_by": "Test User",
+            "owner": self.user.id,
+            "accepted_findings": [self.finding_a1.id, self.finding_a2.id],
+        }
+        response = self.client.patch(f"{self.url}{ra.id}/", payload, format="json")
+        self.assertEqual(403, response.status_code, response.content)
+        self.assertIn("not enabled", str(response.data))
+
+        self.finding_a2.refresh_from_db()
+        self.assertFalse(self.finding_a2.risk_accepted)
+        self.assertEqual([self.finding_a1], list(ra.accepted_findings.all()))
+
+    def test_update_orphaned_risk_acceptance_product_disabled_fails(self):
+        """An orphaned risk acceptance cannot be patched with findings from a disabled product"""
+        ra = Risk_Acceptance.objects.create(
+            name="Orphaned RA",
+            recommendation="A",
+            decision="A",
+            accepted_by="Test User",
+            owner=self.user,
+        )
+
+        payload = {
+            "accepted_findings": [self.finding_disabled.id],
+        }
+        response = self.client.patch(f"{self.url}{ra.id}/", payload, format="json")
+        self.assertEqual(403, response.status_code, response.content)
+        self.assertIn("not enabled", str(response.data))
+
+        self.finding_disabled.refresh_from_db()
+        self.assertFalse(self.finding_disabled.risk_accepted)
+        self.assertEqual(0, ra.accepted_findings.count())
+
     def test_update_risk_acceptance_add_findings_same_engagement(self):
         """Test that updating to add more findings from same engagement succeeds"""
         # Create risk acceptance with one finding
