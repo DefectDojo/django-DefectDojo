@@ -5,10 +5,13 @@ import json
 import logging
 from unittest import mock
 
+from django.db import connection
+from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
+from django.utils.dateparse import parse_datetime
 
 import dojo.jira.helper as jira_helper
-from dojo.models import JIRA_Issue
+from dojo.models import Finding, Finding_Group, JIRA_Instance, JIRA_Issue, JIRA_Project, Test, User
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
 logger = logging.getLogger(__name__)
@@ -849,3 +852,92 @@ class JIRAWebhookTest(DojoTestCase):
         self.assertIsNotNone(finding.mitigated)
         self.assertIsNotNone(finding.mitigated_by)
         self.assertEqual(finding.mitigated_by.username, "JIRA")
+
+    def _group_issue(self, jira_id, size):
+        """A JIRA issue linked to a group of ``size`` active findings."""
+        template = JIRA_Issue.objects.get(jira_id=2).finding
+        user = User.objects.get(username="admin")
+        group = Finding_Group.objects.create(name=f"Group {jira_id}", test=template.test, creator=user)
+        findings = Finding.objects.bulk_create(
+            Finding(
+                test=template.test, title=f"Grouped {jira_id} {index}", description="grouped", severity="High",
+                numerical_severity="S1", reporter=user, active=True, verified=True,
+            )
+            for index in range(size)
+        )
+        group.findings.add(*findings)
+        JIRA_Issue.objects.create(jira_id=str(jira_id), jira_key=f"GROUP-{jira_id}", finding_group=group)
+        return Finding.objects.filter(id__in=[finding.id for finding in findings])
+
+    def _update_group(self, jira_id, status_category_key):
+        """The queries one update of the group's issue takes."""
+        body = self._update_body_with_status(status_name="Status", status_category_key=status_category_key)
+        body["issue"]["id"] = str(jira_id)
+        del body["comment"]  # it names another issue
+        with CaptureQueriesContext(connection) as captured:
+            response = self.client.post(
+                reverse("jira_web_hook_secret", args=(self.correct_secret, )), body, content_type="application/json",
+            )
+        self.assertEqual(b"Success!", response.content)
+        self.assertEqual(
+            parse_datetime(body["issue"]["fields"]["updated"]),
+            JIRA_Issue.objects.get(jira_id=str(jira_id)).jira_change,
+        )
+        return [query["sql"] for query in captured]
+
+    def _enable_webhook(self):
+        self.system_settings(
+            enable_jira=True, enable_jira_web_hook=True,
+            disable_jira_webhook_secret=False,
+            jira_webhook_secret=self.correct_secret,
+        )
+
+    def test_webhook_update_that_changes_no_status_costs_the_same_for_any_group_size(self):
+        """An open issue that stays open, and a closed one that stays closed, used to cost 7 queries a finding."""
+        self._enable_webhook()
+        small, large = self._group_issue(9001, 2), self._group_issue(9002, 12)
+        self._group_issue(9000, 1)
+        self._update_group(9000, "new")  # unmeasured: the first request fills caches
+
+        self.assertEqual(len(self._update_group(9001, "new")), len(self._update_group(9002, "new")))
+        self.assertEqual(12, large.filter(active=True, is_mitigated=False).count())
+
+        self._update_group(9001, "done")
+        self._update_group(9002, "done")
+        self.assertEqual(len(self._update_group(9001, "done")), len(self._update_group(9002, "done")))
+        self.assertEqual(2, small.filter(active=False, is_mitigated=True, mitigated_by__username="JIRA").count())
+        self.assertEqual(12, large.filter(active=False, is_mitigated=True, mitigated_by__username="JIRA").count())
+
+    def test_webhook_closing_a_group_looks_up_what_its_findings_share_once(self):
+        self._enable_webhook()
+        findings = self._group_issue(9003, 12)
+
+        queries = self._update_group(9003, "done")
+
+        self.assertEqual(12, findings.filter(active=False, is_mitigated=True).count())
+        for table in ("dojo_jira_project", "dojo_jira_instance", "dojo_sla_configuration"):
+            with self.subTest(table=table):
+                self.assertLess(sum(f'FROM "{table}"' in query for query in queries), 12)
+        self.assertEqual(1, sum('UPDATE "dojo_jira_issue"' in query for query in queries))
+
+    def test_webhook_group_classifies_each_finding_by_its_own_products_jira_instance(self):
+        """A group is not limited to one test, so what its findings share is not assumed."""
+        self._enable_webhook()
+        findings = self._group_issue(9004, 2)
+        first, second = findings.order_by("id")
+        other = Test.objects.exclude(engagement__product=first.test.engagement.product).first()
+        findings.filter(id=second.id).update(test=other)
+        instance = JIRA_Instance.objects.create(
+            url="https://jira.example.com", username="user", password="placeholder",  # noqa: S106
+            epic_name_id=1, open_status_key=1, close_status_key=1, false_positive_mapping_resolution="Cancelled",
+        )
+        JIRA_Project.objects.filter(engagement=other.engagement).delete()
+        JIRA_Project.objects.filter(product=other.engagement.product).delete()
+        JIRA_Project.objects.create(product=other.engagement.product, jira_instance=instance, project_key="OTHER")
+
+        self._update_group(9004, "done")
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual((False, True), (first.false_p, second.false_p))
+        self.assertEqual((False, False), (first.active, second.active))
