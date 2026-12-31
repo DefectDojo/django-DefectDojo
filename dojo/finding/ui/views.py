@@ -3,9 +3,7 @@ import base64
 import contextlib
 import copy
 import logging
-import mimetypes
 from collections import OrderedDict, defaultdict
-from pathlib import Path
 
 import pghistory
 from django.conf import settings
@@ -16,7 +14,7 @@ from django.db import models, transaction
 from django.db.models import Case, F, IntegerField, Min, Q, QuerySet, Value, When
 from django.db.models.functions import Coalesce, ExtractDay, Length, TruncDate
 from django.db.models.query import Prefetch
-from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse, StreamingHttpResponse
+from django.http import Http404, HttpRequest, HttpResponse, HttpResponseRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from django.urls import reverse
 from django.utils import timezone
@@ -24,8 +22,6 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 from django.views import View
 from django.views.decorators.http import require_POST
-from imagekit import ImageSpec
-from imagekit.processors import ResizeToFill
 
 import dojo.finding.helper as finding_helper
 import dojo.risk_acceptance.helper as ra_helper
@@ -111,7 +107,6 @@ from dojo.tags.utils import bulk_add_tags_to_instances
 from dojo.test.queries import get_authorized_tests
 from dojo.test.ui.filters import TestImportFilter, TestImportFindingActionFilter
 from dojo.utils import (
-    FileIterWrapper,
     Product_Tab,
     add_breadcrumb,
     add_error_message_to_response,
@@ -119,6 +114,7 @@ from dojo.utils import (
     add_field_errors_to_response,
     add_success_message_to_response,
     calculate_grade,
+    generate_file_response,
     get_page_items,
     get_page_items_and_count,
     get_return_url,
@@ -2211,46 +2207,26 @@ def delete_template(request, tid):
     raise PermissionDenied
 
 
+# The images a browser displays, by the bytes they start with.
+def _image_content_type(head: bytes) -> str | None:
+    if head.startswith(b"\x89PNG\r\n\x1a\n"):
+        return "image/png"
+    if head.startswith(b"\xff\xd8\xff"):
+        return "image/jpeg"
+    if head.startswith((b"GIF87a", b"GIF89a")):
+        return "image/gif"
+    if head.startswith(b"RIFF") and head[8:12] == b"WEBP":
+        return "image/webp"
+    if head[4:12] == b"ftypavif":
+        return "image/avif"
+    if head.startswith(b"BM"):
+        return "image/bmp"
+    return None
+
+
 def download_finding_pic(request, token):
-    class Thumbnail(ImageSpec):
-        processors = [ResizeToFill(100, 100)]
-        format = "JPEG"
-        options = {"quality": 70}
-
-    class Small(ImageSpec):
-        processors = [ResizeToFill(640, 480)]
-        format = "JPEG"
-        options = {"quality": 100}
-
-    class Medium(ImageSpec):
-        processors = [ResizeToFill(800, 600)]
-        format = "JPEG"
-        options = {"quality": 100}
-
-    class Large(ImageSpec):
-        processors = [ResizeToFill(1024, 768)]
-        format = "JPEG"
-        options = {"quality": 100}
-
-    class Original(ImageSpec):
-        format = "JPEG"
-        options = {"quality": 100}
-
-    mimetypes.init()
-
-    size_map = {
-        "thumbnail": Thumbnail,
-        "small": Small,
-        "medium": Medium,
-        "large": Large,
-        "original": Original,
-    }
-
     try:
         access_token = FileAccessToken.objects.get(token=token)
-        if access_token.size not in list(size_map.keys()):
-            raise Http404
-        size = access_token.size
         access_token.delete()
         if access_token.user_id != request.user.id:
             raise PermissionDenied
@@ -2264,14 +2240,21 @@ def download_finding_pic(request, token):
     for obj in owners:
         user_has_permission_or_403(request.user, obj, "view")
 
-    with Path(access_token.file.file.file.name).open("rb") as file:
-        file_name = file.name
-        image = size_map[size](source=file).generate()
-        response = StreamingHttpResponse(FileIterWrapper(image))
-        response["Content-Disposition"] = "inline"
-        mimetype, _encoding = mimetypes.guess_type(file_name)
-        response["Content-Type"] = mimetype or "application/octet-stream"
-        return response
+    # The file is served as it was uploaded, so its type comes from its content and never from its
+    # name: an HTML or SVG file named like an image must not be displayed on this origin.
+    try:
+        with file_upload.file.storage.open(file_upload.file.name, "rb") as file:
+            content_type = _image_content_type(file.read(16))
+    except FileNotFoundError:
+        raise Http404
+    if content_type is None:
+        raise Http404
+
+    response = generate_file_response(file_upload)
+    response["Content-Type"] = content_type
+    response["Content-Disposition"] = "inline"
+    response["X-Content-Type-Options"] = "nosniff"
+    return response
 
 
 def merge_finding_product(request, pid):

@@ -975,7 +975,6 @@ INSTALLED_APPS = (
     "django.contrib.humanize",
     "dojo",
     "watson",
-    "imagekit",
     "multiselectfield",
     "rest_framework",
     "rest_framework.authtoken",
