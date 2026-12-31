@@ -96,6 +96,7 @@ class TestZapParser(DojoTestCase):
                 self.assertEqual("Pfozpmtueo/Vtoqmbvmzf/Noxacjclcz/Aymctwefbi.rs", finding.file_path)
                 self.assertEqual(datetime.date(2021, 3, 26), finding.date)
                 self.assertEqual(22486, finding.unique_id_from_tool)
+                self.assertEqual(datetime.datetime(2021, 3, 26), finding.mitigated)
             with self.subTest(i=12):
                 finding = findings[12]
                 self.assertFalse(finding.active)
@@ -106,6 +107,7 @@ class TestZapParser(DojoTestCase):
                 self.assertEqual("Hvsilgzkwz/Lhmxrchybr/Edcoanzncg/Oowieyoxvn.rs", finding.file_path)
                 self.assertEqual(datetime.date(2021, 3, 15), finding.date)
                 self.assertEqual(22421, finding.unique_id_from_tool)
+                self.assertEqual(datetime.datetime(2021, 3, 29), finding.mitigated)
             with self.subTest(i=23):
                 finding = findings[23]
                 self.assertFalse(finding.active)
@@ -116,3 +118,4 @@ class TestZapParser(DojoTestCase):
                 self.assertEqual("Pyqqbarxuc/Eiiecgivyo/Yurhlwgjpa/Fitpbdjidn.rs", finding.file_path)
                 self.assertEqual(datetime.date(2020, 1, 22), finding.date)
                 self.assertEqual(18828, finding.unique_id_from_tool)
+                self.assertEqual(datetime.datetime(2020, 1, 29), finding.mitigated)

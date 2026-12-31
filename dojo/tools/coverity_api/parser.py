@@ -89,7 +89,7 @@ class CoverityApiParser:
                     finding.false_p = True
                 if "lastTriaged" in issue:
                     ds = issue["lastTriaged"][0:10]
-                    finding.mitigated = datetime.strptime(ds, "%Y-%M-%d")
+                    finding.mitigated = datetime.strptime(ds, "%Y-%m-%d")
                 finding.is_mitigated = True
                 finding.active = False
                 finding.verified = True
