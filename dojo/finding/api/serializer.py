@@ -30,7 +30,7 @@ from dojo.finding.models import BurpRawRequestResponse
 from dojo.jira import services as jira_services
 from dojo.jira.api.serializers import JIRAIssueSerializer
 from dojo.location.feature import locations_enabled
-from dojo.location.models import LocationFindingReference
+from dojo.location.models import Location, LocationFindingReference
 from dojo.location.queries import get_authorized_location_finding_reference
 from dojo.models import (
     SEVERITIES,
@@ -454,16 +454,16 @@ def sync_finding_locations(finding, location_refs):
 
     A reference to a location the write left out is removed and one to a new location is associated. A reference
     the finding already has to a submitted location stays as it is, with its status, audit and test, as an edit
-    in the UI and a legacy endpoint write leave theirs.
+    in the UI and a legacy endpoint write leave theirs. The new locations are linked together, in a fixed number of
+    queries however many there are.
     """
     submitted = {ref.location_id: ref for ref in location_refs}
     current = dict(LocationFindingReference.objects.filter(finding=finding).values_list("pk", "location_id"))
     if dropped := [pk for pk, location_id in current.items() if location_id not in submitted]:
         LocationFindingReference.objects.filter(pk__in=dropped).delete()
     linked = set(current.values())
-    for location_id, ref in submitted.items():
-        if location_id not in linked:
-            ref.location.associate_with_finding(finding)
+    if new := [location_id for location_id in submitted if location_id not in linked]:
+        Location.associate_many_with_finding(finding, new)
 
 
 class FindingSerializer(serializers.ModelSerializer):
