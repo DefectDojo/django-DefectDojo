@@ -356,11 +356,11 @@ class SLA_Configuration(models.Model):
                 # set the async updating flag to true for this sla config
                 self.async_updating = True
                 super().save(*args, **kwargs)
-                # set the async updating flag to true for all products using this sla config
+                # set the async updating flag to true for all products using this sla config: one UPDATE of that
+                # column alone. Re-saving each product cost a full-row write and every Product receiver per product,
+                # so the request grew with the product count, and wrote back each row as it was loaded.
                 products = Product.objects.filter(sla_configuration=self)
-                for product in products:
-                    product.async_updating = True
-                    super(Product, product).save()
+                products.update(async_updating=True)
                 # launch the async task to update all finding sla expiration dates
                 from dojo.sla_config.helpers import async_update_sla_expiration_dates_sla_config_sync  # noqa: I001, PLC0415 circular import
                 from dojo.celery_dispatch import dojo_dispatch_task  # noqa: PLC0415 circular import
