@@ -343,18 +343,24 @@ class TestRiskAcceptanceApi(APITestCase):
 
     def test_update_orphaned_risk_acceptance_product_disabled_fails(self):
         """An orphaned risk acceptance cannot be patched with findings from a disabled product"""
+        # A risk acceptance without an engagement is only reachable by superusers, which is the
+        # actor that could previously use it to risk-accept findings of a disabled product.
+        superuser = User.objects.create(username="ra_superuser", is_staff=True, is_superuser=True)
+        token = Token.objects.create(user=superuser)
+        client = APIClient()
+        client.credentials(HTTP_AUTHORIZATION="Token " + token.key)
         ra = Risk_Acceptance.objects.create(
             name="Orphaned RA",
             recommendation="A",
             decision="A",
             accepted_by="Test User",
-            owner=self.user,
+            owner=superuser,
         )
 
         payload = {
             "accepted_findings": [self.finding_disabled.id],
         }
-        response = self.client.patch(f"{self.url}{ra.id}/", payload, format="json")
+        response = client.patch(f"{self.url}{ra.id}/", payload, format="json")
         self.assertEqual(403, response.status_code, response.content)
         self.assertIn("not enabled", str(response.data))
 
