@@ -335,6 +335,8 @@ env = environ.FileAwareEnv(
     # For HTTP requests, how long connection is open before timeout
     # This settings apply only on requests performed by "requests" lib used in Dojo code (if some included lib is using "requests" as well, this does not apply there)
     DD_REQUESTS_TIMEOUT=(int, 30),
+    # Set to True to refuse private network addresses in configured URLs (webhooks, Microsoft Teams, Jira).
+    DD_OUTBOUND_BLOCK_PRIVATE_NETWORKS=(bool, False),
     # Dictates if v3 functionality will be enabled (on by default as of 3.0.0; set to False to revert to the legacy Endpoint model)
     DD_V3_FEATURE_LOCATIONS=(bool, True),
     # API v3 (alpha) list pagination: threshold below which `count` is exact; above it the
@@ -2372,6 +2374,11 @@ MASS_HASH_CODE_USE_SQL_WRITER = env("DD_MASS_HASH_CODE_USE_SQL_WRITER")
 # Timeouts
 # ------------------------------------------------------------------------------
 REQUESTS_TIMEOUT = env("DD_REQUESTS_TIMEOUT")
+
+# ------------------------------------------------------------------------------
+# Outbound requests
+# ------------------------------------------------------------------------------
+OUTBOUND_BLOCK_PRIVATE_NETWORKS = env("DD_OUTBOUND_BLOCK_PRIVATE_NETWORKS")
 
 # ------------------------------------------------------------------------------
 # Ignored Warnings

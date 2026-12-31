@@ -17,7 +17,6 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from jira import JIRA
 from jira.exceptions import JIRAError
-from requests.auth import HTTPBasicAuth
 
 from dojo.celery import app
 from dojo.celery_dispatch import dojo_dispatch_task
@@ -50,6 +49,7 @@ from dojo.utils import (
     to_str_typed,
     truncate_with_dots,
 )
+from dojo.utils_ssrf import describe_request_failure, guard_configured_url_session
 
 logger = logging.getLogger(__name__)
 
@@ -440,11 +440,28 @@ def has_jira_configured(obj):
     return get_jira_project(obj) is not None
 
 
+class AddressCheckedJIRA(JIRA):
+
+    """
+    A Jira client that uses the shared session for configured URLs.
+
+    The library connects as soon as it is created, so its session is set up when it is assigned.
+    """
+
+    @property
+    def _session(self):
+        return self.__dict__.get("_session")
+
+    @_session.setter
+    def _session(self, session):
+        self.__dict__["_session"] = session if session is None else guard_configured_url_session(session)
+
+
 def connect_to_jira(jira_server, jira_username, jira_password):
     max_retries = get_behaviour_setting("JIRA_MAX_RETRIES")
     timeout = jira_timeout()
 
-    return JIRA(
+    return AddressCheckedJIRA(
         server=jira_server,
         basic_auth=(jira_username, jira_password),
         max_retries=max_retries,
@@ -485,6 +502,13 @@ def get_jira_description_context_method():
     return lambda _obj, context: context
 
 
+def describe_connection_failure(error: Exception) -> str:
+    """Describe a failed connection to Jira for a page or an alert. The log has the full answer."""
+    if isinstance(error, JIRAError):
+        return f"Response status code: {error.status_code}"
+    return describe_request_failure(error)
+
+
 def get_jira_connection_raw(jira_server, jira_username, jira_password):
     try:
         connect_method = get_jira_connect_method()
@@ -495,22 +519,22 @@ def get_jira_connection_raw(jira_server, jira_username, jira_password):
     except JIRAError as e:
         logger.exception("logged in to JIRA %s unsuccessful", jira_server)
 
-        error_message = e.text if hasattr(e, "text") else e.message if hasattr(e, "message") else e.args[0]
+        error_message = describe_connection_failure(e)
 
         if e.status_code in {401, 403}:
             log_jira_generic_alert("JIRA Authentication Error", error_message)
         else:
             log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
-        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + str(error_message))
+        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
         raise
 
     except requests.exceptions.RequestException as re:
         logger.exception("Unknown JIRA Connection Error")
-        error_message = re.text if hasattr(re, "text") else re.message if hasattr(re, "message") else re.args[0]
-        log_jira_generic_alert("Unknown JIRA Connection Error", re)
+        error_message = describe_connection_failure(re)
+        log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
-        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + str(error_message))
+        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
         raise
 
     return jira
@@ -1691,18 +1715,17 @@ def close_epic(engagement_id, push_to_jira, **kwargs):
                 json_data = {"transition": {"id": jira_instance.close_status_key}}
                 if jira_project.close_transition_fields and isinstance(jira_project.close_transition_fields, dict):
                     json_data["fields"] = jira_project.close_transition_fields
-                r = requests.post(
-                    url=req_url,
-                    auth=HTTPBasicAuth(jira_instance.username, jira_instance.password),
-                    json=json_data,
-                    timeout=settings.REQUESTS_TIMEOUT,
-                )
+                r = get_jira_connection(jira_instance)._session.post(req_url, json=json_data)
                 if r.status_code != 204:
                     logger.warning(f"JIRA close epic failed with error: {r.text}")
                     return False
             except JIRAError as e:
                 logger.exception("Jira Engagement/Epic Close Error")
                 log_jira_generic_alert("Jira Engagement/Epic Close Error", str(e))
+                return False
+            except requests.exceptions.RequestException as e:
+                logger.exception("Jira Engagement/Epic Close Error")
+                log_jira_generic_alert("Jira Engagement/Epic Close Error", describe_connection_failure(e))
                 return False
             return True
         return None

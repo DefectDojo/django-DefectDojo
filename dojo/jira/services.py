@@ -489,6 +489,15 @@ def get_connection_raw(jira_server, jira_username, jira_password):
     return _get_helper().get_jira_connection_raw(jira_server, jira_username, jira_password)
 
 
+def describe_connection_failure(error):
+    """
+    Describe a failed Jira connection for a page or an alert.
+
+    Wraps: jira_helper.describe_connection_failure
+    """
+    return _get_helper().describe_connection_failure(error)
+
+
 def get_issue_from_jira(find):
     """
     Fetch a Jira issue from the Jira server.
