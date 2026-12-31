@@ -302,7 +302,7 @@ class FindingRelatedFieldsSerializer(serializers.Serializer):
     def get_test(self, obj):
         return self._test_serializer.to_representation(obj.test)
 
-    @extend_schema_field(JIRAIssueSerializer)
+    @extend_schema_field(JIRAIssueSerializer(allow_null=True))
     def get_jira(self, obj):
         issue = jira_services.get_issue(obj)
         if issue is None:

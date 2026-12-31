@@ -41,7 +41,7 @@ class JIRAIssueSerializer(serializers.ModelSerializer):
             jira_project_field.queryset = get_authorized_jira_projects("edit", user=user)
         return fields
 
-    def get_url(self, obj) -> str:
+    def get_url(self, obj) -> str | None:
         return jira_services.get_issue_url(obj)
 
     def validate(self, data):
