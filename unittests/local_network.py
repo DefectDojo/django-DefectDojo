@@ -5,7 +5,6 @@ Every connection opened inside network() lands on a server on this machine, what
 was asked for, so nothing outside it is contacted.
 """
 
-import errno
 import ipaddress
 import os
 import socket
@@ -54,12 +53,12 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 @contextmanager
-def network(names=None, answers=None, down=()):
+def network(names=None, answers=None, down=(), failure=ConnectionRefusedError):
     """
     Resolve names from a table, and open every connection on a local server.
 
     A name has one answer per lookup, and the last one is repeated. A tuple is an answer of several addresses.
-    Addresses in ``down`` refuse the connection.
+    A connection to an address in ``down`` ends in ``failure``.
     """
     names = names or {}
     lookups = dict.fromkeys(names, 0)
@@ -90,7 +89,7 @@ def network(names=None, answers=None, down=()):
         def create_connection(address, *args, **kwargs):
             server.asked_for.append(address[0])
             if address[0] in down:
-                raise ConnectionRefusedError(errno.ECONNREFUSED, "Connection refused")
+                raise failure
             sock = socket.socket()
             sock.settimeout(5)
             sock.connect(server.server_address)

@@ -2,6 +2,7 @@
 
 import ipaddress
 from contextlib import suppress
+from itertools import product
 from urllib.parse import urlsplit
 
 import requests
@@ -180,8 +181,10 @@ class TestRefusedAddresses(DojoTestCase):
             self.assertEqual(server.asked_for, [PUBLIC])
 
     def test_every_address_of_a_name_is_tried(self):
-        for addresses in (("10.0.0.4", "10.0.0.5"), ("fd12::4", "10.0.0.5"), ("10.0.0.4", "fd12::4", "10.0.0.5")):
-            with self.subTest(addresses), network({"a.example.com": [addresses]}, down=addresses[:-1]) as server:
+        several = (("10.0.0.4", "10.0.0.5"), ("fd12::4", "10.0.0.5"), ("10.0.0.4", "fd12::4", "10.0.0.5"))
+        for addresses, failure in product(several, (ConnectionRefusedError, TimeoutError)):
+            names = {"a.example.com": [addresses]}
+            with self.subTest(addresses, failure=failure), network(names, down=addresses[:-1], failure=failure) as server:
                 self.assertEqual(self._get("http://a.example.com/").status_code, 200)
                 self.assertEqual(server.asked_for, list(addresses))
                 self.assertEqual(server.received[0][2]["host"], "a.example.com")

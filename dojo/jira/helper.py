@@ -503,11 +503,14 @@ def get_jira_description_context_method():
     return lambda _obj, context: context
 
 
+NOT_AS_JIRA = "The address did not answer as Jira does."
+
+
 def describe_connection_failure(error: Exception) -> str:
     """Describe a failed connection to Jira for a page or an alert. The log has the full answer."""
     if isinstance(error, JIRAError):
         if error.status_code is None:
-            return "The address did not answer as Jira does."
+            return NOT_AS_JIRA
         return f"Response status code: {error.status_code}"
     return describe_request_failure(error)
 
@@ -517,13 +520,18 @@ def _shorten(error: JIRAError | requests.exceptions.RequestException) -> None:
     description = describe_connection_failure(error)
     error.args = (description,)
     if isinstance(error, JIRAError):
-        error.text, error.request, error.response = description, None, None
+        error.text, error.url, error.request, error.response = description, None, None, None
+
+
+def _host_of(url: str) -> tuple[str | None, int | None]:
+    """The host and port of a URL, without a port that is the usual one for its scheme."""
+    parts = urlparse(url)
+    return parts.hostname, None if parts.port == {"http": 80, "https": 443}.get(parts.scheme) else parts.port
 
 
 def _is_from_jira(answer: requests.Response, jira: JIRA) -> bool:
     """Whether the configured host sent an answer, in the form Jira reports errors in."""
-    answered, configured = urlparse(answer.url), urlparse(jira.server_url)
-    if (answered.hostname, answered.port) != (configured.hostname, configured.port):
+    if _host_of(answer.url) != _host_of(jira.server_url):
         return False
     try:
         content = answer.json()
@@ -553,15 +561,27 @@ def keep_answers_from_jira(error: Exception, jira: JIRA) -> None:
 
 
 def _shorten_errors(jira: JIRA) -> None:
-    """Apply keep_answers_from_jira() to everything the client's session raises."""
+    """
+    Apply keep_answers_from_jira() to everything the client's session raises.
+
+    An answer from a host that a redirect led to is an error too. The credentials are not sent
+    there, so it is not an answer to the request, and the library quotes answers it cannot use.
+    """
     send = jira._session.request
 
     def request(*args, **kwargs):
         try:
-            return send(*args, **kwargs)
-        except Exception as e:
+            answer = send(*args, **kwargs)
+        except (JIRAError, requests.exceptions.RequestException) as e:
             keep_answers_from_jira(e, jira)
             raise
+        except (KeyError, TypeError, ValueError) as e:  # From reading the answer, and can quote it
+            logger.warning("An answer from JIRA %s could not be read: %s", jira.server_url, e)
+            raise JIRAError(NOT_AS_JIRA) from e
+        if answer.history and _host_of(answer.url) != _host_of(answer.history[0].url):
+            logger.warning("A request to JIRA %s was redirected to %s", jira.server_url, answer.url)
+            raise JIRAError(NOT_AS_JIRA)
+        return answer
 
     jira._session.request = request
 
@@ -571,10 +591,11 @@ def get_jira_connection_raw(jira_server, jira_username, jira_password):
         connect_method = get_jira_connect_method()
         try:
             jira = connect_method(jira_server, jira_username, jira_password)
-        except (KeyError, TypeError) as e:
-            # The library reads the version out of the first answer.
-            msg = "The first answer is not in the form Jira uses"
-            raise JIRAError(msg) from e
+        except requests.exceptions.RequestException:  # Some of these are a ValueError too
+            raise
+        except (KeyError, TypeError, ValueError) as e:
+            # The library reads the version, and how long to wait, out of the first answer.
+            raise JIRAError(NOT_AS_JIRA) from e
 
         logger.debug("logged in to JIRA %s successfully", jira_server)
 
@@ -1732,7 +1753,8 @@ def jira_attachment(finding, jira, issue, file, jira_filename=None):
                     jira.add_attachment(issue=issue, attachment=f, filename=basename)
         except JIRAError as e:
             logger.exception("Unable to add attachment")
-            log_jira_alert("Attachment: " + e.text, finding)
+            # Without a status it is the library's own message, which can quote the answer.
+            log_jira_alert("Attachment: " + (describe_connection_failure(e) if e.status_code is None else e.text), finding)
             return False
         return True
     return None
@@ -1834,7 +1856,7 @@ def update_epic(engagement_id, **kwargs):
         except JIRAError as e:
             message = f"Failed to update the JIRA EPIC for engagement {engagement.id} - {e}"
             logger.exception(message)
-            log_jira_generic_alert(message)
+            log_jira_generic_alert("Jira Engagement/Epic Update Error", message)
             return False, message
 
         return True, "JIRA EPIC updated successfully."
@@ -1914,7 +1936,7 @@ def add_epic(engagement_id, **kwargs):
                     "/rest/api/2/field and search for Epic Name. Copy the number out of cf[number] and place in your DefectDojo settings for Jira and try again. For example, if your results are cf[100001] then copy 100001 and place it in 'Epic name id'. (Your Epic Id will be different.) \n\n"
             logger.exception(message)
             message = f"JIRA add epic failed for engagement {engagement.id}: {message}"
-            log_jira_generic_alert(message)
+            log_jira_generic_alert("Jira Engagement/Epic Create Error", message)
             return False, message
 
         return True, "JIRA EPIC created successfully."

@@ -1,13 +1,16 @@
 """The addresses the Jira integration connects to, and what a failed connection shows."""
 
 import json
+from pathlib import Path
 from unittest.mock import patch
 
 import requests
+from django.core.files import File
 from django.test import override_settings
 from django.urls import reverse
 from django.utils.http import urlencode
 from jira.exceptions import JIRAError
+from jira.resources import Issue
 from requests.adapters import HTTPAdapter
 
 from dojo.jira import helper as jira_helper
@@ -204,10 +207,12 @@ class TestCloseEpicAddresses(DojoTestCase):
 
 ISSUE = "/rest/api/2/issue/10001"
 COMMENT = ISSUE + "/comment"
+ATTACHMENTS = "/rest/api/2/issue/KEY-1/attachments"
 ELSEWHERE = "http://other.example.com/page"
 NAMES = JIRA_NAMES | {"other.example.com": ["10.0.0.7"], "inside.example.com": ["169.254.169.254"]}
 STATUS = "Response status code: 403"
 FAILED = "The connection failed."
+NOT_AS_JIRA = "The address did not answer as Jira does."
 
 
 def _json(value, status=200):
@@ -267,9 +272,23 @@ class TestWhatAFailureShows(DojoTestCase):
         note = Notes.objects.create(author=self.get_test_admin(), entry="note")
         return jira_helper.add_comment_internal(self.issue.pk, note.pk, force_push=True)
 
+    def _attach(self):
+        jira = jira_helper.get_jira_connection(self.instance)
+        issue = Issue({}, None, raw={"key": "KEY-1", "fields": {"attachment": []}})
+        with Path(__file__).open("rb") as file:
+            return jira_helper.jira_attachment(self.finding, jira, issue, File(file, name="notes.txt"))
+
+    def _update_epic(self):
+        engagement = self.finding.test.engagement
+        JIRA_Issue.objects.get_or_create(
+            engagement=engagement, defaults={"jira_id": "10001", "jira_key": "KEY-1", "jira_project": self.project},
+        )
+        return jira_helper.update_epic(engagement.pk)
+
     def _calls(self):
         """Each kind of call, and the path it asks for first after connecting."""
         return {
+            "update an epic": (self._update_epic, ISSUE),
             "push": (self._push, ISSUE),
             "comment": (self._comment, COMMENT),
             "simple comment": (lambda: jira_helper.add_simple_jira_comment(self.instance, self.issue, "note"), COMMENT),
@@ -284,7 +303,7 @@ class TestWhatAFailureShows(DojoTestCase):
 
     def _check(self, shown, expected):
         self.assertIn(expected, shown)
-        for detail in (ANSWER, "169.254"):
+        for detail in (ANSWER, "169.254", "other.example.com", ":8099"):
             self.assertNotIn(detail, shown)
 
     def test_an_address_that_is_not_jira(self):
@@ -306,7 +325,7 @@ class TestWhatAFailureShows(DojoTestCase):
         self._check(self._shown(self._push, {ISSUE: _to("http://inside.example.com/")}), REFUSAL)
 
     def test_another_port_is_another_host(self):
-        self._check(self._shown(self._push, {ISSUE: _to(f"{JIRA_URL}:8080/page")}), STATUS)
+        self._check(self._shown(self._push, {ISSUE: _to(f"{JIRA_URL}:8099/page")}), STATUS)
 
     def test_an_address_in_an_answer(self):
         issue = {"id": "10001", "key": "KEY-1", "self": ELSEWHERE, "fields": {"labels": [], "components": []}}
@@ -314,10 +333,64 @@ class TestWhatAFailureShows(DojoTestCase):
             self._check(self._shown(self._push, {ISSUE: _json(issue)}), STATUS)
 
     def test_a_new_issue_answered_by_another_host(self):
-        for reply, expected in ((answer(403), STATUS), (_json({"found": ANSWER}), "Response status code: 200")):
+        for reply, expected in ((answer(403), STATUS), (_json({"found": ANSWER}), NOT_AS_JIRA)):
             with self.subTest(expected):
                 answers = {"/rest/api/2/issue": answer(307, f"Location: {ELSEWHERE}"), "/page": reply}
                 self._check(self._shown(self._add, answers), expected)
+
+    def test_an_answer_another_host_gives_after_a_redirect(self):
+        for value in ({"fields": ANSWER}, [ANSWER], ANSWER):
+            for label, (call, path) in self._calls().items():
+                with self.subTest(label, value=value):
+                    self._check(self._shown(call, {path: _to(ELSEWHERE), "/page": _json(value)}), NOT_AS_JIRA)
+
+    def test_another_host_that_answers_as_jira_does(self):
+        reply = _json({"errorMessages": [ANSWER]}, status=403)
+        for url in (ELSEWHERE, f"{JIRA_URL}:8099/page"):
+            for label, (call, path) in self._calls().items():
+                with self.subTest(label, url=url):
+                    self._check(self._shown(call, {path: _to(url), "/page": reply}), STATUS)
+
+    def test_a_redirect_on_the_same_host_is_followed(self):
+        answers = {ISSUE: _to(f"{JIRA_URL}:80/moved"), "/moved": _json({"errorMessages": ["No such issue."]}, status=404)}
+        self._check(self._shown(self._update_epic, answers), "No such issue.")
+
+    def test_another_address_of_the_same_jira(self):
+        """A redirect that stays on the host, and links that carry the address Jira knows itself by."""
+        issue = {"id": "10001", "key": "KEY-1", "fields": {"labels": [], "components": []}}
+        cases = {
+            "redirect": {ISSUE: _to(f"{JIRA_URL}:80/moved"), "/moved": _json(issue | {"self": f"{JIRA_URL}/moved"})},
+            "link": {ISSUE: _json(issue | {"self": ELSEWHERE}), "/page": _json(issue | {"self": ELSEWHERE})},
+        }
+        for label, answers in cases.items():
+            with self.subTest(label):
+                self.assertIn("JIRA EPIC updated successfully.", self._shown(self._update_epic, answers))
+
+    def test_an_attachment(self):
+        empty = [{"filename": ANSWER, "size": 0}]
+        cases = {
+            "another host refuses it": ({ATTACHMENTS: _to(ELSEWHERE)}, STATUS),
+            "another host accepts it": ({ATTACHMENTS: _to(ELSEWHERE), "/page": _json(empty)}, NOT_AS_JIRA),
+            "an answer in another form": ({ATTACHMENTS: _json(empty)}, NOT_AS_JIRA),
+            "what Jira says": ({ATTACHMENTS: _json({"errorMessages": ["Too large."]}, status=413)}, "Too large."),
+        }
+        for label, (answers, expected) in cases.items():
+            with self.subTest(label):
+                self._check(self._shown(self._attach, answers), expected)
+
+    def test_a_time_to_wait_that_is_not_a_number(self):
+        self.system_settings(jira_max_retries=1)
+        busy = answer(503, f"Retry-After: {ANSWER}")
+        for label, (call, path) in self._calls().items():
+            for asked in (SERVER_INFO, path):
+                with self.subTest(label, asked=asked):
+                    self._check(self._shown(call, {asked: busy}), NOT_AS_JIRA)
+
+    def test_an_epic_that_cannot_be_created(self):
+        engagement = self.finding.test.engagement
+        shown = self._shown(lambda: jira_helper.add_epic(engagement.pk), {"/rest/api/2/issue": answer(403)})
+        self._check(shown, f"JIRA add epic failed for engagement {engagement.pk}")
+        self.assertTrue(Alerts.objects.filter(title="Jira Engagement/Epic Create Error").exists())
 
     def test_what_jira_says_is_kept(self):
         said = "The priority field is required."
