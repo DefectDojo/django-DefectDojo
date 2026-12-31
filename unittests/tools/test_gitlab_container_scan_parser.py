@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from dojo.models import Test
+from dojo.models import Finding, Test
 from dojo.tools.gitlab_container_scan.parser import GitlabContainerScanParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -52,8 +52,10 @@ class TestGitlabContainerScanParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
         self.assertEqual(1, len(findings))
         first_finding = findings[0]
-        self.assertEqual("CWE-79", first_finding.cwe)  # primary is the first CWE identifier
-        self.assertEqual(["CWE-79", "CWE-89"], first_finding.unsaved_cwes)  # both CWE identifiers are kept
+        self.assertEqual(79, first_finding.cwe)  # primary is the first CWE identifier
+        self.assertEqual([79, 89], first_finding.unsaved_cwes)  # both CWE identifiers are kept
+        # Finding.cwe is an IntegerField, so the value has to be one it can store
+        Finding._meta.get_field("cwe").get_prep_value(first_finding.cwe)
         self.assertEqual(["CVE-2019-3462"], first_finding.unsaved_vulnerability_ids)
 
     def test_gitlab_container_scan_parser_with_five_vuln_has_five_findings_v14(self):

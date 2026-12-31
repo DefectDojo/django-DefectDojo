@@ -1,4 +1,7 @@
 
+import io
+import json
+
 from dojo.models import Test
 from dojo.tools.gitlab_dast.parser import GitlabDastParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -69,6 +72,19 @@ class TestGitlabDastParser(DojoTestCase):
             finding = findings[0]
             self.assertEqual(359, finding.cwe)  # primary is the first CWE identifier
             self.assertEqual([359, 200], finding.unsaved_cwes)  # both CWE identifiers are kept
+
+    def test_parse_file_with_cwe_prefix_in_value(self):
+        # a CWE identifier whose value is written as "CWE-359" is read as 359, and one without a number is skipped
+        with (get_unit_tests_scans_path("gitlab_dast") / "gitlab_dast_multiple_cwe_fabricated_v15.json").open(encoding="utf-8") as testfile:
+            report = json.load(testfile)
+        values = iter(["CWE-359", "NVD-CWE-noinfo"])
+        for identifier in report["vulnerabilities"][0]["identifiers"]:
+            if identifier["type"].lower() == "cwe":
+                identifier["value"] = next(values)
+        findings = GitlabDastParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(359, findings[0].cwe)
+        self.assertEqual([359], findings[0].unsaved_cwes)
 
     def test_parse_file_with_multiple_vuln_has_multiple_findings_v14(self):
         with (get_unit_tests_scans_path("gitlab_dast") / "gitlab_dast_many_vul_v14.json").open(encoding="utf-8") as testfile:

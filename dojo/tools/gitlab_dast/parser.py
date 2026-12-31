@@ -2,6 +2,7 @@ import hashlib
 import json
 from datetime import datetime
 
+from dojo.finding.cwe import cwe_number
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.tools.locations import LocationData
@@ -112,9 +113,9 @@ class GitlabDastParser:
         )
         # cwe
         unsaved_cwes = [
-            int(identifier["value"])
+            number
             for identifier in vuln["identifiers"]
-            if identifier["type"].lower() == "cwe"
+            if identifier["type"].lower() == "cwe" and (number := cwe_number(identifier["value"]))
         ]
         if unsaved_cwes:
             finding.cwe = unsaved_cwes[0]
