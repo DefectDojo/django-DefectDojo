@@ -52,6 +52,17 @@ class TestJFrogXrayUnifiedParser(DojoTestCase):
         testfile.close()
         self.assertEqual(3, len(findings))
 
+    def test_highest_cvss_score_can_be_the_last_cve(self):
+        testfile = (get_unit_tests_scans_path("jfrog_xray_unified") / "very_many_vulns.json").open(encoding="utf-8")
+        parser = JFrogXrayUnifiedParser()
+        findings = parser.get_findings(testfile, Test())
+        testfile.close()
+
+        # CVE-2019-14822 has 7.1 and CVE-2019-12450 has 9.8
+        item = next(i for i in findings if i.unique_id_from_tool == "XRAY-135253")
+        self.assertEqual(["CVE-2019-12450"], item.unsaved_vulnerability_ids)
+        self.assertEqual("CVSS:3.0/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", item.cvssv3)
+
     def test_parse_file_with_very_many_vulns(self):
         testfile = (get_unit_tests_scans_path("jfrog_xray_unified") / "very_many_vulns.json").open(encoding="utf-8")
         parser = JFrogXrayUnifiedParser()
