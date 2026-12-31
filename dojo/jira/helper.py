@@ -2230,7 +2230,8 @@ def process_resolution_from_jira(
     # default mitigated category (see jira_instance.accepted_resolutions
     # and .false_positive_resolutions below).
     resolved = issue_status_category_is_done(status_category_key)
-    jira_instance = get_jira_instance(finding)
+    # Only a resolved issue is classified by the instance's resolutions, so only then is it looked up.
+    jira_instance = get_jira_instance(finding) if resolved else None
 
     if resolved:
         if (
@@ -2279,7 +2280,8 @@ def process_resolution_from_jira(
             finding.active = False
             finding.mitigated = jira_now
             finding.is_mitigated = True
-            finding.mitigated_by, _created = User.objects.get_or_create(username="JIRA")
+            jira_user, _created = User.objects.get_or_create(username="JIRA")
+            finding.mitigated_by = jira_user
             if locations_enabled():
                 for location_ref in finding.locations.all():
                     location_ref.location.disassociate_from_finding(finding)
@@ -2287,7 +2289,7 @@ def process_resolution_from_jira(
                 # TODO: Delete this after the move to Locations
                 finding.endpoints.clear()
             finding.false_p = False
-            ra_helper.risk_unaccept(User.objects.get_or_create(username="JIRA")[0], finding)
+            ra_helper.risk_unaccept(jira_user, finding)
             status_changed = True
     elif not finding.active and (finding_group is None or get_behaviour_setting("JIRA_WEBHOOK_ALLOW_FINDING_GROUP_REOPEN")):
         # Reopen / Open Jira issue
@@ -2300,8 +2302,10 @@ def process_resolution_from_jira(
         status_changed = True
 
     # for findings in a group, there is no jira_issue attached to the finding
-    jira_issue.jira_change = jira_now
-    jira_issue.save()
+    # Every finding of a group shares one jira_issue, which the first of them already updated.
+    if jira_issue.jira_change != jira_now:
+        jira_issue.jira_change = jira_now
+        jira_issue.save()
     if status_changed:
         finding.save()
     return status_changed

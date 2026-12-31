@@ -121,7 +121,14 @@ def webhook(request, secret=None):
                     findings = [jissue.finding]
                 elif jissue.finding_group:
                     logger.debug(f"Received issue update for {jissue.jira_key} for finding group {jissue.finding_group}")
-                    findings = jissue.finding_group.findings.all()
+                    # Prefetched rather than joined, so the findings share one test, and with it what each of them
+                    # looks up from there: the JIRA project and the SLA configuration.
+                    findings = jissue.finding_group.findings.prefetch_related(
+                        "test__test_type",
+                        "test__engagement__jira_project__jira_instance",
+                        "test__engagement__product__jira_project_set__jira_instance",
+                        "test__engagement__product__sla_configuration",
+                    )
                 elif jissue.engagement:
                     return webhook_responser_handler("debug", "Update for engagement ignored")
                 else:
