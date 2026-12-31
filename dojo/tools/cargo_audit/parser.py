@@ -127,7 +127,7 @@ class CargoAuditParser:
                 patched_versions = (item.get("versions") or {}).get("patched")
                 mitigation = (
                     f"**Update {package_name} to** {', '.join(patched_versions)}"
-                    if patched_versions is not None
+                    if patched_versions
                     else "No information about patched version"
                 )
                 dupe_key = hashlib.sha256(
