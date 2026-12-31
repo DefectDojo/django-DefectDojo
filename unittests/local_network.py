@@ -5,6 +5,7 @@ Every connection opened inside network() lands on a server on this machine, what
 was asked for, so nothing outside it is contacted.
 """
 
+import errno
 import ipaddress
 import os
 import socket
@@ -53,8 +54,13 @@ class Server(socketserver.ThreadingTCPServer):
 
 
 @contextmanager
-def network(names=None, answers=None):
-    """Resolve names from a table, and open every connection on a local server."""
+def network(names=None, answers=None, down=()):
+    """
+    Resolve names from a table, and open every connection on a local server.
+
+    A name has one answer per lookup, and the last one is repeated. A tuple is an answer of several addresses.
+    Addresses in ``down`` refuse the connection.
+    """
     names = names or {}
     lookups = dict.fromkeys(names, 0)
 
@@ -63,21 +69,28 @@ def network(names=None, answers=None):
             # The system resolver reads numbers as addresses too.
             host = socket.inet_ntoa(socket.inet_aton(host))
         try:
-            address = str(ipaddress.ip_address(host))
+            found = (str(ipaddress.ip_address(host)),)
         except ValueError:
-            if host not in names:
-                raise socket.gaierror(socket.EAI_NONAME, "Name or service not known") from None
+            found = ()
+        if host in names:
             answers_for_name = names[host]
-            address = answers_for_name[min(lookups[host], len(answers_for_name) - 1)]
+            found = answers_for_name[min(lookups[host], len(answers_for_name) - 1)]
+            found = (found,) if isinstance(found, str) else found
             lookups[host] += 1
-        family = socket.AF_INET6 if ":" in address else socket.AF_INET
-        return [(family, socket.SOCK_STREAM, 6, "", (address, port))]
+        if not found or "%" in host:  # The zone after a "%" is an interface this host does not have
+            raise socket.gaierror(socket.EAI_NONAME, "Name or service not known")
+        return [
+            (socket.AF_INET6 if ":" in address else socket.AF_INET, socket.SOCK_STREAM, 6, "", (address, port))
+            for address in found
+        ]
 
     with Server() as server:
         server.answers.update(answers or {})
 
         def create_connection(address, *args, **kwargs):
             server.asked_for.append(address[0])
+            if address[0] in down:
+                raise ConnectionRefusedError(errno.ECONNREFUSED, "Connection refused")
             sock = socket.socket()
             sock.settimeout(5)
             sock.connect(server.server_address)

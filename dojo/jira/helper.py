@@ -4,6 +4,7 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 from django.conf import settings
@@ -505,14 +506,75 @@ def get_jira_description_context_method():
 def describe_connection_failure(error: Exception) -> str:
     """Describe a failed connection to Jira for a page or an alert. The log has the full answer."""
     if isinstance(error, JIRAError):
+        if error.status_code is None:
+            return "The address did not answer as Jira does."
         return f"Response status code: {error.status_code}"
     return describe_request_failure(error)
+
+
+def _shorten(error: JIRAError | requests.exceptions.RequestException) -> None:
+    """Leave only the description in an error, because the text of one ends up in alerts and responses."""
+    description = describe_connection_failure(error)
+    error.args = (description,)
+    if isinstance(error, JIRAError):
+        error.text, error.request, error.response = description, None, None
+
+
+def _is_from_jira(answer: requests.Response, jira: JIRA) -> bool:
+    """Whether the configured host sent an answer, in the form Jira reports errors in."""
+    answered, configured = urlparse(answer.url), urlparse(jira.server_url)
+    if (answered.hostname, answered.port) != (configured.hostname, configured.port):
+        return False
+    try:
+        content = answer.json()
+    except ValueError:
+        return False
+    return isinstance(content, dict) and ("errorMessages" in content or "errors" in content)
+
+
+def keep_answers_from_jira(error: Exception, jira: JIRA) -> None:
+    """
+    Shorten an error from a Jira client to what Jira says is wrong, or to a description when Jira did not say.
+
+    A redirect, or an address in one of Jira's answers, can lead to another host. What that host
+    answered, and what a connection ran into, is for the log.
+    """
+    if not isinstance(error, JIRAError | requests.exceptions.RequestException):
+        return
+    if isinstance(error, JIRAError):
+        answer = error.response if error.response is not None else error.request
+        if answer is None:  # The library's own message
+            return
+        if _is_from_jira(answer, jira):
+            error.request = error.response = None  # Its text has the message, and these the headers and the body
+            return
+    logger.warning("A request to JIRA %s failed: %s", jira.server_url, error)
+    _shorten(error)
+
+
+def _shorten_errors(jira: JIRA) -> None:
+    """Apply keep_answers_from_jira() to everything the client's session raises."""
+    send = jira._session.request
+
+    def request(*args, **kwargs):
+        try:
+            return send(*args, **kwargs)
+        except Exception as e:
+            keep_answers_from_jira(e, jira)
+            raise
+
+    jira._session.request = request
 
 
 def get_jira_connection_raw(jira_server, jira_username, jira_password):
     try:
         connect_method = get_jira_connect_method()
-        jira = connect_method(jira_server, jira_username, jira_password)
+        try:
+            jira = connect_method(jira_server, jira_username, jira_password)
+        except (KeyError, TypeError) as e:
+            # The library reads the version out of the first answer.
+            msg = "The first answer is not in the form Jira uses"
+            raise JIRAError(msg) from e
 
         logger.debug("logged in to JIRA %s successfully", jira_server)
 
@@ -527,6 +589,7 @@ def get_jira_connection_raw(jira_server, jira_username, jira_password):
             log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
         add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
+        _shorten(e)
         raise
 
     except requests.exceptions.RequestException as re:
@@ -535,8 +598,10 @@ def get_jira_connection_raw(jira_server, jira_username, jira_password):
         log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
         add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
+        _shorten(re)
         raise
 
+    _shorten_errors(jira)
     return jira
 
 
@@ -1168,6 +1233,7 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         # The configuration works, so a previously remembered failure is stale.
         clear_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type)
     except Exception as e:
+        keep_answers_from_jira(e, jira)
         message = f"Failed to create jira issue with the following payload: {fields} - {e}"
         return failure_to_add_message(message, e, obj)
     # Attempt to set a default assignee
@@ -1719,11 +1785,7 @@ def close_epic(engagement_id, push_to_jira, **kwargs):
                 if r.status_code != 204:
                     logger.warning(f"JIRA close epic failed with error: {r.text}")
                     return False
-            except JIRAError as e:
-                logger.exception("Jira Engagement/Epic Close Error")
-                log_jira_generic_alert("Jira Engagement/Epic Close Error", str(e))
-                return False
-            except requests.exceptions.RequestException as e:
+            except (JIRAError, requests.exceptions.RequestException) as e:
                 logger.exception("Jira Engagement/Epic Close Error")
                 log_jira_generic_alert("Jira Engagement/Epic Close Error", describe_connection_failure(e))
                 return False

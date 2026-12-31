@@ -33,6 +33,7 @@ library made for itself:
         response = session.post(url)
 """
 
+import contextlib
 import ipaddress
 import re
 import socket
@@ -44,6 +45,7 @@ import urllib3.connectionpool
 from django.conf import settings
 from requests.adapters import DEFAULT_POOLBLOCK, DEFAULT_POOLSIZE, HTTPAdapter
 from requests.utils import select_proxy
+from urllib3.exceptions import ConnectTimeoutError, NewConnectionError
 
 
 class SSRFError(ValueError):
@@ -81,6 +83,7 @@ _PLATFORM_NETWORKS = tuple(ipaddress.ip_network(cidr) for cidr in (
     "fd00:ec2::/32",  # AWS
     "fd20:ce::254/128",  # Google Cloud
     "fd00:c1::a9fe:a9fe/128",  # Oracle Cloud
+    "fd00:42::42/128",  # Scaleway
 ))
 
 # Names reserved the same way.
@@ -90,7 +93,7 @@ _REFUSED_NAMES = frozenset({
 })
 
 # A name as a proxy is given it. One that ends in a number is an address in another form.
-_PLAIN_NAME = re.compile(r"[a-z0-9._-]+", re.IGNORECASE | re.ASCII)
+_PLAIN_NAME = re.compile(r"[a-z0-9_-]{1,63}(\.[a-z0-9_-]{1,63})*", re.IGNORECASE | re.ASCII)
 _NUMBER = re.compile(r"[0-9]*|0x[0-9a-f]*", re.IGNORECASE | re.ASCII)
 
 # IPv6 ranges whose last four bytes are an IPv4 address: NAT64, IPv4-compatible and IPv4-translated.
@@ -136,8 +139,8 @@ def _check_ip(ip_str: str, *, allow_private: bool = False) -> None:
         raise SSRFError(msg)
 
 
-def _resolve_and_check(hostname: str, port: int, *, allow_private: bool = False) -> str:
-    """Resolve hostname, verify every returned address is permitted, and return one."""
+def _resolve_and_check(hostname: str, port: int, *, allow_private: bool = False) -> list[str]:
+    """Resolve hostname, verify every returned address is permitted, and return them in order."""
     name = hostname.lower().rstrip(".")
     if name in _REFUSED_NAMES or name.endswith(".localhost"):
         msg = f"Blocked: hostname {hostname!r} stands for a non-public address."
@@ -155,10 +158,11 @@ def _resolve_and_check(hostname: str, port: int, *, allow_private: bool = False)
         msg = f"No addresses returned for hostname {hostname!r}"
         raise SSRFResolutionError(msg)
 
-    for _family, _type, _proto, _canon, sockaddr in addr_infos:
-        _check_ip(sockaddr[0], allow_private=allow_private)
+    addresses = list(dict.fromkeys(sockaddr[0] for _family, _type, _proto, _canon, sockaddr in addr_infos))
+    for address in addresses:
+        _check_ip(address, allow_private=allow_private)
 
-    return addr_infos[0][4][0]
+    return addresses
 
 
 def _check_proxied_host(hostname: str, *, allow_private: bool = False) -> None:
@@ -214,19 +218,23 @@ def validate_url_for_ssrf(url: str, *, allow_private: bool = False) -> None:
 
 # ---------------------------------------------------------------------------
 # urllib3 connection subclasses — the hostname is resolved once, every address
-# it returns is checked, and the socket is then opened against one of those
-# checked addresses. urllib3 never resolves the name a second time, so there is
-# no window in which the answer can change.
+# it returns is checked, and the socket is then opened against those checked
+# addresses, each in turn until one answers. urllib3 never resolves the name a
+# second time, so there is no window in which the answer can change.
 # ---------------------------------------------------------------------------
 
 class _SSRFSafePinnedConnection:
     allow_private = False
 
     def _new_conn(self) -> socket.socket:
-        checked_address = _resolve_and_check(self._dns_host, self.port, allow_private=self.allow_private)
         hostname = self._dns_host
-        self._dns_host = checked_address
+        *others, last = _resolve_and_check(hostname, self.port, allow_private=self.allow_private)
         try:
+            for address in others:
+                self._dns_host = address
+                with contextlib.suppress(NewConnectionError, ConnectTimeoutError):
+                    return super()._new_conn()
+            self._dns_host = last
             return super()._new_conn()
         finally:
             # urllib3 reads self.host for the Host header, TLS SNI and certificate

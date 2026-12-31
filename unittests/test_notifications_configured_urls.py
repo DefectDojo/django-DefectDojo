@@ -94,6 +94,13 @@ class TestWebhookAddresses(DojoTestCase):
                 self.assertEqual(self.endpoint.note, note)
                 self.assertNotIn(ANSWER, self._alert_text())
 
+    def test_a_timeout_is_not_repeated(self):
+        error = requests.exceptions.ReadTimeout(ANSWER)
+        with patch("dojo.notifications.helper.post_to_configured_url", side_effect=error):
+            self._send("http://hooks.example.com/")
+        self.assertEqual(self.endpoint.status, Status.STATUS_INACTIVE_TMP)
+        self.assertEqual(self.endpoint.note, "The request timed out.")
+
     def test_name_that_does_not_resolve(self):
         with network() as server:
             self._send("http://hooks.example.com/")

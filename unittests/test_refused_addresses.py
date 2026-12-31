@@ -26,7 +26,7 @@ REFUSED_HOSTS = (
     "[2001:0:a9fe:a9fe::]", "[::ffff:127.0.0.1]", "[::ffff:0:127.0.0.1]",
     # IPv6
     "[::1]", "[::]", "[fe80::1]", "[fe80::a9fe:a9fe%25eth0]", "[fd00:ec2::254]", "[fd00:ec2::23]", "[fd20:ce::254]",
-    "[ff02::1]",
+    "[fd00:42::42]", "[ff02::1]",
     # Cloud platforms
     "168.63.129.16", "100.100.100.200", "192.0.0.192", "169.254.170.2",
     # Names
@@ -37,6 +37,8 @@ REFUSED_HOSTS = (
 REFUSED_THROUGH_A_PROXY = (
     "169.254.169.254.", "169.254.169.254..", "169.254.169.25%34", "169.254.169.25%2534", "1%2569.254.169.254",
     "0xa9fea9fe.", "169.254.169.0xfe", "a.example.8", "metadata.google.internal..", "metadata.google.\u2170nternal",
+    "169.254.0169.254", "0169.0254.0169.0254", "[fe80::a9fe:a9fe%25nosuch]", "[::ffff:169.254.169.254%25nosuch]",
+    "a..example.com", "a" * 64 + ".example.com",
 )
 
 AMBIGUOUS_URLS = (
@@ -176,6 +178,27 @@ class TestRefusedAddresses(DojoTestCase):
         with network({"a.example.com": [PUBLIC, PUBLIC, "169.254.169.254"]}) as server:
             self.assertEqual(self._get("http://a.example.com/").status_code, 200)
             self.assertEqual(server.asked_for, [PUBLIC])
+
+    def test_every_address_of_a_name_is_tried(self):
+        for addresses in (("10.0.0.4", "10.0.0.5"), ("fd12::4", "10.0.0.5"), ("10.0.0.4", "fd12::4", "10.0.0.5")):
+            with self.subTest(addresses), network({"a.example.com": [addresses]}, down=addresses[:-1]) as server:
+                self.assertEqual(self._get("http://a.example.com/").status_code, 200)
+                self.assertEqual(server.asked_for, list(addresses))
+                self.assertEqual(server.received[0][2]["host"], "a.example.com")
+
+    def test_no_address_of_a_name_answers(self):
+        addresses = ("10.0.0.4", "10.0.0.5")
+        with network({"a.example.com": [addresses]}, down=addresses) as server:
+            with self.assertRaises(requests.exceptions.ConnectionError):
+                self._get("http://a.example.com/")
+            self.assertEqual(server.asked_for, list(addresses))
+
+    def test_a_name_with_a_refused_address_among_others(self):
+        for addresses in ((PUBLIC, "169.254.169.254"), ("169.254.169.254", PUBLIC), ("10.0.0.5", PUBLIC, "127.0.0.1")):
+            with self.subTest(addresses), network({"a.example.com": [addresses]}, down=(PUBLIC, "10.0.0.5")) as server:
+                with self.assertRaises(ConfiguredUrlNotAllowed):
+                    self._get("http://a.example.com/")
+                self.assertEqual(server.asked_for, [])
 
     def test_a_second_request_on_the_same_session(self):
         with network({"a.example.com": [PUBLIC, PUBLIC, "169.254.169.254"]}) as server, configured_url_session() as session:
