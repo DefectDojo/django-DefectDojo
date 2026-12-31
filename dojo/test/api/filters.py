@@ -54,27 +54,12 @@ class ApiTestFilter(DojoFilter):
                                                                   exclude="True")
     has_tags = BooleanFilter(field_name="tags", lookup_expr="isnull", exclude=True, label="Has tags")
 
-    o = OrderingFilter(
-        # tuple-mapping retains order
-        fields=(
-            ("title", "title"),
-            ("version", "version"),
-            ("target_start", "target_start"),
-            ("target_end", "target_end"),
-            ("test_type", "test_type"),
-            ("lead", "lead"),
-            ("version", "version"),
-            ("branch_tag", "branch_tag"),
-            ("build_id", "build_id"),
-            ("commit_hash", "commit_hash"),
-            ("engagement", "engagement"),
-            ("created", "created"),
-            ("updated", "updated"),
-        ),
-        field_labels={
-            "name": "Test Name",
-        },
+    ordering_fields = (
+        "id", "pk", "title", "version", "target_start", "target_end", "test_type", "lead",
+        "branch_tag", "build_id", "commit_hash", "engagement", "created", "updated",
     )
+    ordering = OrderingFilter(fields=ordering_fields)
+    o = OrderingFilter(fields=ordering_fields)
 
     class Meta:
         model = Test
