@@ -13,6 +13,7 @@ from pathlib import Path
 from unittest import skip
 from unittest.mock import ANY, MagicMock, PropertyMock, call, patch
 
+import requests
 from django.conf import settings
 from django.contrib.auth.models import Permission
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -2983,6 +2984,51 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
             f"{self.url}{own.id}/", {"jira_key": "legacy key", "jira_change": "2026-01-02T13:47:38Z"}, format="json",
         )
         self.assertEqual(status.HTTP_200_OK, response.status_code, response.content[:500])
+
+    def _post_resolved(self, jira_get_issue, **payload):
+        self.system_settings(enable_jira=True)
+        with patch("dojo.jira.services.jira_get_issue", **jira_get_issue) as get_issue:
+            response = self._post(**payload)
+        return response, get_issue
+
+    def test_create_refuses_a_reference_jira_resolves_to_a_held_issue(self):
+        # a key the held issue kept after a project move matches no stored value, but Jira resolves it
+        held_issue = MagicMock(id=10001, key="BBB-1")
+        before = JIRA_Issue.objects.count()
+        for parent in ({"finding": self.finding.id}, {"finding_group": self.group.id}):
+            with self.subTest(parent=parent):
+                response, get_issue = self._post_resolved(
+                    {"return_value": held_issue}, jira_id="OLD-1", jira_key="OLD-1", **parent,
+                )
+                self._assert_refused(response)
+                get_issue.assert_called_once_with(self.project, "OLD-1")
+        self.assertEqual(before, JIRA_Issue.objects.count())
+
+    def test_create_refuses_a_reference_jira_cannot_resolve(self):
+        before = JIRA_Issue.objects.count()
+        for jira_get_issue in ({"return_value": None}, {"side_effect": requests.exceptions.ConnectionError}):
+            with self.subTest(jira_get_issue=jira_get_issue):
+                response, _ = self._post_resolved(
+                    jira_get_issue, jira_id="10077", jira_key="AAA-77", finding=self.finding.id,
+                )
+                self._assert_refused(response)
+                self.assertIn(b"does not exist or cannot be retrieved", response.content)
+        self.assertEqual(before, JIRA_Issue.objects.count())
+
+    def test_create_allows_a_reference_jira_resolves_to_a_free_issue(self):
+        response, get_issue = self._post_resolved(
+            {"return_value": MagicMock(id=10077, key="AAA-77")},
+            jira_id="10077", jira_key="AAA-77", finding=self.finding.id, jira_project=self.project.id,
+        )
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+        get_issue.assert_called_once_with(self.project, "10077")
+
+    def test_create_does_not_ask_jira_while_jira_is_disabled(self):
+        self.system_settings(enable_jira=False)
+        with patch("dojo.jira.services.jira_get_issue") as get_issue:
+            response = self._post(jira_id="10078", jira_key="AAA-78", finding=self.finding.id)
+        self.assertEqual(status.HTTP_201_CREATED, response.status_code, response.content[:500])
+        get_issue.assert_not_called()
 
     def _form_is_valid(self, finding, jira_issue_key, jira_issue_id):
         form = JIRAFindingForm(

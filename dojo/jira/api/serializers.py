@@ -1,6 +1,7 @@
 import json
 import re
 
+import requests
 from rest_framework import serializers
 
 from dojo.jira import services as jira_services
@@ -94,18 +95,48 @@ class JIRAIssueSerializer(serializers.ModelSerializer):
         if self.instance is None or any(
             getattr(self.instance, field) != value for field, value in (link | mapped).items()
         ):
-            linked = jira_services.already_linked(
-                finding or finding_group or engagement,
-                link["jira_key"],
-                link["jira_id"],
-                jira_project=link["jira_project"],
-                exclude_id=getattr(self.instance, "id", None),
-            )
-            if linked is not None:
-                msg = f"JIRA issue {link['jira_key']} is already linked to another object."
-                raise serializers.ValidationError(msg)
+            target = finding or finding_group or engagement
+            references = [(link["jira_key"], link["jira_id"])]
+            # Jira can know an issue by a reference that matches no stored value (a key it kept after a project
+            # move), so ask Jira which issue the reference names, as the classic finding form does.
+            if (resolved := self._resolve_jira_issue(target, link)) is not None:
+                references.append((resolved.key, str(resolved.id)))
+            for jira_key, jira_id in references:
+                linked = jira_services.already_linked(
+                    target,
+                    jira_key,
+                    jira_id,
+                    jira_project=link["jira_project"],
+                    exclude_id=getattr(self.instance, "id", None),
+                )
+                if linked is not None:
+                    msg = f"JIRA issue {link['jira_key']} is already linked to another object."
+                    raise serializers.ValidationError(msg)
 
         return data
+
+    @staticmethod
+    def _resolve_jira_issue(target, link):
+        """
+        Get the Jira issue the submitted reference names, when the mapping's Jira project is configured.
+
+        Returns None when Jira is disabled or no Jira server is configured for the mapping. Refuses a reference
+        that the Jira server cannot resolve.
+        """
+        if not jira_services.is_enabled():
+            return None
+        jira_project = link["jira_project"] or jira_services.get_project(target)
+        if jira_project is None or jira_project.jira_instance is None:
+            return None
+        reference = link["jira_id"] or link["jira_key"]
+        try:
+            issue = jira_services.jira_get_issue(jira_project, reference)
+        except requests.exceptions.RequestException:
+            issue = None
+        if not issue:
+            msg = f"JIRA issue {reference} does not exist or cannot be retrieved."
+            raise serializers.ValidationError(msg)
+        return issue
 
 
 class JIRAInstanceSerializer(serializers.ModelSerializer):
