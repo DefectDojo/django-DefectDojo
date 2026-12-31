@@ -2319,10 +2319,9 @@ class FindingsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
         self.assertIsInstance(jira_for(issue.finding)["url"], str)
 
         components = self.schema["components"]["schemas"]
-        self.assertCountEqual(components["FindingRelatedFields"]["properties"]["jira"]["oneOf"], [
-            {"$ref": "#/components/schemas/JIRAIssue"},
-            {"type": "object", "nullable": True, "enum": [None]},
-        ])
+        jira_schema = components["FindingRelatedFields"]["properties"]["jira"]
+        self.assertEqual(jira_schema["allOf"], [{"$ref": "#/components/schemas/JIRAIssue"}])
+        self.assertTrue(jira_schema.get("nullable"))
         self.assertTrue(components["JIRAIssue"]["properties"]["url"].get("nullable"))
 
     def test_duplicate(self):
