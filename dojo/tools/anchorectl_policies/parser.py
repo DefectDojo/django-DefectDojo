@@ -94,12 +94,13 @@ class AnchoreCTLPoliciesParser:
 
                     trigger_id = result.get("triggerId", "unknown")
 
-                    # Split repo and tag safely
-                    if ":" in image_name:
-                        repo, tag = image_name.split(":", 1)
-                    else:
-                        repo = image_name
-                        tag = "latest"
+                    repository, digest_separator, digest = image_name.partition("@")
+                    repo, separator, tag = repository.rpartition(":")
+                    if not separator or "/" in tag:
+                        repo = repository
+                        tag = digest or "latest"
+                    elif digest_separator:
+                        tag = f"{tag}@{digest}"
 
                     severity, active = get_severity(status, description)
                     vulnerability_id = extract_vulnerability_id(trigger_id)
