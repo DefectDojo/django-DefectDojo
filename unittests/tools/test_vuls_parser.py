@@ -81,6 +81,31 @@ class TestVulsParser(DojoTestCase):
             self.assertEqual((0.0, None, None), parser._best_score([{"cvss3Score": 0}]))
             self.assertEqual("Info", parser._severity_from_score(0.0))
 
+    def test_keeps_a_score_for_every_cvss_version_in_the_report(self):
+        """A CVE scored under CVSS 3.x and 4.0 keeps both scores, and a CVSS 4.0 score is stored."""
+        with (get_unit_tests_scans_path("vuls") / "cvss_versions.json").open(encoding="utf-8") as testfile:
+            findings = VulsParser().get_findings(testfile, Test())
+
+        self.assertEqual(2, len(findings))
+
+        with self.subTest("a CVE scored under both versions keeps both scores"):
+            both = next(f for f in findings if f.vuln_id_from_tool == "CVE-2026-12001")
+            self.assertEqual("Critical", both.severity)
+            self.assertEqual(9.0, both.cvssv3_score)
+            self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", both.cvssv3)
+            self.assertEqual(9.5, both.cvssv4_score)
+            self.assertEqual(
+                "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+                both.cvssv4,
+            )
+
+        with self.subTest("a CVE scored only under CVSS 4.0 keeps that score"):
+            v4_only = next(f for f in findings if f.vuln_id_from_tool == "CVE-2026-12002")
+            self.assertEqual("High", v4_only.severity)
+            self.assertIsNone(v4_only.cvssv3)
+            self.assertIsNone(v4_only.cvssv3_score)
+            self.assertEqual(7.2, v4_only.cvssv4_score)
+
     def test_cve_contents_accepts_both_shapes(self):
         """CveContents maps a source to either one CveContent or a list of them."""
         parser = VulsParser()
