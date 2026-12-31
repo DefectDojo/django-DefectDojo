@@ -22,7 +22,8 @@ class WazuhV4_8:
             # the package is part of what identifies a finding
             dupe_key = f"{cve}-{item.get('agent', {}).get('id')}"
             if package_name:
-                dupe_key += f"-{package_name}-{package_version}"
+                # names and versions can both hold hyphens, so "|" keeps them apart
+                dupe_key += f"-{package_name}|{package_version}"
 
             if dupe_key in dupes:
                 continue  # Skip if this finding has already been processed

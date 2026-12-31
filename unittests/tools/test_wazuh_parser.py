@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Test
 from dojo.tools.wazuh.parser import WazuhParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -96,6 +99,21 @@ class TestWazuhParser(DojoTestCase):
                 [(finding.unsaved_vulnerability_ids[0], finding.component_name, finding.component_version) for finding in findings],
             )
             self.assertEqual(4, len({finding.unique_id_from_tool for finding in findings}))
+
+    def test_parse_v4_8_hyphens_do_not_mix_up_packages(self):
+        # joined with a hyphen, both would read "libfoo-1-2"
+        packages = [("libfoo-1", "2"), ("libfoo", "1-2")]
+        report = {"hits": {"hits": [
+            {"_source": {
+                "agent": {"id": "001"},
+                "package": {"name": name, "version": version},
+                "vulnerability": {"id": "CVE-2024-7264", "severity": "Medium"},
+            }}
+            for name, version in packages
+        ]}}
+        findings = WazuhParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(packages, [(finding.component_name, finding.component_version) for finding in findings])
+        self.assertEqual(2, len({finding.unique_id_from_tool for finding in findings}))
 
     def test_parse_wazuh_abnormal_severity(self):
         with (get_unit_tests_scans_path("wazuh") / "wazuh_abnormal_severity.json").open(encoding="utf-8") as testfile:
