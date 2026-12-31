@@ -335,7 +335,8 @@ env = environ.FileAwareEnv(
     # For HTTP requests, how long connection is open before timeout
     # This settings apply only on requests performed by "requests" lib used in Dojo code (if some included lib is using "requests" as well, this does not apply there)
     DD_REQUESTS_TIMEOUT=(int, 30),
-    # Dictates if v3 functionality will be enabled (on by default as of 3.0.0; set to False to revert to the legacy Endpoint model)
+    # Locations (the successor to Endpoints) is always on as of 3.7.0. False is ignored: the initializer logs a
+    # warning and migrates any Endpoints to Locations (manage.py migrate_endpoints_to_locations).
     DD_V3_FEATURE_LOCATIONS=(bool, True),
     # API v3 (alpha) list pagination: threshold below which `count` is exact; above it the
     # response reports the Postgres planner's row estimate (flagged count_exact=false). See §4.3.
@@ -806,7 +807,11 @@ FOOTER_VERSION = env("DD_FOOTER_VERSION")
 SHOW_A11Y_REQUIRED_FIELDS_NOTICE = env("DD_SHOW_A11Y_REQUIRED_FIELDS_NOTICE")
 
 # V3 Feature Flags
-V3_FEATURE_LOCATIONS = env("DD_V3_FEATURE_LOCATIONS")
+# Locations is always on: the Endpoint model is retired. DD_V3_FEATURE_LOCATIONS=False is ignored rather than
+# refused, so an upgrade with an old value still starts; the initializer warns about it
+# (dojo/management/commands/complete_initialization.py) and migrates the Endpoints.
+V3_FEATURE_LOCATIONS = True
+V3_FEATURE_LOCATIONS_IGNORED_OFF = not env("DD_V3_FEATURE_LOCATIONS")
 
 # ------------------------------------------------------------------------------
 # API v3 (alpha)

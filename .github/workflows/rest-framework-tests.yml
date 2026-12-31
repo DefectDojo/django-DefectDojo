@@ -6,9 +6,6 @@ on:
         platform:
           type: string
           default: "linux/amd64"
-        v3_feature_locations:
-          type: boolean
-          default: false
 
 env:
   # Pull and tag images straight from Docker Hub, never through registry.defectdojo.com:
@@ -172,7 +169,6 @@ jobs:
           exit "$rc"
         env:
           DJANGO_VERSION: ${{ matrix.os }}
-          DD_V3_FEATURE_LOCATIONS: ${{ inputs.v3_feature_locations }}
           DD_TEST_DB_MODE: reuse
 
       - name: Hang diagnostics

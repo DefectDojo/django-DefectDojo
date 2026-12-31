@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import (
     CASCADE,
     RESTRICT,
+    BigIntegerField,
     CharField,
     DateTimeField,
     Exists,
@@ -19,6 +20,7 @@ from django.db.models import (
     Model,
     OneToOneField,
     OuterRef,
+    PositiveIntegerField,
     Q,
     QuerySet,
     TextChoices,
@@ -752,3 +754,47 @@ class LocationProductReference(BaseModel, ReferenceDataMixin):
     def __str__(self) -> str:
         """Return the string representation of a LocationProductReference."""
         return f"{self.location} - Product: {self.product} ({self.status})"
+
+
+class EndpointMigrationState(Model):
+
+    """
+    Where the Endpoints to Locations migration (``manage.py migrate_endpoints_to_locations``) stands.
+
+    A single row, written by that command when a pass starts, after every chunk it commits, and when the
+    pass ends. The initializer reads it to skip an instance that is already migrated and to resume a pass
+    that was interrupted (see ``dojo.location.endpoint_migration``). It goes with the Endpoint tables.
+    """
+
+    SINGLETON_ID = 1
+
+    last_endpoint_id = BigIntegerField(
+        null=True,
+        blank=True,
+        help_text=_("The last Endpoint id the latest pass migrated through. A resumed pass starts after it."),
+    )
+    started_at = DateTimeField(null=True, blank=True, help_text=_("When the latest pass started."))
+    completed_at = DateTimeField(
+        null=True,
+        blank=True,
+        help_text=_("When the latest pass reached the last Endpoint. Empty while a pass runs or after one stopped."),
+    )
+    failed_endpoints = PositiveIntegerField(
+        default=0,
+        help_text=_("Endpoints the passes since the last full pass could not migrate."),
+    )
+
+    class Meta:
+        verbose_name = "Endpoint migration state"
+        verbose_name_plural = "Endpoint migration state"
+
+    def __str__(self) -> str:
+        """Return the string representation of the migration state."""
+        if self.completed_at is not None:
+            return f"Completed through endpoint {self.last_endpoint_id} at {self.completed_at}"
+        return f"In progress after endpoint {self.last_endpoint_id}"
+
+    @classmethod
+    def load(cls) -> EndpointMigrationState | None:
+        """Return the state row, or None when no pass has ever started."""
+        return cls.objects.filter(pk=cls.SINGLETON_ID).first()

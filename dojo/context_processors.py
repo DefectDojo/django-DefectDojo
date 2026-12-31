@@ -3,10 +3,13 @@ import contextlib
 # import the settings file
 from django.conf import settings
 from django.contrib import messages
+from django.urls import reverse
+from django.utils.translation import gettext
 
 from dojo.announcement.github_star import should_show_github_star_prompt
 from dojo.announcement.os_message import OS_MESSAGE_DISMISSED_KEY, get_os_banner
 from dojo.labels import get_labels
+from dojo.location.endpoint_migration import endpoints_pending_migration
 from dojo.location.feature import locations_enabled
 from dojo.middleware import READ_ONLY_MODE_MESSAGE
 from dojo.models import System_Settings, UserAnnouncement
@@ -51,6 +54,15 @@ def globalize_vars(request):
                 "dismissible": dismissible,
                 "dismiss_token": token,
             })
+
+    if getattr(getattr(request, "user", None), "is_superuser", False) and endpoints_pending_migration():
+        additional_banners.append({
+            "source": "endpoint_migration",
+            "message": gettext("Some Endpoints are not migrated to Locations yet."),
+            "style": "warning",
+            "url": reverse("endpoint_migrate"),
+            "link_text": gettext("Migrate Endpoints"),
+        })
 
     if hasattr(request, "session"):
         for banner in request.session.pop("_product_banners", []):

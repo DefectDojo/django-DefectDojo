@@ -11,6 +11,7 @@ from django.db import connection, transaction
 from django.db.models import Case, Exists, OuterRef, Prefetch, Value, When
 from django.utils import timezone
 
+from dojo.location import endpoint_migration
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import DojoMeta, Endpoint, Endpoint_Status, Engagement, Finding, Product, Test
@@ -1126,6 +1127,9 @@ class Command(BaseCommand):
             # Publish the total up front so a consumer can render a bar/ETA before
             # the first chunk lands.
             self._emit_progress(0, endpoint_count)
+            # The progress record the initializer reads to skip a migrated instance
+            # and to resume a stopped pass (dojo.location.endpoint_migration).
+            endpoint_migration.record_pass_started(self.start_after_id)
 
             run_t0 = time.time()
             i = 0
@@ -1155,6 +1159,7 @@ class Command(BaseCommand):
                     # last_id (this chunk's final endpoint id, set above) is the resume
                     # cursor for everything committed so far.
                     self._emit_progress(i, endpoint_count, checkpoint_id=last_id)
+                    endpoint_migration.record_checkpoint(last_id)
 
                     # Cancellation checkpoint. Chunks are separately committed and the
                     # tag queue was just flushed, so stopping here leaves a consistent,
@@ -1187,6 +1192,7 @@ class Command(BaseCommand):
 
             elapsed = time.time() - run_t0
             n_failed = len(self.failed_endpoint_ids)
+            endpoint_migration.record_pass_finished(failed=n_failed, stopped=self.cancelled)
             successful = i - n_failed
             lead = "Stopped early." if self.cancelled else "Done."
             self.stdout.write(self.style.SUCCESS(

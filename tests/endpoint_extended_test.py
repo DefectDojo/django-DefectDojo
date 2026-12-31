@@ -1,4 +1,3 @@
-import os
 import sys
 import time
 import unittest
@@ -29,8 +28,8 @@ class EndpointExtendedTest(BaseTestCase):
         self.assertTrue(self.is_text_present_on_page(text="All Hosts"))
 
     def _active_findings_sort_field(self):
-        v3 = os.environ.get("DD_V3_FEATURE_LOCATIONS", "false").lower() == "true"
-        return "active_findings" if v3 else "active_finding_count"
+        # Locations is always on, and the Locations list sorts on active_findings.
+        return "active_findings"
 
     @on_exception_html_source_logger
     def test_endpoint_list_sort_by_active_findings_asc(self):
