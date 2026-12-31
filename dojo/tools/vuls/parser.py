@@ -151,7 +151,9 @@ class VulsParser:
             component_version=package.get("version") or None,
             mitigation=mitigation or None,
             cvssv3=self._first_vector(contents),
-            cvssv3_score=score if score and score_kind == "CVSS 3.x" else None,
+            cvssv3_score=self._best_version_score(contents, "cvss3Score"),
+            cvssv4=self._first_vector(contents, "cvss40Vector"),
+            cvssv4_score=self._best_version_score(contents, "cvss40Score"),
             vuln_id_from_tool=cve_id,
             static_finding=True,
             dynamic_finding=False,
@@ -167,9 +169,19 @@ class VulsParser:
         return finding
 
     @staticmethod
-    def _first_vector(contents):
+    def _first_vector(contents, field="cvss3Vector"):
         for content in contents:
-            vector = content.get("cvss3Vector")
+            vector = content.get(field)
             if vector:
                 return vector
         return None
+
+    @staticmethod
+    def _best_version_score(contents, field):
+        """The highest score any source reports for one CVSS version, or None."""
+        scores = [
+            float(content[field])
+            for content in contents
+            if isinstance(content.get(field), (int, float)) and content[field] > 0
+        ]
+        return max(scores) if scores else None
