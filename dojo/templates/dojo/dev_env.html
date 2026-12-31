@@ -12,20 +12,10 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-cubes dd-card-icon" aria-hidden="true"></i>Environment List
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                             {% if "dojo.add_development_environment"|has_configuration_permission:request %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Environment actions' %}">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{%  url 'add_dev_env' %}">
-                                            <i class="fa-solid fa-plus"></i> New Environment </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'add_dev_env' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Environment" %} </a>
                             {% endif %}
                         </div>
                     </h3>
@@ -36,7 +26,7 @@
             </div>
             {% if devs %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=devs page_size=True%}
+                    {% include "dojo/paging_snippet.html" with page=devs page_size=True compact=True%}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="test_types"

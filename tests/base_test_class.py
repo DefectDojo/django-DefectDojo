@@ -6,9 +6,15 @@ import warnings
 from pathlib import Path
 
 from selenium import webdriver
-from selenium.common.exceptions import NoAlertPresentException, NoSuchElementException, TimeoutException
+from selenium.common.exceptions import (
+    NoAlertPresentException,
+    NoSuchElementException,
+    StaleElementReferenceException,
+    TimeoutException,
+)
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+from selenium.webdriver.remote.webelement import WebElement
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.ui import Select, WebDriverWait
 
@@ -18,6 +24,36 @@ logging.basicConfig(
     format="%(levelname)s %(name)s: %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+
+class UncoveredClickElement(WebElement):
+
+    """
+    An element whose click lands on it even when a sticky bar covers it.
+
+    The top bar, a list's toolbar and a long form's save bar stay on screen as the
+    page scrolls, so they can sit over an element that is otherwise in view. WebDriver
+    only scrolls an element that is out of view, so its click then hits the bar
+    instead. When something else is at the element's centre, bring it to the middle
+    of the screen first; otherwise click as WebDriver always does.
+    """
+
+    _UNCOVER = """
+        const el = arguments[0];
+        const box = el.getBoundingClientRect();
+        if (!box.width && !box.height) return;
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height / 2;
+        const inView = x >= 0 && y >= 0 && x < window.innerWidth && y < window.innerHeight;
+        const hit = inView ? document.elementFromPoint(x, y) : null;
+        if (!hit || !(hit === el || el.contains(hit))) {
+            el.scrollIntoView({block: "center", inline: "nearest"});
+        }
+    """
+
+    def click(self):
+        self.parent.execute_script(self._UNCOVER, self)
+        super().click()
 
 
 dd_driver = None
@@ -118,6 +154,8 @@ class BaseTestCase(unittest.TestCase):
             )
             # best practice is only use explicit waits
             dd_driver.implicitly_wait(1)
+            # Every element the driver finds clicks clear of the sticky bars.
+            dd_driver._web_element_cls = UncoveredClickElement
 
         cls.driver = dd_driver
         cls.base_url = os.environ["DD_BASE_URL"]
@@ -260,6 +298,26 @@ class BaseTestCase(unittest.TestCase):
         driver.find_element(By.CSS_SELECTOR, f'[data-testid="product-tab-{tab}"]').click()
         return driver
 
+    # Resolves once the element has held its place for 100 ms, or after 3 s.
+    _CENTRE_AND_SETTLE = """
+        const [el, done] = arguments;
+        const settled = () => new Promise((resolve) => {
+            const start = performance.now();
+            let top = null;
+            let since = start;
+            (function check() {
+                const now = performance.now();
+                const current = el.getBoundingClientRect().top;
+                if (current !== top) { top = current; since = now; }
+                if (now - since >= 100 || now - start >= 3000) resolve();
+                else requestAnimationFrame(check);
+            })();
+        });
+        const centre = () => el.scrollIntoView({block: "center"});
+        centre();
+        settled().then(() => { centre(); return settled(); }).then(() => done());
+    """
+
     def click_centered(self, driver, element):
         """
         Click an element after centring it in the viewport.
@@ -276,8 +334,12 @@ class BaseTestCase(unittest.TestCase):
         the form unsubmitted. A lost click on a checkbox is worse: the submit
         still happens, so the form saves with the checkbox in its old state and
         the setting silently does not change.
+
+        A scroll can still be running at this point: a space typed while a button or
+        a help icon has the focus scrolls the page, with an animation. A click aimed
+        during it misses, so wait for the element to hold still first.
         """
-        driver.execute_script("arguments[0].scrollIntoView({block: 'center'});", element)
+        driver.execute_async_script(self._CENTRE_AND_SETTLE, element)
         element.click()
         return driver
 
@@ -293,6 +355,15 @@ class BaseTestCase(unittest.TestCase):
             )
 
     def is_element_by_css_selector_present(self, selector, text=None):
+        # A page that is still loading can replace what was just found: look again.
+        for _attempt in range(3):
+            try:
+                return self._is_element_by_css_selector_present(selector, text)
+            except StaleElementReferenceException:
+                continue
+        return self._is_element_by_css_selector_present(selector, text)
+
+    def _is_element_by_css_selector_present(self, selector, text=None):
         elems = self.driver.find_elements(By.CSS_SELECTOR, selector)
         if len(elems) == 0:
             return False
@@ -329,7 +400,9 @@ class BaseTestCase(unittest.TestCase):
         on the happy path and only delays a genuine failure.
         """
         try:
-            WebDriverWait(self.driver, 10).until(
+            # Right after a submit the old page can still be there, and a banner found on it
+            # goes stale as the new page loads: look again rather than fail.
+            WebDriverWait(self.driver, 10, ignored_exceptions=(StaleElementReferenceException,)).until(
                 lambda _: self.is_element_by_css_selector_present(".alert-success", text=text),
             )
         except TimeoutException:

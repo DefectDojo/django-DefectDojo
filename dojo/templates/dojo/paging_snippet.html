@@ -4,13 +4,16 @@
 {% load navigation_tags %}
 {% with page_param=prefix|add:'page' %}
 {% with page_size_param=prefix|add:'page_size' %}
+{% comment %} compact=True is the copy above a table: page links only. The count and page size show once, below it. {% endcomment %}
+{% if not compact %}
 <div class="pull-left pagination  pagination-sm">
     {% blocktrans with start_index=page.start_index end_index=page.end_index count=page.paginator.count %}
     Showing entries {{ start_index }} to {{ end_index }} of {{ count }}
     {% endblocktrans %}
 </div>
+{% endif %}
 
-<nav class="pull-right" aria-label="{% trans 'Pagination navigation' %}">
+<nav class="pull-right{% if compact %} dd-paging-top{% endif %}" aria-label="{% trans 'Pagination navigation' %}">
     <ul class="pagination pagination-sm">
             {% if page.has_other_pages %}
                 {% for num in page|paginate:5 %}
@@ -23,7 +26,7 @@
                     </li>
                 {% endfor %}
             {% endif %}
-            {% if page_size %}
+            {% if page_size and not compact %}
                 <li>
                     <!-- Split button -->
                     &nbsp;

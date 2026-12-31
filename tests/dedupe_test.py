@@ -150,7 +150,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_path_1.json"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         # 'Bandit Scan processed a total of 1 findings created 1 findings did not touch 1 findings.'
         self.assertTrue(self.is_success_message_present(text="a total of 1 findings"))
@@ -164,7 +164,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_path_2.json"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         # 'Bandit Scan processed a total of 2 findings created 2 findings did not touch 1 findings.'
         self.assertTrue(self.is_success_message_present(text="a total of 2 findings"))
@@ -222,7 +222,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -233,7 +233,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_2.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -286,7 +286,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -297,7 +297,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_cross_1.csv"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -355,7 +355,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         # os.path.realpath makes the path canonical
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 2 findings"))
 
@@ -366,7 +366,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings_line_changed.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 2 findings"))
 
@@ -429,7 +429,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, "i.fa-solid.fa-ellipsis-vertical").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan Results").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_endpoint_1.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -440,7 +440,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.CSS_SELECTOR, "i.fa-solid.fa-ellipsis-vertical").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan Results").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "dedupe_cross_1.csv"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="a total of 3 findings"))
 
@@ -462,7 +462,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="Checkmarx Scan processed a total of 2 findings created 2 findings."))
 
@@ -473,7 +473,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.ID, "dropdownMenu1").click()
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="Checkmarx Scan processed a total of 2 findings created 2 findings."))
 
@@ -494,7 +494,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_service").send_keys("service_1")
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="Checkmarx Scan processed a total of 2 findings created 2 findings."))
 
@@ -506,7 +506,7 @@ class DedupeTest(BaseTestCase):
         driver.find_element(By.LINK_TEXT, "Re-Upload Scan").click()
         driver.find_element(By.ID, "id_service").send_keys("service_2")
         driver.find_element(By.ID, "id_file").send_keys(str(self.relative_path / "dedupe_scans" / "multiple_findings.xml"))
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
 
         self.assertTrue(self.is_success_message_present(text="Checkmarx Scan processed a total of 2 findings created 2 findings."))
 

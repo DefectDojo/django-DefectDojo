@@ -428,7 +428,7 @@ def questions(request):
     questions = Question.polymorphic.all()
     questions = QuestionFilter(request.GET, queryset=questions)
     paged_questions = get_page_items(request, questions.qs, 25)
-    add_breadcrumb(title="Questions", top_level=False, request=request)
+    add_breadcrumb(title="Questions", top_level=True, request=request)
     return render(request, "defectDojo-engagement-survey/list_questions.html", {
         "questions": paged_questions,
         "filtered": questions,

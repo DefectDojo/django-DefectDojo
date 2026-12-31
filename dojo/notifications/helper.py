@@ -160,6 +160,14 @@ class WebhookOwners:
 
 labels = get_labels()
 
+#: Events named after an asset or an organization: their alert source follows the relabel.
+ENTITY_EVENT_LABELS = {
+    "product_added": "ASSET_ADDED_EVENT_LABEL",
+    "product_deleted": "ASSET_DELETED_EVENT_LABEL",
+    "product_type_added": "ORG_ADDED_EVENT_LABEL",
+    "product_type_deleted": "ORG_DELETED_EVENT_LABEL",
+}
+
 
 def get_manager_class_instance():
     default_manager = NotificationManager
@@ -840,10 +848,14 @@ class AlertNotificationManger(NotificationManagerHelpers):
         try:
             # no need to differentiate between user/no user
             icon = kwargs.get("icon", "info-circle")
-            try:
-                source = Notifications._meta.get_field(event).verbose_name.title()[:100]
-            except FieldDoesNotExist:
-                source = event.replace("_", " ").title()[:100]
+            if event in ENTITY_EVENT_LABELS:
+                # Asset and organization events take their name from the relabel, as the rest of the UI does.
+                source = str(getattr(labels, ENTITY_EVENT_LABELS[event])).title()[:100]
+            else:
+                try:
+                    source = Notifications._meta.get_field(event).verbose_name.title()[:100]
+                except FieldDoesNotExist:
+                    source = event.replace("_", " ").title()[:100]
             alert = Alerts(
                 user_id=user,
                 title=kwargs.get("title")[:250],

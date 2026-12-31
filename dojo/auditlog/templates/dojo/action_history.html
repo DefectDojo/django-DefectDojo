@@ -57,7 +57,7 @@
                                     <td>{{ h.remote_addr|default:"N/A" }}</td>
                                     <td>
                                         <details>
-                                            <summary style="cursor: pointer; color: #007bff; text-decoration: underline; font-weight: 500;">
+                                            <summary style="cursor: pointer; color: var(--color-dd-interactive-700, #0056b3); text-decoration: underline; font-weight: 500;">
                                                 <i class="fa fa-plus-circle" style="margin-right: 5px;"></i>View
                                             </summary>
                                             <pre>{{ h.pgh_data|pprint|default:"N/A" }}</pre>
@@ -66,7 +66,7 @@
                                     <td>
                                         {% if h.pgh_context %}
                                             <details>
-                                                <summary style="cursor: pointer; color: #007bff; text-decoration: underline; font-weight: 500;">
+                                                <summary style="cursor: pointer; color: var(--color-dd-interactive-700, #0056b3); text-decoration: underline; font-weight: 500;">
                                                     <i class="fa fa-plus-circle" style="margin-right: 5px;"></i>View
                                                 </summary>
                                                 <pre>{{ h.pgh_context|pprint|default:"N/A" }}</pre>
@@ -96,7 +96,7 @@
                                                             {% elif values.0 == "" %}
                                                                 <em>''</em>
                                                             {% else %}
-                                                                {{ values.0|truncatechars:50 }}
+                                                                {{ values.0|history_value|truncatechars:50 }}
                                                             {% endif %}
                                                         </span>
                                                         to
@@ -106,7 +106,7 @@
                                                             {% elif values.1 == "" %}
                                                                 <em>''</em>
                                                             {% else %}
-                                                                {{ values.1|truncatechars:50 }}
+                                                                {{ values.1|history_value|truncatechars:50 }}
                                                             {% endif %}
                                                         </span>
                                                     </div>

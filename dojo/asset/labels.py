@@ -18,6 +18,7 @@ class AssetLabelsKeys:
     ASSET_OPTIONS_MENU_LABEL = "asset.options_menu_label"
     ASSET_COUNT_LABEL = "asset.count_label"
     ASSET_ENGAGEMENTS_BY_LABEL = "asset.engagements_by_label"
+    ASSET_GROUPED_LABEL = "asset.grouped_label"
     ASSET_LIFECYCLE_LABEL = "asset.lifecycle_label"
     ASSET_TAG_LABEL = "asset.tag_label"
     ASSET_METRICS_TAG_COUNTS_LABEL = "asset.metrics.tag_counts_label"
@@ -26,6 +27,9 @@ class AssetLabelsKeys:
     ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE = "asset.metrics.no_critical_error_message"
     ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL = "asset.metrics.top_by_severity_label"
     ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE = "asset.notification_with_name_created_message"
+    ASSET_ADDED_EVENT_LABEL = "asset.added_event_label"
+    ASSET_DELETED_EVENT_LABEL = "asset.deleted_event_label"
+    ASSET_WITH_OPEN_FINDINGS_LABEL = "asset.with_open_findings_label"
     ASSET_REPORT_LABEL = "asset.report_label"
     ASSET_REPORT_TITLE = "asset.report_title"
     ASSET_REPORT_WITH_NAME_TITLE = "asset.report_with_name_title"
@@ -41,6 +45,7 @@ class AssetLabelsKeys:
     ASSET_CREATE_SUCCESS_MESSAGE = "asset.create.success_message"
     ASSET_READ_LIST_LABEL = "asset.read.list_label"
     ASSET_UPDATE_LABEL = "asset.update.label"
+    ASSET_SAVE_LABEL = "asset.save.label"
     ASSET_UPDATE_SUCCESS_MESSAGE = "asset.update.success_message"
     ASSET_UPDATE_SLA_CHANGED_MESSAGE = "asset.update.sla_changed_message"
     ASSET_DELETE_LABEL = "asset.delete.label"
@@ -121,6 +126,7 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_OPTIONS_MENU_LABEL: _("Asset Options Menu"),
         AssetLabelsKeys.ASSET_COUNT_LABEL: _("Asset Count"),
         AssetLabelsKeys.ASSET_ENGAGEMENTS_BY_LABEL: _("Engagements by Asset"),
+        AssetLabelsKeys.ASSET_GROUPED_LABEL: _("By Asset"),
         AssetLabelsKeys.ASSET_LIFECYCLE_LABEL: _("Asset Lifecycle"),
         AssetLabelsKeys.ASSET_TAG_LABEL: _("Asset Tag"),
         AssetLabelsKeys.ASSET_METRICS_TAG_COUNTS_LABEL: _("Asset Tag Counts"),
@@ -129,6 +135,9 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE: _("No Critical Assets registered"),
         AssetLabelsKeys.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL: _("Top 10 Assets by bug severity"),
         AssetLabelsKeys.ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Asset %(name)s has been created successfully."),
+        AssetLabelsKeys.ASSET_ADDED_EVENT_LABEL: _("Asset added"),
+        AssetLabelsKeys.ASSET_DELETED_EVENT_LABEL: _("Asset deleted"),
+        AssetLabelsKeys.ASSET_WITH_OPEN_FINDINGS_LABEL: _("Assets with open findings"),
         AssetLabelsKeys.ASSET_REPORT_LABEL: _("Asset Report"),
         AssetLabelsKeys.ASSET_REPORT_TITLE: _("Asset Report"),
         AssetLabelsKeys.ASSET_REPORT_WITH_NAME_TITLE: _("Asset Report: %(name)s"),
@@ -147,6 +156,7 @@ if settings.ENABLE_V3_ORGANIZATION_ASSET_RELABEL:
         AssetLabelsKeys.ASSET_CREATE_SUCCESS_MESSAGE: _("Asset added successfully."),
         AssetLabelsKeys.ASSET_READ_LIST_LABEL: _("Asset List"),
         AssetLabelsKeys.ASSET_UPDATE_LABEL: _("Edit Asset"),
+        AssetLabelsKeys.ASSET_SAVE_LABEL: _("Save Asset"),
         AssetLabelsKeys.ASSET_UPDATE_SUCCESS_MESSAGE: _("Asset updated successfully."),
         AssetLabelsKeys.ASSET_UPDATE_SLA_CHANGED_MESSAGE: _(
             "All SLA expiration dates for Findings within this Asset will be recalculated asynchronously for the newly assigned SLA configuration."),
@@ -235,6 +245,7 @@ else:
         AssetLabelsKeys.ASSET_OPTIONS_MENU_LABEL: _("Product Options Menu"),
         AssetLabelsKeys.ASSET_COUNT_LABEL: _("Product Count"),
         AssetLabelsKeys.ASSET_ENGAGEMENTS_BY_LABEL: _("Engagements by Product"),
+        AssetLabelsKeys.ASSET_GROUPED_LABEL: _("By Product"),
         AssetLabelsKeys.ASSET_LIFECYCLE_LABEL: _("Product Lifecycle"),
         AssetLabelsKeys.ASSET_TAG_LABEL: _("Product Tag"),
         AssetLabelsKeys.ASSET_METRICS_TAG_COUNTS_LABEL: _("Product Tag Counts"),
@@ -243,6 +254,9 @@ else:
         AssetLabelsKeys.ASSET_METRICS_NO_CRITICAL_ERROR_MESSAGE: _("No Critical Products registered"),
         AssetLabelsKeys.ASSET_METRICS_TOP_TEN_BY_SEVERITY_LABEL: _("Top 10 Products by bug severity"),
         AssetLabelsKeys.ASSET_NOTIFICATION_WITH_NAME_CREATED_MESSAGE: _("Product %(name)s has been created successfully."),
+        AssetLabelsKeys.ASSET_ADDED_EVENT_LABEL: _("Product added"),
+        AssetLabelsKeys.ASSET_DELETED_EVENT_LABEL: _("Product deleted"),
+        AssetLabelsKeys.ASSET_WITH_OPEN_FINDINGS_LABEL: _("Products with open findings"),
         AssetLabelsKeys.ASSET_REPORT_LABEL: _("Product Report"),
         AssetLabelsKeys.ASSET_REPORT_TITLE: _("Product Report"),
         AssetLabelsKeys.ASSET_REPORT_WITH_NAME_TITLE: _("Product Report: %(name)s"),
@@ -261,6 +275,7 @@ else:
         AssetLabelsKeys.ASSET_CREATE_SUCCESS_MESSAGE: _("Product added successfully."),
         AssetLabelsKeys.ASSET_READ_LIST_LABEL: _("Product List"),
         AssetLabelsKeys.ASSET_UPDATE_LABEL: _("Edit Product"),
+        AssetLabelsKeys.ASSET_SAVE_LABEL: _("Save Product"),
         AssetLabelsKeys.ASSET_UPDATE_SUCCESS_MESSAGE: _("Product updated successfully."),
         AssetLabelsKeys.ASSET_UPDATE_SLA_CHANGED_MESSAGE: _(
             "All SLA expiration dates for Findings within this Product will be recalculated asynchronously for the newly assigned SLA configuration."),

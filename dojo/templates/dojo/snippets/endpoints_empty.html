@@ -1,0 +1,43 @@
+{% load i18n %}
+{% load authorization_tags %}
+{% comment %}
+What an empty endpoints or hosts list says: the filters that emptied it, or why there is
+nothing yet and the next step. Shared by the legacy endpoint list and the URL (Locations) list.
+
+Parameters: host_view, vulnerable, product_tab, active (active_filters), add_url (only when
+the person may add an endpoint here).
+{% endcomment %}
+<div id="{% if host_view %}no_hosts{% else %}no_endpoints{% endif %}">
+{% if active.chips %}
+    {% if host_view %}{% trans "No hosts match these filters" as empty_title %}{% else %}{% trans "No endpoints match these filters" as empty_title %}{% endif %}
+    {% trans "Remove a filter above, or clear them all to see the whole list." as empty_message %}
+    {% trans "Clear filters" as empty_action %}
+    {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title message=empty_message action_url=active.clear_url action_text=empty_action %}
+{% elif vulnerable %}
+    {% if host_view %}{% trans "No vulnerable hosts" as empty_title %}{% url 'endpoint_host' as all_url %}{% trans "View all hosts" as all_text %}{% else %}{% trans "No vulnerable endpoints" as empty_title %}{% url 'endpoint' as all_url %}{% trans "View all endpoints" as all_text %}{% endif %}
+    {% trans "Endpoints with active findings show up here." as empty_message %}
+    {% if product_tab %}
+        {% with pid=product_tab.product.id|stringformat:"d" %}{% with query="?product="|add:pid %}
+            {% include "dojo/snippets/empty_state.html" with icon="shield-halved" title=empty_title message=empty_message second_url=all_url|add:query second_text=all_text %}
+        {% endwith %}{% endwith %}
+    {% else %}
+        {% include "dojo/snippets/empty_state.html" with icon="shield-halved" title=empty_title message=empty_message second_url=all_url second_text=all_text %}
+    {% endif %}
+{% else %}
+    {% if host_view %}{% trans "No hosts yet" as empty_title %}{% else %}{% trans "No endpoints yet" as empty_title %}{% endif %}
+    {% trans "Endpoints are added when imported scan results name a host or URL, or when someone adds one by hand." as empty_message %}
+    {% trans "New Endpoint" as add_text %}
+    {% trans "Import Scan Results" as import_text %}
+    {% if product_tab and product_tab.product|has_object_permission:"import" %}
+        {% url 'import_scan_results_prod' product_tab.product.id as import_url %}
+    {% endif %}
+    {% if add_url %}
+        {% include "dojo/snippets/empty_state.html" with icon="sitemap" title=empty_title message=empty_message action_url=add_url action_text=add_text second_url=import_url second_text=import_text %}
+    {% elif not product_tab %}
+        {% url 'product' as assets_url %}
+        {% include "dojo/snippets/empty_state.html" with icon="sitemap" title=empty_title message=empty_message second_url=assets_url second_text=labels.ASSET_READ_LIST_LABEL %}
+    {% else %}
+        {% include "dojo/snippets/empty_state.html" with icon="sitemap" title=empty_title message=empty_message action_url=import_url action_text=import_text %}
+    {% endif %}
+{% endif %}
+</div>

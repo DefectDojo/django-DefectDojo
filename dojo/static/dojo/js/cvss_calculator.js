@@ -25,7 +25,7 @@ var response = '<!--' +
 '  #cvsscalculator { position: fixed; height: 70vh; width: 70%; position: absolute; background-color: #ffffff; border: 1px solid #d0d0d0 ;overflow-y:scroll; z-index: 42; padding: 10 px}'+
 '  #cvssReference { font-size: 100%; }' +
 '  fieldset { position: relative; background-color: #f2f2f2; margin-top: 50px; border:0; padding: 1em 0; }' +
-'  fieldset legend { background-color: rgba(32, 166, 216, 0.75);; color: #ffffff; margin: 0; width: 100%; padding: 0.5em 0px; text-indent: 1em; }'+
+'  fieldset legend { background-color: #0b6e8a; color: #ffffff; margin: 0; width: 100%; padding: 0.5em 0px; text-indent: 1em; }'+
 '  fieldset div.metric { padding: 0; margin: 0.5em 0; }' +
 '' +
 '@media only screen and (min-width:768px) {' +
@@ -36,12 +36,12 @@ var response = '<!--' +
 '  fieldset h3 { font-size: 1em; margin: 0; padding-left: 0.1em; }' +
 '  fieldset input { display: none; width:auto; }' +
 '  fieldset label {' +
-'    background: #cccccc; display: inline-block; margin: 3px; padding: 2px 5px; border: 0; cursor: pointer; font-size: 90%;' +
-'    border-radius: 5px; color: #666666; border: 1px solid #999999;' +
+'    background: #e4e4e4; display: inline-block; margin: 3px; padding: 2px 5px; border: 0; cursor: pointer; font-size: 90%;' +
+'    border-radius: 5px; color: #333333; border: 1px solid #999999;' +
 '    user-select: none; -webkit-user-select: none; -moz-user-select: -moz-none; -ms-user-select: none; user-select: none;' +
 '  }' +
 '  fieldset label:hover { background: #666666; color: #ffffff; border: 1px solid #666666 }' +
-'  fieldset input:checked + label { background: rgba(32, 166, 216, 0.75);; border: 1px solid rgba(32, 166, 216, 0.75); color: #ffffff; }'+
+'  fieldset input:checked + label { background: #0b6e8a; border: 1px solid #0b6e8a; color: #ffffff; }'+
 '' +
 '  #vector         { margin: 0 1em;padding:0; }' +
 '  #vectorString   { display: none; border: 0; padding: 0; margin: 0; background-color: transparent; color: #ffffff; font-weight: bold;font-size:0.8em;width:80em;max-width:100%; }'+
@@ -54,10 +54,10 @@ var response = '<!--' +
 '  .scoreRating.high,' +
 '  .scoreRating.critical { color:#ffffff;}' +
 '' +
-'  .scoreRating.none     { background:#53aa33; border:2px solid #53aa33; }' +
-'  .scoreRating.low      { background:#ffcb0d; border:2px solid #ffcb0d; }' +
-'  .scoreRating.medium   { background:#f9a009; border:2px solid #f9a009; }' +
-'  .scoreRating.high     { background:#df3d03; border:2px solid #df3d03; }' +
+'  .scoreRating.none     { background:#3c7d24; border:2px solid #3c7d24; }' +
+'  .scoreRating.low      { background:#ffcb0d; border:2px solid #ffcb0d; color:#1a1a1a; }' +
+'  .scoreRating.medium   { background:#f9a009; border:2px solid #f9a009; color:#1a1a1a; }' +
+'  .scoreRating.high     { background:#b83200; border:2px solid #b83200; }' +
 '  .scoreRating.critical { background:#cc0500; border:2px solid #cc0500; }' +
 '  .scoreRating span     { font-size: 150%; font-weight: bold; width: 100%; }' +
 '  .needBaseMetrics      { text-align:center; line-height:100%; padding-top:5px; font-size:15px; }' +
@@ -157,7 +157,7 @@ var response = '<!--' +
 '</fieldset>' +
 '<div class="end"></div>' +
 '' +
-'<fieldset style="background: rgba(32, 166, 216, 0.75); color:#ffffff; border-radius:10px">'+
+'<fieldset style="background: #0b6e8a; color:#ffffff; border-radius:10px">'+
 '  <p id="vector">Vector String -' +
 '    <span class="needBaseMetrics">select values for all base metrics to generate a vector</span>' +
 '    <input id="vectorString" readonly="" type="text">' +

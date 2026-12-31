@@ -14,22 +14,12 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-building dd-card-icon" aria-hidden="true"></i>{{ labels.ORG_LABEL }}
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                             {% if "add"|has_global_permission %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{{ labels.ORG_LABEL }} options">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'add_product_type' %}">
-                                            <i class="fa-solid fa-plus"></i>
-                                            {{ labels.ORG_CREATE_LABEL }}
-                                        </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'add_product_type' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                                {{ labels.ORG_CREATE_LABEL }}
+                            </a>
                             {% endif %}
                         </div>
                     </h3>
@@ -41,7 +31,7 @@
             {% if pts %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=pts page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=pts page_size=True compact=True %}
                 </div>
 
                 <div class="panel panel-default table-responsive">
@@ -135,7 +125,12 @@
                     {% include "dojo/paging_snippet.html" with page=pts page_size=True %}
                 </div>
             {% else %}
-                <p class="text-center">{{ labels.ORG_NONE_FOUND_MESSAGE }}</p>
+                {% if "add"|has_global_permission %}
+                    {% url 'add_product_type' as empty_url %}
+                    {% include "dojo/snippets/empty_state.html" with icon="building" title=labels.ORG_NONE_FOUND_MESSAGE action_url=empty_url action_text=labels.ORG_CREATE_LABEL %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="building" title=labels.ORG_NONE_FOUND_MESSAGE %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

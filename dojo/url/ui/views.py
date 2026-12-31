@@ -44,6 +44,7 @@ from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
     add_error_message_to_response,
+    endpoint_list_tabs,
     get_page_items,
     get_period_counts,
     get_setting,
@@ -324,6 +325,8 @@ def process_endpoints_view(request, *, host_view=False, vulnerable=False):
             "mitigated_location_count": mitigated_location_count,
             "name": view_name,
             "host_view": host_view,
+            "vulnerable": vulnerable,
+            "list_tabs": endpoint_list_tabs(request, host_view=host_view, vulnerable=vulnerable),
         },
     )
 
@@ -673,7 +676,8 @@ def migrate_endpoints_view(request):
     # Only superusers are allowed to perform endpoint migration
     if not request.user.is_superuser:
         raise PermissionDenied
-    view_name = "Migrate endpoints"
+    view_name = _("Migrate endpoints")
+    add_breadcrumb(title=view_name, top_level=True, request=request)
     # Attempt to run the endpoint migration management command and handle success or failure
     if request.method == "POST":
         try:
@@ -696,6 +700,7 @@ def migrate_endpoints_view(request):
     return render(
         request, "dojo/migrate_endpoints.html", {
             "name": view_name,
+            "to_locations": True,
         })
 
 

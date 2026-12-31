@@ -33,6 +33,7 @@ from dojo.utils import (
     get_system_setting,
     get_words_for_field,
     parse_ids,
+    status_tab,
 )
 
 logger = logging.getLogger(__name__)
@@ -295,6 +296,19 @@ class ListFindingGroups(View):
         page_number = request.GET.get("page")
         return paginator.get_page(page_number)
 
+    def get_status_tabs(self, request: HttpRequest, authorized: QuerySet[Finding_Group], current_count: int) -> list[dict]:
+        """Open, Closed and All, each with how many groups the page's filters leave in it."""
+        tabs = []
+        for view_class, label, url_name in (
+            (ListOpenFindingGroups, _("Open"), "open_finding_groups"),
+            (ListClosedFindingGroups, _("Closed"), "closed_finding_groups"),
+            (ListFindingGroups, _("All"), "all_finding_groups"),
+        ):
+            active = type(self) is view_class
+            count = current_count if active else view_class().get_finding_groups(request, authorized).count()
+            tabs.append(status_tab(request, label, reverse(url_name), count, active=active))
+        return tabs
+
     def get(self, request: HttpRequest) -> HttpResponse:
         authorized_finding_groups = get_authorized_finding_groups(
             Permissions.Finding_Group_View, user=request.user,
@@ -307,6 +321,7 @@ class ListFindingGroups(View):
             "filter_name": self.filter_name,
             "filtered": FindingGroupsFilter(request.GET),
             "finding_groups": paginated_finding_groups,
+            "status_tabs": self.get_status_tabs(request, authorized_finding_groups, paginated_finding_groups.paginator.count),
         }
 
         add_breadcrumb(title="Finding Group", top_level=not request.GET, request=request)

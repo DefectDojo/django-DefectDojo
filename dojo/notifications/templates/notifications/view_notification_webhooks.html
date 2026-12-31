@@ -14,19 +14,9 @@
                         <div class="dropdown pull-right">
                             <button id="show-filters" name="show filter" aria-label="show filter" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
                             {% if "dojo.add_notification_webhook"|has_configuration_permission:request %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1" name="show filter" aria-label="show filter"
-                                  data-toggle="dropdown" aria-expanded="true">
-                              <span class="fa-solid fa-screwdriver-wrench"></span>
-                              <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                    <li role="presentation">
-                                        <a href="{% url 'add_notification_webhook' %}">
-                                            <i class="fa-solid fa-plus"></i> Add Notification Webhook
-                                        </a>
-                                    </li>
-                            </ul>
+                            <a class="btn btn-primary" href="{% url 'add_notification_webhook' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Notification Webhook" %}
+                            </a>
                             {% endif %}
                         </div>
                     </h3>

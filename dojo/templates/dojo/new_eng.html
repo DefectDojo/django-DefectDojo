@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% load i18n %}
 {% load display_tags %}
 {% load static %}
 {% block add_css %}
@@ -9,6 +10,16 @@
 {% block content %}
     {{ block.super }}
     <h3> {{ title }} </h3>
+    {% if type_tabs %}
+        <div class="dd-eng-type">
+            <nav class="dd-status-tabs" aria-label="{% trans 'Engagement type' %}">
+                {% for tab in type_tabs %}
+                    <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+                {% endfor %}
+            </nav>
+            <p class="dd-eng-type-help">{{ type_help }}</p>
+        </div>
+    {% endif %}
     <form class="" method="post">{% csrf_token %}
         {% include "dojo/form_fields.html" with form=form %}
 
@@ -41,12 +52,10 @@
                 </div>
                 {% include "dojo/form_fields.html" with form=jira_epic_form %}
             {% endif %}
-        <div class="form-group">
-            <div class="col-sm-offset-2 col-sm-10">
-                <input class="btn btn-primary" type="submit" name="_Import Scan Results" value="Import Scan Results"/>
-                <input class="btn btn-primary" type="submit" name="_Add Tests" value="Add Tests"/>
-                <input class="btn btn-primary" type="submit" value="Done"/>
-            </div>
+        <div class="dd-form-actions">
+            <input class="btn btn-primary" type="submit" id="id_save_engagement" value="{% trans 'Save engagement' %}"/>
+            <button class="btn btn-default" type="submit" name="_Add Tests">{% trans "Save and add tests" %}</button>
+            <button class="btn btn-default" type="submit" name="_Import Scan Results">{% trans "Save and import scan results" %}</button>
         </div>
     </form>
 {% endblock %}

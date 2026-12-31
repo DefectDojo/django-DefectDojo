@@ -1,0 +1,44 @@
+{% load i18n %}
+{% comment %}
+What a list shows: the status switch (Open, Closed, All...) with counts, and the filters in force
+as chips that each remove one filter, plus "Clear filters".
+
+Usage, after `{% active_filters request filtered.form as active %}` (filter_tags):
+  {% include "dojo/snippets/list_scope.html" with tabs=status_tabs active=active status_label=label %}
+
+Parameters:
+  views         a second switch before the status one, for what kind of list this is
+                (Endpoints or Hosts, one list or grouped): status_tab entries, count None (optional)
+  views_label   what that switch chooses, for screen readers (optional)
+  tabs          from dojo.utils.status_tab: label, url, count, active (optional; a None
+                count is left out)
+  active        the active_filters result: chips and clear_url (optional)
+  status_label  what the switch chooses, for screen readers (optional)
+{% endcomment %}
+{% if views or tabs or active.chips %}
+<div class="dd-list-scope">
+    {% if views %}
+        <nav class="dd-status-tabs dd-view-tabs" aria-label="{{ views_label|default:_('View') }}">
+            {% for tab in views %}
+                <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    {% if tabs %}
+        <nav class="dd-status-tabs" aria-label="{{ status_label|default:_('Status') }}">
+            {% for tab in tabs %}
+                <a href="{{ tab.url }}" class="dd-status-tab{% if tab.active %} active{% endif %}"{% if tab.active %} aria-current="page"{% endif %}>{{ tab.label }}{% if tab.count is not None %} <span class="dd-status-count">{{ tab.count }}</span>{% endif %}</a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+    {% if active.chips %}
+        <div class="dd-filter-chips" role="group" aria-label="{% trans 'Filters in use' %}">
+            <span class="dd-filter-chips-label">{% trans "Filtered by" %}</span>
+            {% for chip in active.chips %}
+                <a class="dd-filter-chip" href="{{ chip.remove_url }}" aria-label="{% blocktrans with name=chip.label value=chip.value %}Remove filter {{ name }}: {{ value }}{% endblocktrans %}"><span class="dd-filter-chip-name">{{ chip.label }}:</span> {{ chip.value }}<i class="fa-solid fa-xmark" aria-hidden="true"></i></a>
+            {% endfor %}
+            <a class="dd-filter-clear" href="{{ active.clear_url }}">{% trans "Clear filters" %}</a>
+        </div>
+    {% endif %}
+</div>
+{% endif %}

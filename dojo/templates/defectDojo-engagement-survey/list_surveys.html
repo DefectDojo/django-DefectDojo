@@ -2,23 +2,41 @@
 {% load i18n %}
 {% load authorization_tags %}
 {% load event_tags %}
+{% load filter_tags %}
 {% block content %}
     {{ block.super }}
+    {% active_filters request filtered.form as active %}
     <div class="row">
-        <div class="col-md-10">
+        <div class="col-md-12">
             <div class="panel panel-default">
-                <div class="panel-heading">
-                    <i class="fa-solid fa-clipboard-list dd-card-icon" aria-hidden="true"></i>{{ name }}
+                <div class="panel-heading tight">
+                    <h3 class="has-filters">
+                        <i class="fa-solid fa-clipboard-list dd-card-icon" aria-hidden="true"></i>{% trans "Questionnaires" %}
+                        <div class="dropdown pull-right">
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %}{% if active.chips %} <span class="dd-filter-count">{{ active.chips|length }}</span>{% endif %} <i class="caret"></i> </button>
+                            {% if "dojo.add_engagement_survey"|has_configuration_permission:request %}
+                            <a class="btn btn-primary" href="{% url 'create_questionnaire' %}">
+                                <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "New Questionnaire" %} </a>
+                            {% endif %}
+                        </div>
+                    </h3>
                 </div>
+                <div id="the-filters" class="is-filters panel-body collapse">
+                    {% include "dojo/filter_snippet.html" with form=filtered.form %}
+                </div>
+                {% include "dojo/snippets/list_scope.html" with active=active %}
             </div>
             {% if surveys %}
+            <div class="clearfix">
+                {% include "dojo/paging_snippet.html" with page=surveys page_size=True compact=True %}
+            </div>
             <div class="panel panel-default table-responsive">
                 <table id="groups" class="tablesorter-bootstrap table table-condensed table-striped">
                     <thead>
                         <tr>
-                            <th>Name</th>
-                            <th>Question Count</th>
-                            <th>Active</th>
+                            <th>{% trans "Name" %}</th>
+                            <th>{% trans "Questions" %}</th>
+                            <th>{% trans "Active" %}</th>
                         </tr>
                         </thead>
                         <tbody>
@@ -32,7 +50,7 @@
                                     {% endif %}
                                     </td>
                                 <td class="nowrap">{{ survey.questions.all|length }}</td>
-                                <td>{{ survey.active }}</td>
+                                <td>{{ survey.active|yesno|capfirst }}</td>
                             </tr>
                         {% endfor %}
                         </tbody>
@@ -41,15 +59,26 @@
                 <div class="clearfix">
                     {% include "dojo/paging_snippet.html" with page=surveys page_size=True %}
                 </div>
+            {% elif active.chips %}
+                {% trans "No questionnaires match these filters." as empty_title %}
+                {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title %}
             {% else %}
-                No questionnaires found.
+                {% trans "No questionnaires yet." as empty_title %}
+                {% trans "A questionnaire collects answers about an engagement before testing starts." as empty_message %}
+                {% url 'create_questionnaire' as empty_url %}
+                {% trans "New Questionnaire" as empty_action %}
+                {% if "dojo.add_engagement_survey"|has_configuration_permission:request %}
+                    {% include "dojo/snippets/empty_state.html" with icon="clipboard-list" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="clipboard-list" title=empty_title message=empty_message %}
+                {% endif %}
             {% endif %}
-        
+
             <div class="panel panel-default">
                 <div class="panel-heading">
                     <i class="fa-solid fa-clipboard-list dd-card-icon" aria-hidden="true"></i>General Questionnaires
                     {% if "dojo.add_engagement_survey"|has_configuration_permission:request %}
-                    <a title="{% trans 'Add Questionnaire' %}" class="pull-right btn btn-sm btn-primary" href="/empty_questionnaire"><span class="fa-solid fa-plus"></span></a>
+                    <a class="pull-right btn btn-sm btn-default" href="/empty_questionnaire"><span class="fa-solid fa-plus" aria-hidden="true"></span> {% trans 'Add Questionnaire' %}</a>
                     {% endif %}
                 </div>
                 <div class="panel-body">
@@ -57,29 +86,28 @@
                         <table id="general" class="tablesorter-bootstrap table table-condensed table-striped">
                             <thead>
                             <tr>
-                                <th>Name</th>
-                                <th>Number Responses</th>
-                                <th>Generated</th>
-                                <th>Expiration</th>
-                                <th>Actions</th>
+                                <th>{% trans "Name" %}</th>
+                                <th>{% trans "Responses" %}</th>
+                                <th>{% trans "Generated" %}</th>
+                                <th>{% trans "Expires" %}</th>
+                                <th>{% trans "Actions" %}</th>
                             </tr>
                             </thead>
                             {% for survey in general %}
                                 <tr>
                                     <td>{{ survey.survey.name }}</td>
-                                    <td algin="center">{{ survey.num_responses }}</td> 
-                                    <td>{{ survey.generated }}</td>
-                                    <td>{{ survey.expiration }}</td> 
+                                    <td>{{ survey.num_responses }}</td>
+                                    <td>{{ survey.generated|date }}</td>
+                                    <td>{{ survey.expiration|date }}</td>
                                     <td>
                                         <div class="btn-group">
                                             <button type="button" class="btn btn-sm btn-secondary"
                                                     onclick="openShareModal('/empty_questionnaire/{{ survey.id }}/answer')">
-                                                <i class="fa-solid fa-share"></i> Share Questionnaire
+                                                <i class="fa-solid fa-share" aria-hidden="true"></i> {% trans "Share" %}
                                             </button>
                                             {% if "dojo.delete_engagement_survey"|has_configuration_permission:request %}
                                             <a class="btn btn-sm btn-danger"
-                                                href="general_questionnaire/{{ survey.id }}/delete"> Delete
-                                            Questionnaire </a>
+                                                href="general_questionnaire/{{ survey.id }}/delete">{% trans "Delete" %}</a>
                                             {% endif %}
                                         </div>
                                     </td>
@@ -87,44 +115,12 @@
                             {% endfor %}
                         </table>
                     {% else %}
-                        <div class="panel-body">
-                            <p>No questionnaires found.</p>
-                        </div>
+                        <p>{% trans "No general questionnaires yet. Add one to share a questionnaire that is not tied to an engagement." %}</p>
                     {% endif %}
                 </div>
             </div>
         </div>
 
-        <div class="col-md-2">
-            <div class="panel panel-default filters">
-                {% if filtered.form %}
-                {% if "dojo.add_engagement_survey"|has_configuration_permission:request %}
-                        <div class="panel-heading"><i class="fa-solid fa-bolt dd-card-icon" aria-hidden="true"></i>Actions</div>
-                        <div class="panel-body centered">
-                            <a class="btn btn-sm btn-secondary" href="{% url 'create_questionnaire' %}">
-                                Create Questionnaire
-                            </a>
-                        </div>
-                    {% endif %}
-                    <div class="panel-heading"><i class="fa-solid fa-filter dd-card-icon" aria-hidden="true"></i>Filters</div>
-                    <form method="get" class="panel-body">
-                        {% for field in filtered.form.visible_fields %}
-                            <div class="form-group">
-                                {{ field.errors }}
-                                <label for="{{ field.auto_id }}" style="display: block;">{{ field.label }}</label>
-                                {% with placeholder="placeholder:"|add:field.label %}
-                                    {{ field|addcss:"class:form-control input-sm"|addcss:placeholder }}
-                                {% endwith %}
-                            </div>
-                        {% endfor %}
-                        <div class="centered">
-                            <input type="submit" class="btn btn-secondary inline top" label="submit" value="Apply"/><br/><br/>
-                            <a href="{% url 'questionnaire' %}"> [Clear Filters] </a>
-                        </div>
-                    </form>
-                {% endif %}
-            </div>
-        </div>
     </div>
 
     <dialog class="modal" id="shareQuestionnaireModal" aria-labelledby="shareQuestionnaireModalLabel">

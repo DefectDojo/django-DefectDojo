@@ -12,24 +12,22 @@
                         <i class="fa-solid fa-ticket dd-card-icon" aria-hidden="true"></i>JIRA Instances
                         <div class="dropdown pull-right">
                             {% if "dojo.add_jira_instance"|has_configuration_permission:request %}
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Jira configuration options' %}">
-                                <span class="fa-solid fa-screwdriver-wrench"></span>
-                                <span class="caret"></span>
-                            </button>
-                            <ul class="dropdown-menu dropdown-menu-right" role="menu"
-                                aria-labelledby="dropdownMenu1">
-                                <li role="presentation">
-                                    <a href="{% url 'add_jira' %}">
-                                        <i class="fa-solid fa-plus"></i> Add Jira Instance
-                                    </a>
-                                </li>
-                                <li role="presentation">
-                                    <a href="{% url 'add_jira_advanced' %}">
-                                        <i class="fa-solid fa-plus"></i> Add Jira Instance (Advanced)
-                                    </a>
-                                </li>
-                            </ul>
+                            <div class="btn-group dd-split-button">
+                                <a class="btn btn-primary" href="{% url 'add_jira' %}">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Jira Instance" %}
+                                </a>
+                                <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
+                                        data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{% trans 'Other ways to add a Jira instance' %}">
+                                    <span class="caret"></span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
+                                    <li role="presentation">
+                                        <a href="{% url 'add_jira_advanced' %}">
+                                            <i class="fa-solid fa-plus" aria-hidden="true"></i> {% trans "Add Jira Instance (Advanced)" %}
+                                        </a>
+                                    </li>
+                                </ul>
+                            </div>
                             {% endif %}
                         </div>
                     </h3>
@@ -39,7 +37,7 @@
             {% if jira_instances %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=jira_instances page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=jira_instances page_size=True compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="products"
@@ -93,7 +91,15 @@
                     {% include "dojo/paging_snippet.html" with page=jira_instances page_size=True %}
                 </div>
             {% else %}
-                <p class="text-center">No JIRA instances found.</p>
+                {% trans "No Jira instances yet." as empty_title %}
+                {% trans "Connect a Jira instance to push findings to Jira as issues." as empty_message %}
+                {% url 'add_jira' as empty_url %}
+                {% trans "Add Jira Instance" as empty_action %}
+                {% if "dojo.add_jira_instance"|has_configuration_permission:request %}
+                    {% include "dojo/snippets/empty_state.html" with icon="ticket" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+                {% else %}
+                    {% include "dojo/snippets/empty_state.html" with icon="ticket" title=empty_title message=empty_message %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

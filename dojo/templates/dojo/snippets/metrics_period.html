@@ -1,0 +1,24 @@
+{% load i18n %}
+{% load filter_tags %}
+{% comment %}
+The period picker in a metrics page's title bar: the current period by name, and the other
+periods as links that keep the page's filters. Renders nothing when the form has no period.
+
+Usage: {% include "dojo/snippets/metrics_period.html" with form=form %}
+{% endcomment %}
+{% metrics_period request form as period %}
+{% if period %}
+<div class="dropdown dd-period">
+    <button class="btn btn-default dropdown-toggle" type="button" id="dd-period-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i class="fa-regular fa-calendar" aria-hidden="true"></i>
+        <span class="dd-period-name">{% trans "Period" %}:</span>
+        {% if period.label %}{{ period.label }}{% else %}{% trans "Custom" %}{% endif %}
+        <span class="caret"></span>
+    </button>
+    <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="dd-period-toggle">
+        {% for option in period.options %}
+            <li{% if option.active %} class="active"{% endif %}><a href="{{ option.url }}"{% if option.active %} aria-current="true"{% endif %}>{{ option.label }}</a></li>
+        {% endfor %}
+    </ul>
+</div>
+{% endif %}

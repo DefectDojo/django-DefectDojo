@@ -20,8 +20,9 @@ from django.contrib.staticfiles import finders
 from django.db.models import Case, IntegerField, Sum, Value, When
 from django.template.defaultfilters import stringfilter
 from django.urls import reverse
-from django.utils import timezone
-from django.utils.html import escape, format_html
+from django.utils import formats, timezone
+from django.utils.dateparse import parse_date, parse_datetime
+from django.utils.html import escape, format_html, format_html_join
 from django.utils.safestring import mark_safe
 from django.utils.translation import gettext as _
 
@@ -369,9 +370,21 @@ def finding_sla(finding):
                 sla_period) + " days or less since " + finding.get_sla_start_date().strftime("%b %d, %Y")
 
     if days_remaining is not None:
+        # The badge says how far over or under the SLA the finding is in words, since a
+        # bare "-2089" reads as a typo. The signed number stays in data-days for sorting.
+        signed_days = finding.sla_days_remaining()
+        if finding.mitigated:
+            if signed_days is not None and signed_days < 0:
+                label = _("%(days)s d late") % {"days": abs(signed_days)}
+            else:
+                label = _("%(days)s d early") % {"days": days_remaining}
+        elif signed_days is not None and signed_days < 0:
+            label = _("%(days)s d overdue") % {"days": abs(signed_days)}
+        else:
+            label = _("%(days)s d left") % {"days": days_remaining}
         title = (
             f'<a class="has-popover" data-toggle="tooltip" data-placement="bottom" title="" href="#" data-content="{status_text}">'
-            f'<span class="label severity age-{status}">{days_remaining}</span></a>'
+            f'<span class="label severity age-{status}" data-days="{signed_days}">{label}</span></a>'
         )
 
     return mark_safe(title)
@@ -419,6 +432,26 @@ def action_log_entry(value, autoescape=None):
     return text
 
 
+_ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}([T ]\d{2}:\d{2}(:\d{2}(\.\d+)?)?([+-]\d{2}:?\d{2}|Z)?)?$")
+
+
+@register.filter
+def history_value(value):
+    """Show a timestamp from a change record in the date format the rest of the UI uses; leave anything else as is."""
+    if not isinstance(value, str) or not _ISO_DATE.match(value.strip()):
+        return value
+    text = value.strip()
+    with contextlib.suppress(ValueError):
+        # A bare date would parse as a datetime at midnight, so try it as a date first.
+        if len(text) == 10 and (day := parse_date(text)) is not None:
+            return formats.date_format(day, "DATE_FORMAT")
+        if (moment := parse_datetime(text)) is not None:
+            if timezone.is_aware(moment):
+                moment = timezone.localtime(moment)
+            return formats.date_format(moment, "DATETIME_FORMAT")
+    return value
+
+
 @register.simple_tag(takes_context=True)
 def dojo_body_class(context):
     if "request" not in context:
@@ -458,7 +491,7 @@ def overdue(date1):
 def notspecified(text):
     if text:
         return text
-    return mark_safe('<em class="text-muted">Not Specified</em>')
+    return format_html('<em class="text-muted dd-unset">{}</em>', _("Not set"))
 
 
 @register.tag
@@ -755,22 +788,27 @@ def get_severity_count(elem_id, table_type):
         critical = counts["critical"]
 
     total = critical + high + medium + low + info
-    display_counts = []
-
-    display_counts.extend((
-        "Critical: " + str(critical),
-        "High: " + str(high),
-        "Medium: " + str(medium),
-        "Low: " + str(low),
-        "Info: " + str(info),
-    ))
-
+    # One chip per severity, in the severity colours; a zero count is muted so
+    # the counts that matter stand out.
+    chips = format_html_join(
+        "",
+        '<span class="sev-chip severity-{}{}">{} <b>{}</b></span>',
+        (
+            (key, " is-zero" if count == 0 else "", label, count)
+            for key, label, count in (
+                ("Critical", _("Critical"), critical),
+                ("High", _("High"), high),
+                ("Medium", _("Medium"), medium),
+                ("Low", _("Low"), low),
+                ("Info", _("Info"), info),
+            )
+        ),
+    )
     if table_type == "test":
-        display_counts.append("Total: " + str(total) + " Findings")
-    elif table_type in {"engagement", "product"}:
-        display_counts.append("Total: " + str(total) + " Active Findings")
-
-    return ", ".join([str(item) for item in display_counts])
+        total_text = _("Findings: %(count)s") % {"count": total}
+    else:
+        total_text = _("Active findings: %(count)s") % {"count": total}
+    return format_html('<span class="sev-chips">{}<span class="sev-chip-total">{}</span></span>', chips, total_text)
 
 
 @register.filter

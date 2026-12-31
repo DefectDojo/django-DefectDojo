@@ -9,9 +9,9 @@
             <div class="panel panel-default">
                 <div class="panel-heading tight">
                     <h3 class="has-filters">
-                        <i class="fa-solid fa-file-lines dd-card-icon" aria-hidden="true"></i>Generate Product Endpoint Report
+                        <i class="fa-solid fa-file-lines dd-card-icon" aria-hidden="true"></i>{% trans "Endpoint report" %}
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         </div>
                     </h3>
                 </div>
@@ -40,9 +40,9 @@
     </div>
     <div class="row">
         <div class="col-md-12">
-            {% if filtered %}
+            {% if endpoints.paginator.count %}
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=endpoints %}
+                    {% include "dojo/paging_snippet.html" with page=endpoints compact=True %}
                 </div>
                 <div class="panel panel-default table-responsive">
                     <table id="open_findings"
@@ -51,7 +51,7 @@
                             {% if V3_FEATURE_LOCATIONS %}
                                 <th>Endpoint</th>
                                 <th nowrap="nowrap">Open Findings</th>
-                                <th nowrap="nowrap">Open Products</th>
+                                <th nowrap="nowrap">{{ labels.ASSET_WITH_OPEN_FINDINGS_LABEL }}</th>
                             {% else %}
                                 <th>Endpoint</th>
                                 <th nowrap="nowrap">Open Findings</th>
@@ -84,7 +84,15 @@
                     {% include "dojo/paging_snippet.html" with page=endpoints %}
                 </div>
             {% else %}
-                <p class="text-center"> No endpoints found.</p>
+                {% if filtered.form|has_active_filters %}
+                    {% trans "No endpoints match these filters" as empty_title %}
+                    {% trans "Clear filters" as empty_action %}
+                    {% include "dojo/snippets/empty_state.html" with icon="filter" title=empty_title action_url=request.path action_text=empty_action %}
+                {% else %}
+                    {% trans "No vulnerable endpoints" as empty_title %}
+                    {% trans "Endpoints with active findings show up here, ready for a report." as empty_message %}
+                    {% include "dojo/snippets/empty_state.html" with icon="sitemap" title=empty_title message=empty_message %}
+                {% endif %}
             {% endif %}
         </div>
     </div>

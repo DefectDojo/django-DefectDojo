@@ -11,10 +11,11 @@ import pghistory
 from django.contrib import messages
 from django.contrib.admin.utils import NestedObjects
 from django.contrib.auth.models import User
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ObjectDoesNotExist, PermissionDenied, ValidationError
 from django.db import DEFAULT_DB_ALIAS
 from django.db.models import OuterRef, Q, Value
 from django.db.models.functions import Coalesce
+from django.db.models.manager import BaseManager
 from django.db.models.query import Prefetch, QuerySet
 from django.http import (
     Http404,
@@ -81,6 +82,7 @@ from dojo.forms import (
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.jira import services as jira_services
+from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_import_form_locations
 from dojo.location.utils import save_locations_to_add
@@ -126,6 +128,7 @@ from dojo.utils import (
     get_system_setting,
     handle_uploaded_threat,
     redirect_to_return_url_or_else,
+    status_tab,
 )
 from dojo.utils_spreadsheet import TextCellWriter, store_cells_as_text
 
@@ -192,6 +195,25 @@ def get_filtered_engagements(request, view):
     return filter_class(request.GET, queryset=engagements)
 
 
+def engagement_list_tabs(request, view, current_count):
+    """
+    The switches on the engagement lists: one list or grouped by asset, and (on the list)
+    Active or All with how many engagements the page's filters leave in each.
+    """
+    labels = get_labels()
+    layouts = [
+        status_tab(request, _("List"), reverse("active_engagements" if view == "active" else "all_engagements"), None, active=view != "grouped"),
+        status_tab(request, labels.ASSET_GROUPED_LABEL, reverse("engagements_all"), None, active=view == "grouped"),
+    ]
+    if view == "grouped":
+        return layouts, []
+    statuses = []
+    for name, label in (("active", _("Active")), ("all", _("All"))):
+        count = current_count if name == view else get_filtered_engagements(request, name).qs.count()
+        statuses.append(status_tab(request, label, reverse(f"{name}_engagements"), count, active=name == view))
+    return layouts, statuses
+
+
 def engagements(request, view):
     if not view:
         view = "active"
@@ -214,6 +236,7 @@ def engagements(request, view):
             "product_name_words": product_name_words,
             "engagement_name_words": engagement_name_words,
             "view": view.capitalize(),
+            "list_tabs": engagement_list_tabs(request, view, engs.paginator.count),
         })
 
 
@@ -267,6 +290,7 @@ def engagements_all(request):
             "filter_form": filtered.form,
             "name_words": sorted(set(name_words)),
             "eng_words": sorted(set(eng_words)),
+            "list_tabs": engagement_list_tabs(request, "grouped", None),
             "enable_table_filtering": get_system_setting("enable_ui_table_based_searching"),
         })
 
@@ -1629,6 +1653,38 @@ def get_foreign_keys():
         "lead", "preset", "product", "report_type", "requester"]
 
 
+def _engagement_attr(engagement, key):
+    try:
+        return getattr(engagement, key)
+    except ObjectDoesNotExist:
+        # A reverse one-to-one with no row, such as an engagement without a Jira project.
+        return None
+
+
+def _engagement_export_columns(engagement):
+    """Attribute names an engagement export writes: plain values, never a manager, a method or a missing relation."""
+    columns = []
+    for key in dir(engagement):
+        if key in get_excludes() or key.startswith("_"):
+            continue
+        # Reading a manager (objects, unfiltered) through an instance raises.
+        if isinstance(getattr(type(engagement), key, None), BaseManager):
+            continue
+        if callable(_engagement_attr(engagement, key)):
+            continue
+        columns.append(key)
+    return columns
+
+
+def _engagement_export_value(engagement, key):
+    value = engagement.__dict__.get(key)
+    if key in get_foreign_keys():
+        related = _engagement_attr(engagement, key)
+        if related:
+            value = str(related)
+    return value
+
+
 def csv_export(request):
     logger.debug("starting csv export")
     engagements = get_engagements(request)
@@ -1638,29 +1694,19 @@ def csv_export(request):
 
     writer = TextCellWriter(response)
 
-    first_row = True
+    columns = None
     for engagement in engagements:
-        if first_row:
-            fields = [key for key in dir(engagement)
-                if key not in get_excludes() and not callable(getattr(engagement, key)) and not key.startswith("_")]
-            fields.append("tests")
-
-            writer.writerow(fields)
-
-            first_row = False
-        if not first_row:
-            fields = []
-            for key in dir(engagement):
-                if key not in get_excludes() and not callable(getattr(engagement, key)) and not key.startswith("_"):
-                    value = engagement.__dict__.get(key)
-                    if key in get_foreign_keys() and getattr(engagement, key):
-                        value = str(getattr(engagement, key))
-                    if value and isinstance(value, str):
-                        value = value.replace("\n", " NEWLINE ").replace("\r", "")
-                    fields.append(value)
-            fields.append(getattr(engagement, "test_count", 0))
-
-            writer.writerow(fields)
+        if columns is None:
+            columns = _engagement_export_columns(engagement)
+            writer.writerow([*columns, "tests"])
+        fields = []
+        for key in columns:
+            value = _engagement_export_value(engagement, key)
+            if value and isinstance(value, str):
+                value = value.replace("\n", " NEWLINE ").replace("\r", "")
+            fields.append(value)
+        fields.append(getattr(engagement, "test_count", 0))
+        writer.writerow(fields)
     logger.debug("done with csv export")
     return response
 
@@ -1676,30 +1722,21 @@ def excel_export(request):
 
     font_bold = Font(bold=True)
 
+    columns = None
     row_num = 1
     for engagement in engagements:
-        if row_num == 1:
-            col_num = 1
-            for key in dir(engagement):
-                if key not in get_excludes() and not callable(getattr(engagement, key)) and not key.startswith("_"):
-                    cell = worksheet.cell(row=row_num, column=col_num, value=key)
-                    cell.font = font_bold
-                    col_num += 1
-            cell = worksheet.cell(row=row_num, column=col_num, value="tests")
-            cell.font = font_bold
+        if columns is None:
+            columns = _engagement_export_columns(engagement)
+            for col_num, key in enumerate([*columns, "tests"], start=1):
+                cell = worksheet.cell(row=row_num, column=col_num, value=key)
+                cell.font = font_bold
             row_num = 2
-        if row_num > 1:
-            col_num = 1
-            for key in dir(engagement):
-                if key not in get_excludes() and not callable(getattr(engagement, key)) and not key.startswith("_"):
-                    value = engagement.__dict__.get(key)
-                    if key in get_foreign_keys() and getattr(engagement, key):
-                        value = str(getattr(engagement, key))
-                    if value and isinstance(value, datetime):
-                        value = value.replace(tzinfo=None)
-                    worksheet.cell(row=row_num, column=col_num, value=value)
-                    col_num += 1
-            worksheet.cell(row=row_num, column=col_num, value=getattr(engagement, "test_count", 0))
+        for col_num, key in enumerate(columns, start=1):
+            value = _engagement_export_value(engagement, key)
+            if value and isinstance(value, datetime):
+                value = value.replace(tzinfo=None)
+            worksheet.cell(row=row_num, column=col_num, value=value)
+        worksheet.cell(row=row_num, column=len(columns) + 1, value=getattr(engagement, "test_count", 0))
         row_num += 1
 
     store_cells_as_text(workbook)

@@ -12,21 +12,18 @@
             <div class="panel-heading tight">
                 <div class="clearfix">
                     <h3 class="pull-left"><i class="fa-solid fa-id-card dd-card-icon" aria-hidden="true"></i>{% trans "Default Information" %}</h3>
-                    <div class="dropdown pull-right">
+                    <div class="dropdown pull-right dd-heading-actions">
+                            {% if "auth.change_user"|has_configuration_permission:request %}
+                            <a class="btn btn-default" href="{% url 'edit_user' user.id %}">
+                                <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit" %}</a>
+                            {% endif %}
                         <div class="btn-group">
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                aria-label="{% trans 'Actions' %}" data-toggle="dropdown" aria-expanded="true">
-                                <span class="fa-solid fa-bars"></span>
+                            <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1"
+                                aria-label="{% trans 'Actions' %}" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                {% trans "More" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                                {% if "auth.change_user"|has_configuration_permission:request %}
-                                <li>
-                                    <a class="" href="{% url 'edit_user' user.id %}">
-                                        <i class="fa-solid fa-pen-to-square"></i>{% trans "Edit" %}</a>
-                                </li>
-                                {% endif %}
-                                <li role="separator" class="divider"></li>
                                 <li>
                                     <a href="{% url 'action_history' user|content_type user.id %}">
                                         <i class="fa-solid fa-clock-rotate-left"></i>{% trans "View History" %}</a>
@@ -34,7 +31,7 @@
                                 {% if "auth.delete_user"|has_configuration_permission:request and user.id != request.user.id %}
                                 <li role="separator" class="divider"></li>
                                 <li>
-                                    <a class="" href="{% url 'delete_user' user.id %}" id="deleteUser">
+                                    <a class="text-danger" href="{% url 'delete_user' user.id %}" id="deleteUser">
                                         <i class="fa-solid fa-trash"></i>{% trans "Delete" %}</a>
                                 </li>
                                 {% endif %}
@@ -108,18 +105,9 @@
                     <h4 class="pull-left"><i class="fa-solid fa-users dd-card-icon" aria-hidden="true"></i>{{ labels.ORG_USERS_LABEL }}</h4>
                     {% if request.user.is_staff %}
                     <div class="dropdown pull-right">
-                        <button class="btn btn-primary dropdown-toggle" aria-label="{% trans 'Actions' %}" type="button" id="dropdownMenuAddProductTypeMember"
-                            data-toggle="dropdown" aria-expanded="true">
-                            <span class="fa-solid fa-bars"></span>
-                            <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenuAddProductTypeMember">
-                            <li role="presentation">
-                                <a id="addProductTypeMember" href="{% url 'authorize_user_for_product_types' user.id %}">
-                                    <i class="fa-solid fa-plus"></i> {{ labels.ORG_USERS_ADD_ORGANIZATIONS_LABEL }}
-                                </a>
-                            </li>
-                        </ul>
+                        <a class="btn btn-default" id="addProductTypeMember" href="{% url 'authorize_user_for_product_types' user.id %}">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ labels.ORG_USERS_ADD_ORGANIZATIONS_LABEL }}
+                        </a>
                     </div>
                     {% endif %}
                 </div>
@@ -178,18 +166,9 @@
                     <h4 class="pull-left"><i class="fa-solid fa-users dd-card-icon" aria-hidden="true"></i>{{ labels.ASSET_USERS_ACCESS_LABEL }}</h4>
                     {% if request.user.is_staff %}
                     <div class="dropdown pull-right">
-                        <button class="btn btn-primary dropdown-toggle" aria-label="{% trans 'Actions' %}" type="button" id="dropdownMenuAddProductMember"
-                            data-toggle="dropdown" aria-expanded="true">
-                            <span class="fa-solid fa-bars"></span>
-                            <span class="caret"></span>
-                        </button>
-                        <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenuAddProductMember">
-                            <li role="presentation">
-                                <a id="addProductMember" href="{% url 'authorize_user_for_products' user.id %}">
-                                    <i class="fa-solid fa-plus"></i> {{ labels.ASSET_USERS_ADD_LABEL }}
-                                </a>
-                            </li>
-                        </ul>
+                        <a class="btn btn-default" id="addProductMember" href="{% url 'authorize_user_for_products' user.id %}">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ labels.ASSET_USERS_ADD_LABEL }}
+                        </a>
                     </div>
                     {% endif %}
                 </div>

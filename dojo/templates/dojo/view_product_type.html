@@ -13,20 +13,17 @@
                 <div class="panel-heading tight">
                   <div class="clearfix">
                     <h3 class="pull-left"><i class="fa-solid fa-align-left dd-card-icon" aria-hidden="true"></i>{% trans "Description" %}</h3>
-                    <div class="dropdown pull-right">
+                    <div class="dropdown pull-right dd-heading-actions">
+                      {% if pt|has_object_permission:"edit" %}
+                        <a class="btn btn-default" href="{% url 'edit_product_type' pt.id %}">
+                          <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Edit" %}</a>
+                      {% endif %}
                       <div class="btn-group">
-                        <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1" label="Actions" data-toggle="dropdown" aria-expanded="true" aria-label="{{ labels.ORG_LABEL }} options">
-                          <span class="fa-solid fa-bars"></span>
+                        <button class="btn btn-default dropdown-toggle" type="button" id="dropdownMenu1" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ labels.ORG_LABEL }} options">
+                          {% trans "More" %}
                           <span class="caret"></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                            {% if pt|has_object_permission:"edit" %}
-                            <li>
-                                <a class="" href="{% url 'edit_product_type' pt.id %}">
-                                <i class="fa-solid fa-pen-to-square"></i> {% trans "Edit" %}</a>
-                            </li>
-                            <li role="separator" class="divider"></li>
-                            {% endif %}
                             <li>
                                 <a class="" href="{% url 'product_type_metrics' pt.id %}">
                                 <i class="fa-solid fa-chart-line"></i> {% trans "Metrics" %}</a>
@@ -57,18 +54,10 @@
                         <h4 class="pull-left"><i class="fa-solid fa-list-ul dd-card-icon" aria-hidden="true"></i>{{ labels.ASSET_PLURAL_LABEL }}</h4>
                         <div class="dropdown pull-right">
                             <div class="btn-group">
-                                <button name="Show Filters" id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                                <button name="Show Filters" id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                                 {% if pt|has_object_permission:"add" %}
-                                    <button name="Add Product" aria-label="{{ labels.ASSET_CREATE_LABEL }}" class="btn btn-primary dropdown-toggle" type="button" label="Actions" id="dropdownMenu1" data-toggle="dropdown" aria-expanded="true">
-                                                <span class="fa-solid fa-bars"></span>
-                                                <span class="caret"></span>
-                                    </button>
-                                    <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                                        <li>
-                                            <a class="" href="{% url 'add_product_to_product_type' pt.id %}">
-                                            <i class="fa-solid fa-plus"></i> {{ labels.ASSET_CREATE_LABEL }}</a>
-                                        </li>
-                                    </ul>
+                                    <a class="btn btn-default" href="{% url 'add_product_to_product_type' pt.id %}">
+                                    <i class="fa-solid fa-plus" aria-hidden="true"></i> {{ labels.ASSET_CREATE_LABEL }}</a>
                                 {% endif %}
                             </div>
                         </div>
@@ -79,7 +68,7 @@
                 </div>
                 {% if products %}
                     <div class="clearfix pagination-in-panel">
-                        {% include "dojo/paging_snippet.html" with page=products page_size=True %}
+                        {% include "dojo/paging_snippet.html" with page=products page_size=True compact=True %}
                     </div>
                     <div class="table-responsive">
                         <table class="tablesorter-bootstrap table table-condensed table-striped">
@@ -139,18 +128,9 @@
                             &nbsp;
                             {% if pt|has_object_permission:"staff_only" %}
                             <div class="dropdown pull-right">
-                                <button class="btn btn-primary dropdown-toggle" label="Actions" type="button" id="dropdownMenuAddAuthorizedUsers"
-                                        data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Add Authorized Users' %}">
-                                    <span class="fa-solid fa-bars"></span>
-                                    <span class="caret"></span>
-                                </button>
-                                <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenuAddAuthorizedUsers">
-                                    <li role="presentation">
-                                        <a id="addAuthorizedUser" href="{% url 'add_product_type_authorized_users' pt.id %}">
-                                            <i class="fa-solid fa-user-plus"></i> {% trans "Add Users" %}
-                                        </a>
-                                    </li>
-                                </ul>
+                                <a class="btn btn-default" id="addAuthorizedUser" href="{% url 'add_product_type_authorized_users' pt.id %}">
+                                    <i class="fa-solid fa-user-plus" aria-hidden="true"></i> {% trans "Add Users" %}
+                                </a>
                             </div>
                             {% endif %}
                         </div>

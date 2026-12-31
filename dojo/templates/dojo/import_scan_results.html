@@ -1,13 +1,24 @@
 {% extends "base.html" %}
 {% load static %}
+{% load i18n %}
 {% load display_tags %}
 {% block content %}
     {{ block.super }}
-    <h3> Add Tests</h3>
-	<p>
-		<a href="https://docs.defectdojo.com/import_data/import_scan_files/os__import_scan_ui/">Documentation</a>
-	</p>
-    <form class="" action="" enctype="multipart/form-data" method="post">
+    <div class="import-head">
+        <h3>{% trans "Add Tests" %}</h3>
+        <a href="https://docs.defectdojo.com/import_data/import_scan_files/os__import_scan_ui/" target="_blank" rel="noopener">
+            <i class="fa-solid fa-book-open" aria-hidden="true"></i> {% trans "Documentation" %}
+        </a>
+    </div>
+    <p class="import-lede">{% trans "Upload a report from your scanner and its findings are imported automatically." %}</p>
+    {% if additional_message %}
+        <div class="alert alert-info" role="note">{{ additional_message }}</div>
+    {% endif %}
+    {{ scan_types|json_script:"scan-type-descriptions" }}
+    <form class="" action="" enctype="multipart/form-data" method="post"
+          data-scan-type="{{ scan_type|default_if_none:'' }}"
+          data-no-results="{% trans 'No scanner matches' %}"
+          data-placeholder="{% trans 'Type to search scanners' %}">
 	{% csrf_token %}
 	{% include "dojo/form_fields.html" with form=form %}
 	{% include "dojo/form_fields.html" with form=cred_form %}
@@ -31,29 +42,19 @@
 
         {% include "dojo/form_fields.html" with form=jform %}
     {% endif %}
-	<div class="form-group">
-	    <div class="col-sm-offset-2 col-sm-10">
-            <button class="btn btn-primary" type="submit">Import</button>
-	    </div>
+	<div class="dd-form-actions">
+	    <button class="btn btn-primary" type="submit" id="id_import_scan">{% trans "Import" %}</button>
 	</div>
     </form>
-    <div class="well">
-	<p>Upload your third party tool scan results and all the findings
-	    will be imported automatically.</p>
-
-	<p>DefectDojo accepts:</p>
-    <ul>
-{% for k, v in scan_types %}  
-    <li><b>{{ k }}</b> - {{ v }}</li>
-{% endfor %}
-    </ul>
-
-	{% if additional_message %}
-	    <p class="text-info">
-		<b>Note:</b> {{ additional_message }}
-	    </p>
-	{% endif %}
-    </div>
+    <details class="scan-type-all">
+        <summary>{% blocktrans with count=scan_types|length %}See all supported formats ({{ count }}){% endblocktrans %}</summary>
+        <dl>
+        {% for k, v in scan_types %}
+            <dt>{{ k }}</dt>
+            <dd>{{ v }}</dd>
+        {% endfor %}
+        </dl>
+    </details>
 {% endblock %}
 {% block postscript %}
     {{ block.super }}
@@ -66,4 +67,5 @@
 	$.hotkeys.options.filterInputAcceptingElements = false;
 	$.hotkeys.options.filterTextInputs = false;
     </script>
+	<script type="application/javascript" src="{% static "dojo/js/import_scan.js" %}?v={% static_v "dojo/js/import_scan.js" %}"></script>
 {% endblock %}

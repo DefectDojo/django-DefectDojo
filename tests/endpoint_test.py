@@ -15,8 +15,6 @@ class EndpointTest(BaseTestCase):
         driver = self.driver
         # Navigate to the Endpoint page
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -32,8 +30,6 @@ class EndpointTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -51,8 +47,6 @@ class EndpointTest(BaseTestCase):
         # we add 5 endpoints to be able to test the fix for https://github.com/DefectDojo/django-DefectDojo/issues/12295 later in test_view_host
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -68,8 +62,6 @@ class EndpointTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -85,8 +77,6 @@ class EndpointTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -102,8 +92,6 @@ class EndpointTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value
@@ -119,8 +107,6 @@ class EndpointTest(BaseTestCase):
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
 
         driver.get(self.base_url + "endpoint")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the New Endpoint
         driver.find_element(By.LINK_TEXT, "New Endpoint").click()
         # Keep a good practice of clearing field before entering value

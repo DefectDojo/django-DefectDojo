@@ -1,7 +1,5 @@
 {% extends "base.html" %}
-{% load navigation_tags %}
-{% load display_tags %}
-{% load authorization_tags %}
+{% load i18n %}
 {% block content %}
     {{ block.super }}
     <div class="row">
@@ -10,23 +8,30 @@
                 <div class="panel-heading tight">
                     <h3 class="has-filters"><i class="fa-solid fa-right-left dd-card-icon" aria-hidden="true"></i>{{ name }}</h3>
                 </div>
-            </div>
-            <h5>
-                This migration will convert existing Endpoints to the new Location model. Please ensure you have a full backup of your database before proceeding. This operation may take some time depending on the number of endpoints in your system.
-                Please consult the documentation for more information.
-            </h5>
-            <br/>
-            <h5>
-                If you would prefer to run this migration from the command line, you can do so by executing:
-                <pre><code>python manage.py migrate_endpoints_to_locations</code></pre>
-            </h5>
-            <div class="panel-heading">
-                <form class="" method="post">
-                    {% csrf_token %}
-                    <div class="form-group">
-                        <button class="btn btn-primary" type="submit" name="run_migration">Run migration</button>
-                    </div>
-                </form>
+                <div class="panel-body">
+                    {% if to_locations %}
+                        <p>{% trans "This migration converts every existing endpoint to the new Location model. It changes data across the whole database and can take a long time when there are many endpoints." %}</p>
+                        <p class="text-danger"><strong>{% trans "Take a full backup of your database before you run it." %}</strong> {% trans "See the documentation for details." %}</p>
+                        <p>{% trans "To run it from the command line instead:" %}</p>
+                        <pre><code>python manage.py migrate_endpoints_to_locations</code></pre>
+                    {% else %}
+                        <p>{% trans "This cleans up endpoint hosts that were stored in an old format (for example a full URL in the host field), splitting them into protocol, host, port and path." %}</p>
+                        {% if html_log %}
+                            <p class="text-danger">{% trans "These endpoints cannot be migrated. Edit or delete them first:" %}</p>
+                            <ul>
+                                {% for entry in html_log %}
+                                    <li>{{ entry.message }}: <a href="{{ entry.view }}">{% trans "View" %}</a> | <a href="{{ entry.edit }}">{% trans "Edit" %}</a> | <a href="{{ entry.delete }}">{% trans "Delete" %}</a></li>
+                                {% endfor %}
+                            </ul>
+                        {% else %}
+                            <p>{% trans "Every endpoint can be migrated." %}</p>
+                        {% endif %}
+                    {% endif %}
+                    <form method="post" onsubmit="return confirm(this.dataset.confirm);" data-confirm="{% trans 'Run the endpoint migration now? It changes data across the whole database and cannot be undone from this page.' %}">
+                        {% csrf_token %}
+                        <button class="btn btn-primary" type="submit" name="run_migration">{% trans "Run migration" %}</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>

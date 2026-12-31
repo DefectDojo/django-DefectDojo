@@ -40,8 +40,6 @@ class ProductTest(BaseTestCase):
         driver = self.driver
         # Navigate to the product page
         self.goto_product_overview(driver)
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the add prodcut button
         driver.find_element(By.LINK_TEXT, "Add Asset").click()
         # Fill in th product name
@@ -90,10 +88,7 @@ class ProductTest(BaseTestCase):
         self.goto_product_overview(driver)
         # Select and click on the particular product to edit
         driver.find_element(By.LINK_TEXT, "QA Test").click()
-        # "Click" the dropdown option
-        # driver.execute_script("window.scrollTo(0, 0)")
-        driver.find_element(By.ID, "dropdownMenu1").click()
-        # Click on the 'Edit' option
+        # Click the 'Edit' button in the Description card heading
         driver.find_element(By.LINK_TEXT, "Edit").click()
         # Edit product description
         driver.find_element(By.ID, "id_name").send_keys(Keys.TAB, "Updated Desription: ")
@@ -117,10 +112,7 @@ class ProductTest(BaseTestCase):
         self.goto_product_overview(driver)
         # Select and click on the particular product to edit
         driver.find_element(By.LINK_TEXT, "QA Test").click()
-        # "Click" the dropdown option
-        # driver.execute_script("window.scrollTo(0, 0)")
-        driver.find_element(By.ID, "dropdownMenu1").click()
-        # Click on the 'Edit' option
+        # Click the 'Edit' button in the Description card heading
         driver.find_element(By.LINK_TEXT, "Edit").click()
         # Enable simple risk acceptance
         driver.find_element(By.XPATH, '//*[@id="id_enable_simple_risk_acceptance"]').click()

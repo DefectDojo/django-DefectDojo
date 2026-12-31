@@ -13,8 +13,6 @@ class UserTest(BaseTestCase):
         driver = self.driver
         # Navigate to the User managegement page
         driver.get(self.base_url + "user")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the add prodcut button
         driver.find_element(By.LINK_TEXT, "New User").click()
         # Fill in the Necessary User Details
@@ -48,8 +46,6 @@ class UserTest(BaseTestCase):
         driver = self.driver
         # Navigate to the User managegement page
         driver.get(f"{self.base_url}user")
-        # "Click" the dropdown button to see options
-        driver.find_element(By.ID, "dropdownMenu1").click()
         # "Click" the add prodcut button
         driver.find_element(By.LINK_TEXT, "New User").click()
         # Fill in the Necessary User Details

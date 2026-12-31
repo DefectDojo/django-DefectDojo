@@ -15,9 +15,9 @@
                         <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>{{ view }} Engagements
                         <div class="dropdown pull-right">
                             &nbsp;
-                            <button class="btn btn-primary dropdown-toggle" type="button" id="downloadMenu"
-                                    data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'download' %}">
-                                <span class="fa-solid fa-download"></span>
+                            <button class="btn btn-default dropdown-toggle" type="button" id="downloadMenu"
+                                    data-toggle="dropdown" aria-expanded="true">
+                                <span class="fa-solid fa-download" aria-hidden="true"></span> {% trans "Export" %}
                                 <span class="caret"></span>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="downloadMenu">
@@ -32,10 +32,12 @@
                                 </a>
                             </li>
                             </ul>
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         </div>
                     </h3>
                 </div>
+                {% trans "Layout" as views_label %}{% trans "Engagement status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with views=list_tabs.0 views_label=views_label tabs=list_tabs.1 status_label=status_label %}
                 <div id="the-filters" class="is-filters panel-body collapse {% if filter_form|has_active_filters %}in{% endif %}">
                     {% include "dojo/filter_snippet.html" with form=filter_form %}
                 </div>
@@ -43,7 +45,7 @@
             {% if engagements %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=engagements page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=engagements page_size=True compact=True %}
                 </div>
 
                 <div class="table-responsive panel panel-default">
@@ -190,7 +192,8 @@
                     {% include "dojo/paging_snippet.html" with page=engagements page_size=True %}
                 </div>
             {% else %}
-                <div id="no_engagements"><h5 class="text-center"> No active engagements </h5></div>
+                {% trans "No active engagements." as empty_title %}
+                <div id="no_engagements">{% include "dojo/snippets/empty_state.html" with icon="inbox" title=empty_title %}</div>
             {% endif %}
         </div>
     </div>

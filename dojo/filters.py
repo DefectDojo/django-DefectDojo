@@ -8,7 +8,7 @@ import django_tagulous as tagulous
 import six
 from django.apps import apps
 from django.db.models import Count, Exists, ForeignObjectRel, Min, OuterRef, Q
-from django.utils.timezone import now, tzinfo
+from django.utils.timezone import localdate, now, tzinfo
 from django.utils.translation import gettext_lazy as _
 from django_filters import (
     BooleanFilter,
@@ -1189,11 +1189,13 @@ class MetricsDateRangeFilter(ChoiceFilter):
                 earliest_finding.date, datetime.min.time()).replace(tzinfo=tzinfo())
             self.start_date = truncate_timezone_aware(start_date - timedelta(days=1))
             self.end_date = truncate_timezone_aware(now() + timedelta(days=1))
-            return qs.all()
-        return None
+        # With nothing to date, "Any date" still keeps every row: the queryset is just empty.
+        return qs.all()
 
     def current_month(self, qs, name):
-        self.start_date = datetime(now().year, now().month, 1, 0, 0, 0).replace(tzinfo=tzinfo())
+        # Midnight on the first of the month in the current time zone. A bare tzinfo() cannot
+        # report an offset, which broke anything that compared or stored the date.
+        self.start_date = truncate_timezone_aware(datetime.combine(localdate().replace(day=1), datetime.min.time()))
         self.end_date = now()
         return qs.filter(**{
             f"{name}__year": self.start_date.year,
@@ -1201,7 +1203,7 @@ class MetricsDateRangeFilter(ChoiceFilter):
         })
 
     def current_year(self, qs, name):
-        self.start_date = datetime(now().year, 1, 1, 0, 0, 0).replace(tzinfo=tzinfo())
+        self.start_date = truncate_timezone_aware(datetime.combine(localdate().replace(month=1, day=1), datetime.min.time()))
         self.end_date = now()
         return qs.filter(**{
             f"{name}__year": now().year,
@@ -1244,6 +1246,9 @@ class MetricsDateRangeFilter(ChoiceFilter):
     def __init__(self, *args, **kwargs):
         kwargs["choices"] = [
             (key, value[0]) for key, value in six.iteritems(self.options)]
+        # No "---------": an empty value already means the first option, Past 30 days,
+        # so the select names the period the page shows.
+        kwargs.setdefault("empty_label", None)
         super().__init__(*args, **kwargs)
 
     def filter(self, qs, value):

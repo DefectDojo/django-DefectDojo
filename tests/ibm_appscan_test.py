@@ -34,7 +34,7 @@ class IBMAppScanTest(BaseTestCase):
         scanner_file = dir_path / "ibm_appscan_xml_file.xml"
         driver.find_element(By.NAME, "file").send_keys(str(scanner_file))
         # click on upload button
-        driver.find_elements(By.CSS_SELECTOR, "button.btn.btn-primary")[1].click()
+        driver.find_element(By.ID, "id_import_scan").click()
         # Query the site to determine if the finding has been added
 
         # Assert the query to determine status or failure

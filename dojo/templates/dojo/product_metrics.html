@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% load i18n %}
+{% load filter_tags %}
 {% load humanize %}
 {% load display_tags %}
 {% load static %}
@@ -14,10 +15,11 @@
               <h3 class="has-filters">
                   <i class="fa-solid fa-chart-column dd-card-icon" aria-hidden="true"></i>Metrics Overview
                 <div class="dropdown pull-right ">
-                    <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                    {% include "dojo/snippets/metrics_period.html" with form=form %}
+                    <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                     {% if not V3_FEATURE_LOCATIONS %}
                         <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                                data-toggle="dropdown" label="view_selector" aria-label="{% trans 'view_selector' %}" aria-expanded="true">
+                                data-toggle="dropdown" aria-label="{% trans 'Change view' %}" aria-expanded="true">
                             <span class="fa-solid fa-bars"></span>
                             <span class="caret"></span>
                         </button>
@@ -41,7 +43,22 @@
         <div id="the-filters" class="is-filters panel-body collapse">
             {% include "dojo/filter_snippet.html" with form=form clear_link=reset_link %}
         </div>
-        <div class="panel-body product-graphs-overview">
+        {% if period_empty %}
+            <div class="panel-body">
+                <div class="dd-period-empty" role="status">
+                    <i class="fa-solid fa-circle-info" aria-hidden="true"></i>
+                    {% blocktrans with start=start_date|date %}No findings since {{ start }}.{% endblocktrans %}
+                    {% metrics_period request form as period %}
+                    {% if period %}
+                        <span class="dd-metrics-periods">
+                            <span>{% trans "Try another period:" %}</span>
+                            {% for option in period.options %}{% if not option.active %}<a class="dd-filter-chip" href="{{ option.url }}">{{ option.label }}</a>{% endif %}{% endfor %}
+                        </span>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+        <div class="panel-body product-graphs-overview row">
             <div class="col-md-3">
                 <div class="panel panel-default">
                     <div class="panel-heading">
@@ -72,7 +89,7 @@
                         </div>
                         <p id="verified-objects-description" class="sr-only">
                             This graph displays the number of verified {{ view|lower }}{{ view|pluralize }} by severity.
-                            There are {{ verified_objs }} verified findings since {{ start_date|date:"D., M. d, Y" }}:
+                            There are {{ verified_objs }} verified findings since {{ start_date|date }}:
                             {{ verified_objs_by_severity.Critical }} critical,
                             {{ verified_objs_by_severity.High }} high,
                             {{ verified_objs_by_severity.Medium }} medium,
@@ -83,7 +100,7 @@
                     <div class="panel-footer">
                         <i title="Since {{ start_date }}."
                            class="text-info fa-solid fa-circle-info"></i>
-                        <small>Verified since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Verified since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -119,7 +136,7 @@
                         ></div>
                         <p id="open-objects-description" class="sr-only">
                             This graph displays the number of open {{ view|lower }}{{ view|pluralize }} by severity.
-                            There are {{ open_objs }} open findings since {{ start_date|date:"D., M. d, Y" }}:
+                            There are {{ open_objs }} open findings since {{ start_date|date }}:
                             {{ open_objs_by_severity.Critical }} critical,
                             {{ open_objs_by_severity.High }} high,
                             {{ open_objs_by_severity.Medium }} medium,
@@ -130,7 +147,7 @@
                     <div class="panel-footer">
                         <i title="Opened since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Opened since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Opened since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -164,7 +181,7 @@
                        ></div>
                        <p id="accepted-objects-description" class="sr-only">
                         This graph displays the number of risk accepted {{ view|lower }}{{ view|pluralize }} by severity.
-                        There are {{ accepted_objs }} risk accepted {{view|lower}}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                        There are {{ accepted_objs }} risk accepted {{view|lower}}{{ view|pluralize }} since {{ start_date|date }}:
                         {{ accepted_objs_by_severity.Critical }} critical,
                         {{ accepted_objs_by_severity.High }} high,
                         {{ accepted_objs_by_severity.Medium }} medium,
@@ -175,7 +192,7 @@
                     <div class="panel-footer">
                         <i title="Accepted since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Risk Accepted since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Risk Accepted since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -209,7 +226,7 @@
                         ></div>
                         <p id="closed-objects-description" class="sr-only">
                             This graph displays the number of closed {{ view|lower }}{{ view|pluralize }} by severity.
-                            There are {{ closed_objs }} closed {{ view|lower }}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                            There are {{ closed_objs }} closed {{ view|lower }}{{ view|pluralize }} since {{ start_date|date }}:
                             {{ closed_objs_by_severity.Critical }} critical,
                             {{ closed_objs_by_severity.High }} high,
                             {{ closed_objs_by_severity.Medium }} medium,
@@ -220,7 +237,7 @@
                     <div class="panel-footer">
                         <i title="Closed since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Closed since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Closed since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -233,7 +250,7 @@
                                 <div class="text-end pull-right">
                                     <span class="fa-2x">{{ false_positive_objs }}</span>
                                     <span><a href="{% url 'product_false_positive_findings' prod.id %}?test__engagement__product={{ prod.id }}"
-                                             title="{% trans 'Findings that are marked as false postive.' %}">False-postive
+                                             title="{% trans 'Findings that are marked as false positive.' %}">False positive
                                         {{ view }}{{ false_positive_objs|pluralize }} <i
                                                 class="fa-solid fa-circle-right" aria-hidden="true"></i></a>
                                     </span>
@@ -253,7 +270,7 @@
                     </div>
                     <p id="false-positive-objects-description" class="sr-only">
                         This graph displays the number of false positive {{ view|lower }}{{ view|pluralize }} by severity.
-                        There are {{ false_positive_objs }} false positive {{ view|lower }}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                        There are {{ false_positive_objs }} false positive {{ view|lower }}{{ view|pluralize }} since {{ start_date|date }}:
                         {{ false_positive_objs_by_severity.Critical }} critical,
                         {{ false_positive_objs_by_severity.High }} high,
                         {{ false_positive_objs_by_severity.Medium }} medium,
@@ -264,7 +281,7 @@
                     <div class="panel-footer">
                         <i title="Flagged since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Flagged since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Flagged since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -298,7 +315,7 @@
                     </div>
                     <p id="out-of-scope-objects-description" class="sr-only">
                         This graph displays the number of out of scope {{ view|lower }}{{ view|pluralize }} by severity.
-                        There are {{ out_of_scope_objs }} out of scope {{ view|lower }}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                        There are {{ out_of_scope_objs }} out of scope {{ view|lower }}{{ view|pluralize }} since {{ start_date|date }}:
                         {{ out_of_scope_objs_by_severity.Critical }} Critical,
                         {{ out_of_scope_objs_by_severity.High }} high,
                         {{ out_of_scope_objs_by_severity.Medium }} medium,
@@ -309,7 +326,7 @@
                     <div class="panel-footer">
                         <i title="Since {{ start_date }}."
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Since {{ start_date|date:"D., M. d, Y" }}.</small>
+                        <small>Since {{ start_date|date }}.</small>
                     </div>
                 </div>
             </div>
@@ -343,7 +360,7 @@
                     </div>
                     <p id="all-objects-description" class="sr-only">
                         This graph displays the number of all {{ view|lower }}{{ view|pluralize }} by severity.
-                        There are {{ all_objs }} {{ view|lower }}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                        There are {{ all_objs }} {{ view|lower }}{{ view|pluralize }} since {{ start_date|date }}:
                         {{ all_objs_by_severity.Critical }} Critical,
                         {{ all_objs_by_severity.High }} High,
                         {{ all_objs_by_severity.Medium }} Medium,
@@ -354,7 +371,7 @@
                     <div class="panel-footer">
                         <i title="Since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>
@@ -387,7 +404,7 @@
                         ></div>
                         <p id="inactive-objects-description" class="sr-only">
                             This graph displays the number of inactive {{ view|lower }}{{ view|pluralize }} by severity.
-                            There are following inactive {{ view|lower }}{{ view|pluralize }} since {{ start_date|date:"D., M. d, Y" }}:
+                            There are following inactive {{ view|lower }}{{ view|pluralize }} since {{ start_date|date }}:
                             {{ inactive_objs_by_severity.Critical }} Critical,
                             {{ inactive_objs_by_severity.High }} High,
                             {{ inactive_objs_by_severity.Medium }} Medium,
@@ -398,7 +415,7 @@
                     <div class="panel-footer">
                         <i title="Ingested since {{ start_date }}"
                            class="text-info fa-solid fa-circle-info" aria-hidden="true"></i>
-                        <small>Ingested since {{ start_date|date:"D., M. d, Y" }}</small>
+                        <small>Ingested since {{ start_date|date }}</small>
                     </div>
                 </div>
             </div>

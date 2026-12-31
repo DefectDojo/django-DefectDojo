@@ -1,5 +1,6 @@
 from django import forms
 
+from dojo.labels import get_labels
 from dojo.notifications.models import Notification_Webhooks, Notifications
 
 
@@ -8,6 +9,14 @@ class NotificationsForm(forms.ModelForm):
     class Meta:
         model = Notifications
         exclude = ["template"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        labels = get_labels()
+        # Name the asset and organization events the way the rest of the UI does.
+        for name, key in (("product_added", "ASSET_ADDED_EVENT_LABEL"), ("product_type_added", "ORG_ADDED_EVENT_LABEL")):
+            if name in self.fields:
+                self.fields[name].label = getattr(labels, key)
 
 
 class NotificationsWebhookForm(forms.ModelForm):

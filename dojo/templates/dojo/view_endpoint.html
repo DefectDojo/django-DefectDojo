@@ -257,7 +257,7 @@
         </div>
     {% if findings %}
     <div class="clearfix pagination-in-panel">
-        {% include "dojo/paging_snippet.html" with page=findings page_size=True %}
+        {% include "dojo/paging_snippet.html" with page=findings page_size=True compact=True %}
     </div>
     <div class="table-responsive panel panel-default">
         <table id="findings" class="tablesorter-bootstrap table table-striped">

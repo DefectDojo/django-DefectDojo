@@ -29,8 +29,20 @@
     </div>
 {% endif %}
 
-{% for field in form.visible_fields %}
-    <div class="form-group{% if field.errors %} has-error{% endif %}">
+{% with sections=form|form_sections %}
+{% if sections|length > 3 %}
+    <nav class="dd-form-jump" aria-label="{% trans 'Sections of this form' %}">
+        {% for section in sections %}<a href="#{{ section.anchor }}">{{ section.title }}</a>{% endfor %}
+    </nav>
+{% endif %}
+{% for section in sections %}
+{% if section.grid %}
+<section class="dd-form-section{% if not section.title %} dd-form-section-plain{% endif %}" id="{{ section.anchor }}"{% if section.title %} role="group" aria-labelledby="{{ section.anchor }}-title"{% endif %}>
+    {% if section.title %}<h4 class="dd-form-section-title" id="{{ section.anchor }}-title">{{ section.title }}</h4>{% endif %}
+    <div class="dd-form-grid">
+{% endif %}
+{% for field, size in section.fields %}
+    <div class="form-group{% if size %} dd-field-{{ size }}{% endif %}{% if field.errors %} has-error{% endif %}">
         {% if field|is_checkbox %}
             <div class="col-sm-offset-2 col-sm-10 {{ classes.single_value }}">
                 <div class="checkbox">
@@ -94,6 +106,12 @@
         {% endif %}
     </div>
 {% endfor %}
+{% if section.grid %}
+    </div>
+</section>
+{% endif %}
+{% endfor %}
+{% endwith %}
 
 {% if form.disclaimer %}
     <div class="form-group" style="background-color:#DADCE2; border:1px solid #003333; padding:.8em; margin:.8em; ">

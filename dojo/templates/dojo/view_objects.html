@@ -18,22 +18,14 @@
                 <h3 class="pull-left"><i class="fa-solid fa-paperclip dd-card-icon" aria-hidden="true"></i>Tracked Files, Paths and Artifacts</h3>
                 {% if product|has_object_permission:"add" %}
                 <div id="test-pulldown" class="dropdown pull-right">
-                    <button class="btn btn-primary dropdown-toggle" type="button" id="dropdownMenu1"
-                            data-toggle="dropdown" aria-expanded="true" aria-label="{% trans 'Add tracked files' %}">
-                        <span class="fa-solid fa-bars"></span>
-                        <span class="caret"></span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="dropdownMenu1">
-                        <li role="presentation">
-                            <a href="{% url 'new_object' product.id %}">
-                                <i class="fa-solid fa-pen-to-square"></i> Add Tracked Files
-                            </a>
-                        </li>
-                    </ul>
+                    <a class="btn btn-primary" href="{% url 'new_object' product.id %}">
+                        <i class="fa-solid fa-pen-to-square" aria-hidden="true"></i> {% trans "Add Tracked Files" %}
+                    </a>
                 </div>
                 {% endif %}
             </div>
         </div>
+        {% if object_queryset %}
         <div class="table-responsive">
             <table class="table-striped table table-condensed table-hover left">
                 <tr>
@@ -67,6 +59,13 @@
                 {% endfor %}
             </table>
         </div>
+        {% else %}
+            {% trans "No tracked files yet" as empty_title %}
+            {% trans "Track the files, folders and build artifacts of this asset that need a security review when they change." as empty_message %}
+            {% trans "Add Tracked Files" as empty_action %}
+            {% if product|has_object_permission:"add" %}{% url 'new_object' product.id as empty_url %}{% endif %}
+            {% include "dojo/snippets/empty_state.html" with icon="paperclip" title=empty_title message=empty_message action_url=empty_url action_text=empty_action %}
+        {% endif %}
     </div>
 
     </div>

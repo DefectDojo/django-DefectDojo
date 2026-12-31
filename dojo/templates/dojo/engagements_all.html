@@ -13,10 +13,12 @@
                     <h3 class="has-filters">
                         <i class="fa-solid fa-inbox dd-card-icon" aria-hidden="true"></i>Engagements
                         <div class="dropdown pull-right">
-                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-primary toggle-filters"> <i class="fa-solid fa-filter"></i> <i class="caret"></i> </button>
+                            <button id="show-filters" aria-label="{% trans 'Filters' %}" data-toggle="collapse" data-target="#the-filters" class="btn btn-default toggle-filters"> <i class="fa-solid fa-filter" aria-hidden="true"></i> {% trans "Filters" %} <i class="caret"></i> </button>
                         </div>
                     </h3>
                 </div>
+                {% trans "Layout" as views_label %}{% trans "Engagement status" as status_label %}
+                {% include "dojo/snippets/list_scope.html" with views=list_tabs.0 views_label=views_label tabs=list_tabs.1 status_label=status_label %}
                 <div id="the-filters" class="is-filters panel-body collapse {% if filter_form|has_active_filters %}in{% endif %}">
                     {% include "dojo/filter_snippet.html" with form=filter_form %}
                 </div>
@@ -24,7 +26,7 @@
             {% if products %}
 
                 <div class="clearfix">
-                    {% include "dojo/paging_snippet.html" with page=products page_size=True %}
+                    {% include "dojo/paging_snippet.html" with page=products page_size=True compact=True %}
                 </div>
 
                 <div class="table-responsive panel panel-default">
@@ -33,7 +35,7 @@
                         <tr>
                             <th></th>
                             <th>{{ labels.ASSET_LABEL }}</th>
-                            <th>{{ labels.ASSET_LABEL }}</th>
+                            <th>{{ labels.ORG_LABEL }}</th>
                             <th>Engagement Name</th>
                             {% if system_settings.enable_jira %}
                                 <th>JIRA</th>
@@ -172,7 +174,8 @@
                     {% include "dojo/paging_snippet.html" with page=products page_size=True %}
                 </div>
             {% else %}
-            <div id="no_engagements"><h5 class="text-center"> No engagements found </h5></div>
+            {% trans "No engagements found." as empty_title %}
+            <div id="no_engagements">{% include "dojo/snippets/empty_state.html" with icon="inbox" title=empty_title %}</div>
             {% endif %}
         </div>
     </div>
@@ -256,27 +259,34 @@
                     buttons: [
                         {
                             extend: 'colvis',
-                            columns: ':not(.noVis)'
+                            columns: ':not(.noVis)',
+                            text: '<i class="fa-solid fa-table-columns" aria-hidden="true"></i> {% trans "Columns" as t %}{{ t|escapejs }}'
                         },
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'copy'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'excel',
-                            autoFilter: true,
-                            sheetName: 'Exported data',
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'csv'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'pdf',
-                            orientation: 'landscape',
-                            pageSize: 'LETTER'
-                        }),
-                        $.extend( true, {}, buttonCommon, {
-                            extend: 'print'
-                        }),
+                        {
+                            extend: 'collection',
+                            text: '<i class="fa-solid fa-download" aria-hidden="true"></i> {% trans "Export this page" as t %}{{ t|escapejs }}',
+                            buttons: [
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'copy'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'excel',
+                                autoFilter: true,
+                                sheetName: 'Exported data',
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'csv'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'pdf',
+                                orientation: 'landscape',
+                                pageSize: 'LETTER'
+                            }),
+                            $.extend( true, {}, buttonCommon, {
+                                extend: 'print'
+                            }),
+                            ]
+                        },
                     ],
                 });
             {% endif %}
