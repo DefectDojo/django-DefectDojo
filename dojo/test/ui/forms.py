@@ -4,6 +4,7 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from dojo.models import Development_Environment, Engagement, Test, Test_Type
+from dojo.tags.queries import limit_tag_choices
 from dojo.user.queries import get_authorized_users, get_authorized_users_for_product_and_product_type
 from dojo.utils import get_product
 from dojo.validators import tag_validator
@@ -35,6 +36,7 @@ class TestForm(forms.ModelForm):
             obj = kwargs.get("instance")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         if obj:
             product = get_product(obj)

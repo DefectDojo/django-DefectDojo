@@ -39,6 +39,38 @@ class JIRAHelperTest(TestCase):
         """AttributeError anywhere in the fields.status.statusCategory.key chain defaults to active."""
         self.assertTrue(jira_helper.issue_from_jira_is_active(Mock(spec=[])))
 
+    @patch("dojo.risk_acceptance.helper.add_findings_to_risk_acceptance")
+    @patch("dojo.risk_acceptance.helper.default_expiration_date")
+    @patch("dojo.jira.helper.User")
+    @patch("dojo.jira.helper.Risk_Acceptance")
+    @patch("dojo.jira.helper.get_jira_instance")
+    def test_accepted_resolution_uses_full_risk_acceptance_of_the_product(
+        self,
+        get_jira_instance,
+        risk_acceptance,
+        user,
+        default_expiration_date,
+        add_findings_to_risk_acceptance,
+    ):
+        """Simple risk acceptance is off by default, so the product's full risk acceptance setting decides."""
+        get_jira_instance.return_value = Mock(accepted_resolutions=["Done"], false_positive_resolutions=[])
+        user.objects.get_or_create.return_value = (Mock(), False)
+        for full_risk_acceptance in (True, False):
+            with self.subTest(full_risk_acceptance=full_risk_acceptance):
+                product = Mock(enable_simple_risk_acceptance=False, enable_full_risk_acceptance=full_risk_acceptance)
+                # The spec keeps the mock from inventing fields that Engagement does not have.
+                engagement = Mock(spec=["product", "risk_acceptance"], product=product)
+                finding = Mock(risk_accepted=False, is_mitigated=True)
+                finding.test.engagement = engagement
+
+                changed = jira_helper.process_resolution_from_jira(
+                    finding, "1", "Done", "assignee", Mock(), Mock(jira_key="DD-1"), status_category_key="done",
+                )
+
+                self.assertEqual(full_risk_acceptance, changed)
+                self.assertEqual(full_risk_acceptance, finding.risk_accepted)
+                self.assertEqual(int(full_risk_acceptance), engagement.risk_acceptance.add.call_count)
+
     @patch("dojo.jira.helper.dojo_dispatch_task")
     @patch("dojo.jira.helper.get_jira_project")
     @patch("dojo.jira.helper.get_jira_issue")
@@ -694,7 +726,7 @@ class JIRATransitionFieldsTest(TestCase):
         get_jira_project.assert_called_once_with(obj)
         jira_transition.assert_called_once_with(jira, issue, 41, fields=None)
 
-    @patch("dojo.jira.helper.requests.post")
+    @patch("dojo.jira.helper.get_jira_connection")
     @patch("dojo.jira.helper.get_jira_issue")
     @patch("dojo.jira.helper.get_jira_instance")
     @patch("dojo.jira.helper.get_jira_project")
@@ -709,7 +741,7 @@ class JIRATransitionFieldsTest(TestCase):
         get_jira_project,
         get_jira_instance,
         get_jira_issue,
-        requests_post,
+        get_jira_connection,
     ):
         get_object_or_none.return_value = Mock(id=5)
         get_jira_project.return_value = Mock(
@@ -723,14 +755,15 @@ class JIRATransitionFieldsTest(TestCase):
             close_status_key=41,
         )
         get_jira_issue.return_value = Mock(jira_id="10001")
-        requests_post.return_value = Mock(status_code=204)
+        post = get_jira_connection.return_value._session.post
+        post.return_value = Mock(status_code=204)
 
         self.assertTrue(jira_helper.close_epic(5, push_to_jira=True))
 
-        _args, kwargs = requests_post.call_args
+        _args, kwargs = post.call_args
         self.assertEqual({"transition": {"id": 41}, "fields": self.CLOSE_FIELDS}, kwargs["json"])
 
-    @patch("dojo.jira.helper.requests.post")
+    @patch("dojo.jira.helper.get_jira_connection")
     @patch("dojo.jira.helper.get_jira_issue")
     @patch("dojo.jira.helper.get_jira_instance")
     @patch("dojo.jira.helper.get_jira_project")
@@ -745,7 +778,7 @@ class JIRATransitionFieldsTest(TestCase):
         get_jira_project,
         get_jira_instance,
         get_jira_issue,
-        requests_post,
+        get_jira_connection,
     ):
         get_object_or_none.return_value = Mock(id=5)
         get_jira_project.return_value = Mock(
@@ -759,14 +792,15 @@ class JIRATransitionFieldsTest(TestCase):
             close_status_key=41,
         )
         get_jira_issue.return_value = Mock(jira_id="10001")
-        requests_post.return_value = Mock(status_code=204)
+        post = get_jira_connection.return_value._session.post
+        post.return_value = Mock(status_code=204)
 
         self.assertTrue(jira_helper.close_epic(5, push_to_jira=True))
 
-        _args, kwargs = requests_post.call_args
+        _args, kwargs = post.call_args
         self.assertEqual({"transition": {"id": 41}}, kwargs["json"])
 
-    @patch("dojo.jira.helper.requests.post")
+    @patch("dojo.jira.helper.get_jira_connection")
     @patch("dojo.jira.helper.get_jira_issue")
     @patch("dojo.jira.helper.get_jira_instance")
     @patch("dojo.jira.helper.get_jira_project")
@@ -781,7 +815,7 @@ class JIRATransitionFieldsTest(TestCase):
         get_jira_project,
         get_jira_instance,
         get_jira_issue,
-        requests_post,
+        get_jira_connection,
     ):
         get_object_or_none.return_value = Mock(id=5)
         get_jira_project.return_value = Mock(
@@ -795,11 +829,12 @@ class JIRATransitionFieldsTest(TestCase):
             close_status_key=41,
         )
         get_jira_issue.return_value = Mock(jira_id="10001")
-        requests_post.return_value = Mock(status_code=204)
+        post = get_jira_connection.return_value._session.post
+        post.return_value = Mock(status_code=204)
 
         self.assertTrue(jira_helper.close_epic(5, push_to_jira=True))
 
-        _args, kwargs = requests_post.call_args
+        _args, kwargs = post.call_args
         self.assertEqual({"transition": {"id": 41}}, kwargs["json"])
 
 

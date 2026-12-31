@@ -11,16 +11,36 @@ deterministic lock ordering to avoid deadlocks, minimal query counts).
 
 from __future__ import annotations
 
+import functools
 import logging
 from collections.abc import Iterable
 
 from django.conf import settings
 from django.db import connection, connections, models, router, transaction
+from django.dispatch import Signal
+from django_tagulous.models.managers import TagRelatedManagerMixin
 from django_tagulous.utils import parse_tags
 
 from dojo.models import Product  # local import to avoid circulars at import time
 
 logger = logging.getLogger(__name__)
+
+# Sent after bulk_add_tags_to_instances, bulk_remove_tags_from_instances or bulk_add_tag_mapping wrote any through-table
+# row. Those helpers send no m2m_changed, so this is how an app hears a tag change they made. Keyword arguments:
+# ``instance_ids`` (the pks of the instances the call was given), ``tag_names`` (the names added or removed),
+# ``tag_field_name`` and ``action`` ("add" or "remove"). ``sender`` is the model class. bulk_remove_all_tags sends
+# nothing: its callers delete the instances.
+bulk_tags_changed = Signal()
+
+
+def _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, action) -> None:
+    bulk_tags_changed.send(
+        sender=model_class,
+        instance_ids=sorted({instance.pk for instance in instances}),
+        tag_names=[str(name) for name in tag_names],
+        tag_field_name=tag_field_name,
+        action=action,
+    )
 
 
 def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "tags", batch_size: int | None = None) -> int:
@@ -182,6 +202,8 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
                         if prefetch_cache is not None:
                             prefetch_cache.pop(tag_field_name, None)
 
+    if total_created:
+        _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, "add")
     return total_created
 
 
@@ -294,6 +316,8 @@ def bulk_remove_tags_from_instances(tag_or_tags, instances, tag_field_name: str 
                         if prefetch_cache is not None:
                             prefetch_cache.pop(tag_field_name, None)
 
+    if total_removed:
+        _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, "remove")
     return total_removed
 
 
@@ -471,6 +495,8 @@ def bulk_add_tag_mapping(
         if prefetch_cache is not None:
             prefetch_cache.pop(tag_field_name, None)
 
+    if total_created:
+        _send_bulk_tags_changed(model_class, all_instances, list(tag_to_instances), tag_field_name, "add")
     return total_created
 
 
@@ -566,4 +592,27 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
             )
 
 
-__all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_parser_tags", "bulk_remove_all_tags", "bulk_remove_tags_from_instances"]
+__all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_parser_tags", "bulk_remove_all_tags", "bulk_remove_tags_from_instances", "bulk_tags_changed"]
+
+
+def install_tag_add_dedupe():
+    """
+    Stop tagulous ``add()`` from counting a tag the object already links.
+
+    django-tagulous 2.2.3 turns each name into an unsaved tag and drops the ones already
+    ``in self.tags``. An unsaved model only equals itself, so a linked name (in any case)
+    or a name given twice gets through: no new link is written, but the tag's count still
+    goes up. Resolving the names to their rows first lets that check compare by pk.
+    """
+    original_add = TagRelatedManagerMixin.add
+    if getattr(original_add, "_dojo_dedupe", False):
+        # Already installed (ready() ran twice, e.g. in tests): do not wrap the wrapper.
+        return
+
+    @functools.wraps(original_add)
+    def add(self, *objs, **kwargs):
+        tags = self._ensure_tags_in_db([self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs])
+        return original_add(self, *dict.fromkeys(tags), **kwargs)
+
+    add._dojo_dedupe = True
+    TagRelatedManagerMixin.add = add

@@ -1,0 +1,44 @@
+{
+  "vulnerabilities": {
+    "found": true,
+    "count": 2,
+    "list": [
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0001",
+          "title": "Advisory with missing and null optional fields",
+          "description": "Minimal repro report.",
+          "date": null,
+          "aliases": null,
+          "categories": null,
+          "keywords": null,
+          "url": null
+        },
+        "versions": {
+          "patched": null
+        },
+        "package": {
+          "name": "example-crate",
+          "version": "1.0.0"
+        }
+      },
+      {
+        "advisory": {
+          "id": "RUSTSEC-2026-0002",
+          "title": "Advisory with null affected functions and references",
+          "description": "Second repro entry.",
+          "url": "https://example.com/advisory/2",
+          "references": null
+        },
+        "versions": null,
+        "affected": {
+          "functions": null
+        },
+        "package": {
+          "name": "other-crate",
+          "version": "0.2.0"
+        }
+      }
+    ]
+  }
+}

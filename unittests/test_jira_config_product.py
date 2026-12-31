@@ -86,8 +86,7 @@ class JIRAConfigProductTest(DojoTestCase):
 
         self.assertEqual(200, response.status_code)
         content = response.content.decode("utf-8")
-        # debian throws 'Name or service not known' error and alpine 'Name does not resolve'
-        self.assertTrue(("Name or service not known" in content) or ("Name does not resolve" in content), content)
+        self.assertIn("The connection failed.", content)
 
         # test raw connection error
         with self.assertRaises(requests.exceptions.RequestException):
@@ -107,7 +106,7 @@ class JIRAConfigProductTest(DojoTestCase):
 
         self.assertEqual(200, response.status_code)
         content = response.content.decode("utf-8")
-        self.assertIn("Login failed", content)
+        self.assertIn("Response status code: 401", content)
         self.assertIn("Unable to authenticate to JIRA", content)
 
     @patch("dojo.jira.views.jira_helper.is_jira_project_valid")

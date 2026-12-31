@@ -32,7 +32,7 @@ class TestsslParser:
         dupes = {}
         for row in reader:
             # filter 'OK'
-            # possible values: LOW|MEDIUM|HIGH|CRITICAL + WARN|OK|INFO
+            # possible values: LOW|MEDIUM|HIGH|CRITICAL + WARN|OK|INFO|DEBUG|FATAL
             if row["severity"] == "OK":
                 continue
             if row["id"] in {
@@ -52,7 +52,7 @@ class TestsslParser:
                 continue
             # convert severity
             severity = row["severity"].lower().capitalize()
-            if severity in {"Warn", "Fatal"}:
+            if severity in {"Warn", "Fatal", "Debug"}:
                 severity = "Info"
             # detect CVEs
             cves = row["cve"].split(" ")

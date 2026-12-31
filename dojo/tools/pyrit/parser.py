@@ -82,16 +82,19 @@ class PyRITParser:
         if result.get("attack_result_id"):
             description.append(f"**Attack result id:** {result['attack_result_id']}")
 
-        score = result.get("last_score") or {}
-        if score:
-            for key, label in (
-                ("score_type", "Score type"),
-                ("score_value", "Score value"),
-                ("score_category", "Score category"),
-                ("score_rationale", "Score rationale"),
-            ):
-                if score.get(key) not in {None, ""}:
-                    description.append(f"**{label}:** {score[key]}")
+        score = self._last_score(result)
+        for key, label in (
+            ("score_type", "Score type"),
+            ("score_value", "Score value"),
+            ("score_category", "Score category"),
+            ("score_rationale", "Score rationale"),
+        ):
+            value = score.get(key)
+            if isinstance(value, list):
+                # PyRIT 0.10 and later export score_category as a list.
+                value = ", ".join(str(item) for item in value)
+            if value not in {None, ""}:
+                description.append(f"**{label}:** {value}")
 
         if outcome == self.OUTCOME_ERROR:
             description.append(
@@ -120,6 +123,16 @@ class PyRITParser:
         )
         finding.unsaved_tags = [f"pyrit-outcome-{outcome}", *[str(harm) for harm in harms]]
         return finding
+
+    @staticmethod
+    def _last_score(result):
+        """
+        Return the score of the final response.
+
+        Newer PyRIT versions export ``human_score`` and ``automated_score`` instead of
+        ``last_score``, and count the human score when there is one.
+        """
+        return result.get("last_score") or result.get("human_score") or result.get("automated_score") or {}
 
     @staticmethod
     def _strategy_name(result):

@@ -1,4 +1,6 @@
 import datetime
+import io
+import json
 
 from dateutil.tz import tzlocal
 
@@ -72,3 +74,34 @@ class TestDetectSecretsParser(DojoTestCase):
                 self.assertEqual(798, finding.cwe)
                 self.assertIsNotNone(finding.description)
                 self.assertTrue(finding.false_p)
+
+    def test_parse_missing_optional_fields(self):
+        report = {
+            "version": "1.5.0",
+            "results": {
+                "empty.py": None,
+                "app/config.py": [
+                    {
+                        "type": "Secret Keyword",
+                        "line_number": 10,
+                    },
+                ],
+            },
+        }
+        parser = DetectSecretsParser()
+        findings = parser.get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(1, len(findings))
+
+        finding = findings[0]
+        self.assertEqual("Secret Keyword", finding.title)
+        self.assertEqual("app/config.py", finding.file_path)
+        self.assertEqual(10, finding.line)
+        self.assertFalse(finding.verified)
+        self.assertTrue(finding.active)
+        self.assertFalse(finding.false_p)
+
+    def test_parse_missing_or_null_results(self):
+        parser = DetectSecretsParser()
+        for report in ({}, {"results": None}):
+            findings = parser.get_findings(io.StringIO(json.dumps(report)), Test())
+            self.assertEqual(0, len(findings))

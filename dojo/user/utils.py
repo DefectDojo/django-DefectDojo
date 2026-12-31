@@ -1,4 +1,5 @@
 from dojo.labels import get_labels
+from dojo.notes.models import Notes
 from dojo.utils import get_system_setting
 
 labels = get_labels()
@@ -143,6 +144,18 @@ _HIDDEN_DELETE_PREVIEW_ROWS = {
 }
 
 
-def delete_preview_label(obj):
-    """The text a delete preview shows for obj. Rows whose str() is a credential are hidden."""
+def hidden_note_ids(objects, user):
+    """The ids of the notes in objects that user may not read."""
+    from dojo.api_v2.prefetch.authorized_querysets import notes_policy  # noqa: PLC0415 circular import
+
+    note_ids = {obj.pk for obj in objects if isinstance(obj, Notes)}
+    if not note_ids:
+        return note_ids
+    return note_ids.difference(notes_policy(user).filter(pk__in=note_ids).values_list("pk", flat=True))
+
+
+def delete_preview_label(obj, hidden_notes):
+    """The text a delete preview shows for obj. Credentials and the notes with an id in hidden_notes are hidden."""
+    if isinstance(obj, Notes) and obj.pk in hidden_notes:
+        return "<NoteIsHidden>"
     return _HIDDEN_DELETE_PREVIEW_ROWS.get(obj._meta.label) or str(obj)

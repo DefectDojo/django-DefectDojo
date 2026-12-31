@@ -431,3 +431,12 @@ class TestZapParser(DojoTestCase):
             req_resp = findings[0].unsaved_req_resp[0]
             self.assertIn("GET https://example.com/api/health", req_resp["req"])
             self.assertIn("HTTP/1.1 204 No Content", req_resp["resp"])
+
+    def test_parse_xml_confidence(self):
+        """The confidence is read from its own tag, not from the risk code."""
+        with (get_unit_tests_scans_path("zap") / "zap_confidence.xml").open(encoding="utf-8") as testfile:
+            findings = ZapParser().get_findings(testfile, Test())
+        self.assertEqual(
+            {"Info risk, high confidence": ("Info", 1), "High risk, low confidence": ("High", 7)},
+            {finding.title: (finding.severity, finding.scanner_confidence) for finding in findings},
+        )

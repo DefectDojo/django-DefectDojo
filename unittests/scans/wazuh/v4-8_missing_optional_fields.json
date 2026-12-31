@@ -1,0 +1,253 @@
+{
+  "took": 3,
+  "timed_out": false,
+  "_shards": {
+    "total": 1,
+    "successful": 1,
+    "skipped": 0,
+    "failed": 0
+  },
+  "hits": {
+    "total": {
+      "value": 4,
+      "relation": "eq"
+    },
+    "max_score": 5.5,
+    "hits": [
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_deadbeef_CVE-2025-1111",
+        "_score": 5.596354,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "myhost0",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "host": {
+            "os": {
+              "full": "Ubuntu 24.04.2 LTS (Noble Numbat)",
+              "kernel": "6.8.0-62-generic",
+              "name": "Ubuntu",
+              "platform": "ubuntu",
+              "type": "ubuntu",
+              "version": "24.04.2"
+            }
+          },
+          "package": {
+            "architecture": "amd64",
+            "description": "Signed kernel image generic",
+            "name": "linux-image-6.8.0-60-generic",
+            "size": 15025152,
+            "type": "deb",
+            "version": "6.8.0-60.63"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against meshnetworks. In mesh networks using Wi-Fi Protected Access (WPA, WPA2, orWPA3) or Wired Equivalent Privacy (WEP), an adversary can exploit thisvulnerability to inject arbitrary frames towards devices that supportreceiving non-SSP A-MSDU frames. NOTE: this issue exists because of anincorrect fix for CVE-2020-24588. P802.11-REVme, as of early 2025, is aplanned release of the 802.11 standard.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-1111",
+            "published_at": "2025-05-21T19:16:08Z",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "scanner": {
+              "condition": "Package default status",
+              "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2025-27558",
+              "source": "Canonical Security Tracker",
+              "vendor": "Wazuh"
+            },
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical",
+            "under_evaluation": false
+          },
+          "wazuh": {
+            "cluster": {
+              "name": "wazuh-server"
+            },
+            "schema": {
+              "version": "1.0.0"
+            }
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_deadbeef_CVE-2025-2222",
+        "_score": 5.596354,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "myhost0",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "host": {
+            "os": {
+              "full": "Ubuntu 24.04.2 LTS (Noble Numbat)",
+              "kernel": "6.8.0-62-generic",
+              "name": "Ubuntu",
+              "platform": "ubuntu",
+              "type": "ubuntu",
+              "version": "24.04.2"
+            }
+          },
+          "package": {
+            "architecture": "amd64",
+            "description": "Signed kernel image generic",
+            "name": "linux-image-6.8.0-60-generic",
+            "size": 15025152,
+            "type": "deb",
+            "version": "6.8.0-60.63"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against meshnetworks. In mesh networks using Wi-Fi Protected Access (WPA, WPA2, orWPA3) or Wired Equivalent Privacy (WEP), an adversary can exploit thisvulnerability to inject arbitrary frames towards devices that supportreceiving non-SSP A-MSDU frames. NOTE: this issue exists because of anincorrect fix for CVE-2020-24588. P802.11-REVme, as of early 2025, is aplanned release of the 802.11 standard.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-2222",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "scanner": {
+              "condition": "Package default status",
+              "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2025-27558",
+              "source": "Canonical Security Tracker",
+              "vendor": "Wazuh"
+            },
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical",
+            "under_evaluation": false
+          },
+          "wazuh": {
+            "cluster": {
+              "name": "wazuh-server"
+            },
+            "schema": {
+              "version": "1.0.0"
+            }
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_deadbeef_CVE-2025-3333",
+        "_score": 5.596354,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "myhost0",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "host": {
+            "os": {
+              "full": "Ubuntu 24.04.2 LTS (Noble Numbat)",
+              "kernel": "6.8.0-62-generic",
+              "name": "Ubuntu",
+              "platform": "ubuntu",
+              "type": "ubuntu",
+              "version": "24.04.2"
+            }
+          },
+          "package": {
+            "architecture": "amd64",
+            "description": "Signed kernel image generic",
+            "name": "linux-image-6.8.0-60-generic",
+            "size": 15025152,
+            "type": "deb"
+          },
+          "vulnerability": {
+            "category": "Packages",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against meshnetworks. In mesh networks using Wi-Fi Protected Access (WPA, WPA2, orWPA3) or Wired Equivalent Privacy (WEP), an adversary can exploit thisvulnerability to inject arbitrary frames towards devices that supportreceiving non-SSP A-MSDU frames. NOTE: this issue exists because of anincorrect fix for CVE-2020-24588. P802.11-REVme, as of early 2025, is aplanned release of the 802.11 standard.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-3333",
+            "published_at": "2025-05-21T19:16:08Z",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "scanner": {
+              "condition": "Package default status",
+              "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2025-27558",
+              "source": "Canonical Security Tracker",
+              "vendor": "Wazuh"
+            },
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical",
+            "under_evaluation": false
+          },
+          "wazuh": {
+            "cluster": {
+              "name": "wazuh-server"
+            },
+            "schema": {
+              "version": "1.0.0"
+            }
+          }
+        }
+      },
+      {
+        "_index": "wazuh-states-vulnerabilities-wazuh-server",
+        "_id": "001_deadbeef_CVE-2025-4444",
+        "_score": 5.596354,
+        "_source": {
+          "agent": {
+            "id": "001",
+            "name": "myhost0",
+            "type": "Wazuh",
+            "version": "v4.11.1"
+          },
+          "host": {
+            "os": {
+              "full": "Ubuntu 24.04.2 LTS (Noble Numbat)",
+              "kernel": "6.8.0-62-generic",
+              "name": "Ubuntu",
+              "platform": "ubuntu",
+              "type": "ubuntu",
+              "version": "24.04.2"
+            }
+          },
+          "vulnerability": {
+            "category": "OS",
+            "classification": "-",
+            "description": "IEEE P802.11-REVme D1.1 through D7.0 allows FragAttacks against meshnetworks. In mesh networks using Wi-Fi Protected Access (WPA, WPA2, orWPA3) or Wired Equivalent Privacy (WEP), an adversary can exploit thisvulnerability to inject arbitrary frames towards devices that supportreceiving non-SSP A-MSDU frames. NOTE: this issue exists because of anincorrect fix for CVE-2020-24588. P802.11-REVme, as of early 2025, is aplanned release of the 802.11 standard.",
+            "detected_at": "2025-06-30T17:07:15.204Z",
+            "enumeration": "CVE",
+            "id": "CVE-2025-4444",
+            "published_at": "2025-05-21T19:16:08Z",
+            "reference": "https://ubuntu.com/security/CVE-2025-27558, https://www.cve.org/CVERecord?id=CVE-2025-27558",
+            "scanner": {
+              "condition": "Package default status",
+              "reference": "https://cti.wazuh.com/vulnerabilities/cves/CVE-2025-27558",
+              "source": "Canonical Security Tracker",
+              "vendor": "Wazuh"
+            },
+            "score": {
+              "base": 9.1,
+              "version": "3.1"
+            },
+            "severity": "Critical",
+            "under_evaluation": false
+          },
+          "wazuh": {
+            "cluster": {
+              "name": "wazuh-server"
+            },
+            "schema": {
+              "version": "1.0.0"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

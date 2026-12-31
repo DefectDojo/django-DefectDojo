@@ -421,13 +421,15 @@ def escape_text(text):
     return _get_helper().escape_for_jira(text)
 
 
-def already_linked(finding, jira_issue_key, jira_id):
+def already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, exclude_id=None):
     """
-    Check if a finding is already linked to a Jira issue.
+    Get the existing link to a Jira issue that a finding, finding group or engagement is about to link to.
 
     Wraps: jira_helper.jira_already_linked
     """
-    return _get_helper().jira_already_linked(finding, jira_issue_key, jira_id)
+    return _get_helper().jira_already_linked(
+        obj, jira_issue_key, jira_id, jira_project=jira_project, exclude_id=exclude_id,
+    )
 
 
 def get_qualified_findings(finding_group):
@@ -487,6 +489,15 @@ def get_connection_raw(jira_server, jira_username, jira_password):
     Wraps: jira_helper.get_jira_connection_raw
     """
     return _get_helper().get_jira_connection_raw(jira_server, jira_username, jira_password)
+
+
+def describe_connection_failure(error):
+    """
+    Describe a failed Jira connection for a page or an alert.
+
+    Wraps: jira_helper.describe_connection_failure
+    """
+    return _get_helper().describe_connection_failure(error)
 
 
 def get_issue_from_jira(find):

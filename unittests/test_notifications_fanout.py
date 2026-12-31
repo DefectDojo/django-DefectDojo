@@ -510,13 +510,13 @@ class TestSystemDestinationRendersFirst(DojoTestCase):
     def _deliveries(self, *, cached):
         requests_sent = []
 
-        def request(method=None, url=None, **kwargs):
+        def post(url, **kwargs):
             requests_sent.append((url, json.dumps(kwargs.get("json"), sort_keys=True, default=str)))
             return _WebhookResponse()
 
         mail.outbox = []
         with (
-            patch("dojo.notifications.helper.requests.request", side_effect=request),
+            patch("dojo.notifications.helper.post_to_configured_url", side_effect=post),
             crum.impersonate(Dojo_User.objects.get(username="admin")),
         ):
             if cached:

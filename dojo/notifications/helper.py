@@ -45,6 +45,7 @@ from dojo.user.queries import (
     get_authorized_users_for_product_and_product_type,
     get_authorized_users_for_product_type,
 )
+from dojo.utils_ssrf import configured_url_session, describe_request_failure
 
 logger = logging.getLogger(__name__)
 
@@ -255,6 +256,20 @@ def create_notification(
         alert_only=alert_only,
         **kwargs,
     )
+
+
+def post_to_configured_url(url: str, **kwargs) -> requests.Response:
+    """
+    POST to a URL an administrator configured, such as a webhook endpoint.
+
+    The address is checked when the connection is opened, again for every redirect.
+    Private networks are permitted unless DD_OUTBOUND_BLOCK_PRIVATE_NETWORKS is on.
+
+    :raises ConfiguredUrlNotAllowed: When the URL, or a redirect, leads to an address that is not permitted.
+    :raises requests.exceptions.RequestException: When the request fails for any other reason.
+    """
+    with configured_url_session() as session:
+        return session.post(url, **kwargs)
 
 
 class NotificationManagerHelpers:
@@ -543,9 +558,8 @@ class MSTeamsNotificationManger(NotificationManagerHelpers):
             if user is None:
                 if self.system_settings.msteams_url is not None:
                     logger.debug("sending MSTeams message")
-                    res = requests.request(
-                        method="POST",
-                        url=self.system_settings.msteams_url,
+                    res = post_to_configured_url(
+                        self.system_settings.msteams_url,
                         data=self._create_notification_message(
                             event,
                             None,
@@ -559,9 +573,9 @@ class MSTeamsNotificationManger(NotificationManagerHelpers):
                         logger.error("Error when sending message to Microsoft Teams")
                         logger.error(res.status_code)
                         logger.error(res.text)
-                        raise RuntimeError(
-                            "Error posting message to Microsoft Teams: " + res.text,
-                        )
+                        # The log has the full answer.
+                        msg = f"Error posting message to Microsoft Teams. Response status code: {res.status_code}"
+                        raise RuntimeError(msg)
                 else:
                     logger.info(
                         "Webhook URL for Microsoft Teams not configured: skipping system notification",
@@ -572,7 +586,7 @@ class MSTeamsNotificationManger(NotificationManagerHelpers):
                 exception,
                 "Microsoft Teams Notification",
                 title=kwargs["title"],
-                description=str(exception),
+                description=describe_request_failure(exception),
                 url=kwargs["url"],
             )
 
@@ -709,15 +723,16 @@ class WebhookNotificationManger(NotificationManagerHelpers):
                 )
             except requests.exceptions.Timeout as e:
                 error = self.ERROR_TEMPORARY
-                endpoint.note = f"Requests exception: {e}"
+                endpoint.note = describe_request_failure(e)
                 logger.error(
                     f"Timeout when sending message to Webhook '{endpoint.name}'",
                 )
             except Exception as exception:
                 error = self.ERROR_PERMANENT
-                endpoint.note = f"Exception: {exception}"[:1000]
+                reason = describe_request_failure(exception)
+                endpoint.note = f"Exception: {reason}"[:1000]
                 logger.exception("Unable to send Webhooks Notification")
-                self._log_alert(exception, "Webhooks Notification")
+                self._log_alert(exception, "Webhooks Notification", description=reason)
 
             now = get_current_datetime()
             if error == self.ERROR_TEMPORARY:
@@ -790,9 +805,8 @@ class WebhookNotificationManger(NotificationManagerHelpers):
         **kwargs: dict,
     ) -> requests.Response:
         headers, data = self._generate_request_details(endpoint, event=event, **kwargs)
-        return requests.request(
-            method="POST",
-            url=endpoint.url,
+        return post_to_configured_url(
+            endpoint.url,
             headers=headers,
             json=data,
             timeout=self.system_settings.webhooks_notifications_timeout,

@@ -77,7 +77,9 @@ class SpotbugsParser:
             #   regex: turns ')  [' into ')\n['
             #      ')': reference ends
             #      '[': reference starts
-            reference = re.sub(r"(?<=\))(.*?)(?=\[)", "\n", reference)
+            #   Only the text up to the last '[' can match.
+            end = reference.rfind("[") + 1
+            reference = re.sub(r"(?<=\))(.*?)(?=\[)", "\n", reference[:end]) + reference[end:]
             # Add references to dictionary
             reference_patterns[pattern.get("type")] = reference
 
