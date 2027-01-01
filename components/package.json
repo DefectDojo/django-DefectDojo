@@ -4,7 +4,7 @@
   "license": "BSD-3-Clause",
   "private": true,
   "dependencies": {
-    "@fontsource-variable/inter": "^5.3",
+    "@fontsource-variable/inter": "^6.0",
     "@fontsource-variable/jetbrains-mono": "^5.3",
     "@scalar/api-reference": "1.89.0",
     "bootstrap-wysiwyg": "^2.0.0",
