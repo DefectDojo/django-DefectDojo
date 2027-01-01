@@ -43,6 +43,30 @@ def _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, a
     )
 
 
+def lock_tag_rows(model_class, tag_field_name: str, tag_names) -> None:
+    """
+    Lock the rows of ``tag_names`` in ascending id order, for a caller about to change their counts in several steps.
+
+    An add takes its rows in id order, but tagulous' ``remove()`` goes by name, and a remove and an add in one
+    transaction can come back to a lower id. Another writer going the other way round then deadlocks (Postgres 40P01).
+    Outside a transaction each step releases its rows before the next one, and a single row has no order, so neither
+    costs a query. FOR NO KEY UPDATE is the lock the count UPDATE takes anyway.
+    """
+    if len(tag_names) < 2:
+        return
+    tag_model = model_class._meta.get_field(tag_field_name).related_model
+    db = router.db_for_write(tag_model)
+    if not connections[db].in_atomic_block:
+        return
+    list(
+        tag_model.objects.using(db)
+        .select_for_update(no_key=True)
+        .filter(name__in=tag_names)
+        .order_by("pk")
+        .values_list("pk", flat=True),
+    )
+
+
 def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "tags", batch_size: int | None = None) -> int:
     """
     Efficiently add tag(s) to many model instances.
@@ -117,8 +141,10 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
                 target_field_name = field_name
 
     # Query 1: ensure every tag exists, resolving each to its row up front.
+    # In name order: a new row holds its unique name until the transaction ends, so two callers creating the same
+    # names in opposite orders would deadlock on the unique index.
     resolved_tags = []
-    for single_tag_name in tag_names:
+    for single_tag_name in sorted(tag_names):
         if not single_tag_name:
             continue
         if tag_field.tag_options.case_sensitive:
@@ -417,7 +443,8 @@ def bulk_add_tag_mapping(
     # Use get_or_create to call model.save(), which lets tagulous generate the slug field.
     # bulk_create bypasses save() so slug is never set, causing unique constraint failures.
     if missing_names:
-        for n in missing_names:
+        # In name order, as in bulk_add_tags_to_instances: a new row holds its unique name until the transaction ends.
+        for n in sorted(missing_names):
             if case_sensitive:
                 tag, _ = tag_model.objects.get_or_create(name=n, defaults={"protected": False})
             else:
@@ -597,12 +624,17 @@ __all__ = ["bulk_add_tag_mapping", "bulk_add_tags_to_instances", "bulk_apply_par
 
 def install_tag_add_dedupe():
     """
-    Stop tagulous ``add()`` from counting a tag the object already links.
+    Stop tagulous ``add()`` from counting a tag the object already links, and make it lock the tags in id order.
 
     django-tagulous 2.2.3 turns each name into an unsaved tag and drops the ones already
     ``in self.tags``. An unsaved model only equals itself, so a linked name (in any case)
     or a name given twice gets through: no new link is written, but the tag's count still
     goes up. Resolving the names to their rows first lets that check compare by pk.
+
+    ``add()`` then updates the count of one tag after another. In a transaction each row stays locked until the end,
+    so two writers that were given the same tags in different orders could deadlock (Postgres 40P01). The names are
+    resolved in name order, because a new row holds its unique name, and the rows are updated in id order, as every
+    other count writer does (see bulk_add_tags_to_instances).
     """
     original_add = TagRelatedManagerMixin.add
     if getattr(original_add, "_dojo_dedupe", False):
@@ -611,8 +643,11 @@ def install_tag_add_dedupe():
 
     @functools.wraps(original_add)
     def add(self, *objs, **kwargs):
-        tags = self._ensure_tags_in_db([self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs])
-        return original_add(self, *dict.fromkeys(tags), **kwargs)
+        named = sorted(
+            (self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs), key=lambda tag: tag.name,
+        )
+        tags = self._ensure_tags_in_db(named)
+        return original_add(self, *sorted(dict.fromkeys(tags), key=lambda tag: tag.pk), **kwargs)
 
     add._dojo_dedupe = True
     TagRelatedManagerMixin.add = add

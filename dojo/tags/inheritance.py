@@ -23,7 +23,7 @@ from dojo.celery import app
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.models import Endpoint, Engagement, Finding, Product, Test
-from dojo.tags.utils import bulk_add_tag_mapping, bulk_remove_tags_from_instances
+from dojo.tags.utils import bulk_add_tag_mapping, bulk_remove_tags_from_instances, lock_tag_rows
 from dojo.utils import get_system_setting
 
 logger = logging.getLogger(__name__)
@@ -78,6 +78,9 @@ def _sync_inherited_tags(obj, incoming_inherited_tags):
     ``auto_inherit_product_tags`` in ``dojo.tags.signals``, or the importer's
     bulk path)
     nest harmlessly.
+
+    Every write goes to ``inherited_tags`` first and ``tags`` second, and takes the tag rows of each in id order, so
+    two instances that inherit the same tags at the same time wait for each other instead of deadlocking.
     """
     target = set(incoming_inherited_tags or [])
 
@@ -108,16 +111,20 @@ def _sync_inherited_tags(obj, incoming_inherited_tags):
     # to_add (user-driven m2m_changed stripped it). Re-add separately.
     sticky_missing = (target - current_tags) - to_add
 
-    # avoid reentrancy: the `remove(*to_remove)` / `add(*to_add)` / `add(*sticky_missing)` writes fire m2m_changed
+    to_add_to_tags = to_add | sticky_missing
+
+    # avoid reentrancy: the `remove(...)` / `add(...)` writes fire m2m_changed
     with suppress_tag_inheritance():
         if to_remove:
+            lock_tag_rows(type(obj), "inherited_tags", to_remove | to_add)
             obj.inherited_tags.remove(*to_remove)
-            obj.tags.remove(*to_remove)
         if to_add:
             obj.inherited_tags.add(*to_add)
-            obj.tags.add(*to_add)
-        if sticky_missing:
-            obj.tags.add(*sticky_missing)
+        if to_remove:
+            lock_tag_rows(type(obj), "tags", to_remove | to_add_to_tags)
+            obj.tags.remove(*to_remove)
+        if to_add_to_tags:
+            obj.tags.add(*to_add_to_tags)
 
 
 def get_products(instance):
@@ -513,13 +520,12 @@ def _sync_inheritance_for_ids(
         for name in old - target:
             remove_map[name].append(_stub(pk))
 
-    # Apply adds. Both `tags` and `inherited_tags` get the same set of new
-    # inherited names — `_sync_inherited_tags` did the same.
-    if add_map:
-        bulk_add_tag_mapping(add_map, tag_field_name="inherited_tags")
-        bulk_add_tag_mapping(add_map, tag_field_name="tags")
-
-    # Apply removes.
-    for name, instances in remove_map.items():
-        bulk_remove_tags_from_instances(name, instances, tag_field_name="inherited_tags")
-        bulk_remove_tags_from_instances(name, instances, tag_field_name="tags")
+    # Both `tags` and `inherited_tags` get the same changes, `inherited_tags` first, in the order
+    # `_sync_inherited_tags` writes them, so the two cannot deadlock on the same tag rows.
+    for tag_field_name in ("inherited_tags", "tags"):
+        if remove_map:
+            lock_tag_rows(model_class, tag_field_name, add_map.keys() | remove_map.keys())
+        if add_map:
+            bulk_add_tag_mapping(add_map, tag_field_name=tag_field_name)
+        for name, instances in remove_map.items():
+            bulk_remove_tags_from_instances(name, instances, tag_field_name=tag_field_name)
