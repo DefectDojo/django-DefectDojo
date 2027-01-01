@@ -239,14 +239,8 @@
                                     {% endif %}
                                 </td>
                                 <td class="text-end">
-                                    {% if V3_FEATURE_LOCATIONS %}
-                                        <a href="{% url 'vulnerable_endpoint_hosts' %}?product={{ prod.id }}"><b>{{ prod.location_host_count }}</b></a> /
-                                        <a href="{% url 'vulnerable_endpoints' %}?product={{ prod.id }}"><b>{{ prod.location_count }}</b></a>
-                                    {% else %}
-                                        {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                        <a href="{% url 'vulnerable_endpoint_hosts' %}?product={{ prod.id }}"><b>{{ prod.endpoint_host_count }}</b></a> /
-                                        <a href="{% url 'vulnerable_endpoints' %}?product={{ prod.id }}"><b>{{ prod.endpoint_count }}</b></a>
-                                    {% endif %}
+                                    <a href="{% url 'vulnerable_endpoint_hosts' %}?product={{ prod.id }}"><b>{{ prod.location_host_count }}</b></a> /
+                                    <a href="{% url 'vulnerable_endpoints' %}?product={{ prod.id }}"><b>{{ prod.location_count }}</b></a>
                                 </td>
                                 <td>
                                   {% if prod.product_manager %}

@@ -39,7 +39,6 @@ from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.authorization import api_permissions as permissions
 from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.deprecations import get_deprecation
-from dojo.endpoint.ui.views import get_endpoint_ids
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.filters import (
     ApiAppAnalysisFilter,
@@ -54,7 +53,6 @@ from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.name_aliases import ImportNameAliasesMixin
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.models import LocationProductReference
 from dojo.location.queries import authorized_finding_references
 from dojo.location.status import FindingLocationStatus
@@ -668,14 +666,7 @@ def report_generate(request, obj, options):
                 Finding.objects.filter(test__engagement__product=product),
             ),
         )
-        if locations_enabled():
-            endpoints = _report_url_location_refs(product, user=request.user)
-        else:
-            # TODO: Delete this after the move to Locations
-            ids = get_endpoint_ids(
-                Endpoint.objects.filter(product=product).distinct(),
-            )
-            endpoints = Endpoint.objects.filter(id__in=ids)
+        endpoints = _report_url_location_refs(product, user=request.user)
 
     elif type(obj).__name__ == "Engagement":
         engagement = obj
@@ -690,14 +681,7 @@ def report_generate(request, obj, options):
         )
         report_name = "Engagement Report: " + str(engagement)
 
-        if locations_enabled():
-            endpoints = _report_url_location_refs(engagement.product, user=request.user)
-        else:
-            # TODO: Delete this after the move to Locations
-            ids = get_endpoint_ids(
-                Endpoint.objects.filter(product=engagement.product).distinct(),
-            )
-            endpoints = Endpoint.objects.filter(id__in=ids)
+        endpoints = _report_url_location_refs(engagement.product, user=request.user)
 
     elif type(obj).__name__ == "Test":
         test = obj
@@ -711,22 +695,6 @@ def report_generate(request, obj, options):
             ),
         )
         report_name = "Test Report: " + str(test)
-
-    elif type(obj).__name__ == "Endpoint":
-        endpoint = obj
-        report_template = "dojo/endpoint_pdf_report.html"
-        report_title = "Endpoint Report"
-        host = endpoint.host
-        report_name = "Endpoint Report: " + host
-        endpoints = Endpoint.objects.filter(
-            host=host, product=endpoint.product,
-        ).distinct()
-        findings = report_finding_filter_class(
-            request.GET,
-            queryset=prefetch_related_findings_for_report(
-                Finding.objects.filter(endpoints__in=endpoints),
-            ),
-        )
 
     elif isinstance(obj, DjangoQuerySet):
         # Support any Django QuerySet (including Tagulous CastTaggedQuerySet)
@@ -788,7 +756,7 @@ def report_generate(request, obj, options):
         result["finding_notes"] = finding_notes
 
     # Generating Executive summary based on obj type
-    if include_executive_summary and type(obj).__name__ != "Endpoint":
+    if include_executive_summary:
         executive_summary = {}
 
         # Declare all required fields for executive summary

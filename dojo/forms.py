@@ -498,14 +498,6 @@ class ReImportScanForm(forms.Form):
         return date
 
 
-from dojo.endpoint.ui.forms import (  # noqa: E402, F401 -- backward compat re-export
-    AddEndpointForm,
-    DeleteEndpointForm,
-    EditEndpointForm,
-    ImportEndpointMetaForm,
-)
-
-
 class DoneForm(forms.Form):
     done = forms.BooleanField()
 

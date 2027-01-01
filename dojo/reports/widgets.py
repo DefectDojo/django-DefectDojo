@@ -11,7 +11,6 @@ from django.utils.encoding import force_str
 from django.utils.html import format_html
 from django.utils.safestring import mark_safe
 
-from dojo.endpoint.ui.filters import EndpointFilter, EndpointFilterWithoutObjectLookups
 from dojo.finding.ui.filters import (
     ReportFindingFilter,
     ReportFindingFilterWithoutObjectLookups,
@@ -19,7 +18,7 @@ from dojo.finding.ui.filters import (
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.reports.queries import (
     active_location_reference,
     prefetch_related_endpoints_for_report,
@@ -400,27 +399,8 @@ def report_widget_factory(
 
         if list(widget.keys())[0] == "endpoint-list":
             d = convert_to_querydict(widget.get(list(widget.keys())[0]))
-            if locations_enabled():
-                endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
-                endpoints = URLFilter(d, queryset=endpoints, user=request.user)
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoints = Endpoint.objects.filter(
-                    finding__active=True,
-                    finding__false_p=False,
-                    finding__duplicate=False,
-                    finding__out_of_scope=False,
-                )
-                if get_system_setting("enforce_verified_status", True) or get_system_setting(
-                    "enforce_verified_status_metrics", True,
-                ):
-                    endpoints = endpoints.filter(finding__verified=True)
-
-                endpoints = endpoints.distinct()
-                endpoints = Endpoint.objects.filter(id__in=endpoints)
-                filter_string_matching = get_system_setting("filter_string_matching", False)
-                filter_class = EndpointFilterWithoutObjectLookups if filter_string_matching else EndpointFilter
-                endpoints = filter_class(d, queryset=endpoints, user=request.user)
+            endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
+            endpoints = URLFilter(d, queryset=endpoints, user=request.user)
 
             user_id = user.id if user is not None else None
             endpoints = EndpointList(

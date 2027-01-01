@@ -13,7 +13,7 @@ from django.contrib.admin.utils import NestedObjects
 from django.contrib.postgres.aggregates import StringAgg
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db import DEFAULT_DB_ALIAS, connection
-from django.db.models import Count, DateField, F, IntegerField, OuterRef, Prefetch, Q, Subquery, Sum, Value
+from django.db.models import Count, DateField, IntegerField, OuterRef, Prefetch, Q, Subquery, Sum, Value
 from django.db.models.functions import Coalesce
 from django.db.models.query import QuerySet
 from django.http import HttpRequest, HttpResponseRedirect, JsonResponse
@@ -33,10 +33,6 @@ from dojo.engagement.ui.filters import (
     EngagementFilterWithoutObjectLookups,
     ProductEngagementFilter,
     ProductEngagementFilterWithoutObjectLookups,
-)
-from dojo.filters import (
-    MetricsEndpointFilter,
-    MetricsEndpointFilterWithoutObjectLookups,
 )
 from dojo.finding.ui.filters import (
     MetricsFindingFilter,
@@ -61,7 +57,6 @@ from dojo.forms import (
 from dojo.github.services import get_github_product
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.models import LocationProductReference
 from dojo.models import (
     App_Analysis,
@@ -71,7 +66,6 @@ from dojo.models import (
     Dojo_User,
     DojoMeta,
     Endpoint,
-    Endpoint_Status,
     Engagement,
     Engagement_Presets,
     Finding,
@@ -165,8 +159,7 @@ def product(request):
 
     name_words = prods.values_list("name", flat=True)
     prods = annotate_product_findings_count(prods)
-    if locations_enabled():
-        prods = annotate_product_location_counts(prods)
+    prods = annotate_product_location_counts(prods)
 
     filter_string_matching = get_system_setting("filter_string_matching", False)
     filter_class = ProductFilterWithoutObjectLookups if filter_string_matching else ProductFilter
@@ -228,19 +221,6 @@ def prefetch_for_product(prods):
             Value(0),
         ),
     )
-
-    # TODO: Delete this after the move to Locations
-    if not locations_enabled():
-        active_endpoint_qs = Endpoint.objects.filter(
-            status_endpoint__mitigated=False,
-            status_endpoint__false_positive=False,
-            status_endpoint__out_of_scope=False,
-            status_endpoint__risk_accepted=False,
-        ).distinct()
-
-        prefetched_prods = prefetched_prods.prefetch_related(
-            Prefetch("endpoint_set", queryset=active_endpoint_qs, to_attr="active_endpoints"),
-        )
 
     if get_system_setting("enable_github"):
         prefetched_prods = prefetched_prods.prefetch_related(
@@ -382,21 +362,8 @@ def view_product_components(request, pid):
 
 
 def identify_view(request):
-    get_data = request.GET
-    view = get_data.get("type", None)
-    if view:
-        # value of view is reflected in the template, make sure it's valid
-        # although any XSS should be catch by django autoescape, we see people sometimes using '|safe'...
-        if view in {"Endpoint", "Finding"}:
-            return view
-        msg = 'invalid view, view must be "Endpoint" or "Finding"'
-        raise ValueError(msg)
-    if get_data.get("finding__severity", None) or get_data.get("false_positive", None):
-        return "Endpoint"
-    referer = request.META.get("HTTP_REFERER", None)
-    if referer:
-        if referer.find("type=Endpoint") > -1:
-            return "Endpoint"
+    # Only the Finding view is left: the "Measure Affected Endpoints" view was removed with the
+    # move to Locations, so an old ?type=Endpoint link shows the Finding metrics.
     return "Finding"
 
 
@@ -472,94 +439,6 @@ def finding_queries(request, prod):
     return filters
 
 
-# TODO: Delete this after the move to Locations
-def endpoint_queries(request, prod):
-    filters = {}
-    endpoints_query = Endpoint_Status.objects.filter(finding__test__engagement__product=prod,
-                                                     finding__severity__in=(
-                                                         "Critical", "High", "Medium", "Low", "Info")).prefetch_related(
-        "finding__test__engagement",
-        "finding__test__engagement__risk_acceptance",
-        "finding__risk_acceptance_set",
-        "finding__reporter").annotate(severity=F("finding__severity"))
-    filter_string_matching = get_system_setting("filter_string_matching", False)
-    filter_class = MetricsEndpointFilterWithoutObjectLookups if filter_string_matching else MetricsEndpointFilter
-    endpoints = filter_class(request.GET, queryset=endpoints_query)
-    endpoints_qs = queryset_check(endpoints)
-    filters["form"] = endpoints.form
-
-    if not endpoints_qs and not endpoints_query:
-        messages.add_message(
-            request,
-            messages.WARNING,
-            _("No Endpoints match the current filters."),
-            extra_tags="alert-danger")
-    try:
-        start_date = endpoints_qs.earliest("date").date
-        start_date = datetime(start_date.year,
-                              start_date.month, start_date.day,
-                              tzinfo=timezone.get_current_timezone())
-        end_date = endpoints_qs.latest("date").date
-        end_date = datetime(end_date.year,
-                            end_date.month, end_date.day,
-                            tzinfo=timezone.get_current_timezone())
-    except:
-        start_date = timezone.now()
-        end_date = timezone.now()
-    week = end_date - timedelta(days=7)  # seven days and /newnewer are considered "new"
-
-    filters["accepted"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                              risk_accepted=True).order_by("date")
-    filters["verified"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                              false_positive=False,
-                                              mitigated=True,
-                                              out_of_scope=False).order_by("date")
-    filters["new_verified"] = endpoints_qs.filter(date__range=[week, end_date],
-                                                  false_positive=False,
-                                                  mitigated=True,
-                                                  out_of_scope=False).order_by("date")
-    filters["open"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                          mitigated=False,
-                                          finding__active=True)
-    filters["inactive"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                              mitigated=True)
-    filters["closed"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                            mitigated=True)
-    filters["false_positive"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                                    false_positive=True)
-    filters["out_of_scope"] = endpoints_qs.filter(date__range=[start_date, end_date],
-                                                  out_of_scope=True)
-    filters["all"] = endpoints_qs
-    filters["open_vulns"] = endpoints_qs.filter(
-        false_positive=False,
-        out_of_scope=False,
-        mitigated=True,
-        finding__cwe__isnull=False,
-    ).order_by("finding__cwe").values(
-        "finding__cwe",
-    ).annotate(
-        count=Count("finding__cwe"),
-    ).annotate(
-        cwe=F("finding__cwe"),
-    )
-
-    filters["all_vulns"] = endpoints_qs.filter(
-        finding__cwe__isnull=False,
-    ).order_by("finding__cwe").values(
-        "finding__cwe",
-    ).annotate(
-        count=Count("finding__cwe"),
-    ).annotate(
-        cwe=F("finding__cwe"),
-    )
-
-    filters["start_date"] = start_date
-    filters["end_date"] = end_date
-    filters["week"] = week
-
-    return filters
-
-
 def view_product_metrics(request, pid):
     prod = get_object_or_404(Product, id=pid)
     engs = Engagement.objects.filter(product=prod, active=True)
@@ -576,9 +455,6 @@ def view_product_metrics(request, pid):
     filters = {}
     if view == "Finding":
         filters = finding_queries(request, prod)
-    # TODO: Delete this after the move to Locations
-    elif view == "Endpoint":
-        filters = endpoint_queries(request, prod)
 
     start_date = timezone.make_aware(datetime.combine(filters["start_date"], datetime.min.time()))
     end_date = filters["end_date"]
@@ -651,8 +527,7 @@ def view_product_metrics(request, pid):
                 open_close_weekly[unix_timestamp] = {"closed": 0, "open": 1, "accepted": 0}
                 open_close_weekly[unix_timestamp]["week"] = html_date
 
-            if view in {"Finding", "Endpoint"}:
-                severity = finding.get("severity")
+            severity = finding.get("severity")
 
             finding_age = calculate_finding_age(finding)
             if open_objs_by_age.get(finding_age):

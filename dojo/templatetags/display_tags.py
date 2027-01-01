@@ -28,7 +28,6 @@ from django.utils.translation import gettext as _
 import dojo.utils
 from dojo import __docs__, __version__
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.models import Benchmark_Product, Check_List, Dojo_User, FileAccessToken, Finding, Product, System_Settings
 from dojo.system_settings.behaviour import SETTING_FIELDS
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
@@ -1132,10 +1131,6 @@ def import_settings_tag(test_import, *, autoescape=True):
         esc(s.get("create_finding_groups_for_all_findings", None)),
     )
 
-    if not locations_enabled():
-        # TODO: Delete this after the move to Locations
-        endpoints = esc(s.get("endpoints", s.get("endpoint", None)))
-        return mark_safe(html % (icon, color, icon, *common_fields, endpoints, *extra_fields))
     return mark_safe(html % (icon, color, icon, *common_fields, esc(s.get("locations", None)), *extra_fields))
 
 

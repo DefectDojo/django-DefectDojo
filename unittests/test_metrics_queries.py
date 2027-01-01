@@ -8,9 +8,9 @@ from django.test import RequestFactory, override_settings
 from django.urls import reverse
 
 from dojo.metrics import utils
-from dojo.models import Engagement, Finding, Product, Product_Type, Test, User
+from dojo.models import Engagement, Finding, Product, Test, User
 
-from .dojo_test_case import DojoTestCase, skip_unless_v2, versioned_fixtures
+from .dojo_test_case import DojoTestCase, versioned_fixtures
 
 
 class MockMessages:
@@ -266,143 +266,30 @@ class FindingQueriesTest(DojoTestCase):
             finding_both_within.delete()
 
 
-# TODO: Delete this after the move to Locations
-@skip_unless_v2
+@versioned_fixtures
 @override_settings(SETTINGS_CACHE_L1_TTL=30, SETTINGS_CACHE_L2_TTL=-1)
-class EndpointQueriesTest(DojoTestCase):
+class RemovedEndpointMetricsViewTest(DojoTestCase):
+
+    """The "Measure Affected Endpoints" view is gone: an old ?type=Endpoint link shows the Finding metrics."""
+
     fixtures = ["dojo_testdata.json"]
 
     def setUp(self):
-        # Same legacy-auth promotion as FindingQueriesTest — see that
-        # class's setUp comment.
-        user = User.objects.get(username="user1")
-        user.is_staff = True
-        user.save(update_fields=["is_staff"])
-        self.request = RequestFactory().get(reverse("metrics"))
-        self.request.user = user
-        self.request._messages = MockMessages()
+        self.client.force_login(self.get_test_admin())
 
-    def test_endpoint_queries_no_data(self):
-        user3 = User.objects.get(username="user3")
-        self.request.user = user3
+    def test_identify_view_is_always_finding(self):
+        for query in ({"type": "Endpoint"}, {"type": "Finding"}, {"finding__severity": "High"}, {}):
+            with self.subTest(query=query):
+                request = RequestFactory().get(reverse("metrics"), query, HTTP_REFERER="/metrics?type=Endpoint")
+                self.assertEqual(utils.identify_view(request), "Finding")
 
-        product_types = []
-        endpoint_queries = utils.endpoint_queries(
-            product_types,
-            self.request,
-        )
-
-        self.assertSequenceEqual(
-            endpoint_queries["all"].values(),
-            [],
-        )
-
-    @patch("dojo.filters.now")
-    def test_endpoint_queries(self, mock_now):
-        fake_now = datetime(2020, 7, 1, tzinfo=zoneinfo.ZoneInfo("UTC"))
-        mock_now.return_value = fake_now
-
-        # Queries over Finding and Endpoint_Status (legacy auth: fewer
-        # auth-layer queries than RBAC).
-        with self.assertNumQueries(40):
-            product_types = Product_Type.objects.all()
-            endpoint_queries = utils.endpoint_queries(
-                product_types,
-                self.request,
-            )
-
-            self.assertSequenceEqual(
-                list(endpoint_queries.keys()),
-                [
-                    "all",
-                    "closed",
-                    "accepted",
-                    "accepted_count",
-                    "top_ten",
-                    "monthly_counts",
-                    "weekly_counts",
-                    "weeks_between",
-                    "start_date",
-                    "end_date",
-                    "form",
-                ],
-            )
-
-            # Assert that we get expected querysets back. This is to be used to
-            # support refactoring, in attempt of lowering the query count.
-
-            # https://docs.python.org/3/library/unittest.html#unittest.TestCase.assertCountEqual
-            # Test that sequence first contains the same elements as second, regardless of their order. When they don't, an error message listing the differences between the sequences will be generated.
-            # Duplicate elements are not ignored when comparing first and second. It verifies whether each element has the same count in both sequences. Equivalent to: assertEqual(Counter(list(first)), Counter(list(second))) but works with sequences of unhashable objects as well.
-            self.assertCountEqual(
-                endpoint_queries["all"].values(),
-                [
-                    {"id": 1, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": False, "risk_accepted": False, "endpoint_id": 2, "finding_id": 2, "archived_at": None, "archive_batch": None},
-                    {"id": 3, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": True, "out_of_scope": False, "risk_accepted": False, "endpoint_id": 5, "finding_id": 228, "archived_at": None, "archive_batch": None},
-                    {"id": 4, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": True, "risk_accepted": False, "endpoint_id": 5, "finding_id": 229, "archived_at": None, "archive_batch": None},
-                    {"id": 5, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": False, "risk_accepted": True, "endpoint_id": 5, "finding_id": 230, "archived_at": None, "archive_batch": None},
-                    {"id": 7, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": False, "risk_accepted": False, "endpoint_id": 7, "finding_id": 227, "archived_at": None, "archive_batch": None},
-                    {"id": 8, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": False, "risk_accepted": False, "endpoint_id": 8, "finding_id": 231, "archived_at": None, "archive_batch": None},
-                ],
-            )
-            self.assertSequenceEqual(
-                endpoint_queries["closed"].values(),
-                [],
-            )
-            self.assertSequenceEqual(
-                endpoint_queries["accepted"].values(),
-                [{"id": 5, "date": date(2020, 7, 1), "last_modified": datetime(2020, 7, 1, 17, 45, 39, 791907, tzinfo=zoneinfo.ZoneInfo("UTC")), "mitigated": False, "mitigated_time": None, "mitigated_by_id": None, "false_positive": False, "out_of_scope": False, "risk_accepted": True, "endpoint_id": 5, "finding_id": 230, "archived_at": None, "archive_batch": None}],
-            )
-            self.assertSequenceEqual(
-                list(endpoint_queries["accepted_count"].values()),
-                [1, 0, 0, 0, 0, 1],
-            )
-            self.assertIsInstance(endpoint_queries["top_ten"], list)
-            for row in endpoint_queries["top_ten"]:
-                self.assertSetEqual(
-                    set(row.keys()),
-                    {"id", "name", "critical", "high", "medium", "low", "info", "total"},
-                )
-            self.assertEqual(
-                list(endpoint_queries["monthly_counts"].values()),
-                [
-                    [
-                        {"epoch": 1590969600000, "grouped_date": date(2020, 6, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0, "closed": 0},
-                        {"epoch": 1593561600000, "grouped_date": date(2020, 7, 1), "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 5, "total": 6, "closed": 0},
-                        {"epoch": 1596240000000, "grouped_date": date(2020, 8, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0, "closed": 0},
-                    ],
-                    [
-                        {"epoch": 1590969600000, "grouped_date": date(2020, 6, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                        {"epoch": 1593561600000, "grouped_date": date(2020, 7, 1), "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 4, "total": 5},
-                        {"epoch": 1596240000000, "grouped_date": date(2020, 8, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                    ],
-                    [
-                        {"epoch": 1590969600000, "grouped_date": date(2020, 6, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                        {"epoch": 1593561600000, "grouped_date": date(2020, 7, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 1, "total": 1},
-                        {"epoch": 1596240000000, "grouped_date": date(2020, 8, 1), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                    ],
-                ],
-            )
-            self.assertEqual(
-                list(endpoint_queries["weekly_counts"].values()),
-                [
-                    [
-                        {"epoch": 1592784000000, "grouped_date": date(2020, 6, 22), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0, "closed": 0},
-                        {"epoch": 1593388800000, "grouped_date": date(2020, 6, 29), "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 5, "total": 6, "closed": 0},
-                        {"epoch": 1593993600000, "grouped_date": date(2020, 7, 6), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0, "closed": 0},
-                    ],
-                    [
-                        {"epoch": 1592784000000, "grouped_date": date(2020, 6, 22), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                        {"epoch": 1593388800000, "grouped_date": date(2020, 6, 29), "critical": 0, "high": 1, "medium": 0, "low": 0, "info": 4, "total": 5},
-                        {"epoch": 1593993600000, "grouped_date": date(2020, 7, 6), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                    ],
-                    [
-                        {"epoch": 1592784000000, "grouped_date": date(2020, 6, 22), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                        {"epoch": 1593388800000, "grouped_date": date(2020, 6, 29), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 1, "total": 1},
-                        {"epoch": 1593993600000, "grouped_date": date(2020, 7, 6), "critical": 0, "high": 0, "medium": 0, "low": 0, "info": 0, "total": 0},
-                    ],
-                ],
-            )
-            self.assertEqual(endpoint_queries["weeks_between"], 2)
-            self.assertEqual(endpoint_queries["start_date"], datetime(2020, 7, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo("UTC")))
-            self.assertEqual(endpoint_queries["end_date"], datetime(2020, 7, 1, 0, 0, tzinfo=zoneinfo.ZoneInfo("UTC")))
+    def test_old_endpoint_link_renders_the_finding_metrics(self):
+        for url in (
+            reverse("metrics_product_type") + "?type=Endpoint",
+            reverse("metrics") + "?view=dashboard&type=Endpoint",
+            reverse("view_product_metrics", args=(2,)) + "?type=Endpoint",
+        ):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200)
+                self.assertNotContains(response, "Measure Affected Endpoints")

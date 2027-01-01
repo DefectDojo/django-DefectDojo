@@ -1,6 +1,5 @@
 {% load navigation_tags %}
 {% load display_tags %}
-{% load get_endpoint_status %}
 {% url 'view_finding_group' finding_group.id as finding_group_url %}
 {% url 'view_product' finding_group.test.engagement.product.id as product_url %}
 {% url 'view_engagement' finding_group.test.engagement.id as engagement_url %}
@@ -47,22 +46,11 @@ h3. [{{ finding.title|jiraencode}}|{{ finding_url|full_url }}]
 {% if finding.cve %}*CVE:* [{{ finding.cve }}|{{ finding.cve|vulnerability_url }}]{% else %}*CVE:* Unknown{% endif %}
 {% if finding.cvssv3_score %} *CVSSv3 Score:* {{ finding.cvssv3_score }} {% endif %}
 
-{% if V3_FEATURE_LOCATIONS %}
 {% if finding.locations.all %}
 *Systems/Locations*:
 ||Location||Status||
 {% for location_ref in finding.locations.all %}|{{ location_ref.location }}|{{ location_ref.get_status_display }}|
 {% endfor %}
-{% endif %}
-{% else %}
-{% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-{% if finding.endpoints.all %}
-*Systems/Endpoints*:
-||System/Endpoint||Status||
-{% for endpoint in finding|get_vulnerable_endpoints %}|{{ endpoint }}|{{ endpoint|endpoint_display_status:finding }}|
-{% endfor %}{% for endpoint in finding|get_mitigated_endpoints %}|{{ endpoint }}|{{ endpoint|endpoint_display_status:finding }}|
-{% endfor %}
-{% endif %}
 {% endif %}
 
 {% if finding.sast_source_object %}

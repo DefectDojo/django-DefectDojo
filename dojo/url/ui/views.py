@@ -18,11 +18,7 @@ from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.authorization.roles_permissions import Permissions
 from dojo.endpoint.utils import endpoint_meta_import
 from dojo.finding.queries import get_authorized_findings_for_queryset
-from dojo.forms import (
-    DeleteEndpointForm,
-    DojoMetaFormSet,
-    ImportEndpointMetaForm,
-)
+from dojo.forms import DojoMetaFormSet
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.queries import (
     annotate_location_counts_and_status,
@@ -39,7 +35,7 @@ from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.url.filters import URLFilter
 from dojo.url.models import URL
 from dojo.url.queries import annotate_host_contents
-from dojo.url.ui.forms import URLForm
+from dojo.url.ui.forms import DeleteEndpointForm, ImportEndpointMetaForm, URLForm
 from dojo.utils import (
     Product_Tab,
     add_breadcrumb,

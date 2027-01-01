@@ -573,33 +573,17 @@
                                                 <i class="fa-solid fa-folder has-popover dojo-sup"
                                                 data-content="{{ finding.file_path }}{% if finding.line %}:{{finding.line}}{% endif %}"></i>
                                             {% endif %}
-                                            {% if V3_FEATURE_LOCATIONS %}
-                                                {% if finding.locations.exists %}
-                                                    <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
-                                                    {% for ref in finding.locations.all %}
-                                                        {% if ref.status == "Mitigated" %} &#10003; {{ ref.location }}
+                                            {% if finding.locations.exists %}
+                                                <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
+                                                {% for ref in finding.locations.all %}
+                                                    {% if ref.status == "Mitigated" %} &#10003; {{ ref.location }}
+                                                        <br/>
+                                                    {% else %}
+                                                            &#10005; {{ ref.location }}
                                                             <br/>
-                                                        {% else %}
-                                                                &#10005; {{ ref.location }}
-                                                                <br/>
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                    "></i>
-                                                {% endif %}
-                                            {% else %}
-                                                {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                                {% if finding.endpoints.exists %}
-                                                    <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
-                                                    {% for endpoint_status in finding.status_finding.all %}
-                                                        {% if endpoint_status.mitigated %} &#10003; {{ endpoint_status.endpoint }}
-                                                            <br/>
-                                                        {% else %}
-                                                                &#10005; {{ endpoint_status.endpoint }}
-                                                                <br/>
-                                                        {% endif %}
-                                                    {% endfor %}
-                                                    "></i>
-                                                {% endif %}
+                                                    {% endif %}
+                                                {% endfor %}
+                                                "></i>
                                             {% endif %}
                                             {% if finding.component_name %}
                                                 <i class="fa-solid fa-file has-popover dojo-sup"

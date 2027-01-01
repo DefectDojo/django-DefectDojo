@@ -119,7 +119,6 @@ from dojo.user.api.views import UserContactInfoViewSet, UsersViewSet
 from .dojo_test_case import (
     DojoAPITestCase,
     get_unit_tests_scans_path,
-    skip_unless_v2,
     skip_unless_v3,
     versioned_fixtures,
 )
@@ -1208,10 +1207,6 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
         for url, stem in self.OTHER_REPORT_ROUTES:
             with self.subTest(url=url):
                 self._assert_report_formats(url, stem)
-
-    @skip_unless_v2
-    def test_generate_report_formats_on_endpoint_route(self):
-        self._assert_report_formats("/api/v2/endpoints/1/generate_report/", "endpoint_1")
 
 
 @versioned_fixtures

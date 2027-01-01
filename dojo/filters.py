@@ -13,10 +13,8 @@ from django.utils.translation import gettext_lazy as _
 from django_filters import (
     BooleanFilter,
     CharFilter,
-    DateFilter,
     FilterSet,
     ModelMultipleChoiceFilter,
-    MultipleChoiceFilter,
     NumberFilter,
     OrderingFilter,
     RangeFilter,
@@ -27,7 +25,6 @@ from django_filters.filters import ChoiceFilter
 
 # from tagulous.forms import TagWidget
 # import tagulous
-from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.helper import (
     ACCEPTED_FINDINGS_QUERY,
     CLOSED_FINDINGS_QUERY,
@@ -40,15 +37,12 @@ from dojo.finding.helper import (
     VERIFIED_FINDINGS_QUERY,
     WAS_ACCEPTED_FINDINGS_QUERY,
 )
-from dojo.finding.queries import get_authorized_findings
 from dojo.labels import get_labels
 from dojo.location.feature import locations_enabled
 from dojo.models import (
-    SEVERITY_CHOICES,
     App_Analysis,
     Development_Environment,
     DojoMeta,
-    Endpoint,
     Endpoint_Status,
     Engagement,
     Finding,
@@ -57,7 +51,6 @@ from dojo.models import (
     Product_Type,
     Test,
 )
-from dojo.product_type.queries import get_authorized_product_types
 from dojo.utils import get_system_setting, is_finding_groups_enabled, truncate_timezone_aware
 from dojo.vulnerability.queries import finding_ids_with_vulnerability_ids
 
@@ -1314,261 +1307,6 @@ class PercentageFilter(NumberFilter):
         return queryset.filter(**lookup_kwargs)
 
 
-class MetricsEndpointFilterHelper(FilterSet):
-    start_date = DateFilter(field_name="date", label="Start Date", lookup_expr=("gt"))
-    end_date = DateFilter(field_name="date", label="End Date", lookup_expr=("lt"))
-    date = MetricsDateRangeFilter()
-    finding__test__engagement__version = CharFilter(lookup_expr="icontains", label="Engagement Version")
-    finding__severity = MultipleChoiceFilter(choices=SEVERITY_CHOICES, label="Severity")
-    endpoint__host = CharFilter(lookup_expr="icontains", label="Endpoint Host")
-    finding_title = CharFilter(lookup_expr="icontains", label="Finding Title")
-    tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Tag name contains")
-    not_tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Not tag name contains", exclude=True)
-
-
-class MetricsEndpointFilter(MetricsEndpointFilterHelper):
-    finding__test__engagement__product__prod_type = ModelMultipleChoiceFilter(
-        queryset=Product_Type.objects.none(),
-        label=labels.ORG_FILTERS_LABEL)
-    finding__test__engagement = ModelMultipleChoiceFilter(
-        queryset=Engagement.objects.none(),
-        label="Engagement")
-    endpoint__tags = ModelMultipleChoiceFilter(
-        field_name="endpoint__tags__name",
-        to_field_name="name",
-        label="Endpoint tags",
-        queryset=Endpoint.tags.tag_model.objects.all().order_by("name"))
-    finding__tags = ModelMultipleChoiceFilter(
-        field_name="finding__tags__name",
-        to_field_name="name",
-        label="Finding tags",
-        queryset=Finding.tags.tag_model.objects.all().order_by("name"))
-    finding__test__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__tags__name",
-        to_field_name="name",
-        label="Test tags",
-        queryset=Test.tags.tag_model.objects.all().order_by("name"))
-    finding__test__engagement__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__engagement__tags__name",
-        to_field_name="name",
-        label="Engagement tags",
-        queryset=Engagement.tags.tag_model.objects.all().order_by("name"))
-    finding__test__engagement__product__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__engagement__product__tags__name",
-        to_field_name="name",
-        label=labels.ASSET_FILTERS_TAGS_ASSET_LABEL,
-        queryset=Product.tags.tag_model.objects.all().order_by("name"))
-    not_endpoint__tags = ModelMultipleChoiceFilter(
-        field_name="endpoint__tags__name",
-        to_field_name="name",
-        exclude=True,
-        label="Endpoint without tags",
-        queryset=Endpoint.tags.tag_model.objects.all().order_by("name"))
-    not_finding__tags = ModelMultipleChoiceFilter(
-        field_name="finding__tags__name",
-        to_field_name="name",
-        exclude=True,
-        label="Finding without tags",
-        queryset=Finding.tags.tag_model.objects.all().order_by("name"))
-    not_finding__test__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__tags__name",
-        to_field_name="name",
-        exclude=True,
-        label="Test without tags",
-        queryset=Test.tags.tag_model.objects.all().order_by("name"))
-    not_finding__test__engagement__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__engagement__tags__name",
-        to_field_name="name",
-        exclude=True,
-        label="Engagement without tags",
-        queryset=Engagement.tags.tag_model.objects.all().order_by("name"))
-    not_finding__test__engagement__product__tags = ModelMultipleChoiceFilter(
-        field_name="finding__test__engagement__product__tags__name",
-        to_field_name="name",
-        exclude=True,
-        label=labels.ASSET_FILTERS_WITHOUT_TAGS_LABEL,
-        queryset=Product.tags.tag_model.objects.all().order_by("name"))
-
-    def __init__(self, *args, **kwargs):
-        if args[0]:
-            if args[0].get("start_date", "") or args[0].get("end_date", ""):
-                args[0]._mutable = True
-                args[0]["date"] = 8
-                args[0]._mutable = False
-
-        self.pid = None
-        if "pid" in kwargs:
-            self.pid = kwargs.pop("pid")
-
-        super().__init__(*args, **kwargs)
-        if self.pid:
-            del self.form.fields["finding__test__engagement__product__prod_type"]
-            self.form.fields["finding__test__engagement"].queryset = Engagement.objects.filter(
-                product_id=self.pid,
-            ).all()
-        else:
-            self.form.fields["finding__test__engagement"].queryset = get_authorized_engagements("view").order_by("name")
-
-        if "finding__test__engagement__product__prod_type" in self.form.fields:
-            self.form.fields[
-                "finding__test__engagement__product__prod_type"].queryset = get_authorized_product_types("view")
-
-    class Meta:
-        model = Endpoint_Status
-        exclude = ["last_modified", "endpoint", "finding"]
-
-
-class MetricsEndpointFilterWithoutObjectLookups(MetricsEndpointFilterHelper, FindingTagStringFilter):
-    finding__test__engagement__product__prod_type = CharFilter(
-        field_name="finding__test__engagement__product__prod_type",
-        lookup_expr="iexact",
-        label=labels.ORG_FILTERS_NAME_LABEL,
-        help_text=labels.ORG_FILTERS_NAME_HELP)
-    finding__test__engagement__product__prod_type_contains = CharFilter(
-        field_name="finding__test__engagement__product__prod_type",
-        lookup_expr="icontains",
-        label=labels.ORG_FILTERS_NAME_CONTAINS_LABEL,
-        help_text=labels.ORG_FILTERS_NAME_CONTAINS_HELP)
-    finding__test__engagement = CharFilter(
-        field_name="finding__test__engagement",
-        lookup_expr="iexact",
-        label="Engagement Name",
-        help_text="Search for Engagement names that are an exact match")
-    finding__test__engagement_contains = CharFilter(
-        field_name="finding__test__engagement",
-        lookup_expr="icontains",
-        label="Engagement Name Contains",
-        help_text="Search for Engagement names that contain a given pattern")
-    endpoint__tags_contains = CharFilter(
-        label="Endpoint Tag Contains",
-        field_name="endpoint__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Endpoint that contain a given pattern")
-    endpoint__tags = CharFilter(
-        label="Endpoint Tag",
-        field_name="endpoint__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Endpoint that are an exact match")
-    finding__tags_contains = CharFilter(
-        label="Finding Tag Contains",
-        field_name="finding__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Finding that contain a given pattern")
-    finding__tags = CharFilter(
-        label="Finding Tag",
-        field_name="finding__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Finding that are an exact match")
-    finding__test__tags_contains = CharFilter(
-        label="Test Tag Contains",
-        field_name="finding__test__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Finding that contain a given pattern")
-    finding__test__tags = CharFilter(
-        label="Test Tag",
-        field_name="finding__test__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Finding that are an exact match")
-    finding__test__engagement__tags_contains = CharFilter(
-        label="Engagement Tag Contains",
-        field_name="finding__test__engagement__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Finding that contain a given pattern")
-    finding__test__engagement__tags = CharFilter(
-        label="Engagement Tag",
-        field_name="finding__test__engagement__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Finding that are an exact match")
-    finding__test__engagement__product__tags_contains = CharFilter(
-        label=labels.ASSET_FILTERS_TAG_ASSET_CONTAINS_LABEL,
-        field_name="finding__test__engagement__product__tags__name",
-        lookup_expr="icontains",
-        help_text=labels.ASSET_FILTERS_TAG_ASSET_CONTAINS_HELP)
-    finding__test__engagement__product__tags = CharFilter(
-        label=labels.ASSET_FILTERS_TAG_ASSET_LABEL,
-        field_name="finding__test__engagement__product__tags__name",
-        lookup_expr="iexact",
-        help_text=labels.ASSET_FILTERS_TAG_ASSET_HELP)
-
-    not_endpoint__tags_contains = CharFilter(
-        label="Endpoint Tag Does Not Contain",
-        field_name="endpoint__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Endpoint that contain a given pattern, and exclude them",
-        exclude=True)
-    not_endpoint__tags = CharFilter(
-        label="Not Endpoint Tag",
-        field_name="endpoint__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Endpoint that are an exact match, and exclude them",
-        exclude=True)
-    not_finding__tags_contains = CharFilter(
-        label="Finding Tag Does Not Contain",
-        field_name="finding__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Finding that contain a given pattern, and exclude them",
-        exclude=True)
-    not_finding__tags = CharFilter(
-        label="Not Finding Tag",
-        field_name="finding__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Finding that are an exact match, and exclude them",
-        exclude=True)
-    not_finding__test__tags_contains = CharFilter(
-        label="Test Tag Does Not Contain",
-        field_name="finding__test__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Test that contain a given pattern, and exclude them",
-        exclude=True)
-    not_finding__test__tags = CharFilter(
-        label="Not Test Tag",
-        field_name="finding__test__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Test that are an exact match, and exclude them",
-        exclude=True)
-    not_finding__test__engagement__tags_contains = CharFilter(
-        label="Engagement Tag Does Not Contain",
-        field_name="finding__test__engagement__tags__name",
-        lookup_expr="icontains",
-        help_text="Search for tags on a Engagement that contain a given pattern, and exclude them",
-        exclude=True)
-    not_finding__test__engagement__tags = CharFilter(
-        label="Not Engagement Tag",
-        field_name="finding__test__engagement__tags__name",
-        lookup_expr="iexact",
-        help_text="Search for tags on a Engagement that are an exact match, and exclude them",
-        exclude=True)
-    not_finding__test__engagement__product__tags_contains = CharFilter(
-        label=labels.ASSET_FILTERS_TAG_NOT_CONTAIN_LABEL,
-        field_name="finding__test__engagement__product__tags__name",
-        lookup_expr="icontains",
-        help_text=labels.ASSET_FILTERS_TAG_NOT_CONTAIN_HELP,
-        exclude=True)
-    not_finding__test__engagement__product__tags = CharFilter(
-        label=labels.ASSET_FILTERS_TAG_NOT_LABEL,
-        field_name="finding__test__engagement__product__tags__name",
-        lookup_expr="iexact",
-        help_text=labels.ASSET_FILTERS_TAG_NOT_HELP,
-        exclude=True)
-
-    def __init__(self, *args, **kwargs):
-        if args[0]:
-            if args[0].get("start_date", "") or args[0].get("end_date", ""):
-                args[0]._mutable = True
-                args[0]["date"] = 8
-                args[0]._mutable = False
-        self.pid = None
-        if "pid" in kwargs:
-            self.pid = kwargs.pop("pid")
-        super().__init__(*args, **kwargs)
-        if self.pid:
-            del self.form.fields["finding__test__engagement__product__prod_type"]
-
-    class Meta:
-        model = Endpoint_Status
-        exclude = ["last_modified", "endpoint", "finding"]
-
-
 class ApiAppAnalysisFilter(DojoFilter):
     tag = CharFilter(field_name="tags__name", lookup_expr="icontains", help_text="Tag name contains")
     tags = CharFieldInFilter(
@@ -1585,52 +1323,6 @@ class ApiAppAnalysisFilter(DojoFilter):
     class Meta:
         model = App_Analysis
         fields = ["product", "name", "user", "version"]
-
-
-class EndpointReportFilter(DojoFilter):
-    protocol = CharFilter(lookup_expr="icontains")
-    userinfo = CharFilter(lookup_expr="icontains")
-    host = CharFilter(lookup_expr="icontains")
-    port = NumberFilter()
-    path = CharFilter(lookup_expr="icontains")
-    query = CharFilter(lookup_expr="icontains")
-    fragment = CharFilter(lookup_expr="icontains")
-    finding__severity = MultipleChoiceFilter(choices=SEVERITY_CHOICES, label="Severity")
-    finding__mitigated = ReportBooleanFilter(label="Finding Mitigated")
-
-    tags = ModelMultipleChoiceFilter(
-        field_name="tags__name",
-        to_field_name="name",
-        queryset=Endpoint.tags.tag_model.objects.all().order_by("name"),
-        # label='tags', # doesn't work with tagulous, need to set in __init__ below
-    )
-
-    tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Tag name contains")
-
-    not_tags = ModelMultipleChoiceFilter(
-        field_name="tags__name",
-        to_field_name="name",
-        exclude=True,
-        queryset=Endpoint.tags.tag_model.objects.all().order_by("name"),
-        # label='tags', # doesn't work with tagulous, need to set in __init__ below
-    )
-
-    not_tag = CharFilter(field_name="tags__name", lookup_expr="icontains", label="Not tag name contains", exclude=True)
-
-    def __init__(self, *args, **kwargs):
-        # The product endpoint report covers one product, so only that product's
-        # findings are useful choices. Filtering on the product id keeps the
-        # option query to one product instead of every finding the user can view.
-        self.product = kwargs.pop("product", None)
-        super().__init__(*args, **kwargs)
-        findings = get_authorized_findings("view")
-        if self.product is not None:
-            findings = findings.filter(test__engagement__product=self.product)
-        self.form.fields["findings"].queryset = findings
-
-    class Meta:
-        model = Endpoint
-        exclude = ["product"]
 
 
 # UserFilter lives in dojo/user/ui/filters.py — import from there directly.
@@ -1692,8 +1384,6 @@ import importlib  # noqa: E402
 from dojo.auditlog.filters import LogEntryFilter, PgHistoryFilter  # noqa: E402, F401 -- backward compat
 
 _LAZY_FILTER_EXPORTS = {
-    "EndpointFilter":                           "dojo.endpoint.ui.filters",
-    "EndpointFilterWithoutObjectLookups":       "dojo.endpoint.ui.filters",
     "ApiEngagementFilter":                      "dojo.engagement.api.filters",
     "EngagementDirectFilter":                   "dojo.engagement.ui.filters",
     "EngagementTestFilter":                     "dojo.engagement.ui.filters",

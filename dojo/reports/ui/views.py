@@ -15,11 +15,6 @@ from openpyxl.styles import Font
 
 from dojo.authorization.authorization import user_has_permission_or_403
 from dojo.authorization.roles_permissions import Permissions
-from dojo.endpoint.queries import get_authorized_endpoints
-from dojo.endpoint.ui.filters import EndpointFilter, EndpointFilterWithoutObjectLookups
-from dojo.filters import (
-    EndpointReportFilter,
-)
 from dojo.finding.queries import get_authorized_findings
 from dojo.finding.ui.filters import (
     ReportFindingFilter,
@@ -27,13 +22,12 @@ from dojo.finding.ui.filters import (
 )
 from dojo.finding.ui.views import BaseListFindings
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.queries import (
     annotate_location_counts_and_status,
     get_authorized_locations,
 )
-from dojo.models import Dojo_User, Endpoint, Engagement, Finding, Finding_Group, Product, Product_Type, Test
+from dojo.models import Dojo_User, Engagement, Finding, Finding_Group, Product, Product_Type, Test
 from dojo.reports.queries import (
     active_location_reference,
     prefetch_related_endpoints_for_report,
@@ -102,25 +96,9 @@ class ReportBuilder(View):
         return filter_class(self.request.GET, queryset=findings)
 
     def get_endpoints(self, request: HttpRequest):
-        if locations_enabled():
-            endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
-            endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
-            filter_class = URLFilter
-        else:
-            endpoints = Endpoint.objects.filter(
-                finding__active=True,
-                finding__false_p=False,
-                finding__duplicate=False,
-                finding__out_of_scope=False,
-            )
-            if get_system_setting("enforce_verified_status", True) or get_system_setting(
-                "enforce_verified_status_metrics", True,
-            ):
-                endpoints = endpoints.filter(finding__active=True)
-            endpoints = endpoints.distinct()
-            filter_string_matching = get_system_setting("filter_string_matching", False)
-            filter_class = EndpointFilterWithoutObjectLookups if filter_string_matching else EndpointFilter
-        return filter_class(request.GET, queryset=endpoints, user=request.user)
+        endpoints = Location.objects.filter(active_location_reference(request.user)).distinct()
+        endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
+        return URLFilter(request.GET, queryset=endpoints, user=request.user)
 
     def get_available_widgets(self, request: HttpRequest) -> list[Widget]:
         return [
@@ -222,25 +200,10 @@ def report_findings(request):
 
 
 def report_endpoints(request):
-    if locations_enabled():
-        endpoints = get_authorized_locations(Permissions.Location_View)
-        endpoints = endpoints.filter(active_location_reference(request.user)).distinct()
-        endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
-        endpoints = URLFilter(request.GET, queryset=endpoints)
-    else:
-        # TODO: Delete this after the move to Locations
-        endpoints = get_authorized_endpoints(Permissions.Location_View).filter(
-            finding__active=True,
-            finding__false_p=False,
-            finding__duplicate=False,
-            finding__out_of_scope=False,
-        )
-        if get_system_setting("enforce_verified_status", True) or get_system_setting(
-            "enforce_verified_status_metrics", True,
-        ):
-            endpoints = endpoints.filter(finding__active=True)
-        endpoints = endpoints.distinct()
-        endpoints = EndpointFilter(request.GET, queryset=endpoints, user=request.user)
+    endpoints = get_authorized_locations(Permissions.Location_View)
+    endpoints = endpoints.filter(active_location_reference(request.user)).distinct()
+    endpoints = annotate_location_counts_and_status(endpoints, user=request.user)
+    endpoints = URLFilter(request.GET, queryset=endpoints)
 
     paged_endpoints = get_page_items(request, endpoints.qs, 25)
 
@@ -291,23 +254,11 @@ def test_report(request, tid):
 
 def product_endpoint_report(request, pid):
     product = get_object_or_404(Product.objects.all().prefetch_related("engagement_set__test_set__test_type", "engagement_set__test_set__environment"), id=pid)
-    if locations_enabled():
-        endpoints = Location.objects.filter(
-            products__product=product,
-        ).filter(active_location_reference(request.user, product=product))
-        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), user=request.user)
-        endpoints = URLFilter(request.GET, queryset=endpoints)
-    else:
-        # TODO: Delete this after the move to Locations
-        endpoints = Endpoint.objects.filter(product=product,
-                                            finding__active=True,
-                                            finding__false_p=False,
-                                            finding__duplicate=False,
-                                            finding__out_of_scope=False)
-        if get_system_setting("enforce_verified_status", True) or get_system_setting("enforce_verified_status_metrics", True):
-            endpoints = endpoints.filter(finding__active=True)
-        endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), product=product, user=request.user)
-        endpoints = EndpointReportFilter(request.GET, queryset=endpoints, product=product)
+    endpoints = Location.objects.filter(
+        products__product=product,
+    ).filter(active_location_reference(request.user, product=product))
+    endpoints = prefetch_related_endpoints_for_report(endpoints.distinct(), user=request.user)
+    endpoints = URLFilter(request.GET, queryset=endpoints)
 
     paged_endpoints = get_page_items(request, endpoints.qs, 25)
     report_format = request.GET.get("report_type", "HTML")
@@ -368,7 +319,7 @@ def generate_report(request, obj, *, host_view=False):
     endpoints = None
     report_title = None
 
-    if isinstance(obj, (Product_Type, Product, Engagement, Test, Endpoint, Location)):
+    if isinstance(obj, (Product_Type, Product, Engagement, Test, Location)):
         user_has_permission_or_403(request.user, obj, "view")
     elif type(obj).__name__ in {"QuerySet", "CastTaggedQuerySet", "TagulousCastTaggedQuerySet"}:
         # authorization taken care of by only selecting findings from product user is authed to see
@@ -456,11 +407,7 @@ def generate_report(request, obj, *, host_view=False):
         ids = findings.qs.values_list("id", flat=True)
         engagements = Engagement.objects.filter(test__finding__id__in=ids).distinct()
         tests = Test.objects.filter(finding__id__in=ids).distinct()
-        if locations_enabled():
-            endpoints = Location.objects.prefetch_related("products__product").filter(products__product=product).distinct()
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints = Endpoint.objects.filter(product=product).distinct()
+        endpoints = Location.objects.prefetch_related("products__product").filter(products__product=product).distinct()
         context = {"product": product,
                    "engagements": engagements,
                    "tests": tests,
@@ -490,11 +437,7 @@ def generate_report(request, obj, *, host_view=False):
 
         ids = findings.qs.values_list("id", flat=True)
         tests = Test.objects.filter(finding__id__in=ids).distinct()
-        if locations_enabled():
-            endpoints = Location.objects.prefetch_related("products__product").filter(products__product=engagement.product).distinct()
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints = Endpoint.objects.filter(product=engagement.product).distinct()
+        endpoints = Location.objects.prefetch_related("products__product").filter(products__product=engagement.product).distinct()
 
         context = {"engagement": engagement,
                    "tests": tests,
@@ -532,38 +475,6 @@ def generate_report(request, obj, *, host_view=False):
                    "disclaimer": disclaimer,
                    "user": user,
                    "team_name": behaviour_team_name(),
-                   "title": report_title,
-                   "host": report_url_resolver(request),
-                   "user_id": request.user.id}
-
-    # TODO: Delete this after the move to Locations
-    elif isinstance(obj, Endpoint):
-        endpoint = obj
-        if host_view:
-            report_name = "Endpoint Host Report: " + endpoint.host
-            endpoints = Endpoint.objects.filter(host=endpoint.host,
-                                                product=endpoint.product).distinct()
-            report_title = "Endpoint Host Report"
-        else:
-            report_name = "Endpoint Report: " + str(endpoint)
-            endpoints = Endpoint.objects.filter(pk=endpoint.id).distinct()
-            report_title = "Endpoint Report"
-        template = "dojo/endpoint_pdf_report.html"
-        findings = report_finding_filter_class(request.GET,
-                                    queryset=prefetch_related_findings_for_report(Finding.objects.filter(endpoints__in=endpoints)))
-
-        context = {"endpoint": endpoint,
-                   "endpoints": endpoints,
-                   "report_name": report_name,
-                   "findings": findings.qs.distinct().order_by("numerical_severity"),
-                   "include_finding_notes": include_finding_notes,
-                   "include_finding_images": include_finding_images,
-                   "include_executive_summary": include_executive_summary,
-                   "include_table_of_contents": include_table_of_contents,
-                   "include_disclaimer": include_disclaimer,
-                   "disclaimer": disclaimer,
-                   "user": user,
-                   "team_name": get_system_setting("team_name"),
                    "title": report_title,
                    "host": report_url_resolver(request),
                    "user_id": request.user.id}
@@ -677,13 +588,6 @@ def generate_report(request, obj, *, host_view=False):
         product_tab.setEngagement(test.engagement)
     elif product:
         product_tab = Product_Tab(product, title=str(labels.ASSET_REPORT_LABEL), tab="findings")
-    elif endpoints:
-        # TODO: Delete this after the move to Locations
-        if not locations_enabled():
-            if host_view:
-                product_tab = Product_Tab(endpoint.product, title="Endpoint Host Report", tab="endpoints")
-            else:
-                product_tab = Product_Tab(endpoint.product, title="Endpoint Report", tab="endpoints")
 
     return render(request, "dojo/request_report.html",
                   {"product_type": product_type,
@@ -972,12 +876,8 @@ class CSVExportView(View):
             ))
 
             endpoint_value = ""
-            if locations_enabled():
-                for location_ref in finding.locations.all():
-                    endpoint_value += f"{location_ref.location}; "
-            else:
-                for endpoint in finding.endpoints.all():
-                    endpoint_value += f"{endpoint}; "
+            for location_ref in finding.locations.all():
+                endpoint_value += f"{location_ref.location}; "
             endpoint_value = endpoint_value.removesuffix("; ")
             if len(endpoint_value) > EXCEL_CHAR_LIMIT:
                 endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."
@@ -1117,12 +1017,8 @@ class ExcelExportView(View):
             col_num += 1
 
             endpoint_value = ""
-            if locations_enabled():
-                for location_ref in finding.locations.all():
-                    endpoint_value += f"{location_ref.location}; \n"
-            else:
-                for endpoint in finding.endpoints.all():
-                    endpoint_value += f"{endpoint}; \n"
+            for location_ref in finding.locations.all():
+                endpoint_value += f"{location_ref.location}; \n"
             endpoint_value = endpoint_value.removesuffix("; \n")
             if len(endpoint_value) > EXCEL_CHAR_LIMIT:
                 endpoint_value = endpoint_value[:EXCEL_CHAR_LIMIT - 3] + "..."

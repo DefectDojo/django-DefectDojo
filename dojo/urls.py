@@ -41,7 +41,6 @@ from dojo.decorators import dojo_ratelimit
 from dojo.development_environment.api.urls import add_development_environment_urls
 from dojo.development_environment.ui.urls import urlpatterns as dev_env_urls
 from dojo.endpoint.api.urls import register_endpoint_meta_import
-from dojo.endpoint.ui.urls import urlpatterns as endpoint_urls
 from dojo.engagement.api.urls import add_engagement_urls
 from dojo.engagement.ui.urls import urlpatterns as eng_urls
 from dojo.export.api.views import ExportManifestView, ProductExportView
@@ -187,14 +186,8 @@ ur += component_urls
 ur += regulations
 ur += announcement_urls
 
-# Module-level Classic UI route wiring: fixed at URLConf build time on
-# settings.V3_FEATURE_LOCATIONS (a stored-flag toggle cannot re-mount these
-# without a restart). See dojo/location/feature.py and pro/features/relabel.py:14-28.
-if settings.V3_FEATURE_LOCATIONS:
-    # Endpoints -> Location
-    ur += url_patterns
-else:
-    ur += endpoint_urls
+# The Location pages, under the URL names the retired Endpoint pages used.
+ur += url_patterns
 
 
 api_v2_urls = [
