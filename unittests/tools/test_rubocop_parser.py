@@ -31,6 +31,10 @@ class TestRubocopParser(DojoTestCase):
             self.assertEqual("app/controllers/password_resets_controller.rb", finding.file_path)
             self.assertEqual(6, finding.line)
             self.assertEqual("Security/MarshalLoad", finding.vuln_id_from_tool)
+            self.assertIn(
+                "**Location**: `app/controllers/password_resets_controller.rb:6:20`",
+                finding.description,
+            )
 
     def test_parser_many_vulns(self):
         testfile = (get_unit_tests_scans_path("rubocop") / "many_vulns.json").open(encoding="utf-8")

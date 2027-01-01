@@ -50,7 +50,7 @@ class RubocopParser:
                     [
                         f"**Message**: {offense.get('message')}",
                         f"**Is correctable?**: `{offense.get('correctable')}`",
-                        f"**Location**: `{'-'.join(offense['location'])}`",
+                        f"**Location**: `{path}:{line}:{offense['location'].get('start_column')}`",
                     ],
                 )
                 finding = Finding(
