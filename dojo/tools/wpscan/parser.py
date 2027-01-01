@@ -28,6 +28,7 @@ class WpscanParser:
         node=None,
         plugin=None,
         detection_confidence=None,
+        theme=None,
     ):
         for vul in vulnerabilities:
             description = "\n".join(["**Title:** `" + vul["title"] + "`\n"])
@@ -39,6 +40,9 @@ class WpscanParser:
 
             if plugin:
                 description += "**Plugin:** `" + "".join(plugin) + "`\n"
+
+            if theme:
+                description += "**Theme:** `" + theme + "`\n"
 
             finding = Finding(
                 title=vul["title"],
@@ -56,6 +60,8 @@ class WpscanParser:
             )
             if plugin:
                 finding.component_name = plugin
+            if theme:
+                finding.component_name = theme
 
             # manage version
             if node and "version" in node and node["version"] is not None:
@@ -122,6 +128,29 @@ class WpscanParser:
                     plugin=None,
                     detection_confidence=tree["version"].get("confidence"),
                 )
+
+        # manage theme findings: the active theme, its parents and the enumerated themes
+        main_theme = tree.get("main_theme") or {}
+        themes = [
+            main_theme,
+            *(main_theme.get("parents") or []),
+            *(tree.get("themes") or {}).values(),
+        ]
+        seen_themes = set()
+        for theme in themes:
+            slug = theme.get("slug")
+            # the active theme is listed again when themes are enumerated
+            if slug in seen_themes:
+                continue
+            seen_themes.add(slug)
+            self.get_vulnerabilities(
+                report_date,
+                theme.get("vulnerabilities") or [],
+                dupes,
+                theme,
+                detection_confidence=theme.get("confidence"),
+                theme=slug,
+            )
 
         # manage interesting interesting_findings
         for interesting_finding in tree.get("interesting_findings", []):
