@@ -19,12 +19,10 @@ class MobSFjsonreport:
     def get_findings(self, data, test):
         dupes = {}
         for key, item in data.get("results").items():
-            metadata = item.get("metadata")
-            cwe = int(
-                re.match(r"(cwe|CWE)-([0-9]+)", metadata.get("cwe")).group(
-                    2,
-                ),
-            )
+            metadata = item.get("metadata") or {}
+            cwe_value = metadata.get("cwe")
+            cwe_match = re.match(r"(cwe|CWE)-([0-9]+)", cwe_value) if isinstance(cwe_value, str) else None
+            cwe = int(cwe_match.group(2)) if cwe_match else None
             masvs = metadata.get("masvs")
             owasp_mobile = metadata.get("owasp-mobile")
             description = "\n".join(
@@ -70,8 +68,9 @@ class MobSFjsonreport:
                             LocationData.code(file_path=file_path, line=line, snippet=snippet),
                         )
 
+                cwe_key = "" if cwe is None else str(cwe)
                 dupe_key = hashlib.sha256(
-                    (key + str(cwe) + masvs + owasp_mobile + file_path).encode("utf-8"),
+                    (key + cwe_key + (masvs or "") + (owasp_mobile or "") + file_path).encode("utf-8"),
                 ).hexdigest()
 
                 if dupe_key in dupes:

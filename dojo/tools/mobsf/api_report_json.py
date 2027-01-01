@@ -60,7 +60,7 @@ class MobSFapireport:
                 curl = ""
                 for url in data["urls"]:
                     for durl in url["urls"]:
-                        curl = f"{durl}\n"
+                        curl += f"{durl}\n"
 
                 if curl:
                     test_description = f"{test_description}\n**URL's:**\n {curl}\n"
@@ -136,28 +136,27 @@ class MobSFapireport:
                         mobsf_findings.append(mobsf_item)
 
         # Manifest Analysis
-        if "manifest_analysis" in data:
-            if data["manifest_analysis"] != {} and isinstance(data["manifest_analysis"], dict):
-                if data["manifest_analysis"]["manifest_findings"]:
-                    for details in data["manifest_analysis"]["manifest_findings"]:
-                        mobsf_item = {
-                            "category": "Manifest Analysis",
-                            "title": details["title"],
-                            "severity": details["severity"].title(),
-                            "description": details["description"] + "\n\n " + details["name"],
-                            "file_path": None,
-                        }
-                        mobsf_findings.append(mobsf_item)
-                else:
-                    for details in data["manifest_analysis"]:
-                        mobsf_item = {
-                            "category": "Manifest Analysis",
-                            "title": details["title"],
-                            "severity": details["stat"].title(),
-                            "description": details["desc"] + "\n\n " + details["name"],
-                            "file_path": None,
-                        }
-                        mobsf_findings.append(mobsf_item)
+        manifest_analysis = data.get("manifest_analysis") if isinstance(data, dict) else None
+        if isinstance(manifest_analysis, dict):
+            for details in manifest_analysis.get("manifest_findings") or []:
+                mobsf_item = {
+                    "category": "Manifest Analysis",
+                    "title": details["title"],
+                    "severity": details.get("severity"),
+                    "description": details["description"] + "\n\n " + details["name"],
+                    "file_path": None,
+                }
+                mobsf_findings.append(mobsf_item)
+        elif isinstance(manifest_analysis, list):
+            for details in manifest_analysis:
+                mobsf_item = {
+                    "category": "Manifest Analysis",
+                    "title": details["title"],
+                    "severity": details.get("stat"),
+                    "description": details["desc"] + "\n\n " + details["name"],
+                    "file_path": None,
+                }
+                mobsf_findings.append(mobsf_item)
 
         # Code Analysis
         if "code_analysis" in data:
@@ -371,16 +370,19 @@ class MobSFapireport:
 
     # Criticality rating
     def getCriticalityRating(self, rating):
-        criticality = "Info"
-        if rating.lower() == "good":
-            criticality = "Info"
-        elif rating.lower() == "warning":
-            criticality = "Low"
-        elif rating.lower() == "vulnerability":
-            criticality = "Medium"
-        else:
-            criticality = rating.lower().capitalize()
-        return criticality
+        if not isinstance(rating, str):
+            return "Info"
+        normalized = rating.lower()
+        if normalized == "good":
+            return "Info"
+        if normalized == "warning":
+            return "Low"
+        if normalized == "vulnerability":
+            return "Medium"
+        capitalized = normalized.capitalize()
+        if capitalized in Finding.SEVERITIES:
+            return capitalized
+        return "Info"
 
     def suite_data(self, suites):
         suite_info = ""
