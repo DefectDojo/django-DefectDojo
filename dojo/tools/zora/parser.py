@@ -45,8 +45,11 @@ class ZoraParser:
             description += f"**Details**: {row.get('description')}\n"
             mitigation = row.get("description", "")
             unique_id = f"{row.get('source')}-{row.get('image')}-{row.get('id')}"
+            # For vulnerabilities, status is the Trivy package status: "fixed" means
+            # that a newer version fixes the vulnerability, while the installed one
+            # is still affected. It does not mean that the finding is mitigated.
             status = row.get("status", "").upper()
-            is_mitigated = status in {"PASS", "OK", "FIXED"}
+            is_mitigated = status in {"PASS", "OK"}
             finding = Finding(
                 title=title,
                 description=description,
