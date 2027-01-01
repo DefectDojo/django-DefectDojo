@@ -113,3 +113,30 @@ class TestCargoAuditParser(DojoTestCase):
                 self.assertIsNone(finding.cvssv3_score)
                 self.assertIsNone(finding.cvssv4)
                 self.assertIsNone(finding.cvssv4_score)
+
+    def test_parse_missing_and_null_fields(self):
+        with (get_unit_tests_scans_path("cargo_audit") / "missing_and_null_fields.json").open(
+            encoding="utf-8",
+        ) as testfile:
+            parser = CargoAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(2, len(findings))
+
+            with self.subTest("All optional fields missing or null"):
+                finding = findings[0]
+                self.assertEqual("[example-crate 1.0.0] Advisory with missing and null optional fields", finding.title)
+                self.assertEqual("High", finding.severity)
+                self.assertEqual("RUSTSEC-2026-0001", finding.vuln_id_from_tool)
+                self.assertEqual(["RUSTSEC-2026-0001"], finding.unsaved_vulnerability_ids)
+                self.assertEqual([], finding.unsaved_tags)
+                self.assertEqual("", finding.references)
+                self.assertEqual("No information about patched version", finding.mitigation)
+                self.assertIsNone(finding.publish_date)
+
+            with self.subTest("Null affected functions, versions, and references"):
+                finding = findings[1]
+                self.assertEqual("[other-crate 0.2.0] Advisory with null affected functions and references", finding.title)
+                self.assertEqual("https://example.com/advisory/2", finding.references)
+                self.assertEqual("No information about patched version", finding.mitigation)
+                self.assertEqual(["RUSTSEC-2026-0002"], finding.unsaved_vulnerability_ids)
+                self.assertEqual([], finding.unsaved_tags)

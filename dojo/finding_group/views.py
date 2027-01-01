@@ -103,6 +103,22 @@ def view_finding_group(request, fgid):
                 jira_instance = jira_project.jira_instance
                 jira_issue = jira_issue.removeprefix(jira_instance.url + "/browse/")
 
+                # the same rule as the API and the finding form, checked before the current link is removed
+                changes_link = not finding_group.has_jira_issue or jira_issue != jira_services.get_key(finding_group)
+                if changes_link and (jira_issue_new := jira_services.jira_get_issue(jira_project, jira_issue)):
+                    linked = jira_services.already_linked(
+                        finding_group, jira_issue_new.key, str(jira_issue_new.id), jira_project=jira_project,
+                        exclude_id=finding_group.jira_issue.id if finding_group.has_jira_issue else None,
+                    )
+                    if linked is not None:
+                        messages.add_message(
+                            request,
+                            messages.ERROR,
+                            _("JIRA issue %(key)s is already linked to another object.") % {"key": jira_issue},
+                            extra_tags="alert-danger",
+                        )
+                        return HttpResponseRedirect(reverse("view_finding_group", args=(finding_group.id,)))
+
                 if finding_group.has_jira_issue and jira_issue != jira_services.get_key(finding_group):
                     jira_services.unlink(request, finding_group)
                     jira_services.link_finding_group(request, finding_group, jira_issue)

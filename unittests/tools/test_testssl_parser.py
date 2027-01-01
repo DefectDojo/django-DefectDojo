@@ -95,6 +95,17 @@ class TestTestsslParser(DojoTestCase):
             self.validate_locations(findings)
             self.assertEqual(1, len(findings))
 
+    def test_parse_file_with_debug_severity(self):
+        # testssl.sh writes DEBUG rows by itself, for example when it can't tell which service is running
+        with (get_unit_tests_scans_path("testssl") / "unknown_service.csv").open(encoding="utf-8") as testfile:
+            parser = TestsslParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            self.assertEqual(5, len(findings))
+            finding = next(finding for finding in findings if finding.title == "service")
+            self.assertEqual("Info", finding.severity)
+            self.assertEqual("Couldn't determine service, skipping all HTTP checks", finding.description)
+
     def test_parse_file_references(self):
         with (get_unit_tests_scans_path("testssl") / "references.csv").open(encoding="utf-8") as testfile:
             parser = TestsslParser()

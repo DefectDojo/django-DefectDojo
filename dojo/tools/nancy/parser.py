@@ -53,17 +53,12 @@ class NancyParser:
     def get_items(self, vulnerable, test):
         findings = []
         for vuln in vulnerable:
-            finding = None
-            references = []
             if vuln["Vulnerabilities"]:
                 comp_name = vuln["Coordinates"].split(":")[1].split("@")[0]
                 comp_version = vuln["Coordinates"].split(":")[1].split("@")[1]
 
-                references.append(vuln["Reference"])
-
                 for associated_vuln in vuln["Vulnerabilities"]:
                     # create the finding object(s)
-                    references.append(associated_vuln["Reference"])
                     vulnerability_ids = [associated_vuln["Cve"]]
                     finding = Finding(
                         title=associated_vuln["Title"],
@@ -78,7 +73,7 @@ class NancyParser:
                         static_finding=True,
                         dynamic_finding=False,
                         vuln_id_from_tool=associated_vuln.get("Id", associated_vuln.get("ID")),
-                        references="\n".join(references),
+                        references="\n".join((vuln["Reference"], associated_vuln["Reference"])),
                     )
                     finding.unsaved_vulnerability_ids = vulnerability_ids
                     cvss_vector = associated_vuln["CvssVector"]

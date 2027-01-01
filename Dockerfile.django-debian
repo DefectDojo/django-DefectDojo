@@ -5,7 +5,7 @@
 # Dockerfile.nginx to use the caching mechanism of Docker.
 
 # Ref: https://devguide.python.org/#branchstatus
-FROM python:3.14.10-slim-trixie@sha256:f57c4c23b985d95deea5bc5249e2f9c8a512b4cc9d5d3fd31900cbd2f5f0a604 AS base
+FROM python:3.14.11-slim-trixie@sha256:6d1ef73b35eb9aa9e2e268517bc82e2e8ec7a74dbac397b46c70b020331084d0 AS base
 FROM base AS build
 WORKDIR /app
 RUN \
@@ -54,8 +54,8 @@ RUN \
   apt-get -y update && \
   # Runtime libraries only: compilers and -dev headers belong to the build stage,
   # where the wheels are compiled. Each extra package here is shipped to every user
-  # and shows up in their container scans. Pillow and pycurl install as manylinux
-  # wheels that bundle their own libjpeg/openjp2/libcurl, so those are not needed.
+  # and shows up in their container scans. pycurl installs as a manylinux wheel that
+  # bundles its own libcurl, so that is not needed.
   apt-get -y install --no-install-recommends \
     xmlsec1 \
     git \

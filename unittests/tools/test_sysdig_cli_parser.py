@@ -1,4 +1,8 @@
 
+import json
+
+from django.core.files.uploadedfile import SimpleUploadedFile
+
 from dojo.models import Test
 from dojo.tools.sysdig_cli.parser import SysdigCLIParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -55,3 +59,38 @@ class TestSysdigParsers(DojoTestCase):
             self.assertEqual("High", finding.severity)
             self.assertEqual("CVE-2023-50782", finding.unsaved_vulnerability_ids[0])
             self.assertEqual(7.5, finding.cvssv3_score)
+
+    def test_sysdig_parser_json_opened_as_an_upload(self):
+        # An import hands the parser an uploaded file, which reads bytes. Opened as text, a report reads str.
+        report = get_unit_tests_scans_path("sysdig_cli") / "sysdig_reports_many_vul.json"
+        with report.open(encoding="utf-8") as testfile:
+            from_text = SysdigCLIParser().get_findings(testfile, Test())
+        upload = SimpleUploadedFile(report.name, report.read_bytes(), content_type="application/json")
+
+        findings = SysdigCLIParser().get_findings(upload, Test())
+
+        self.validate_locations(findings)
+        self.assertEqual(31, len(findings))
+        self.assertEqual([finding.title for finding in from_text], [finding.title for finding in findings])
+        self.assertEqual("CVE-2023-50782 - cryptography - v42.0.0", findings[0].title)
+        self.assertEqual("High", findings[0].severity)
+        self.assertEqual(["CVE-2023-50782"], findings[0].unsaved_vulnerability_ids)
+        self.assertEqual(7.5, findings[0].cvssv3_score)
+
+    def test_sysdig_parser_json_upload_without_vulnerabilities(self):
+        content = {"info": {}, "scanner": {}, "result": {"packages": [{"name": "zlib", "type": "os", "version": "1.3"}]}}
+        upload = SimpleUploadedFile("sysdig.json", json.dumps(content).encode())
+
+        self.assertEqual([], SysdigCLIParser().get_findings(upload, Test()))
+
+    def test_sysdig_parser_json_upload_of_another_report_is_refused(self):
+        for content, message in (
+            ({"data": []}, "it looks like a Sysdig Vulnerability Report"),
+            ({"vulnerabilities": []}, "expected data result element"),
+            ({"result": None}, "expected a list of packages"),
+            ({"result": {"packages": {}}}, "expected a list of packages"),
+        ):
+            with self.subTest(content=content):
+                upload = SimpleUploadedFile("other.json", json.dumps(content).encode())
+                with self.assertRaisesMessage(ValueError, message):
+                    SysdigCLIParser().get_findings(upload, Test())

@@ -33,10 +33,10 @@ class TerraformComplianceParser:
     # "public_network_access_enabled property in azurerm_postgresql_server.example resource does
     #  not match with ^false$ case insensitive regex. It is set to True."
     FAILURE_DETAIL = re.compile(
-        r"(?P<property>\S+) property in (?P<resource>\S+) resource (?P<verdict>.+?)(?:\Z|\.\s)",
+        r"(?<!\S)(?P<property>\S+) property in (?P<resource>\S+) resource (?P<verdict>.+?)(?:\Z|\.\s)",
         re.DOTALL,
     )
-    FAILURE_LINE = re.compile(r"^\s*Failure:\s*(?P<message>.+)$", re.MULTILINE | re.DOTALL)
+    FAILURE_LINE = re.compile(r"^[^\S\n]*Failure:\s*(?P<message>.+)$", re.MULTILINE | re.DOTALL)
 
     def get_scan_types(self):
         return ["terraform-compliance Scan"]

@@ -53,7 +53,10 @@ class TestSimpleSearchAssetLabels(DojoTestCase):
             self.assertNotIn("<td>Product</td>", content)
 
     def test_generic_results_name_the_asset(self):
-        content = self.search(self.product.name)
+        response = self.client.get(reverse("simple_search"), {"query": self.product.name, "tab": "experimental"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["activetab"], "generic")
+        content = response.content.decode()
 
         generic = re.search(r'id="tabs-11".*?</table>', content, re.DOTALL)
         self.assertIsNotNone(generic, "generic result pane did not render")

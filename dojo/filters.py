@@ -58,6 +58,7 @@ from dojo.models import (
     Test,
 )
 from dojo.product_type.queries import get_authorized_product_types
+from dojo.tags.queries import limit_tag_choices
 from dojo.utils import get_system_setting, is_finding_groups_enabled, truncate_timezone_aware
 from dojo.vulnerability.queries import finding_ids_with_vulnerability_ids
 
@@ -491,6 +492,8 @@ class DojoFilter(FilterSet):
 
                 if exclude:
                     self.form.fields[field].label = "Not " + self.form.fields[field].label
+
+        limit_tag_choices(self.form)
 
     def filter_queryset(self, queryset):
         qs = super().filter_queryset(queryset)
@@ -1401,6 +1404,7 @@ class MetricsEndpointFilter(MetricsEndpointFilterHelper):
             self.pid = kwargs.pop("pid")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self.form)
         if self.pid:
             del self.form.fields["finding__test__engagement__product__prod_type"]
             self.form.fields["finding__test__engagement"].queryset = Engagement.objects.filter(

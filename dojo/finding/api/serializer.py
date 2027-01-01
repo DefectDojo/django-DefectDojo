@@ -302,7 +302,7 @@ class FindingRelatedFieldsSerializer(serializers.Serializer):
     def get_test(self, obj):
         return self._test_serializer.to_representation(obj.test)
 
-    @extend_schema_field(JIRAIssueSerializer)
+    @extend_schema_field(JIRAIssueSerializer(allow_null=True))
     def get_jira(self, obj):
         issue = jira_services.get_issue(obj)
         if issue is None:
@@ -674,13 +674,21 @@ class FindingSerializer(serializers.ModelSerializer):
         if locations_enabled() and locations is not None:
             sync_finding_locations(instance, locations)
 
+        self.push_updated_finding_to_jira(instance, push_to_jira=push_to_jira)
+
+        return instance
+
+    def push_updated_finding_to_jira(self, instance, *, push_to_jira):
+        """
+        Push the finding an update saved to Jira, when the request asked for it or the instance keeps findings in sync.
+
+        A subclass that runs its own push after the update overrides this, so one save pushes to Jira once.
+        """
         if push_to_jira or jira_services.is_keep_in_sync(instance):
             # Push synchronously so that we can see jira errors in real time
             success, message = jira_services.push(instance, force_sync=True)
             if not success:
                 raise serializers.ValidationError(message)
-
-        return instance
 
     def validate(self, data):
         # Enforce mitigated metadata editability (only when non-null values are provided)

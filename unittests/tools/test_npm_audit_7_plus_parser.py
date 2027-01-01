@@ -1,10 +1,39 @@
 
+import json
+from io import StringIO
+
 from dojo.models import Test
 from dojo.tools.npm_audit_7_plus.parser import NpmAudit7PlusParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestNpmAudit7PlusParser(DojoTestCase):
+    def test_advisory_without_scoring_metadata(self):
+        with (get_unit_tests_scans_path("npm_audit_7_plus") / "one_vuln.json").open(encoding="utf-8") as testfile:
+            report = json.load(testfile)
+        advisory = report["vulnerabilities"]["debug"]["via"][0]
+        del advisory["cwe"]
+        del advisory["cvss"]
+
+        for metadata in ({}, {"cwe": None, "cvss": None}):
+            with self.subTest(metadata=metadata):
+                report["vulnerabilities"]["debug"]["via"][0] = {**advisory, **metadata}
+                findings = NpmAudit7PlusParser().get_findings(StringIO(json.dumps(report)), Test())
+                self.assertEqual(1, len(findings))
+                self.assertEqual(advisory["title"], findings[0].title)
+                self.assertEqual("High", findings[0].severity)
+                self.assertEqual(0, findings[0].cwe)
+                self.assertFalse(findings[0].cvssv3)
+
+    def test_score_without_vector_keeps_the_cwe(self):
+        with (get_unit_tests_scans_path("npm_audit_7_plus") / "one_vuln.json").open(encoding="utf-8") as testfile:
+            report = json.load(testfile)
+        del report["vulnerabilities"]["debug"]["via"][0]["cvss"]["vectorString"]
+
+        findings = NpmAudit7PlusParser().get_findings(StringIO(json.dumps(report)), Test())
+        self.assertEqual(400, findings[0].cwe)
+        self.assertFalse(findings[0].cvssv3)
+
     def test_npm_audit_7_plus_parser_with_no_vuln_has_no_findings(self):
         testfile = (get_unit_tests_scans_path("npm_audit_7_plus") / "no_vuln.json").open(encoding="utf-8")
         parser = NpmAudit7PlusParser()

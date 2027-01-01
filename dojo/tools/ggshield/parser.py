@@ -24,33 +24,37 @@ class GgshieldParser:
     def get_findings(self, filename, test):
         """Converts a Ggshield report to DefectDojo findings"""
         json_data = json.load(filename)
-        issues = json_data.get("scans")
         dupes = {}
 
-        for issue in issues:
-            if issue.get("total_incidents") > 0:
-                findings = {}
-                commit = issue.get("id")
-                extra_info = issue.get("extra_info")
-                findings["commit"] = commit
-                findings["author"] = extra_info.get("author")
-                findings["email"] = extra_info.get("email")
-                date = parser.parse(extra_info.get("date"))
-                commit_date = str(date).split(" ")[0]
-                findings["commit_date"] = commit_date
-                for entity in issue.get("entities_with_incidents"):
-                    file_path = entity.get("filename")
-                    findings["file_path"] = file_path
-                    for incident in entity.get("incidents"):
-                        policy = incident.get("policy")
-                        secret_key_type = incident.get("type")
-                        total_occurrences = incident.get("total_occurrences")
-                        findings["policy"] = policy
-                        findings["secret_key_type"] = secret_key_type
-                        findings["total_occurrences"] = total_occurrences
-                        for item in incident.get("occurrences"):
-                            self.get_items(item, findings, dupes, test)
+        for scan in self.get_scans(json_data):
+            # Only commit scans have the author, email and date
+            extra_info = scan.get("extra_info") or {}
+            findings = {
+                "commit": scan.get("id") if extra_info else None,
+                "author": extra_info.get("author"),
+                "email": extra_info.get("email"),
+                "commit_date": None,
+            }
+            if extra_info.get("date"):
+                findings["commit_date"] = str(parser.parse(extra_info["date"])).split(" ")[0]
+            for entity in scan.get("entities_with_incidents") or []:
+                findings["file_path"] = entity.get("filename")
+                for incident in entity.get("incidents"):
+                    findings["policy"] = incident.get("policy")
+                    findings["secret_key_type"] = incident.get("type")
+                    findings["total_occurrences"] = incident.get("total_occurrences")
+                    for item in incident.get("occurrences"):
+                        self.get_items(item, findings, dupes, test)
         return list(dupes.values())
+
+    def get_scans(self, scan):
+        """
+        Yields the scan and all scans inside it. A commit scan has one inner scan per commit with secrets,
+        while a path scan has the secrets directly in the report and no "scans" key.
+        """
+        yield scan
+        for inner_scan in scan.get("scans") or []:
+            yield from self.get_scans(inner_scan)
 
     def get_items(self, item, findings, dupes, test):
         findings["match"] = item.get("match")
@@ -100,8 +104,9 @@ class GgshieldParser:
             line=findings["line_start"],
             dynamic_finding=False,
             static_finding=True,
-            date=findings["commit_date"],
         )
+        if findings["commit_date"]:
+            finding.date = findings["commit_date"]
 
         if locations_enabled() and findings["file_path"]:
             finding.unsaved_locations.append(

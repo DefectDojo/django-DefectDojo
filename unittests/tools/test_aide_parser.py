@@ -1,4 +1,5 @@
 import io
+import time
 
 from dojo.models import Finding, Test
 from dojo.tools.aide.parser import AideParser
@@ -149,3 +150,32 @@ class TestAideParser(DojoTestCase):
         self.assertEqual("code", locations[0].type)
         self.assertEqual("/watched/a.txt", locations[0].data["file_path"])
         self.assertIsNone(locations[0].data["line"])
+
+    def test_long_lines_parse_in_linear_time(self):
+        gap = " " * 60000
+        for label, report in (
+            ("entry without a colon", f"Changed entries:\na{gap}b\nf : /watched/a.txt\n"),
+            ("spaces inside an entry path", f"Changed entries:\nf : /watched/a{gap}b\n"),
+            ("spaces inside a detail path",
+             f"Changed entries:\nf : /watched/a\nDetailed information about changes:\nFile: /watched/a{gap}b\n"),
+            ("spaces inside a detail value",
+             f"Changed entries:\nf : /a\nDetailed information about changes:\nFile: /a\n Size : 1{gap}2\n"),
+        ):
+            with self.subTest(label):
+                start = time.perf_counter()
+                findings = list(AideParser().get_findings(io.StringIO(report), Test()))
+                self.assertLess(time.perf_counter() - start, 1)
+                self.assertEqual(1, len(findings))
+
+    def test_spaces_around_an_entry_and_its_details_are_dropped(self):
+        report = io.StringIO(
+            "Changed entries:\n"
+            "f > ...  :  /watched/a b.txt  \n"
+            "Detailed information about changes:\n"
+            "File:  /watched/a b.txt  \n"
+            " Size  :  1  |  2  \n",
+        )
+        findings = list(AideParser().get_findings(report, Test()))
+        self.assertEqual(["/watched/a b.txt"], [finding.file_path for finding in findings])
+        self.assertIn("**Attribute mask:** `f > ...`", findings[0].description)
+        self.assertIn("- Size: 1 | 2", findings[0].description)

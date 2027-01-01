@@ -848,12 +848,14 @@ class TestDupeDeleteRacesInFlightWriter(_CommittedFindingsMixin, SimpleTestCase)
         Control, and the reason for the lock: a test reimported every few minutes still has its
         excess duplicates deleted between reimports. Recent import activity alone holds nothing back.
         """
-        original, matched = self._create_findings("Dupe delete original", "Dupe delete recently reimported")
-        self._commit_as_duplicate(matched, original)
-        self._backdate(finding_ids=[original.id, matched.id])
-        Test.objects.filter(id=self.test.id).update(updated=timezone.now())  # a reimport finished just now
+        fixed_now = timezone.now()
+        with patch("django.utils.timezone.now", return_value=fixed_now):
+            original, matched = self._create_findings("Dupe delete original", "Dupe delete recently reimported")
+            self._commit_as_duplicate(matched, original)
+            self._backdate(finding_ids=[original.id, matched.id])
+            Test.objects.filter(id=self.test.id).update(updated=fixed_now)  # a reimport finished just now
 
-        self._run_dupe_delete()
+            self._run_dupe_delete()
 
         self.assertFalse(
             Finding.objects.filter(id=matched.id).exists(),
