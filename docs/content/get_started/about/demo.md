@@ -14,7 +14,7 @@ Demo servers are reset on a daily basis, and are publicly accessible; do not put
 ### 🔸 DefectDojo Pro Demo
 DefectDojo Pro can be tested at [pro.demo.defectdojo.com](https://pro.demo.defectdojo.com)
 
-Log in with `admin / 1Defectdojo@demo#appsec`.
+Enter your work email at [defectdojo.com/pro-demo](https://defectdojo.com/pro-demo) to get the sign-in details.
 
 ### 🔹 DefectDojo Community Edition Demo
 Our community edition can be tested at [demo.defectdojo.org](https://demo.defectdojo.org)

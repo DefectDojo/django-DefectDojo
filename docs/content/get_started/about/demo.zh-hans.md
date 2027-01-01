@@ -12,7 +12,7 @@ DefectDojo 提供两个在线演示环境。两者均预加载了数据并可完
 ### 🔸 DefectDojo Pro 演示
 您可以在 [pro.demo.defectdojo.com](https://pro.demo.defectdojo.com) 上试用 DefectDojo Pro
 
-使用 `admin / 1Defectdojo@demo#appsec` 登录。
+在 [defectdojo.com/pro-demo](https://defectdojo.com/pro-demo) 输入您的工作邮箱，即可获取登录信息。
 
 ### 🔹 DefectDojo 社区版演示
 您可以在 [demo.defectdojo.org](https://demo.defectdojo.org) 上试用我们的社区版

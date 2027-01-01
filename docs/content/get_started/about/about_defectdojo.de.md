@@ -110,7 +110,7 @@ Ein laufendes Beispiel von DefectDojo (Open-Source-Edition) ist unter [https://d
 ### Pro-Demo
 
 Ein laufendes Beispiel von DefectDojo Pro ist unter
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/) verfügbar.
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo) verfügbar.
 
 ## DefectDojo lernen
 

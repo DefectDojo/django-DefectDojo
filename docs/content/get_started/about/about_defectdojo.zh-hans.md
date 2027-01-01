@@ -110,7 +110,7 @@ DefectDojo（开源版）的运行示例可在 [https://demo.defectdojo.org/](ht
 ### Pro 版演示
 
 DefectDojo Pro 的运行示例可在
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/) 访问。
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo) 访问。
 
 ## 学习 DefectDojo
 

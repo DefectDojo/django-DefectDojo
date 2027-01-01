@@ -13,7 +13,7 @@ I server demo vengono ripristinati quotidianamente e sono accessibili pubblicame
 ### 🔸 Demo di DefectDojo Pro
 DefectDojo Pro può essere provato su [pro.demo.defectdojo.com](https://pro.demo.defectdojo.com)
 
-Accedi con `admin / 1Defectdojo@demo#appsec`.
+Inserisci la tua e-mail di lavoro su [defectdojo.com/pro-demo](https://defectdojo.com/pro-demo) per ottenere le credenziali di accesso.
 
 ### 🔹 Demo dell'edizione Community di DefectDojo
 La nostra edizione community può essere provata su [demo.defectdojo.org](https://demo.defectdojo.org)

@@ -110,7 +110,7 @@ Un exemple fonctionnel de DefectDojo (édition Open Source) est disponible à l'
 ### Démo Pro
 
 Un exemple fonctionnel de DefectDojo Pro est disponible à l'adresse
-[https://pro.demo.defectdojo.com/](https://pro.demo.defectdojo.com/).
+[https://defectdojo.com/pro-demo](https://defectdojo.com/pro-demo).
 
 ## Apprendre DefectDojo
 
