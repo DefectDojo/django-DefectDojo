@@ -18,20 +18,20 @@ RISK_TO_CWE_MAP = {
     "missing-cloud-hardening": 1008,
     "missing-file-validation": 434,
     "missing-hardening": 16,
-    "missing-identity-propagation": 204,
+    "missing-identity-propagation": 284,
     "missing-identity-provider-isolation": 1008,
     "missing-identity-store": 287,
     "missing-network-segmentation": 1008,
     "missing-vault-isolation": 1008,
     "missing-vault": 522,
     "missing-waf": 1008,
-    "mixed-target-on-shared-runtime": 1008,
+    "mixed-targets-on-shared-runtime": 1008,
     "path-traversal": 22,
     "push-instead-of-pull-deployment": 1127,
     "search-query-injection": 74,
     "server-side-request-forgery": 918,
     "service-registry-poisoning": 693,
-    "sql-injection-rule": 89,
+    "sql-nosql-injection": 89,
     "unchecked-deployment": 1127,
     "unencrypted-asset": 311,
     "unencrypted-communication": 319,
@@ -42,8 +42,8 @@ RISK_TO_CWE_MAP = {
     "unnecessary-data-transfer": 1008,
     "unnecessary-technical-asset": 1008,
     "untrusted-deserialization": 502,
-    "wrong-communication-link": 1008,
-    "wrong-trust-boudnary-content": 1008,
+    "wrong-communication-link-content": 1008,
+    "wrong-trust-boundary-content": 1008,
     "xml-external-entity": 611,
 }
 
@@ -105,11 +105,13 @@ class ThreagileParser:
     def determine_mitigated(self, finding, item):
         risk_status = item.get("risk_status", "unchecked")
         if risk_status == "mitigated":
+            finding.active = False
             finding.is_mitigated = True
 
     def determine_accepted(self, finding, item):
         risk_status = item.get("risk_status", "unchecked")
         if risk_status == "accepted":
+            finding.active = False
             finding.risk_accepted = True
 
     def determine_under_review(self, finding, item):
@@ -120,6 +122,7 @@ class ThreagileParser:
     def determine_false_positive(self, finding, item):
         risk_status = item.get("risk_status", "unchecked")
         if risk_status == "false-positive":
+            finding.active = False
             finding.false_p = True
 
     def determine_verified(self, finding, item):
