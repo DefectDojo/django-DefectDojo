@@ -756,3 +756,34 @@ class TestRiskAcceptanceApi(APITestCase):
         self.assertEqual(response.status_code, 200)
         result_ids = {item["id"] for item in response.json()["results"]}
         self.assertNotIn(risk_acceptance.id, result_ids)
+
+    def test_patch_rejected_when_full_risk_acceptance_disabled(self):
+        risk_acceptance = self.create_risk_acceptance()
+        finding = risk_acceptance.accepted_findings.first()
+        product = finding.test.engagement.product
+        product.enable_full_risk_acceptance = False
+        product.save()
+
+        new_finding = type(finding).objects.create(
+            test=finding.test,
+            title="New Finding",
+            severity="High",
+            numerical_severity="S1",
+            active=True,
+            verified=True,
+            reporter=finding.reporter,
+        )
+        response = self.client.patch(
+            reverse("risk_acceptance-detail", args=(risk_acceptance.id,)),
+            {"accepted_findings": [finding.id, new_finding.id]},
+            format="json",
+        )
+        self.assertEqual(403, response.status_code)
+
+        # Updating metadata without adding new findings is still allowed
+        response = self.client.patch(
+            reverse("risk_acceptance-detail", args=(risk_acceptance.id,)),
+            {"decision_details": "Updated details"},
+            format="json",
+        )
+        self.assertEqual(200, response.status_code)
