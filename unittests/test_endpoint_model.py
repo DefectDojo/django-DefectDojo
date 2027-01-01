@@ -11,6 +11,7 @@ from django.utils import timezone
 from dojo.endpoint import models as endpoint_models
 from dojo.endpoint.models import endpoint_url
 from dojo.endpoint.utils import endpoint_get_or_create, remove_broken_endpoint_statuses
+from dojo.finding.deduplication import are_locations_duplicates, get_endpoints_as_url
 from dojo.models import Endpoint, Endpoint_Status, Engagement, Finding, Product, Product_Type, Test
 
 from .dojo_test_case import DojoTestCase, skip_unless_v2
@@ -234,6 +235,26 @@ class TestEndpointModel(DojoTestCase):
         endpoint = Endpoint(protocol="https", host="bad host.example.com", path="a b")
         self.assertEqual("https://bad host.example.com/a b", str(endpoint))
         self.assertEqual("https://bad host.example.com/a b", str(endpoint))
+
+    def test_ipv6_endpoints_as_url(self):
+        for endpoint, expected in (
+            (Endpoint(host="2001:db8::1"), ("", "2001:db8::1", None, ())),
+            (Endpoint(host="2001:db8::1", port=8443), ("", "2001:db8::1", 8443, ())),
+            (Endpoint(protocol="https", host="::1", port=8443, path="a/b"), ("https", "::1", 8443, ("a", "b"))),
+            (Endpoint(host="fe80::1%eth0"), ("", "fe80::1", None, ())),
+            (Endpoint(host="192.0.2.1", port=80), ("", "192.0.2.1", 80, ())),
+        ):
+            with self.subTest(endpoint=str(endpoint)):
+                url = get_endpoints_as_url([endpoint])[0]
+                self.assertEqual(expected, (url.scheme, url.host, url.port, url.path))
+
+    def test_findings_with_ipv6_endpoints_are_compared_by_host(self):
+        finding, same, other = Finding(), Finding(), Finding()
+        finding.unsaved_endpoints = [Endpoint(host="2001:db8::1")]
+        same.unsaved_endpoints = [Endpoint(host="2001:db8::1")]
+        other.unsaved_endpoints = [Endpoint(host="2001:db8::2")]
+        self.assertTrue(are_locations_duplicates(finding, same))
+        self.assertFalse(are_locations_duplicates(finding, other))
 
 
 @skip("Outdated - this class was testing clean-up broken entries in old version of model; new version of model doesn't to store broken entries")
