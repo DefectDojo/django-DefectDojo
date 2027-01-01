@@ -37,11 +37,11 @@ class GitlabSecretDetectionReportParser:
             "detected; please remove and revoke it if this is a leak."
         )
         for vulnerability in vulnerabilities:
-            title = vulnerability.get("message", vulnerability.get("name"))
+            title = vulnerability.get("message") or vulnerability.get("name") or "Secret"
             if detection_string not in title:
                 title = f"{title} {detection_string}"
-            description = vulnerability["description"]
-            severity = self.normalise_severity(vulnerability["severity"])
+            description = vulnerability.get("description") or title
+            severity = self.normalise_severity(vulnerability.get("severity") or "Unknown")
             location = vulnerability["location"]
             finding = Finding(
                 test=test,
