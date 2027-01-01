@@ -36,36 +36,28 @@ def deduplicate_language_types(apps, schema_editor):
             .values_list("id", flat=True),
         )
 
+        # (language, product) is unique, so a product that has several of these types must
+        # lose the extra rows before the rest are reassigned. Keep its lowest-ID one.
+        same_language = Languages.objects.filter(language_id__in=[canonical_id, *duplicate_ids])
+        kept_ids = list(
+            same_language.values("product_id").annotate(min_id=Min("id")).values_list("min_id", flat=True),
+        )
+        deleted_count, _ = same_language.exclude(id__in=kept_ids).delete()
+        total_deleted_languages += deleted_count
+
         # Reassign Languages FKs from duplicates to the canonical record
         reassigned = Languages.objects.filter(
             language_id__in=duplicate_ids,
         ).update(language_id=canonical_id)
         total_reassigned += reassigned
 
-        # After reassignment, there may be duplicate (language, product) pairs.
-        # Find and remove them, keeping the lowest-ID Languages record per pair.
-        conflicting_pairs = (
-            Languages.objects
-            .filter(language_id=canonical_id)
-            .values("language_id", "product_id")
-            .annotate(cnt=Count("id"), min_id=Min("id"))
-            .filter(cnt__gt=1)
-        )
-        for pair in conflicting_pairs:
-            deleted_count, _ = (
-                Languages.objects
-                .filter(
-                    language_id=pair["language_id"],
-                    product_id=pair["product_id"],
-                )
-                .exclude(id=pair["min_id"])
-                .delete()
-            )
-            total_deleted_languages += deleted_count
-
         # Delete the duplicate Language_Type records
         deleted_count, _ = Language_Type.objects.filter(id__in=duplicate_ids).delete()
         total_deleted_types += deleted_count
+
+    # The changes above queue foreign key checks until commit, and PostgreSQL refuses to alter a
+    # table that has one pending. Run them now, so the AlterField below can add the constraint.
+    schema_editor.execute("SET CONSTRAINTS ALL IMMEDIATE")
 
     if total_deleted_types:
         logger.info(

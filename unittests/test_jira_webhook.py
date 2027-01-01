@@ -8,7 +8,7 @@ from unittest import mock
 from django.urls import reverse
 
 import dojo.jira.helper as jira_helper
-from dojo.models import JIRA_Issue
+from dojo.models import Finding, JIRA_Instance, JIRA_Issue, JIRA_Project
 from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
 
 logger = logging.getLogger(__name__)
@@ -849,3 +849,46 @@ class JIRAWebhookTest(DojoTestCase):
         self.assertIsNotNone(finding.mitigated)
         self.assertIsNotNone(finding.mitigated_by)
         self.assertEqual(finding.mitigated_by.username, "JIRA")
+
+    def _share_jira_id_with_another_server(self, held_server_url):
+        """Give finding 5's mapping (jira_id 2) a project on held_server_url, and add a jira_id 2 row on another server."""
+        held = JIRA_Issue.objects.get(jira_id=2)
+        product = held.finding.test.engagement.product
+        held_server = JIRA_Instance.objects.create(
+            configuration_name="webhook-held", url=held_server_url, username="defect.dojo",
+            default_issue_type="Bug", epic_name_id=1, open_status_key=1, close_status_key=2,
+            info_mapping_severity="Low", low_mapping_severity="Low", medium_mapping_severity="Low",
+            high_mapping_severity="Low", critical_mapping_severity="Low",
+        )
+        held.jira_project = JIRA_Project.objects.create(product=product, project_key="HELD", jira_instance=held_server)
+        held.save()
+        other_finding = Finding.objects.exclude(id=held.finding_id).filter(jira_issue__isnull=True).first()
+        other_project = JIRA_Project.objects.exclude(jira_instance=held_server).exclude(jira_instance__isnull=True).first()
+        JIRA_Issue.objects.create(jira_id="2", jira_key="OTHER-2", finding=other_finding, jira_project=other_project)
+        return held.finding
+
+    def test_webhook_update_picks_the_mapping_of_the_server_that_sent_it(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        finding = self._share_jira_id_with_another_server("https://jira.onpremise.org")
+        self._reset_finding_to_active(finding)
+
+        body = self._update_body_with_status(status_name="Done", status_category_key="done")
+        response = self.client.post(reverse("jira_web_hook_secret", args=(self.correct_secret, )), body, content_type="application/json")
+
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertEqual(b"Success!", response.content)
+        finding.refresh_from_db()
+        self.assertTrue(finding.is_mitigated)
+
+    def test_webhook_comment_picks_the_mapping_of_the_server_that_sent_it(self):
+        self.system_settings(enable_jira=True, enable_jira_web_hook=True, disable_jira_webhook_secret=False, jira_webhook_secret=self.correct_secret)
+        finding = self._share_jira_id_with_another_server("http://www.testjira.com/")
+        notes_count_before = finding.notes.count()
+
+        response = self.client.post(reverse("jira_web_hook_secret", args=(self.correct_secret, )),
+                                    self.jira_issue_comment_template_json,
+                                    content_type="application/json")
+
+        self.assertEqual(200, response.status_code, response.content[:1000])
+        self.assertEqual(b"Success!", response.content)
+        self.assertEqual(notes_count_before + 1, finding.notes.count())

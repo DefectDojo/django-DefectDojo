@@ -23,6 +23,7 @@ from dojo.models import (
     Risk_Acceptance,
     Test,
 )
+from dojo.tags.queries import limit_tag_choices
 from dojo.user.queries import get_authorized_users, get_authorized_users_for_product_and_product_type
 from dojo.utils import get_system_setting, is_finding_groups_enabled
 from dojo.validators import cvss3_validator, cvss4_validator, tag_validator
@@ -265,6 +266,7 @@ class AddFindingForm(CweFormMixin, forms.ModelForm):
             product = kwargs.pop("product")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         if locations_enabled() and product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
@@ -374,6 +376,7 @@ class AdHocFindingForm(CweFormMixin, forms.ModelForm):
             product = kwargs.pop("product")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         if locations_enabled() and product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
@@ -469,6 +472,7 @@ class PromoteFindingForm(CweFormMixin, forms.ModelForm):
             product = kwargs.pop("product")
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         if locations_enabled() and product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
@@ -572,6 +576,7 @@ class FindingForm(CweFormMixin, forms.ModelForm):
             else False
 
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
 
         # Pre-fill all CWEs (primary first, CWE-<n> form) on edit; mirrors the vulnerability_ids field.
         if self.instance and self.instance.pk:
@@ -832,6 +837,7 @@ class FindingTemplateForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["tags"].autocomplete_tags = Finding.tags.tag_model.objects.all().order_by("name")
+        limit_tag_choices(self)
 
         # Hide CVSS fields based on system settings
         hide_cvss_fields_if_disabled(self)
@@ -902,6 +908,7 @@ class FindingBulkUpdateForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
         self.fields["severity"].required = False
         # we need to defer initialization to prevent multiple initializations if other forms are shown
         self.fields["tags"].widget.tag_options = tagulous.models.options.TagOptions(autocomplete_settings={"width": "200px", "defer": True})
