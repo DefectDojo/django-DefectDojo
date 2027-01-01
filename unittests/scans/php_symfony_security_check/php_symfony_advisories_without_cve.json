@@ -1,0 +1,22 @@
+{
+    "symfony/symfony": {
+        "version": "v2.0.10",
+        "advisories": [
+            {
+                "title": "XML decoding attack vector through external entities",
+                "link": "https://symfony.com/blog/security-release-symfony-2-0-11-released",
+                "cve": ""
+            },
+            {
+                "title": "Security fixes related to the way XML is handled",
+                "link": "https://symfony.com/blog/security-release-symfony-2-0-17-released",
+                "cve": ""
+            },
+            {
+                "title": "Request::getClientIp() when the trust proxy mode is enabled",
+                "link": "https://symfony.com/blog/security-release-symfony-2-0-19-and-2-1-4",
+                "cve": ""
+            }
+        ]
+    }
+}

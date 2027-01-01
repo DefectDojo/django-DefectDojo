@@ -43,26 +43,36 @@ class PhpSymfonySecurityCheckParser:
             if dependency_version and dependency_version.startswith("v"):
                 dependency_version = dependency_version[1:]
 
+            without_cve = {
+                (advisory["title"], advisory["link"])
+                for advisory in advisories
+                if not advisory.get("cve")
+            }
+
             for advisory in advisories:
+                cve = advisory.get("cve") or ""
+                # Several advisories without a CVE need their own title, or they
+                # would get the same hash code and be treated as duplicates.
+                label = advisory["title"] if not cve and len(without_cve) > 1 else cve
                 item = get_item(
-                    dependency_name, dependency_version, advisory, test,
+                    dependency_name, dependency_version, advisory, label, test,
                 )
                 unique_key = str(dependency_name) + str(
-                    dependency_data["version"] + str(advisory["cve"]),
+                    dependency_data["version"] + str(cve or (advisory["title"], advisory["link"])),
                 )
                 items[unique_key] = item
 
         return list(items.values())
 
 
-def get_item(dependency_name, dependency_version, advisory, test):
+def get_item(dependency_name, dependency_version, advisory, label, test):
     finding = Finding(
         title=dependency_name
         + " - "
         + "("
         + dependency_version
         + ", "
-        + advisory["cve"]
+        + label
         + ")",
         test=test,
         # TODO: decide how to handle the fact we don't have a severity. None
@@ -85,7 +95,7 @@ def get_item(dependency_name, dependency_version, advisory, test):
         component_version=dependency_version,
     )
 
-    if advisory["cve"]:
+    if advisory.get("cve"):
         finding.unsaved_vulnerability_ids = [advisory["cve"]]
 
     if locations_enabled() and dependency_name:
