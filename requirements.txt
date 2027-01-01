@@ -14,7 +14,6 @@ django-dbbackup==5.4.7
 django-environ==0.14.0
 django-filter==26.2
 django-htmx==1.29.0
-django-imagekit==6.1.1
 django-multiselectfield==1.0.1
 django-ninja==1.7.3  # API v3 framework (alpha); pulls pydantic v2 (already present transitively)
 django-polymorphic==4.11.7
@@ -34,7 +33,6 @@ PyGithub==2.10.0
 lxml==6.2.1
 Markdown==3.11.5
 openpyxl==3.1.5
-Pillow==13.0.0  # required by django-imagekit
 psycopg[c]==3.3.10
 cryptography==50.0.2
 python-dateutil==4.0.0

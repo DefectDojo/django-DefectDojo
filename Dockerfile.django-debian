@@ -54,8 +54,8 @@ RUN \
   apt-get -y update && \
   # Runtime libraries only: compilers and -dev headers belong to the build stage,
   # where the wheels are compiled. Each extra package here is shipped to every user
-  # and shows up in their container scans. Pillow and pycurl install as manylinux
-  # wheels that bundle their own libjpeg/openjp2/libcurl, so those are not needed.
+  # and shows up in their container scans. pycurl installs as a manylinux wheel that
+  # bundles its own libcurl, so that is not needed.
   apt-get -y install --no-install-recommends \
     xmlsec1 \
     git \

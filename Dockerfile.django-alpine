@@ -43,8 +43,6 @@ RUN \
   apk update && \
   apk upgrade --no-cache && \
   apk add --no-cache \
-    openjpeg \
-    jpeg \
     bind-tools \
     xmlsec \
     git \
