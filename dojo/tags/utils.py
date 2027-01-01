@@ -643,11 +643,15 @@ def install_tag_add_dedupe():
 
     @functools.wraps(original_add)
     def add(self, *objs, **kwargs):
-        named = sorted(
-            (self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs), key=lambda tag: tag.name,
-        )
-        tags = self._ensure_tags_in_db(named)
-        return original_add(self, *sorted(dict.fromkeys(tags), key=lambda tag: tag.pk), **kwargs)
+        given = [self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs]
+        by_name = sorted(range(len(given)), key=lambda index: given[index].name)
+        rows = dict(zip(by_name, self._ensure_tags_in_db([given[index] for index in by_name]), strict=True))
+        tags = list(dict.fromkeys(rows[index] for index in range(len(given))))
+        original_add(self, *sorted(tags, key=lambda tag: tag.pk), **kwargs)
+        # The tags just linked are these very objects, at the end of the manager's list. Back to the order they were
+        # given in, which an API answer repeats.
+        position = {id(tag): index for index, tag in enumerate(tags)}
+        self.tags.sort(key=lambda tag: position.get(id(tag), -1))
 
     add._dojo_dedupe = True
     TagRelatedManagerMixin.add = add

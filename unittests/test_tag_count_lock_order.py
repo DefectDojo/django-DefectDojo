@@ -169,7 +169,9 @@ class TestBulkAddTagMappingLockOrder(SimpleTestCase):
         low_name, high_name = self._tag_name("b"), self._tag_name("a")
         # Another finding already uses both tags, so the rows exist and nothing deletes them.
         other = self._finding("other")
-        other.tags.set([low_name, high_name])
+        # One at a time: a single call creates new tags in name order.
+        other.tags.add(low_name)
+        other.tags.add(high_name)
         low = self.tag_model.objects.get(name=low_name)
         high = self.tag_model.objects.get(name=high_name)
         self.assertLess(low.pk, high.pk)
