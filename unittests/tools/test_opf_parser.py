@@ -91,3 +91,44 @@ class TestOPFParser(DojoTestCase):
         self.assertIn("café", impact)
         self.assertIn("user's", impact)
         self.assertIn("'else'", impact)
+
+    def test_opf_parser_url_assets_become_locations(self):
+        # URL assets become URL locations; anything else (a source path, an ARN, or a
+        # "://" value with no host) stays in the description's "Affected assets" list.
+        doc = {
+            "opfVersion": "1.1",
+            "findings": [
+                {
+                    "title": "Reflected XSS in search",
+                    "severity": "medium",
+                    "description": "The q parameter is echoed unescaped.",
+                    "affectedAssets": [
+                        "https://app.example.com/search?q=1",
+                        "  http://192.0.2.10:8080/admin  ",
+                        "src/search/view.ts",
+                        "file:///etc/hosts",
+                        "",
+                        42,
+                    ],
+                },
+            ],
+        }
+        parser = OPFParser()
+        findings = parser.get_findings(io.StringIO(json.dumps(doc)), Test())
+        self.assertEqual(1, len(findings))
+        finding = findings[0]
+        self.assertEqual(
+            ["https://app.example.com/search?q=1", "http://192.0.2.10:8080/admin"],
+            [location.data["url"] for location in finding.unsaved_locations],
+        )
+        self.assertEqual({"url"}, {location.type for location in finding.unsaved_locations})
+        self.assertIn("Affected assets:\n- src/search/view.ts\n- file:///etc/hosts", finding.description)
+        self.assertNotIn("app.example.com", finding.description)
+        self.assertFalse(hasattr(finding, "unsaved_endpoints"))
+
+    def test_opf_parser_no_url_assets_adds_no_locations(self):
+        with (get_unit_tests_scans_path("opf") / "many_findings.json").open(encoding="utf-8") as testfile:
+            findings = OPFParser().get_findings(testfile, Test())
+            for finding in findings:
+                self.assertEqual([], finding.unsaved_locations)
+                self.assertIn("Affected assets:", finding.description)

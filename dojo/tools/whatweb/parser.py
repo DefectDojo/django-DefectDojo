@@ -67,9 +67,6 @@ class WhatWebParser:
             dynamic_finding=True,
         )
         if target:
-            # Finding.__init__ creates unsaved_locations OR unsaved_endpoints depending on
-            # V3_FEATURE_LOCATIONS, and only the matching importer reads it, so the location is
-            # built and attached the way the nmap parser does it.
             if locations_enabled():
                 finding.unsaved_locations = [LocationData.url(url=target)]
         return finding

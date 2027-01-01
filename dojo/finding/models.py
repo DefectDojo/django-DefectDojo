@@ -40,15 +40,6 @@ if TYPE_CHECKING:
     from dojo.importers.location_manager import UnsavedLocation
 
 
-def locations_enabled() -> bool:
-    # Lazy delegate: finding/models.py is imported during dojo.models population,
-    # before the dojo.location package can be imported without a circular import
-    # (dojo.location.__init__ -> admin -> models -> dojo.models, still partial).
-    from dojo.location.feature import locations_enabled as _impl  # noqa: PLC0415
-
-    return _impl()
-
-
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 DELETE_JIRA_SYNC_UNSET = object()
@@ -573,10 +564,6 @@ class Finding(BaseModel):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.unsaved_locations: list[UnsavedLocation] = []
-        if not locations_enabled():
-            # TODO: Delete this after the move to Locations
-            # Parsers still fill unsaved_endpoints in their Locations-off branches; it goes with them.
-            self.unsaved_endpoints = []
         self.unsaved_request = None
         self.unsaved_response = None
         self.unsaved_tags = None

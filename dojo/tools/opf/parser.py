@@ -3,7 +3,9 @@ import html
 import json
 import re
 
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
+from dojo.tools.locations import LocationData
+from dojo.url.models import URL
 from dojo.utils import parse_cvss_data
 
 
@@ -55,7 +57,7 @@ class OPFParser:
 
         description = self._html_to_text(entry.get("description", "")) or entry["title"]
 
-        # Only URL assets become endpoints. Source paths, ARNs and the like go
+        # Only URL assets become locations. Source paths, ARNs and the like go
         # in the description instead.
         url_assets, other_assets = self._split_assets(entry.get("affectedAssets"))
         if other_assets:
@@ -129,8 +131,7 @@ class OPFParser:
             finding.unique_id_from_tool = str(opf_id)
             finding.vuln_id_from_tool = str(opf_id)
 
-        if url_assets:
-            finding.unsaved_endpoints = url_assets
+        finding.unsaved_locations.extend(LocationData.url(url=url) for url in url_assets)
 
         tags = []
         if entry.get("testType"):
@@ -147,7 +148,7 @@ class OPFParser:
     def _split_assets(assets):
         if not isinstance(assets, list):
             return [], []
-        endpoints, other = [], []
+        urls, other = [], []
         for asset in assets:
             if not isinstance(asset, str) or not asset.strip():
                 continue
@@ -156,11 +157,13 @@ class OPFParser:
                 other.append(value)
                 continue
             try:
-                endpoints.append(Endpoint.from_uri(value))
+                URL.from_value(value)
             except Exception:
                 # Not a parseable URL after all; keep it in the description.
                 other.append(value)
-        return endpoints, other
+            else:
+                urls.append(value)
+        return urls, other
 
     @staticmethod
     def _first_cwe(entry):
