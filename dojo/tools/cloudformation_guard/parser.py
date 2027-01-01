@@ -18,14 +18,17 @@ class CloudFormationGuardParser:
     ``CidrIp != '0.0.0.0/0'``. Both are walked here, because a parser that only understood one of
     them would silently drop half of a real report.
 
-    cfn-guard can also emit one JSON document per validated file, concatenated. Both a single
-    document and a JSON array of documents are accepted.
+    cfn-guard emits one JSON document per validated file, concatenated, and by default prints a
+    summary table before each one. That output and the JSON array of ``--structured`` are accepted.
     """
 
     # cfn-guard records the position of the offending property as [L:4,C:6]. It appears appended
     # to the resource path, and inside the human readable message as Path=<path>[L:4,C:6].
     PATH_POSITION = re.compile(r"^(?P<path>.*?)\[L:(?P<line>\d+),C:(?P<column>\d+)\]$")
     MESSAGE_POSITION = re.compile(r"Path=(?P<path>\S*?)\[L:(?P<line>\d+),C:(?P<column>\d+)\]")
+
+    # A document starts on its own line, or directly after the previous document.
+    DOCUMENT_START = re.compile(r"^[\[{]|(?<=\})\{", re.MULTILINE)
 
     def get_scan_types(self):
         return ["CloudFormation Guard Scan"]
@@ -40,11 +43,12 @@ class CloudFormationGuardParser:
         )
 
     def get_findings(self, file, test):
-        data = json.load(file)
-        reports = data if isinstance(data, list) else [data]
+        content = file.read()
+        if isinstance(content, bytes):
+            content = content.decode("utf-8-sig")
 
         findings = []
-        for report in reports:
+        for report in self._load_reports(content):
             if not isinstance(report, dict):
                 continue
             template = report.get("name")
@@ -53,9 +57,30 @@ class CloudFormationGuardParser:
                 findings.extend(self._rule_findings(rule, template, test))
         return findings
 
+    def _load_reports(self, content):
+        decoder = json.JSONDecoder()
+        reports = []
+        match = self.DOCUMENT_START.search(content)
+        if not match:
+            msg = "No JSON document found in the CloudFormation Guard report"
+            raise ValueError(msg)
+        while match:
+            document, end = decoder.raw_decode(content, match.start())
+            reports.extend(document if isinstance(document, list) else [document])
+            match = self.DOCUMENT_START.search(content, end)
+        return reports
+
+    def _flatten_checks(self, checks):
+        """Replace the group that cfn-guard writes for an ``or`` with its clauses."""
+        for check in checks:
+            if "Disjunctions" in check:
+                yield from self._flatten_checks(check["Disjunctions"].get("checks") or [])
+            else:
+                yield check
+
     def _rule_findings(self, rule, template, test):
         rule_name = rule.get("name") or "cfn-guard rule"
-        checks = rule.get("checks") or []
+        checks = list(self._flatten_checks(rule.get("checks") or []))
         if not checks:
             # A failing rule with no clause detail is still a failure worth importing.
             return [self._to_finding(rule_name, template, {}, test)]
@@ -77,7 +102,7 @@ class CloudFormationGuardParser:
         check_body = body.get("check") or {}
         # check is keyed by whether cfn-guard could resolve the queried property at all.
         resolution = {}
-        for state in ("UnResolved", "Resolved"):
+        for state in ("UnResolved", "Resolved", "InResolved"):
             if isinstance(check_body.get(state), dict):
                 resolution = {**check_body[state], "_state": state}
                 break

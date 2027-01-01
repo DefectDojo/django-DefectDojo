@@ -12,6 +12,9 @@ Generate a report with:
 cfn-guard validate --data template.yaml --rules rules.guard --output-format json
 ```
 
+With several templates cfn-guard prints one JSON document for each of them. The whole output can be
+imported as one file, with or without the summary table that cfn-guard prints before each document.
+
 Rules the file failed are reported under `not_compliant` and become Findings. The `compliant` and
 `not_applicable` lists are not findings.
 
