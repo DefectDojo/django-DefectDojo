@@ -1,3 +1,5 @@
+import io
+import json
 from datetime import date, datetime
 
 from dateutil.tz import tzoffset
@@ -81,8 +83,44 @@ class TestAWSInspector2Parser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
         # The multi-CWE CODE_VULNERABILITY finding is the first entry in the file and therefore the first finding.
         self.assertEqual("CWE-117,93 - Log injection", findings[0].title)
-        self.assertEqual("CWE-117", findings[0].cwe)
+        self.assertEqual(117, findings[0].cwe)
         self.assertEqual(["CWE-117", "CWE-93"], findings[0].unsaved_cwes)
+
+    def test_aws_inspector2_parser_code_vulnerability_details(self):
+        """The details of a CODE_VULNERABILITY finding are nested in codeVulnerabilityDetails."""
+        with (get_unit_tests_scans_path("aws_inspector2") / "aws_inspector2_package_vuln_metadata.json").open(encoding="utf-8") as testfile:
+            findings = AWSInspector2Parser().get_findings(testfile, Test())
+        # No validate_locations here: every finding in this sample is a Lambda "...:$LATEST"
+        # resource, which is not a valid legacy Endpoint host (as in the other test on this file).
+        finding = next(finding for finding in findings if finding.title == "CWE-117,93 - Log injection")
+        self.assertEqual(117, finding.cwe)
+        self.assertEqual("src/project_api/service/api_client.py", finding.file_path)
+        self.assertEqual("src/project_api/service/api_client.py", finding.sast_source_file_path)
+        self.assertEqual(268, finding.line)
+        self.assertEqual(268, finding.sast_source_line)
+        self.assertIn("python/log-injection@v1.0 Log injection", finding.description)
+        self.assertIn("Rule: python-log-injection", finding.description)
+
+    def test_aws_inspector2_parser_network_reachability_details(self):
+        """The details of a NETWORK_REACHABILITY finding are nested in networkReachabilityDetails."""
+        with (get_unit_tests_scans_path("aws_inspector2") / "aws_inspector2_network_reachability_fabricated.json").open(encoding="utf-8") as testfile:
+            findings = AWSInspector2Parser().get_findings(testfile, Test())
+        self.validate_locations(findings)
+        self.assertEqual(1, len(findings))
+        self.assertIn("protocol TCP, port range 22 - 22\n", findings[0].description)
+        self.assertIn("steps:\n0: igw-0example AWS::EC2::InternetGateway\n1: i-0example AWS::EC2::Instance\n", findings[0].description)
+
+    def test_aws_inspector2_parser_null_details(self):
+        """A report with empty details must still be imported."""
+        report = {
+            "findings": [
+                {"type": "CODE_VULNERABILITY", "title": "code", "severity": "HIGH", "codeVulnerabilityDetails": None},
+                {"type": "NETWORK_REACHABILITY", "title": "network", "severity": "HIGH", "networkReachabilityDetails": None},
+            ],
+        }
+        findings = AWSInspector2Parser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(2, len(findings))
+        self.assertIsNone(findings[0].file_path)
 
     def test_aws_inspector2_parser_empty_with_error(self):
         with self.assertRaises(TypeError) as context, \

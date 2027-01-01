@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 from dateutil import parser as date_parser
 
+from dojo.finding.cwe import cwe_number
 from dojo.location.feature import locations_enabled
 from dojo.models import Endpoint, Finding
 from dojo.tools.locations import LocationData
@@ -171,25 +172,26 @@ class AWSInspector2Parser:
         return finding
 
     def get_code_vulnerability(self, finding: Finding, raw_finding: dict) -> Finding:
-        cwes = raw_finding.get("cwes", [])
-        detector_id = raw_finding.get("detectorId", "N/A")
-        detector_name = raw_finding.get("detectorName", "N/A")
-        file_path_info = raw_finding.get("filePath", {})
-        file_name = file_path_info.get("fileName", "N/A")
-        file_path = file_path_info.get("filePath", "N/A")
+        code_details = raw_finding.get("codeVulnerabilityDetails") or {}
+        cwes = code_details.get("cwes") or []
+        detector_id = code_details.get("detectorId", "N/A")
+        detector_name = code_details.get("detectorName", "N/A")
+        file_path_info = code_details.get("filePath") or {}
+        # filePath already ends with the file name
+        file_path = file_path_info.get("filePath", None)
         start_line = file_path_info.get("startLine", None)
         end_line = file_path_info.get("endLine", None)
-        detector_tags = ", ".join(raw_finding.get("detectorTags", []))
-        reference_urls = ", ".join(raw_finding.get("referenceUrls", []))
-        rule_id = raw_finding.get("ruleId", "N/A")
-        layer_arn = raw_finding.get("sourceLambdaLayerArn", "N/A")
+        detector_tags = ", ".join(code_details.get("detectorTags") or [])
+        reference_urls = ", ".join(code_details.get("referenceUrls") or [])
+        rule_id = code_details.get("ruleId", "N/A")
+        layer_arn = code_details.get("sourceLambdaLayerArn", "N/A")
         string_cwes = ", ".join(cwes)
         # populate fields
-        finding.cwe = cwes[0] if cwes else None
+        finding.cwe = cwe_number(cwes[0]) if cwes else None
         if cwes:
             finding.unsaved_cwes = cwes
-        finding.file_path = f"{file_path}{file_name}"
-        finding.sast_source_file_path = f"{file_path}{file_name}"
+        finding.file_path = file_path
+        finding.sast_source_file_path = file_path
         finding.line = start_line
         finding.sast_source_line = start_line
         if locations_enabled() and finding.file_path:
@@ -214,22 +216,23 @@ class AWSInspector2Parser:
         return finding
 
     def get_network_reachability(self, finding: Finding, raw_finding: dict) -> Finding:
-        network_path_info = raw_finding.get("networkPath", {})
-        network_path_steps = network_path_info.get("steps", [])
+        network_details = raw_finding.get("networkReachabilityDetails") or {}
+        network_path_info = network_details.get("networkPath") or {}
+        network_path_steps = network_path_info.get("steps") or []
         steps_descriptions = "\n".join(
             [
-                f"steps:\n{step_number}: {step.get('componentId', 'N/A')} {step.get('componentType', 'N/A')}"
+                f"{step_number}: {step.get('componentId', 'N/A')} {step.get('componentType', 'N/A')}"
                 for step_number, step in enumerate(network_path_steps)
             ],
         )
-        open_port_range_info = raw_finding.get("openPortRange", {})
+        open_port_range_info = network_details.get("openPortRange") or {}
         port_range_start = open_port_range_info.get("begin", "N/A")
         port_range_end = open_port_range_info.get("end", "N/A")
-        protocol = raw_finding.get("protocol", "N/A")
+        protocol = network_details.get("protocol", "N/A")
         finding.description += (
             "\n**Additional info**\n"
-            f"protocol {protocol}, port range {port_range_start} - {port_range_end}"
-            f"{steps_descriptions}\n"
+            f"protocol {protocol}, port range {port_range_start} - {port_range_end}\n"
+            f"steps:\n{steps_descriptions}\n"
         )
 
         return finding
