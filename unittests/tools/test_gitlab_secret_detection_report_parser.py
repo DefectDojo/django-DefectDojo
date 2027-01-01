@@ -1,3 +1,5 @@
+import io
+import json
 from datetime import datetime
 
 from dojo.models import Test
@@ -69,3 +71,25 @@ class TestGitlabSecretDetectionReportParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
         self.validate_locations(findings)
         self.assertEqual(3, len(findings))
+
+    def get_findings_without(self, *fields):
+        with (get_unit_tests_scans_path("gitlab_secret_detection_report") / "gitlab_secret_detection_report_1_vuln_v15.json").open(encoding="utf-8") as testfile:
+            data = json.load(testfile)
+        for field in fields:
+            data["vulnerabilities"][0].pop(field, None)
+        return GitlabSecretDetectionReportParser().get_findings(io.StringIO(json.dumps(data)), Test())
+
+    def test_gitlab_secret_detection_report_parser_without_name(self):
+        findings = self.get_findings_without("message", "name")
+        self.assertEqual(1, len(findings))
+        self.assertEqual("Secret detected; please remove and revoke it if this is a leak.", findings[0].title)
+
+    def test_gitlab_secret_detection_report_parser_without_description(self):
+        findings = self.get_findings_without("description")
+        self.assertEqual(1, len(findings))
+        self.assertEqual(f"{findings[0].title}\nAKIAIOSFODNN7EXAMPLE", findings[0].description)
+
+    def test_gitlab_secret_detection_report_parser_without_severity(self):
+        findings = self.get_findings_without("severity")
+        self.assertEqual(1, len(findings))
+        self.assertEqual("Info", findings[0].severity)
