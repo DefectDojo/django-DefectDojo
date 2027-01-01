@@ -30,10 +30,6 @@ from dojo.api_v2.prefetch.authorized_querysets import (
     register,
     superuser_only,
 )
-from dojo.endpoint.queries import (
-    get_authorized_endpoint_status,
-    get_authorized_endpoints,
-)
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import (
     get_authorized_findings,
@@ -64,9 +60,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
-    Endpoint_Params,
-    Endpoint_Status,
     Engagement,
     Engagement_Presets,
     FileUpload,
@@ -162,8 +155,6 @@ for model in (
 
 # Models where we can simply fall back to a `get_authorized_*` method to check auth
 for model, helper in (
-    (Endpoint, get_authorized_endpoints),  # EndPointViewSet
-    (Endpoint_Status, get_authorized_endpoint_status),  # EndpointStatusViewSet
     (Engagement, get_authorized_engagements),  # EngagementViewSet
     (Finding, get_authorized_findings),  # FindingViewSet
     (Product, get_authorized_products),  # ProductViewSet
@@ -198,7 +189,6 @@ for child, parent, field in (
 
 # Defaulting to superuser required. Can be loosened if necessary, just playing it safe.
 for model in (
-    Endpoint_Params,  # m2m from Endpoint.endpoint_params
     FileUpload,  # m2m from Finding/Test/Engagement.files
 ):
     register(model, superuser_only, model)

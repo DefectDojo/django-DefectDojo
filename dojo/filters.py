@@ -1692,7 +1692,6 @@ import importlib  # noqa: E402
 from dojo.auditlog.filters import LogEntryFilter, PgHistoryFilter  # noqa: E402, F401 -- backward compat
 
 _LAZY_FILTER_EXPORTS = {
-    "ApiEndpointFilter":                        "dojo.endpoint.api.filters",
     "EndpointFilter":                           "dojo.endpoint.ui.filters",
     "EndpointFilterWithoutObjectLookups":       "dojo.endpoint.ui.filters",
     "ApiEngagementFilter":                      "dojo.engagement.api.filters",

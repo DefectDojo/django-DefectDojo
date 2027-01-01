@@ -1,5 +1,4 @@
 
-from django.conf import settings
 from django.core.exceptions import RequestDataTooBig, TooManyFieldsSent
 from django.db.models import Model
 from django.shortcuts import get_object_or_404
@@ -23,7 +22,6 @@ from dojo.location.models import Location
 from dojo.models import (
     CICDInfrastructure,
     Development_Environment,
-    Endpoint,
     Engagement,
     Finding,
     Finding_Group,
@@ -260,13 +258,9 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
                 "post_permission": "edit",
             },
         },
-        # TODO: Delete this after the move to Locations
-        # This permission table is built once at import to match the /api/v2 routes
-        # mounted at boot, so it stays on settings.V3_FEATURE_LOCATIONS rather than the
-        # runtime dojo.location.feature accessor. See dojo/location/feature.py and
-        # pro/features/relabel.py:14-28.
+        # "endpoint" is the Location alias MetaSerializer still accepts.
         "endpoint": {
-            "model": Endpoint if not settings.V3_FEATURE_LOCATIONS else Location,
+            "model": Location,
             "permissions": {
                 "get_permission": "view",
                 "put_permission": "edit",
@@ -320,62 +314,6 @@ class UserHasDojoMetaPermission(permissions.BasePermission):
             )
 
         return has_permission_result
-
-
-# TODO: Delete this after the move to Locations
-class UserHasEndpointPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        return check_post_permission(
-            request, Product, "product", "add",
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj,
-                "view",
-                "edit",
-                "delete",
-            )
-            and check_update_permission(
-                request, obj, "add", "product",
-            )
-        )
-
-
-# TODO: Delete this after the move to Locations
-class UserHasEndpointStatusPermission(permissions.BasePermission):
-    def has_permission(self, request, view):
-        # Check the user can edit both the Endpoint and Finding that the Endpoint_Status will link to
-        return (
-            check_post_permission(request, Endpoint, "endpoint", "edit")
-            and check_post_permission(request, Finding, "finding", "edit")
-        )
-
-    def has_object_permission(self, request, view, obj):
-        return (
-            check_object_permission(
-                request,
-                obj.endpoint,
-                "view",
-                "edit",
-                "edit",
-            )
-            and check_object_permission(
-                request,
-                obj.finding,
-                "view",
-                "edit",
-                "edit",
-            )
-            and check_update_permission(
-                request, obj, "edit", "endpoint",
-            )
-            and check_update_permission(
-                request, obj, "edit", "finding",
-            )
-        )
 
 
 class UserHasEngagementPermission(permissions.BasePermission):

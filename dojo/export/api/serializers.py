@@ -13,7 +13,7 @@ from django.db.models import Prefetch, prefetch_related_objects
 from django.db.models.fields.files import FieldFile
 from rest_framework import serializers
 
-from dojo.endpoint.api.serializer import EndpointStatusSerializer
+from dojo.endpoint.models import Endpoint_Status
 from dojo.engagement.api.serializer import EngagementSerializer
 from dojo.finding.api.serializer import BurpRawRequestResponseMultiSerializer, FindingSerializer
 from dojo.github.models import GITHUB_Conf, GITHUB_PKey
@@ -258,6 +258,15 @@ def export_endpoint_target(target, *, locations: bool) -> dict:
     }
 
 
+class ExportEndpointStatusSerializer(serializers.ModelSerializer):
+
+    """Every column of an Endpoint_Status row, for an export taken with Locations off (the read shape /api/v2/endpoint_status/ had)."""
+
+    class Meta:
+        model = Endpoint_Status
+        fields = "__all__"
+
+
 def export_endpoint_entries(finding: Finding, status: serializers.Serializer, *, locations: bool) -> list[dict]:
     entries = []
     for row in finding.locations.all() if locations else finding.status_finding.all():
@@ -437,7 +446,7 @@ class ExportFindingSerializer(ExportFilesMixin, FindingSerializer):
         # FindingSerializer.__init__ replaces "endpoints" after get_fields, so a declared field would not survive.
         self.fields["endpoints"] = serializers.SerializerMethodField()
         self._locations = locations_enabled()
-        self._endpoint_status = LocationFindingReferenceSerializer() if self._locations else EndpointStatusSerializer()
+        self._endpoint_status = LocationFindingReferenceSerializer() if self._locations else ExportEndpointStatusSerializer()
 
     def get_endpoints(self, obj) -> list[dict]:
         return export_endpoint_entries(obj, self._endpoint_status, locations=self._locations)

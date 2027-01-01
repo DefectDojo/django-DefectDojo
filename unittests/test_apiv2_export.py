@@ -25,10 +25,10 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 import dojo
-from dojo.endpoint.api.serializer import EndpointStatusSerializer
 from dojo.endpoint.models import Endpoint, Endpoint_Status
 from dojo.export.api.serializers import (
     MAX_FILE_BYTES_DEFAULT,
+    ExportEndpointStatusSerializer,
     ExportEngagementSerializer,
     ExportFindingSerializer,
     ExportRiskAcceptanceSerializer,
@@ -256,7 +256,7 @@ class TestExportSerializers(DojoAPITestCase):
     def endpoint_entries(self, finding):
         if locations_enabled():
             return export_endpoint_entries(finding, LocationFindingReferenceSerializer(), locations=True)
-        return export_endpoint_entries(finding, EndpointStatusSerializer(), locations=False)
+        return export_endpoint_entries(finding, ExportEndpointStatusSerializer(), locations=False)
 
     def test_export_file_inlines_small_file(self):
         file_upload = make_file(self, "poc.txt")

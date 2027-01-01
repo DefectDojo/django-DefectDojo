@@ -1058,9 +1058,7 @@ import importlib  # noqa: E402
 
 _LAZY_VIEWSET_EXPORTS = {
     "AnnouncementViewSet":                "dojo.announcement.api.views",
-    "EndPointViewSet":                    "dojo.endpoint.api.views",
     "EndpointMetaImporterView":           "dojo.endpoint.api.views",
-    "EndpointStatusViewSet":              "dojo.endpoint.api.views",
     "EngagementViewSet":                  "dojo.engagement.api.views",
     "EngagementPresetsViewset":           "dojo.engagement.api.views",
     "BurpRawRequestResponseViewSet":      "dojo.finding.api.views",

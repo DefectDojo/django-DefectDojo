@@ -22,8 +22,7 @@ Only *call-time* reads route through here. A handful of module-level sites decid
 route wiring and permission tables at import and cannot follow a runtime toggle
 without re-mounting URLConf; those deliberately stay on
 ``settings.V3_FEATURE_LOCATIONS`` and are annotated where they live
-(``dojo/urls.py``, ``dojo/authorization/url_permissions.py``,
-``dojo/authorization/api_permissions.py``, ``dojo/endpoint/api/urls.py``),
+(``dojo/urls.py``, ``dojo/authorization/url_permissions.py``),
 together with the ``Endpoint.__init__`` guard in ``dojo/endpoint/models.py``.
 See ``pro/features/relabel.py`` for the same split applied to the
 Organization/Asset relabel flag.

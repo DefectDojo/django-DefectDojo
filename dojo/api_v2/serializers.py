@@ -402,11 +402,6 @@ class AppAnalysisSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-from dojo.endpoint.api.serializer import (  # noqa: E402, F401 -- re-export; prefetcher discovery requires all moved ModelSerializers here
-    EndpointParamsSerializer,
-    EndpointSerializer,
-    EndpointStatusSerializer,
-)
 from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat re-export
     JIRAInstanceSerializer,
     JIRAIssueSerializer,
@@ -1223,7 +1218,6 @@ class ReportGenerateSerializer(serializers.Serializer):
     report_name = serializers.CharField(max_length=200)
     report_info = serializers.CharField(max_length=200)
     test = TestSerializer(many=False, read_only=True)
-    endpoint = EndpointSerializer(many=False, read_only=True)
     findings = FindingSerializer(many=True, read_only=True)
     user = UserStubSerializer(many=False, read_only=True)
     team_name = serializers.CharField(max_length=200)
@@ -1236,19 +1230,15 @@ class ReportGenerateSerializer(serializers.Serializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Locations are the default under V3; V3EndpointCompatibleSerializer presents them with the
-        # same endpoint-compatible shape the V3 /endpoints route uses. Legacy Endpoints are the
-        # V2-only exception. The lazy import avoids a circular import: endpoint_compat imports this
-        # module (and its viewset references ReportGenerateSerializer in @extend_schema at
-        # class-definition time).
-        if locations_enabled():
-            from dojo.location.api.endpoint_compat import (  # noqa: PLC0415
-                V3EndpointCompatibleSerializer,
-            )
-            self.fields["endpoints"] = V3EndpointCompatibleSerializer(many=True, read_only=True)
-        else:
-            # TODO: Delete this after the move to Locations
-            self.fields["endpoints"] = EndpointSerializer(many=True, read_only=True)
+        # V3EndpointCompatibleSerializer presents Locations with the same endpoint-compatible shape
+        # the /endpoints route uses. The lazy import avoids a circular import: endpoint_compat
+        # imports this module (and its viewset references ReportGenerateSerializer in @extend_schema
+        # at class-definition time).
+        from dojo.location.api.endpoint_compat import (  # noqa: PLC0415
+            V3EndpointCompatibleSerializer,
+        )
+        self.fields["endpoint"] = V3EndpointCompatibleSerializer(many=False, read_only=True)
+        self.fields["endpoints"] = V3EndpointCompatibleSerializer(many=True, read_only=True)
 
 
 from dojo.jira.api.serializers import (  # noqa: E402, F401 backward compat

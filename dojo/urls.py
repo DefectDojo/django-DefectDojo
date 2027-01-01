@@ -40,7 +40,7 @@ from dojo.components.urls import urlpatterns as component_urls
 from dojo.decorators import dojo_ratelimit
 from dojo.development_environment.api.urls import add_development_environment_urls
 from dojo.development_environment.ui.urls import urlpatterns as dev_env_urls
-from dojo.endpoint.api.urls import add_endpoint_urls, register_endpoint_meta_import
+from dojo.endpoint.api.urls import register_endpoint_meta_import
 from dojo.endpoint.ui.urls import urlpatterns as endpoint_urls
 from dojo.engagement.api.urls import add_engagement_urls
 from dojo.engagement.ui.urls import urlpatterns as eng_urls
@@ -151,8 +151,6 @@ if settings.V3_FEATURE_LOCATIONS:
     v2_api = add_url_urls(v2_api)
     v2_api.register(r"endpoints", V3EndpointCompatibleViewSet, basename="endpoint")
     v2_api.register(r"endpoint_status", V3EndpointStatusCompatibleViewSet, basename="endpoint_status")
-else:
-    v2_api = add_endpoint_urls(v2_api)
 v2_api.register(r"celery", CeleryViewSet, basename="celery")
 # V3
 add_asset_urls(v2_api)
