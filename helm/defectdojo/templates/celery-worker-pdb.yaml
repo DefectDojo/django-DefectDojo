@@ -25,6 +25,7 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "defectdojo.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
       defectdojo.org/component: celery
       defectdojo.org/subcomponent: worker
 {{ toYaml (omit .Values.celery.worker.podDisruptionBudget "enabled" ) | indent 2 }}

@@ -24,6 +24,7 @@ spec:
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ include "defectdojo.name" . }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
       defectdojo.org/component: django
 {{ toYaml (omit .Values.django.podDisruptionBudget "enabled" ) | indent 2 }}
 {{- end }}
