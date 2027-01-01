@@ -111,6 +111,8 @@ Follow DefectDojo on [LinkedIn](https://www.linkedin.com/company/defectdojo), [Y
 
 Please see our [contributing guidelines](readme-docs/CONTRIBUTING.md) for details and standards on contributing __before__ considering or submitting a pull request.
 
+Pull requests go to `dev`, never to `master`, hotfixes included. See [RELEASE.md](RELEASE.md) for how releases work.
+
 Everyone taking part in the project follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Contributors

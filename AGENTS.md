@@ -27,7 +27,8 @@ Rules:
 - Judge a topic branch by whether it *contains* `origin/dev`, not by its name. A branch
   cut from `master` or an old release branch is not on the working line: say so and offer
   `git switch -c <name> origin/dev`.
-- The PR base branch is `dev`.
+- The PR base branch is `dev`. That includes hotfixes. Read [RELEASE.md](RELEASE.md) before any
+  release or hotfix work, and never open, approve or merge a PR into `master`.
 
 ### On `master`, stop and get explicit confirmation
 

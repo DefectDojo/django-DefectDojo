@@ -6,7 +6,6 @@ from django import forms
 from django.conf import settings
 from django.core import validators
 from django.core.exceptions import ValidationError
-from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
 
 from dojo.jira import services as jira_services
@@ -74,9 +73,10 @@ class BaseJiraForm(forms.ModelForm):
                                                 self.cleaned_data["password"])
             logger.debug("valid JIRA config!")
         except Exception as e:
-            # form only used by admins, so we can show full error message using str(e) which can help debug any problems
-            message = "Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + str(
-                e)
+            message = (
+                "Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. "
+                + jira_services.describe_connection_failure(e)
+            )
             self.add_error("username", message)
             self.add_error("password", message)
 
@@ -438,15 +438,14 @@ class JIRAFindingForm(forms.Form):
                 if not jira_issue_new:
                     raise ValidationError("JIRA issue " + jira_issue_key_new + " does not exist or cannot be retrieved")
 
-                logger.debug("checking if provided jira issue id already is linked to another finding")
-                jira_issues = JIRA_Issue.objects.filter(jira_id=jira_issue_new.id, jira_key=jira_issue_key_new).exclude(engagement__isnull=False)
-
-                if self.instance:
-                    # just be sure we exclude the finding that is being edited
-                    jira_issues = jira_issues.exclude(finding=finding)
-
-                if len(jira_issues) > 0:
-                    raise ValidationError("JIRA issue " + jira_issue_key_new + " already linked to " + reverse("view_finding", args=(jira_issues[0].finding_id,)))
+                logger.debug("checking if provided jira issue id already is linked to another object")
+                # the same rule as the API: no other finding or finding group may hold the issue, in any
+                # product; only the finding being edited and engagements of its own product are left out
+                linked = jira_services.already_linked(
+                    finding, jira_issue_key_new, str(jira_issue_new.id), jira_project=jira_project,
+                )
+                if linked is not None:
+                    raise ValidationError("JIRA issue " + jira_issue_key_new + " is already linked to another object.")
 
     jira_issue = forms.CharField(required=False, label="Linked JIRA Issue",
                 validators=[validators.RegexValidator(
