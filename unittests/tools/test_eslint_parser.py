@@ -10,6 +10,14 @@ class TestESLintParser(DojoTestCase):
         findings = parser.get_findings(testfile, Test())
         testfile.close()
         self.assertEqual(2, len(findings))
+        self.assertEqual(
+            "Filename: /Users/omerlh/dev/juice-shop/routes/basketItems.js\nLine number: 19\n",
+            findings[0].description,
+        )
+        self.assertEqual(
+            "Filename: /Users/omerlh/dev/juice-shop/routes/basketItems.js\nLine number: 20\n",
+            findings[1].description,
+        )
 
     def test_parse_empty_file(self):
         testfile = (get_unit_tests_scans_path("eslint") / "empty.json").open(encoding="utf-8")
