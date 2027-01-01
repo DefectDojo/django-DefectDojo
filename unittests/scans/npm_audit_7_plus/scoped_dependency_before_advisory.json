@@ -1,0 +1,240 @@
+{
+  "auditReportVersion": 2,
+  "vulnerabilities": {
+    "@intlify/core-base": {
+      "name": "@intlify/core-base",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@intlify/vue-devtools",
+        {
+          "source": 1106453,
+          "name": "@intlify/core-base",
+          "dependency": "@intlify/core-base",
+          "title": "vue-i18n's escapeParameterHtml does not prevent DOM-based XSS through its tag attributes",
+          "url": "https://github.com/advisories/GHSA-x8qp-wqqm-57ph",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-79"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0 <9.14.5"
+        },
+        {
+          "source": 1243629,
+          "name": "@intlify/core-base",
+          "dependency": "@intlify/core-base",
+          "title": "Vue I18n: `escapeParameter` does not escape named values when the same call also passes a list",
+          "url": "https://github.com/advisories/GHSA-8rc2-428q-7ww3",
+          "severity": "low",
+          "cwe": [
+            "CWE-79",
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0-beta.12 <11.4.14"
+        }
+      ],
+      "effects": [
+        "@intlify/vue-devtools",
+        "vue-i18n"
+      ],
+      "range": "<=11.4.13",
+      "nodes": [
+        "node_modules/@intlify/core-base"
+      ],
+      "fixAvailable": {
+        "name": "vue-i18n",
+        "version": "9.14.5",
+        "isSemVerMajor": false
+      }
+    },
+    "@intlify/vue-devtools": {
+      "name": "@intlify/vue-devtools",
+      "severity": "moderate",
+      "isDirect": false,
+      "via": [
+        "@intlify/core-base"
+      ],
+      "effects": [
+        "@intlify/core-base",
+        "vue-i18n"
+      ],
+      "range": "9.2.0-alpha.1 - 9.14.4",
+      "nodes": [
+        "node_modules/@intlify/vue-devtools"
+      ],
+      "fixAvailable": {
+        "name": "vue-i18n",
+        "version": "9.14.5",
+        "isSemVerMajor": false
+      }
+    },
+    "@vue/server-renderer": {
+      "name": "@vue/server-renderer",
+      "severity": "high",
+      "isDirect": false,
+      "via": [
+        {
+          "source": 1241259,
+          "name": "@vue/server-renderer",
+          "dependency": "@vue/server-renderer",
+          "title": "@vue/server-renderer: XSS via missing CR in attribute-name blacklist",
+          "url": "https://github.com/advisories/GHSA-g2v6-rqmx-r4w6",
+          "severity": "high",
+          "cwe": [
+            "CWE-79",
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 7.2,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:L/A:N"
+          },
+          "range": "<3.5.42"
+        },
+        "vue"
+      ],
+      "effects": [
+        "vue"
+      ],
+      "range": "<=3.5.41",
+      "nodes": [
+        "node_modules/@vue/server-renderer"
+      ],
+      "fixAvailable": {
+        "name": "vue",
+        "version": "3.5.49",
+        "isSemVerMajor": false
+      }
+    },
+    "vue": {
+      "name": "vue",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@vue/server-renderer"
+      ],
+      "effects": [
+        "@vue/server-renderer"
+      ],
+      "range": "3.2.13 - 3.5.41",
+      "nodes": [
+        "node_modules/vue"
+      ],
+      "fixAvailable": {
+        "name": "vue",
+        "version": "3.5.49",
+        "isSemVerMajor": false
+      }
+    },
+    "vue-i18n": {
+      "name": "vue-i18n",
+      "severity": "high",
+      "isDirect": true,
+      "via": [
+        "@intlify/core-base",
+        "@intlify/vue-devtools",
+        {
+          "source": 1106459,
+          "name": "vue-i18n",
+          "dependency": "vue-i18n",
+          "title": "vue-i18n's escapeParameterHtml does not prevent DOM-based XSS through its tag attributes",
+          "url": "https://github.com/advisories/GHSA-x8qp-wqqm-57ph",
+          "severity": "moderate",
+          "cwe": [
+            "CWE-79"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0 <9.14.5"
+        },
+        {
+          "source": 1146055,
+          "name": "vue-i18n",
+          "dependency": "vue-i18n",
+          "title": "Vue I18n Allows Prototype Pollution in `handleFlatJson`",
+          "url": "https://github.com/advisories/GHSA-p2ph-7g93-hw3m",
+          "severity": "high",
+          "cwe": [
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.1.0 <9.14.3"
+        },
+        {
+          "source": 1243633,
+          "name": "vue-i18n",
+          "dependency": "vue-i18n",
+          "title": "Vue I18n: `escapeParameter` does not escape named values when the same call also passes a list",
+          "url": "https://github.com/advisories/GHSA-8rc2-428q-7ww3",
+          "severity": "low",
+          "cwe": [
+            "CWE-79",
+            "CWE-116"
+          ],
+          "cvss": {
+            "score": 0,
+            "vectorString": null
+          },
+          "range": ">=9.0.0-beta.5 <11.4.14"
+        },
+        {
+          "source": 1253075,
+          "name": "vue-i18n",
+          "dependency": "vue-i18n",
+          "title": "Vue I18n: Prototype Pollution via the `locale` argument of `mergeLocaleMessage`, `mergeDateTimeFormat` and `mergeNumberFormat`",
+          "url": "https://github.com/advisories/GHSA-mp7h-j8pr-w35w",
+          "severity": "high",
+          "cwe": [
+            "CWE-915",
+            "CWE-1321"
+          ],
+          "cvss": {
+            "score": 7.3,
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:L/A:L"
+          },
+          "range": ">=7.0.0 <=11.4.13"
+        }
+      ],
+      "effects": [],
+      "range": "7.0.0 - 11.4.13",
+      "nodes": [
+        "node_modules/vue-i18n"
+      ],
+      "fixAvailable": {
+        "name": "vue-i18n",
+        "version": "9.14.5",
+        "isSemVerMajor": false
+      }
+    }
+  },
+  "metadata": {
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 2,
+      "high": 3,
+      "critical": 0,
+      "total": 5
+    },
+    "dependencies": {
+      "prod": 32,
+      "dev": 0,
+      "optional": 0,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 31
+    }
+  }
+}
