@@ -2,12 +2,15 @@
 
 ### Summary
 
-Every release is cut from the `dev` branch. There are two kinds, and they follow the same procedure:
+Every release is cut from the `dev` branch. There are three kinds, and they follow the same procedure:
 
 1. **Monthly minor releases** (`x.y.0`)
 2. **Weekly patch releases** (`x.y.100`, `x.y.200`, ...)
+3. **Hotfixes** (the last release, patch + 1, such as `x.y.101`), when a fix cannot wait for the schedule
 
-The release schedule decides which one is next. Dependency updates, bug fixes and security patches, urgent ones included, go into the next release from `dev`. There is no separate branch for bug fixes and no hotfix branch off `master`.
+Which branch a change goes to, and how a hotfix is prepared, is in [RELEASE.md](../RELEASE.md).
+
+The release schedule decides which planned one is next. Dependency updates, bug fixes and security patches, urgent ones included, go into the next release from `dev`. There is no separate branch for bug fixes and no hotfix branch off `master`.
 
 The release process will then:
 
