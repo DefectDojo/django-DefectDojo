@@ -1839,17 +1839,6 @@ class TestTaggedImportRacesTestDelete(_DupeDeleteDuringWriteMixin, SimpleTestCas
             self.assertEqual(tag.count, uses, msg=f"tag {name!r}: stored count {tag.count}, actual finding uses {uses}")
 
 
-# Class-level, so the product's endpoints are still on the legacy model when cleanup deletes them.
-@override_settings(V3_FEATURE_LOCATIONS=False)
-class TestTaggedImportRacesTestDeleteEndpoints(TestTaggedImportRacesTestDelete):
-
-    """The same races with Locations off, where the batch flush writes Endpoint_Status rows."""
-
-    def test_reimport_reports_its_test_deleted_before_the_endpoint_flush(self):
-        """The live 500 (Locations off): the batch's endpoint statuses flush after the test is gone."""
-        self._reimport_with_test_deleted_before_the_location_flush()
-
-
 # Regression: a reimport re-created ("resurrected") a finding deleted while it ran. A report can
 # carry several rows that match one finding (one row per CVE for the same package, say); each match
 # that changes the finding's CVE saves it. When the finding was deleted between two of those saves

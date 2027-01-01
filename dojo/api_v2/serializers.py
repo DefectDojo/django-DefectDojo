@@ -17,7 +17,6 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError as RestFrameworkValidationError
 
-from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
@@ -637,10 +636,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         required=False,
     )
 
-    # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Scope endpoint_to_add to the locations/endpoints the requesting user is authorized for.
+        # Scope endpoint_to_add to the locations the requesting user is authorized for.
         user = getattr(self.context.get("request"), "user", None)
         # An unauthenticated user (e.g. AnonymousUser during OpenAPI schema
         # generation, where the request has no real user) is truthy but cannot
@@ -648,18 +646,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         # an empty queryset instead of raising on the AnonymousUser instance.
         if user is not None and not user.is_authenticated:
             user = None
-        if not locations_enabled():
-            # TODO: why do we allow only existing endpoints?
-            self.fields["endpoint_to_add"] = serializers.PrimaryKeyRelatedField(
-                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
-                required=False,
-                default=None,
-                help_text=_("Enter the ID of an Endpoint that is associated with the target Product. New Findings will be added to that Endpoint."),
-            )
-        else:
-            self.fields["endpoint_to_add"].queryset = (
-                get_authorized_locations("view", user=user) if user else Location.objects.none()
-            )
+        self.fields["endpoint_to_add"].queryset = (
+            get_authorized_locations("view", user=user) if user else Location.objects.none()
+        )
 
     def get_importer(
         self,
@@ -761,13 +750,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         else:
             context["verified"] = None
         if endpoints_to_add := data.get("endpoint_to_add"):
-            if locations_enabled():
-                # Note: The serializer resolves Location references, but we must pass along to the importer
-                # AbstractLocation objects, hence the .url access.
-                context["endpoints_to_add"] = [endpoints_to_add.url]
-            else:
-                # TODO: Delete this after the move to Locations
-                context["endpoints_to_add"] = [endpoints_to_add]
+            # Note: The serializer resolves Location references, but we must pass along to the importer
+            # AbstractLocation objects, hence the .url access.
+            context["endpoints_to_add"] = [endpoints_to_add.url]
         else:
             context["endpoints_to_add"] = None
         # Convert the tags to a list if needed. At this point, the

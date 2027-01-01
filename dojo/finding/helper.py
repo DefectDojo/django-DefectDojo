@@ -22,7 +22,6 @@ from fieldsignals import pre_save_changed
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.celery import app
 from dojo.db_utils import is_foreign_key_conflict, is_transient_db_conflict
-from dojo.endpoint.utils import endpoint_get_or_create, save_endpoints_to_add
 from dojo.file_uploads.helper import delete_related_files
 from dojo.finding.cwe import finding_cwe_labels
 from dojo.finding.deduplication import (
@@ -34,13 +33,10 @@ from dojo.finding.deduplication import (
 )
 from dojo.importers.import_lock import lock_tests_of_findings_under_import, unlock_tests_under_import
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.status import FindingLocationStatus
 from dojo.location.utils import save_locations_to_add
 from dojo.models import (
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     FileUpload,
     Finding,
@@ -1668,25 +1664,6 @@ def removeLoop(finding_id, counter):
 
 
 def add_locations(finding, form, *, replace=False):
-    # TODO: Delete this after the move to Locations
-    if not locations_enabled():
-        added_endpoints = save_endpoints_to_add(form.endpoints_to_add_list, finding.test.engagement.product)
-        endpoint_ids = [endpoint.id for endpoint in added_endpoints]
-
-        form_endpoints = form.cleaned_data.get("endpoints", Endpoint.objects.none())
-        new_endpoints = Endpoint.objects.filter(id__in=endpoint_ids)
-        if replace:
-            finding.endpoints.set(form_endpoints | new_endpoints)
-        else:
-            finding.endpoints.set(form_endpoints | new_endpoints | finding.endpoints.all())
-
-        for endpoint in finding.endpoints.all():
-            _eps, _created = Endpoint_Status.objects.get_or_create(
-                finding=finding,
-                endpoint=endpoint, defaults={"date": form.cleaned_data["date"] or timezone.now()})
-
-        return set(finding.endpoints.all())
-
     added_locations = save_locations_to_add(form.endpoints_to_add_list)
     location_ids = [abstract_location.location.id for abstract_location in added_locations]
 
@@ -1871,29 +1848,10 @@ def copy_template_fields_to_finding(
                 endpoint_urls = [url.strip() for url in template.endpoints.split("\n") if url.strip()]
 
         if endpoint_urls:
-            product = finding.test.engagement.product
             for endpoint_url in endpoint_urls:
                 try:
-                    if locations_enabled():
-                        saved_url = URL.create_location_from_value(endpoint_url)
-                        saved_url.location.associate_with_finding(finding)
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        endpoint = Endpoint.from_uri(endpoint_url)
-                        ep, _ = endpoint_get_or_create(
-                            protocol=endpoint.protocol,
-                            host=endpoint.host,
-                            port=endpoint.port,
-                            path=endpoint.path,
-                            query=endpoint.query,
-                            fragment=endpoint.fragment,
-                            product=product,
-                        )
-                        Endpoint_Status.objects.get_or_create(
-                            finding=finding,
-                            endpoint=ep,
-                            defaults={"date": finding.date or timezone.now()},
-                        )
+                    saved_url = URL.create_location_from_value(endpoint_url)
+                    saved_url.location.associate_with_finding(finding)
                 except Exception as e:
                     logger.warning(f"Failed to parse endpoint URL '{endpoint_url}': {e}")
 
@@ -1991,13 +1949,12 @@ def close_finding(
     """
     Shared close logic used by UI and API.
 
-    Handles status updates, endpoint statuses, risk acceptance, external issues,
+    Handles status updates, location statuses, risk acceptance, external issues,
     JIRA sync, and notification.
     """
     # Core status updates
     finding.is_mitigated = is_mitigated
-    current_time = now()
-    mitigated_date = normalize_datetime(mitigated) or current_time
+    mitigated_date = normalize_datetime(mitigated) or now()
     finding.mitigated = mitigated_date
     finding.mitigated_by = mitigated_by or user
     finding.active = False
@@ -2022,23 +1979,13 @@ def close_finding(
         note_date=mitigated_date,
     )
 
-    # Risk acceptance. Before the endpoint statuses: unaccepting reopens them, so it has to run
+    # Risk acceptance. Before the location statuses: unaccepting reopens them, so it has to run
     # first for the close to leave them mitigated.
     ra_helper.risk_unaccept(user, finding, perform_save=False)
 
-    if locations_enabled():
-        # Related locations
-        for ref in finding.locations.all():
-            ref.set_status(FindingLocationStatus.Mitigated, finding.mitigated_by, mitigated_date)
-    else:
-        # TODO: Delete this after the move to Locations
-        # Endpoint statuses
-        for status in finding.status_finding.all():
-            status.mitigated_by = finding.mitigated_by
-            status.mitigated_time = mitigated_date
-            status.mitigated = True
-            status.last_modified = current_time
-            status.save()
+    # Related locations
+    for ref in finding.locations.all():
+        ref.set_status(FindingLocationStatus.Mitigated, finding.mitigated_by, mitigated_date)
 
     # External issues (best effort)
     close_external_issue(finding.id, "Closed by defectdojo", "github")

@@ -1,8 +1,7 @@
 """
-The locations/endpoints ingredient of hash_code must be order-independent.
+The locations ingredient of hash_code must be order-independent.
 
-Two properties are pinned here, for both the locations (V3) and the endpoints (legacy) hash
-ingredient:
+Two properties are pinned here:
 
 1. A finding's hash_code does not depend on the order in which the scanner reported its
    locations. Scanners frequently report them from a set, so the order is not meaningful and can
@@ -47,7 +46,7 @@ URLS = [
 
 class HashCodeLocationOrderingMixin:
 
-    """Assertions shared by the locations (V3) and endpoints (legacy) variants."""
+    """Assertions on the locations hash ingredient, kept apart from the test case that attaches the locations."""
 
     def setUp(self):
         super().setUp()
@@ -148,27 +147,5 @@ class TestHashCodeLocationOrdering(HashCodeLocationOrderingMixin, DojoTestCase):
         finding.unsaved_locations = [
             LocationData.url(url="HTTPS://ZULU.example.com/three"),
             LocationData.url(url="HTTPS://ALPHA.example.com/one"),
-        ]
-        return finding
-
-
-@override_settings(V3_FEATURE_LOCATIONS=False)
-class TestHashCodeEndpointOrdering(HashCodeLocationOrderingMixin, DojoTestCase):
-
-    """The endpoints hash ingredient (legacy, V3_FEATURE_LOCATIONS=False)."""
-
-    def attach_locations(self, finding, urls):
-        from dojo.endpoint.models import Endpoint  # noqa: PLC0415 -- import guarded by V3_FEATURE_LOCATIONS
-
-        finding.unsaved_endpoints = [Endpoint.from_uri(url) for url in urls]
-
-    def parsed_finding_with_non_canonical_locations(self):
-        from dojo.endpoint.models import Endpoint  # noqa: PLC0415 -- import guarded by V3_FEATURE_LOCATIONS
-
-        finding = Finding(title="Non canonical", severity="High", description="whatever", dynamic_finding=True)
-        # Endpoint.clean() strips the leading "/" from the path and the leading "?" from the query
-        finding.unsaved_endpoints = [
-            Endpoint(protocol="https", host="zulu.example.com", path="/three", query="?b=2"),
-            Endpoint(protocol="https", host="alpha.example.com", path="/one", query="?a=1"),
         ]
         return finding

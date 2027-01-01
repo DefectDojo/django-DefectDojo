@@ -11,11 +11,10 @@ This script:
 
 How to run:
 
-    # Default: Update both v2 and v3 test classes
+    # Default: Update every test class
     python3 scripts/update_performance_test_counts.py
 
     # Or update a specific test class:
-    python3 scripts/update_performance_test_counts.py --test-class TestDojoImporterPerformanceSmall
     python3 scripts/update_performance_test_counts.py --test-class TestDojoImporterPerformanceSmallLocations
 
     # Step 1: Run tests and generate report only (without updating)
@@ -24,8 +23,7 @@ How to run:
     # Step 2: Verify all tests pass
     python3 scripts/update_performance_test_counts.py --verify
 
-By default (no --test-class) the script runs and updates both
-TestDojoImporterPerformanceSmall (v2) and TestDojoImporterPerformanceSmallLocations (v3).
+By default (no --test-class) the script runs and updates TestDojoImporterPerformanceSmallLocations.
 The script defaults to --update behavior if no action flag is provided.
 """
 
@@ -40,7 +38,6 @@ TEST_FILE = Path(__file__).parent.parent / "unittests" / "test_importers_perform
 
 # All performance test classes, in run order
 TEST_CLASSES = [
-    "TestDojoImporterPerformanceSmall",
     "TestDojoImporterPerformanceSmallLocations",
 ]
 
@@ -601,8 +598,8 @@ def main():
         required=False,
         default=None,
         help=(
-            "Test class name (e.g., TestDojoImporterPerformanceSmall). "
-            "Defaults to both TestDojoImporterPerformanceSmall and TestDojoImporterPerformanceSmallLocations."
+            "Test class name (e.g., TestDojoImporterPerformanceSmallLocations). "
+            "Defaults to every class in TEST_CLASSES."
         ),
     )
     parser.add_argument(

@@ -747,7 +747,7 @@ class QuickReportView(View):
 
 def get_excludes():
     return ["SEVERITIES", "age", "github_issue", "jira_issue", "objects", "risk_acceptance",
-    "unsaved_endpoints", "unsaved_vulnerability_ids", "unsaved_files", "unsaved_request", "unsaved_response",
+    "unsaved_vulnerability_ids", "unsaved_files", "unsaved_request", "unsaved_response",
     "unsaved_tags", "vulnerability_ids", "cve"]
 
 

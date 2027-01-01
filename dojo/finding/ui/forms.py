@@ -5,17 +5,14 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django_tagulous.forms import TagField
 
-from dojo.endpoint.utils import validate_endpoints_to_add
 from dojo.finding.cwe import cwe_number, parse_cwes
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.utils import validate_locations_to_add
 from dojo.models import (
     EFFORT_FOR_FIXING_CHOICES,
     SEVERITY_CHOICES,
     Dojo_User,
-    Endpoint,
     Finding,
     Finding_Group,
     Finding_Template,
@@ -266,13 +263,8 @@ class AddFindingForm(CweFormMixin, forms.ModelForm):
 
         super().__init__(*args, **kwargs)
 
-        if locations_enabled() and product:
+        if product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
-        # TODO: Delete this after the move to Locations
-        elif product:
-            self.fields["endpoints"].queryset = Endpoint.objects.filter(product=product)
-        else:
-            self.fields["endpoints"].queryset = Endpoint.objects.none()
 
         if req_resp:
             self.fields["request"].initial = req_resp[0]
@@ -295,11 +287,7 @@ class AddFindingForm(CweFormMixin, forms.ModelForm):
             msg = "Active findings cannot be risk accepted."
             raise forms.ValidationError(msg)
 
-        if locations_enabled():
-            endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints_to_add_list, errors = validate_endpoints_to_add(cleaned_data["endpoints_to_add"])
+        endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
 
         if errors:
             raise forms.ValidationError(errors)
@@ -375,13 +363,8 @@ class AdHocFindingForm(CweFormMixin, forms.ModelForm):
 
         super().__init__(*args, **kwargs)
 
-        if locations_enabled() and product:
+        if product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
-        # TODO: Delete this after the move to Locations
-        elif product:
-            self.fields["endpoints"].queryset = Endpoint.objects.filter(product=product)
-        else:
-            self.fields["endpoints"].queryset = Endpoint.objects.none()
 
         if req_resp:
             self.fields["request"].initial = req_resp[0]
@@ -401,11 +384,7 @@ class AdHocFindingForm(CweFormMixin, forms.ModelForm):
             msg = "False positive findings cannot be verified."
             raise forms.ValidationError(msg)
 
-        if locations_enabled():
-            endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints_to_add_list, errors = validate_endpoints_to_add(cleaned_data["endpoints_to_add"])
+        endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
 
         self.endpoints_to_add_list = endpoints_to_add_list
 
@@ -470,13 +449,8 @@ class PromoteFindingForm(CweFormMixin, forms.ModelForm):
 
         super().__init__(*args, **kwargs)
 
-        if locations_enabled() and product:
+        if product:
             self.fields["endpoints"].queryset = Location.objects.filter(products__product=product)
-        # TODO: Delete this after the move to Locations
-        elif product:
-            self.fields["endpoints"].queryset = Endpoint.objects.filter(product=product)
-        else:
-            self.fields["endpoints"].queryset = Endpoint.objects.none()
 
         self.endpoints_to_add_list = []
 
@@ -486,11 +460,7 @@ class PromoteFindingForm(CweFormMixin, forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
-        if locations_enabled():
-            endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints_to_add_list, errors = validate_endpoints_to_add(cleaned_data["endpoints_to_add"])
+        endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
 
         if errors:
             raise forms.ValidationError(errors)
@@ -577,15 +547,9 @@ class FindingForm(CweFormMixin, forms.ModelForm):
         if self.instance and self.instance.pk:
             self.fields["cwes"].initial = "\n".join(self.instance.cwes)
 
-        if locations_enabled():
-            self.fields["endpoints"].queryset = Location.objects.filter(products__product=self.instance.test.engagement.product)
-            if self.instance and self.instance.pk:
-                self.fields["endpoints"].initial = Location.objects.filter(findings__finding=self.instance)
-        else:
-            # TODO: Delete this after the move to Locations
-            self.fields["endpoints"].queryset = Endpoint.objects.filter(product=self.instance.test.engagement.product)
-            if self.instance and self.instance.pk:
-                self.fields["endpoints"].initial = self.instance.endpoints.all()
+        self.fields["endpoints"].queryset = Location.objects.filter(products__product=self.instance.test.engagement.product)
+        if self.instance and self.instance.pk:
+            self.fields["endpoints"].initial = Location.objects.filter(findings__finding=self.instance)
 
         self.fields["mitigated_by"].queryset = get_authorized_users("edit")
 
@@ -644,11 +608,7 @@ class FindingForm(CweFormMixin, forms.ModelForm):
             msg = "Active findings cannot be risk accepted."
             raise forms.ValidationError(msg)
 
-        if locations_enabled():
-            endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints_to_add_list, errors = validate_endpoints_to_add(cleaned_data["endpoints_to_add"])
+        endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
 
         self.endpoints_to_add_list = endpoints_to_add_list
 

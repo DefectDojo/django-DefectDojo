@@ -116,7 +116,7 @@ class LocationManager(BaseLocationManager):
         self._status_updates.append(StatusUpdateEntry(existing_finding, new_finding, user))
 
     # ------------------------------------------------------------------
-    # Unified interface (shared with EndpointManager)
+    # Unified interface (BaseLocationManager)
     # ------------------------------------------------------------------
 
     def clean_unsaved(self, finding: Finding) -> None:

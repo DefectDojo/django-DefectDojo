@@ -11,7 +11,6 @@ from dojo.api_v2.strict_filters import StrictDjangoFilterBackend
 from dojo.api_v2.views import REPORT_GENERATE_RESPONSES, PrefetchDojoModelViewSet, report_generate_response
 from dojo.authorization import api_permissions as permissions
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     FileUpload,
     NoteHistory,
@@ -312,21 +311,15 @@ class TestImportViewSet(
     )
 
     def get_queryset(self):
-        # Under V3 the Endpoint model is deprecated and its __init__ raises, so prefetching the
-        # endpoints m2m hydrates the legacy rows a migrated finding still carries and 500s the
-        # whole list response. Select the prefetch by the flag, as the finding viewset does.
-        # TODO: Delete the endpoints branch after the move to Locations
-        location_prefetch = (
-            "findings_affected__locations__location__url"
-            if locations_enabled()
-            else "findings_affected__endpoints"
-        )
+        # Prefetch the locations, as the finding viewset does. Never the legacy endpoints m2m:
+        # the Endpoint model's __init__ raises, so hydrating the rows a migrated finding still
+        # carries would 500 the whole list response.
         return get_authorized_test_imports(
             "view",
         ).prefetch_related(
             "test_import_finding_action_set",
             "findings_affected",
-            location_prefetch,
+            "findings_affected__locations__location__url",
             "findings_affected__status_finding",
             "findings_affected__finding_meta",
             "findings_affected__jira_issue",

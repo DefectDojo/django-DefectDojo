@@ -484,27 +484,6 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
         # reimport while 10 match existing ones.
         self.scan_path_subset = get_unit_tests_scans_path("zap") / "dvwa_baseline_dojo_subset.xml"
 
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_zap_scan_import_v2(self):
-        """
-        V2: first-time import of a 19-finding ZAP scan with inheritance enabled.
-
-        Captures total query count for: scan parse + finding creation + endpoint
-        attachment + per-row inherit_tags signal chain. Production hot path.
-        Phase A leaves this number ~unchanged; Phase B's `tag_inheritance.suppress_tag_inheritance()`
-        targets it.
-        """
-        with self.assertNumQueries(self.EXPECTED_ZAP_IMPORT_V2):
-            response = self.import_scan_with_params(
-                self.scan_path,
-                engagement=self.engagement.id,
-            )
-
-        test_id = response["test"]
-        finding = Finding.objects.filter(test_id=test_id).first()
-        self.assertIsNotNone(finding)
-        self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
-
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_zap_scan_import_v3(self):
         """V3: first-time import; uses LocationManager for endpoint persistence."""
@@ -517,21 +496,6 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
         test_id = response["test"]
         finding = Finding.objects.filter(test_id=test_id).first()
         self.assertIsNotNone(finding)
-        self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_zap_scan_reimport_no_change_v2(self):
-        """V2: reimport same scan; expected to be a near-no-op for tag inheritance."""
-        response = self.import_scan_with_params(
-            self.scan_path,
-            engagement=self.engagement.id,
-        )
-        test_id = response["test"]
-
-        with self.assertNumQueries(self.EXPECTED_ZAP_REIMPORT_NO_CHANGE_V2):
-            self.reimport_scan_with_params(test_id, str(self.scan_path))
-
-        finding = Finding.objects.filter(test_id=test_id).first()
         self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
@@ -549,30 +513,15 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
         finding = Finding.objects.filter(test_id=test_id).first()
         self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
 
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_zap_scan_reimport_with_new_findings_v2(self):
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_baseline_zap_scan_reimport_with_new_findings_v3(self):
         """
-        V2: import 10-finding subset, then reimport 19-finding full report.
+        V3: import 10-finding subset, then reimport 19-finding full report.
 
         9 findings are NEW (must run inheritance), 10 are matched (skip).
         Exercises the realistic "scheduled rescan with drift" path where a
         reimport actually creates findings.
         """
-        response = self.import_scan_with_params(
-            self.scan_path_subset,
-            engagement=self.engagement.id,
-        )
-        test_id = response["test"]
-
-        with self.assertNumQueries(self.EXPECTED_ZAP_REIMPORT_WITH_NEW_V2):
-            self.reimport_scan_with_params(test_id, str(self.scan_path))
-
-        finding = Finding.objects.filter(test_id=test_id).first()
-        self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
-
-    @override_settings(V3_FEATURE_LOCATIONS=True)
-    def test_baseline_zap_scan_reimport_with_new_findings_v3(self):
-        """V3: same as V2 but Location-backed."""
         response = self.import_scan_with_params(
             self.scan_path_subset,
             engagement=self.engagement.id,
@@ -585,9 +534,8 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
         finding = Finding.objects.filter(test_id=test_id).first()
         self.assertEqual({"inherit", "these"}, {t.name for t in finding.tags.all()})
 
-    # Pinned baselines per mode. Each test forces its own V3_FEATURE_LOCATIONS
-    # via @override_settings so all four import paths run in a single suite
-    # invocation regardless of the ambient `DD_V3_FEATURE_LOCATIONS` env var.
+    # Pinned baselines. The V2 (Endpoint) import baselines went with the importer's
+    # Endpoint path; the history below names both modes where a change moved both.
     # Pre-Phase-A: 1461/1319 import, 77/95 reimport.
     # Phase A nudges these slightly downward (post_save gated on created=True
     # avoids re-running inheritance on no-op finding updates during reimport).
@@ -666,9 +614,6 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
     # +1 on every path (measured, both modes): the serializer reads the inactive test types for its
     # scan_type choices per request (DeferredChoiceField in dojo/api_v2/serializers.py), a read that
     # used to run once at import, outside any request.
-    EXPECTED_ZAP_IMPORT_V2 = 288
     EXPECTED_ZAP_IMPORT_V3 = 314
-    EXPECTED_ZAP_REIMPORT_NO_CHANGE_V2 = 67
     EXPECTED_ZAP_REIMPORT_NO_CHANGE_V3 = 78
-    EXPECTED_ZAP_REIMPORT_WITH_NEW_V2 = 146
     EXPECTED_ZAP_REIMPORT_WITH_NEW_V3 = 175

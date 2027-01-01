@@ -21,7 +21,6 @@ from django.views.decorators.vary import vary_on_cookie
 
 import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_global_permission_or_403, user_has_permission_or_403
-from dojo.endpoint.queries import get_import_form_endpoints
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import prefetch_for_findings
 from dojo.finding.ui.filters import FindingFilter, FindingFilterWithoutObjectLookups, TemplateFindingFilter
@@ -39,7 +38,6 @@ from dojo.forms import (
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_import_form_locations
 from dojo.models import (
     BurpRawRequestResponse,
@@ -876,11 +874,7 @@ class ReImportScanResultsView(View):
         product_tab = Product_Tab(test.engagement.product, title=_("Re-upload a %s") % scan_type, tab="engagements")
         product_tab.setEngagement(test.engagement)
         # Get the import form with some initial data in place
-        if locations_enabled():
-            endpoints = get_import_form_locations(product_tab.product, request.user)
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints = get_import_form_endpoints(product_tab.product, request.user)
+        endpoints = get_import_form_locations(product_tab.product, request.user)
         form = self.get_form(
             request,
             test,

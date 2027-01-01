@@ -27,8 +27,6 @@ from dojo.finding.api.serializer import BulkPrimaryKeyRelatedField
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import (
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Product,
@@ -38,7 +36,7 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import skip_unless_v2, skip_unless_v3
+from .dojo_test_case import skip_unless_v3
 
 
 class _BulkSerializer(serializers.Serializer):
@@ -335,32 +333,3 @@ class TestFindingEndpointsWriteLinksNewLocationsTogether(_FindingWriteScaffold, 
         self.assertEqual(sorted(reference.location_id for reference in linked), sorted(loc.id for loc in locations))
         self.assertEqual(LocationFindingReference.objects.filter(finding=finding).count(), 2)
         self.assertEqual(len(self.product_rows([location.id for location in locations])), 2)
-
-
-@skip_unless_v2
-@override_settings(SECURE_SSL_REDIRECT=False)
-class TestFindingEndpointsWriteLegacy(_FindingWriteScaffold, TestCase):
-
-    def link(self, finding, idx):
-        endpoint = Endpoint.objects.create(
-            protocol="https", host=f"f{finding.pk}-{idx}.endpoints-write.example.com", product=self.product,
-        )
-        finding.endpoints.add(endpoint)
-        return endpoint
-
-    def ids(self, finding):
-        return sorted(finding.endpoints.values_list("pk", flat=True))
-
-    def test_an_echoed_write_does_not_scale_with_its_endpoints(self):
-        self.assert_echo_is_flat()
-
-    def test_an_echoed_write_leaves_each_status_as_it_was(self):
-        finding = self.new_finding()
-        for idx in range(3):
-            self.link(finding, idx)
-        statuses = Endpoint_Status.objects.filter(finding=finding)
-        statuses.filter(pk=statuses.order_by("pk").first().pk).update(mitigated=True, mitigated_by=self.user)
-        fields = ("pk", "endpoint_id", "mitigated", "mitigated_by_id", "date")
-        before = sorted(statuses.values_list(*fields))
-        self.patch_endpoints(finding, self.ids(finding))
-        self.assertEqual(sorted(statuses.values_list(*fields)), before)

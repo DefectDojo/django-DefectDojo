@@ -18,10 +18,10 @@ from dojo.finding.helper import (
     save_vulnerability_ids,
     save_vulnerability_ids_template,
 )
+from dojo.location.models import LocationFindingReference
+from dojo.location.status import FindingLocationStatus
 from dojo.models import (
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Finding,
     Finding_Template,
     Risk_Acceptance,
@@ -29,7 +29,8 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.risk_acceptance import helper as ra_helper
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, skip_unless_v2, versioned_fixtures
+from dojo.url.models import URL
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, versioned_fixtures
 
 logger = logging.getLogger(__name__)
 
@@ -520,22 +521,21 @@ class TestPostProcessFindingsBatchDeadlockRetry(DojoTestCase):
         mock_sleep.assert_not_called()
 
 
-# Regression: closing a risk-accepted finding by hand reopened its endpoint statuses
-@skip_unless_v2
-class TestCloseFindingEndpointStatuses(DojoTestCase):
+# Regression: closing a risk-accepted finding by hand reopened its endpoint statuses. The same
+# close now marks the finding's location references mitigated.
+class TestCloseFindingLocationStatuses(DojoTestCase):
 
     def setUp(self):
-        self.user = Dojo_User.objects.create(username="close-endpoint-statuses")
-        product = self.create_product("Close Endpoint Statuses", prod_type=self.create_product_type("Close Endpoint Statuses"))
-        engagement = self.create_engagement("Close Endpoint Statuses", product)
-        Test_Type.objects.get_or_create(name="Close Endpoint Statuses Scan")
-        test = self.create_test(engagement=engagement, scan_type="Close Endpoint Statuses Scan", title="Close")
+        self.user = Dojo_User.objects.create(username="close-location-statuses")
+        product = self.create_product("Close Location Statuses", prod_type=self.create_product_type("Close Location Statuses"))
+        engagement = self.create_engagement("Close Location Statuses", product)
+        Test_Type.objects.get_or_create(name="Close Location Statuses Scan")
+        test = self.create_test(engagement=engagement, scan_type="Close Location Statuses Scan", title="Close")
         self.finding = Finding.objects.create(
-            test=test, title="Close Endpoint Statuses", severity="High", reporter=self.user, active=True, verified=True,
+            test=test, title="Close Location Statuses", severity="High", reporter=self.user, active=True, verified=True,
         )
         for host in ("one.example.com", "two.example.com"):
-            endpoint = Endpoint.objects.create(product=product, host=host)
-            Endpoint_Status.objects.create(finding=self.finding, endpoint=endpoint, mitigated=False)
+            URL.create_location_from_value(f"https://{host}").location.associate_with_finding(self.finding)
 
     def _close(self):
         close_finding(
@@ -549,22 +549,18 @@ class TestCloseFindingEndpointStatuses(DojoTestCase):
             duplicate=False,
         )
 
-    def _assert_statuses_mitigated(self):
-        persisted = list(Endpoint_Status.objects.filter(finding=self.finding).order_by("id").values("mitigated", "risk_accepted"))
-        self.assertEqual(2, len(persisted))
-        for status in persisted:
-            self.assertTrue(status["mitigated"], msg=f"expected mitigated=True, persisted={persisted}")
-            self.assertFalse(status["risk_accepted"], msg=f"expected risk_accepted=False, persisted={persisted}")
+    def _assert_references_mitigated(self):
+        statuses = list(LocationFindingReference.objects.filter(finding=self.finding).order_by("id").values_list("status", flat=True))
+        self.assertEqual([FindingLocationStatus.Mitigated] * 2, statuses)
 
-    def test_close_mitigates_the_endpoint_statuses(self):
+    def test_close_mitigates_the_location_references(self):
         self._close()
 
-        self._assert_statuses_mitigated()
+        self._assert_references_mitigated()
 
-    def test_close_of_a_risk_accepted_finding_leaves_its_endpoint_statuses_mitigated(self):
-        risk_acceptance = Risk_Acceptance.objects.create(name="Close Endpoint Statuses", owner=self.user)
+    def test_close_of_a_risk_accepted_finding_leaves_its_location_references_mitigated(self):
+        risk_acceptance = Risk_Acceptance.objects.create(name="Close Location Statuses", owner=self.user)
         ra_helper.add_findings_to_risk_acceptance(self.user, risk_acceptance, [self.finding])
-        self.assertTrue(Endpoint_Status.objects.filter(finding=self.finding, risk_accepted=True).exists())
 
         self._close()
 
@@ -573,4 +569,4 @@ class TestCloseFindingEndpointStatuses(DojoTestCase):
         self.assertFalse(self.finding.active)
         self.assertFalse(self.finding.risk_accepted)
         self.assertFalse(risk_acceptance.accepted_findings.filter(id=self.finding.id).exists())
-        self._assert_statuses_mitigated()
+        self._assert_references_mitigated()

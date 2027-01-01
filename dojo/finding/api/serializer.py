@@ -17,7 +17,6 @@ from rest_framework.relations import MANY_RELATION_KWARGS
 import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_permission
 from dojo.celery_dispatch import dojo_dispatch_task
-from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.cwe import cwe_label, cwe_number
 from dojo.finding.helper import (
     save_cwes,
@@ -29,7 +28,6 @@ from dojo.finding.helper import (
 from dojo.finding.models import BurpRawRequestResponse
 from dojo.jira import services as jira_services
 from dojo.jira.api.serializers import JIRAIssueSerializer
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationFindingReference
 from dojo.location.queries import get_authorized_location_finding_reference
 from dojo.models import (
@@ -37,7 +35,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     Finding,
     Finding_CWE,
@@ -525,7 +522,6 @@ class FindingSerializer(serializers.ModelSerializer):
         fields["tags"] = TagListSerializerField(required=False)
         return fields
 
-    # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Scope the endpoints field to the references the requesting user is authorized
@@ -541,17 +537,11 @@ class FindingSerializer(serializers.ModelSerializer):
         # serialize, and query, a relation the response does not ask for.
         if "endpoints" not in self.fields:
             return
-        if not locations_enabled():
-            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
-                many=True, required=False,
-                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
-            )
-        else:
-            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
-                source="locations", many=True, required=False,
-                queryset=get_authorized_location_finding_reference("view", user=user)
-                if user else LocationFindingReference.objects.none(),
-            )
+        self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
+            source="locations", many=True, required=False,
+            queryset=get_authorized_location_finding_reference("view", user=user)
+            if user else LocationFindingReference.objects.none(),
+        )
 
     def shows_accepted_risks(self, obj) -> bool:
         """Whether accepted_risks lists obj's risk acceptances: only for a requester who may edit the finding."""
@@ -655,9 +645,7 @@ class FindingSerializer(serializers.ModelSerializer):
         elif isinstance(found_by, list) and len(found_by) == 0:
             instance.found_by.clear()
 
-        locations = None
-        if locations_enabled():
-            locations = validated_data.pop("locations", None)
+        locations = validated_data.pop("locations", None)
 
         instance = super().update(
             instance, validated_data,
@@ -671,7 +659,7 @@ class FindingSerializer(serializers.ModelSerializer):
             instance.unsaved_cwes = cwe_extras
             save_cwes(instance)
 
-        if locations_enabled() and locations is not None:
+        if locations is not None:
             sync_finding_locations(instance, locations)
 
         self.push_updated_finding_to_jira(instance, push_to_jira=push_to_jira)
