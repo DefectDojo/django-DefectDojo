@@ -156,6 +156,25 @@ class TestCsafParser(DojoTestCase):
         self.assertIn("Generic Library 3.4.5 as a component of Generic App", finding.component_name)
         self.assertTrue(finding.active)
 
+    def test_relationship_names_the_product_it_refers_to(self):
+        """
+        The first relationship of this SUSE product tree refers to High Performance Computing, but its
+        name says Server, like the name of the second one.
+        """
+        findings = self.parse("csaf_relationship_product.json")
+
+        self.assertEqual(
+            {
+                f"{product}:axis-0:1.4-290.3.1.noarch": f"axis-0:1.4-290.3.1.noarch as component of {product}"
+                for product in (
+                    "SUSE Linux Enterprise High Performance Computing 12 SP3",
+                    "SUSE Linux Enterprise Server 12 SP3",
+                    "SUSE Linux Enterprise Server for SAP Applications 12 SP3",
+                )
+            },
+            {finding.unique_id_from_tool.split("|")[0]: finding.component_name for finding in findings},
+        )
+
     def test_embargoed_vulnerability_uses_tracking_id(self):
         """A vulnerability with no CVE yet falls back to its ids[] entry for identity."""
         findings = self.parse("csaf_many_vuln.json")

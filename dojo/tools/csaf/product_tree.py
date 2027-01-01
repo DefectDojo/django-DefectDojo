@@ -15,8 +15,13 @@ Version is only reliably available from a branch of category `product_version`, 
 walked rather than just flattened.
 """
 
+import re
+
 # CSAF branch categories. product_version is the only one that names a version.
 BRANCH_CATEGORY_VERSION = "product_version"
+
+# The name vendors give a relationship: "<component> as a component of <product>".
+COMPONENT_OF = re.compile(r"(?P<component>.+? as (?:a )?component of ).+", re.DOTALL)
 
 
 class ProductTree:
@@ -39,7 +44,26 @@ class ProductTree:
         # should win over anything a branch happened to register for the same id.
         for relationship in product_tree.get("relationships", []) or []:
             if isinstance(relationship, dict):
-                self._add_full_product_name(relationship.get("full_product_name"))
+                self._add_relationship(relationship)
+
+    def _add_relationship(self, relationship):
+        """
+        Register the product a relationship defines.
+
+        Some advisories name another product in "<component> as a component of <product>" than the one
+        the relationship refers to. The reference is authoritative: with the name alone, the findings of
+        two products would show the same component.
+        """
+        entry = relationship.get("full_product_name")
+        self._add_full_product_name(entry)
+        if not isinstance(entry, dict):
+            return
+
+        product_id = (entry.get("product_id") or "").strip()
+        product = self._names.get((relationship.get("relates_to_product_reference") or "").strip())
+        match = COMPONENT_OF.fullmatch(self._names.get(product_id, ""))
+        if product and match and not match.string.endswith(product):
+            self._names[product_id] = match["component"] + product
 
         for group in product_tree.get("product_groups", []) or []:
             if not isinstance(group, dict):
