@@ -66,6 +66,15 @@ to read it would silently drop suppression statements — the worst failure mode
 both are supported. `aliases` on a v0.2.0 vulnerability object are imported alongside the primary
 identifier.
 
+A v0.2.0 product without an `@id` is named by its `identifiers` (`purl`, then `cpe23`, then `cpe22`), or by
+a hash when it has no identifiers either.
+
+### Updated statements
+
+A document can contain several statements about the same product and vulnerability, for example
+`under_investigation` followed by `fixed`. The statement with the latest timestamp decides. A statement
+without a timestamp inherits the one of the document, and on a tie the later statement in the file wins.
+
 ### Sample Scan Data
 
 Sample OpenVEX files are available at

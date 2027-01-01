@@ -1,4 +1,5 @@
 import json
+from datetime import UTC, datetime
 
 import dateutil.parser
 
@@ -85,11 +86,18 @@ class OpenVEXParser:
         author = (data.get("author") or "").strip()
 
         findings = {}
+        effective_times = {}
         for statement in data.get("statements", []):
             if not isinstance(statement, dict):
                 continue
+            effective_time = self._effective_time(statement, document_timestamp)
             for finding in self._statement_findings(statement, data, author, document_timestamp, test):
-                findings.setdefault(finding.unique_id_from_tool, finding)
+                # Statements are a sequence in which later ones override earlier ones, so the latest
+                # statement on a product and vulnerability decides. On a tie, document order does.
+                key = finding.unique_id_from_tool
+                if key not in findings or effective_time >= effective_times[key]:
+                    findings[key] = finding
+                    effective_times[key] = effective_time
 
         return list(findings.values())
 
@@ -325,19 +333,35 @@ class OpenVEXParser:
         """
         Return the statement's product identifiers.
 
-        As with `vulnerability`, v0.0.1 used bare strings and v0.2.0 uses objects keyed by `@id`.
+        As with `vulnerability`, v0.0.1 used bare strings and v0.2.0 uses objects. An object can name
+        its product by `@id`, by `identifiers` or by `hashes`, and each of them is optional.
         """
         products = []
         for product in statement.get("products", []) or []:
             if isinstance(product, str):
                 identifier = product.strip()
             elif isinstance(product, dict):
-                identifier = (product.get("@id") or "").strip()
+                identifier = self._product_identifier(product)
             else:
                 continue
             if identifier and identifier not in products:
                 products.append(identifier)
         return products
+
+    def _product_identifier(self, product):
+        """Return the `@id` of a product object, else its best software identifier, else a hash."""
+        if identifier := (product.get("@id") or "").strip():
+            return identifier
+
+        identifiers = product.get("identifiers") or {}
+        for identifier_type in ("purl", "cpe23", "cpe22"):
+            if identifier := (identifiers.get(identifier_type) or "").strip():
+                return identifier
+
+        for algorithm, value in (product.get("hashes") or {}).items():
+            if value:
+                return f"{algorithm}:{value}"
+        return ""
 
     def _split_product(self, product):
         """
@@ -355,6 +379,13 @@ class OpenVEXParser:
             name, _, version = identifier.rpartition("@")
             return name, version
         return identifier, ""
+
+    def _effective_time(self, statement, document_timestamp):
+        """Return when a statement took effect. Without its own timestamp it inherits the document's."""
+        timestamp = self._parse_date(statement.get("timestamp")) or document_timestamp
+        if timestamp is None:
+            return datetime.min.replace(tzinfo=UTC)
+        return timestamp if timestamp.tzinfo else timestamp.replace(tzinfo=UTC)
 
     def _parse_date(self, value):
         if not value:

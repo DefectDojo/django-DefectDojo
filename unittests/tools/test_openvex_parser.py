@@ -143,6 +143,49 @@ class TestOpenVEXParser(DojoTestCase):
         self.assertEqual("1.1.1k-r0", legacy.component_version)
         self.assertFalse(legacy.active)
 
+    def test_latest_statement_decides(self):
+        """OpenVEX statements are a sequence, each overriding the earlier ones on the same product."""
+        findings = self.parse("openvex_updated_statements.json")
+        self.assertEqual(4, len(findings))
+
+        # under_investigation, then fixed
+        fixed = self.by_vuln(findings, "CVE-2024-20001")
+        self.assertFalse(fixed.active)
+        self.assertTrue(fixed.is_mitigated)
+
+        # not_affected, then affected: the earlier statement must not hide the exposure
+        affected = self.by_vuln(findings, "CVE-2024-20002")
+        self.assertTrue(affected.active)
+        self.assertFalse(affected.false_p)
+        self.assertEqual("Medium", affected.severity)
+        self.assertEqual("Update to 1.30.1-r4.", affected.mitigation)
+        self.assertEqual("2026-07-31", affected.date.strftime("%Y-%m-%d"))
+
+        # The timestamp decides, not the position. The second statement inherits the older timestamp
+        # of the document.
+        self.assertFalse(self.by_vuln(findings, "CVE-2024-20003").active)
+
+        # same timestamp: the later statement in the document wins
+        self.assertTrue(self.by_vuln(findings, "CVE-2024-20004").false_p)
+
+    def test_product_without_id(self):
+        """`@id` is optional: a product can be named by its identifiers or hashes only."""
+        findings = self.parse("openvex_product_identifiers.json")
+        self.assertEqual(3, len(findings))
+
+        purl = self.by_vuln(findings, "CVE-2024-30001")
+        self.assertTrue(purl.active)
+        self.assertEqual("pkg:maven/org.apache.logging.log4j/log4j-core", purl.component_name)
+        self.assertEqual("2.4", purl.component_version)
+
+        cpe = self.by_vuln(findings, "CVE-2024-30002")
+        self.assertFalse(cpe.active)
+        self.assertEqual("cpe:2.3:a:apache:log4j:2.4:*:*:*:*:*:*:*", cpe.component_name)
+
+        digest = self.by_vuln(findings, "CVE-2024-30003")
+        self.assertTrue(digest.is_mitigated)
+        self.assertTrue(digest.component_name.startswith("sha-256:402fa523"))
+
     def test_non_object_document_is_rejected(self):
         with (
             (get_unit_tests_scans_path("openvex") / "openvex_not_a_document.json").open(encoding="utf-8") as file,
