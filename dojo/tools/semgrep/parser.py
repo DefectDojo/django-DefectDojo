@@ -213,7 +213,7 @@ class SemgrepParser:
         upper_value = val.upper()
         if upper_value == "CRITICAL":
             return "Critical"
-        if upper_value in {"WARNING", "MEDIUM"}:
+        if upper_value in {"WARNING", "MEDIUM", "MODERATE"}:
             return "Medium"
         if upper_value in {"ERROR", "HIGH"}:
             return "High"
