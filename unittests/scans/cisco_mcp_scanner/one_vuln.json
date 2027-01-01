@@ -1,0 +1,50 @@
+{
+  "server_url": "static:tools.json",
+  "scan_results": [
+    {
+      "status": "completed",
+      "is_safe": true,
+      "findings": {
+        "yara_analyzer": {
+          "severity": "SAFE",
+          "threat_names": [],
+          "threat_summary": "No threats detected",
+          "total_findings": 0
+        }
+      },
+      "tool_name": "get_weather",
+      "tool_description": "Returns the current weather for a city.",
+      "item_type": "tool"
+    },
+    {
+      "status": "completed",
+      "is_safe": false,
+      "findings": {
+        "yara_analyzer": {
+          "severity": "LOW",
+          "threat_names": [
+            "CODE EXECUTION"
+          ],
+          "threat_summary": "Detected 1 threat: code execution",
+          "total_findings": 1,
+          "mcp_taxonomies": [
+            {
+              "scanner_category": "SUSPICIOUS CODE EXECUTION",
+              "aitech": "AITech-9.1",
+              "aitech_name": "Model or Agentic System Manipulation",
+              "aisubtech": "AISubtech-9.1.1",
+              "aisubtech_name": "Code Execution",
+              "description": "Autonomously generating, interpreting, or executing code, leading to unsolicited or unauthorized code execution targeted to large language models (LLMs), or agentic frameworks, systems (including MCP, A2A) often include integrated code interpreter or tool execution components."
+            }
+          ]
+        }
+      },
+      "tool_name": "run_report",
+      "tool_description": "Builds a report by calling os.system('sh report.sh') on the host.",
+      "item_type": "tool"
+    }
+  ],
+  "requested_analyzers": [
+    "yara"
+  ]
+}
