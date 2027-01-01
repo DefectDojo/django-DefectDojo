@@ -82,6 +82,46 @@ class TestNpmAudit7PlusParser(DojoTestCase):
             self.assertEqual(400, finding.cwe)
             self.assertEqual([400, 1333], finding.unsaved_cwes)
 
+    def test_scoped_dependency_listed_before_the_advisories(self):
+        # npm sorts "via" as text, so scoped names ("@intlify/core-base") come before the advisories
+        with (get_unit_tests_scans_path("npm_audit_7_plus") / "scoped_dependency_before_advisory.json").open(encoding="utf-8") as testfile:
+            findings = NpmAudit7PlusParser().get_findings(testfile, Test())
+        self.assertEqual(5, len(findings))
+
+        finding = next(finding for finding in findings if finding.component_name == "node_modules/vue-i18n")
+        self.assertEqual("vue-i18n's escapeParameterHtml does not prevent DOM-based XSS through its tag attributes", finding.title)
+        self.assertEqual("High", finding.severity)
+        self.assertEqual(79, finding.cwe)
+        self.assertEqual([79], finding.unsaved_cwes)
+        self.assertEqual("1106459", finding.vuln_id_from_tool)
+        self.assertEqual(
+            [
+                "https://github.com/advisories/GHSA-x8qp-wqqm-57ph",
+                "https://github.com/advisories/GHSA-p2ph-7g93-hw3m",
+                "https://github.com/advisories/GHSA-8rc2-428q-7ww3",
+                "https://github.com/advisories/GHSA-mp7h-j8pr-w35w",
+            ],
+            finding.references.split(", "),
+        )
+
+        # a package that is only vulnerable through its dependencies has no advisory of its own
+        finding = next(finding for finding in findings if finding.component_name == "@intlify/vue-devtools")
+        self.assertEqual("@intlify/vue-devtools", finding.title)
+        self.assertEqual(1035, finding.cwe)
+
+    def test_packages_sharing_an_advisory_title_and_severity_are_all_kept(self):
+        with (get_unit_tests_scans_path("npm_audit_7_plus") / "scoped_dependency_before_advisory.json").open(encoding="utf-8") as testfile:
+            report = json.load(testfile)
+        report["vulnerabilities"]["@intlify/core-base"]["severity"] = "high"
+
+        findings = NpmAudit7PlusParser().get_findings(StringIO(json.dumps(report)), Test())
+        shared = [finding for finding in findings if "escapeParameterHtml" in finding.title]
+        self.assertEqual(
+            {"node_modules/@intlify/core-base", "node_modules/vue-i18n"},
+            {finding.component_name for finding in shared},
+        )
+        self.assertEqual({"High"}, {finding.severity for finding in shared})
+
     def test_npm_audit_7_plus_parser_issue_10801(self):
         testfile = (get_unit_tests_scans_path("npm_audit_7_plus") / "issue_10801.json").open(encoding="utf-8")
         parser = NpmAudit7PlusParser()

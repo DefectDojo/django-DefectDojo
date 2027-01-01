@@ -82,14 +82,9 @@ class NpmAudit7PlusParser:
 
     def get_items(self, tree, test):
         """Return the individual items found in report."""
-        items = {}
-
-        for node in tree.values():
-            item = get_item(node, tree, test)
-            unique_key = item.title + item.severity
-            items[unique_key] = item
-
-        return list(items.values())
+        # the report has one entry per package. Packages can share an advisory title and severity,
+        # so these can't be used to recognise duplicates.
+        return [get_item(node, tree, test) for node in tree.values()]
 
 
 def get_item(item_node, tree, test):
@@ -114,14 +109,19 @@ def get_item(item_node, tree, test):
     else:
         severity = "Info"
 
-    if item_node["via"] and isinstance(item_node["via"][0], str):
-        # this is a top level key (a vulnerability)
+    # "via" mixes advisories (objects) with the names of vulnerable dependencies (strings).
+    # npm sorts both together, so a scoped name such as "@intlify/core-base" can come before
+    # the package's own advisories.
+    advisories = [via for via in item_node["via"] if isinstance(via, dict)]
+
+    if item_node["via"] and not advisories:
+        # vulnerable only through its dependencies
         title = item_node["name"]
         cwe = "CWE-1035"  # default
         component_name = title
 
-    elif item_node["via"] and isinstance(item_node["via"][0], dict):
-        advisory = item_node["via"][0]
+    elif advisories:
+        advisory = advisories[0]
         title = advisory["title"]
         component_name = item_node["nodes"][0]
         via_cwes = advisory.get("cwe") or []
@@ -140,13 +140,8 @@ def get_item(item_node, tree, test):
 
     description = get_vuln_description(item_node, tree)
 
-    if (item_node["via"]
-        and isinstance(item_node["via"][0], dict)
-            and len(item_node["via"]) > 1):
-        # we have a multiple CWE vuln which we will capture in the
-        # vulnerability_ids and references
-        # have to decide if str or object
-        references.extend(vuln["url"] for vuln in item_node["via"][1:] if isinstance(vuln, dict))
+    # the first advisory is the finding, the other ones are kept in the references
+    references.extend(advisory["url"] for advisory in advisories[1:])
 
     dojo_finding = Finding(
         title=title,
