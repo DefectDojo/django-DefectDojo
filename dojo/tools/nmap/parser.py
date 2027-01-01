@@ -140,7 +140,7 @@ class NmapParser:
                     )
 
                 severity = "Info"
-                dupe_key = "nmap:" + str(port)
+                dupe_key = f"nmap:{port}/{protocol}"
                 if dupe_key in dupes:
                     find = dupes[dupe_key]
                     if description is not None:

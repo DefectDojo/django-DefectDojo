@@ -201,3 +201,18 @@ class TestNmapParser(DojoTestCase):
                 self.assertEqual("192.0.2.2", location.host)
                 self.assertEqual(80, location.port)
                 self.assertEqual("tcp", location.protocol)
+
+    def test_parse_file_with_same_port_on_tcp_and_udp(self):
+        with (get_unit_tests_scans_path("nmap") / "nmap_same_port_tcp_udp.xml").open(encoding="utf-8") as testfile:
+            findings = NmapParser().get_findings(testfile, Test())
+        self.validate_locations(findings)
+        self.assertEqual(2, len(findings))
+        for finding, protocol in zip(findings, ("tcp", "udp"), strict=True):
+            with self.subTest(protocol=protocol):
+                self.assertEqual(f"Open port: 53/{protocol}", finding.title)
+                self.assertEqual(1, finding.description.count("**Port/Protocol:**"))
+                self.assertEqual(1, len(self.get_unsaved_locations(finding)))
+                location = self.get_unsaved_locations(finding)[0]
+                self.assertEqual("localhost", location.host)
+                self.assertEqual(53, location.port)
+                self.assertEqual(protocol, location.protocol)
