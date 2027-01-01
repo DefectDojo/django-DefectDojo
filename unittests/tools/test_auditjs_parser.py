@@ -49,6 +49,7 @@ class TestAuditJSParser(DojoTestCase):
             # self.assertEqual(2.1, findings[1].cvssv4_score)
             self.assertEqual("Low", findings[1].severity)
             self.assertEqual("CVE-2024-47875", findings[0].unique_id_from_tool)
+            self.assertEqual(79, findings[0].cwe)
             self.assertIn("DOMPurify is a DOM-only, super-fast, uber-tolerant XSS sanitizer for HTML, MathML and SVG. DOMpurify was...",
                 findings[0].description)
             self.assertEqual("CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:P/VC:N/VI:L/VA:N/SC:L/SI:H/SA:L", findings[0].cvssv4)

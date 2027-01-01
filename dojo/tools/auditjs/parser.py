@@ -103,10 +103,11 @@ class AuditJSParser:
                         unique_id_from_tool = vulnerability["id"]
                         title = vulnerability["title"]
                         description = vulnerability["description"]
-                        # Find CWE in title in form "CWE-****"
-                        cwe_find = re.findall(r"^CWE-[0-9]{1,4}", title)
+                        # Find CWE in title in form "CWE-****". The title can start
+                        # with a CVE id, for example "[CVE-2024-47875] CWE-79: ...".
+                        cwe_find = re.findall(r"CWE-([0-9]{1,4})\b", title)
                         if cwe_find:
-                            cwe = int(cwe_find[0][4:])
+                            cwe = int(cwe_find[0])
                     else:
                         msg = "Missing mandatory attributes (id, title, description). Please check your report or ask community."
                         raise ValueError(msg)
