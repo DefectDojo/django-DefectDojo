@@ -3,8 +3,7 @@ import re
 from contextlib import suppress
 from ipaddress import ip_address
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Fleet reports a policy's outcome per host; only a failing one is a finding.
@@ -206,11 +205,7 @@ class FleetPoliciesParser:
         name = self.host_name(host) or str(host.get("primary_ip") or "").strip()
         if not name or not self.usable_host(name):
             return
-        if locations_enabled():
-            finding.unsaved_locations.append(LocationData.url(host=name))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(host=name))
+        finding.unsaved_locations.append(LocationData.url(host=name))
 
     def usable_host(self, value):
         """

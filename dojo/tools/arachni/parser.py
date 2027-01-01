@@ -4,8 +4,7 @@ from datetime import datetime
 import html2text
 from django.utils.encoding import force_str
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -42,11 +41,7 @@ class ArachniParser:
             item = self.get_item(node, report_date)
             dupe_key = item.severity + item.title
             if dupe_key in items:
-                if locations_enabled():
-                    items[dupe_key].unsaved_locations += item.unsaved_locations
-                else:
-                    # TODO: Delete this after the move to Locations
-                    items[dupe_key].unsaved_endpoints += item.unsaved_endpoints
+                items[dupe_key].unsaved_locations += item.unsaved_locations
                 items[dupe_key].unsaved_req_resp += item.unsaved_req_resp
                 items[dupe_key].nb_occurences += 1
             else:
@@ -116,11 +111,7 @@ class ArachniParser:
             cwe=item_node.get("cwe"),
             vuln_id_from_tool=item_node.get("digest"),
         )
-        if locations_enabled():
-            finding.unsaved_locations = [LocationData.url(url=url)]
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+        finding.unsaved_locations = [LocationData.url(url=url)]
         finding.unsaved_req_resp = unsaved_req_resp
         finding.unsaved_tags = item_node.get("tags")
 

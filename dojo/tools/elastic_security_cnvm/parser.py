@@ -4,8 +4,7 @@ from contextlib import suppress
 from datetime import datetime
 from ipaddress import ip_address
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Elastic's severity labels. Anything outside this set is NOT graded by resemblance - each scan type
@@ -221,11 +220,7 @@ class ElasticSecurityDocuments:
         name = self.host_identity(source) or self.asset_name(source)
         if not name or not self.usable_host(name):
             return
-        if locations_enabled():
-            finding.unsaved_locations.append(LocationData.url(host=name))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(host=name))
+        finding.unsaved_locations.append(LocationData.url(host=name))
 
     def usable_host(self, value):
         """

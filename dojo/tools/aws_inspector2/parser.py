@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from dateutil import parser as date_parser
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 from dojo.utils import parse_cvss_data
 
@@ -301,16 +301,8 @@ class AWSInspector2Parser:
             else:
                 msg = "Incorrect Inspector2 report format"
                 raise TypeError(msg)
-            if locations_enabled():
-                endpoints.append(LocationData.url(host=endpoint_host))
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoints.append(Endpoint(host=endpoint_host))
+            endpoints.append(LocationData.url(host=endpoint_host))
         finding.impact = "\n".join(impact)
-        if locations_enabled():
-            finding.unsaved_locations.extend(endpoints)
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.extend(endpoints)
+        finding.unsaved_locations.extend(endpoints)
 
         return finding

@@ -162,15 +162,9 @@ class AuditJSParser:
                         find = dupes[dupe_key]
                         if finding.description:
                             find.description += "\n" + finding.description
-                        if locations_enabled():
-                            find.unsaved_locations.extend(
-                                finding.unsaved_locations,
-                            )
-                        else:
-                            # TODO: Delete this after the move to Locations
-                            find.unsaved_endpoints.extend(
-                                finding.unsaved_endpoints,
-                            )
+                        find.unsaved_locations.extend(
+                            finding.unsaved_locations,
+                        )
                         dupes[dupe_key] = find
                     else:
                         dupes[dupe_key] = finding

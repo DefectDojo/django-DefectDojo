@@ -5,8 +5,7 @@ from datetime import UTC, datetime
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Codacy grades security items by priority; the connector logs and falls back to Info for anything
@@ -199,15 +198,9 @@ class CodacyParser:
         if not host or not self.usable_host(host):
             return
         path = parsed.path.lstrip("/")
-        if locations_enabled():
-            finding.unsaved_locations.append(LocationData.url(
-                host=host, protocol=parsed.scheme or None, port=port, path=path,
-            ))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(
-                host=host, protocol=parsed.scheme or None, port=port, path=path or None,
-            ))
+        finding.unsaved_locations.append(LocationData.url(
+            host=host, protocol=parsed.scheme or None, port=port, path=path,
+        ))
 
     def usable_host(self, value):
         """

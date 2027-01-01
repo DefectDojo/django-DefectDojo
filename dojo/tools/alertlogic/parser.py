@@ -1,8 +1,7 @@
 import csv
 import io
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_MAPPING = {
@@ -133,18 +132,9 @@ def _add_locations(finding, ip_field, protoport_field):
         host = raw_host.strip()
         if not host:
             continue
-        if locations_enabled():
-            finding.unsaved_locations.append(
-                LocationData.url(host=host, protocol=protocol or "", port=port),
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            kwargs = {"host": host}
-            if protocol:
-                kwargs["protocol"] = protocol
-            if port:
-                kwargs["port"] = port
-            finding.unsaved_endpoints.append(Endpoint(**kwargs))
+        finding.unsaved_locations.append(
+            LocationData.url(host=host, protocol=protocol or "", port=port),
+        )
 
 
 def _parse_proto_port(value):

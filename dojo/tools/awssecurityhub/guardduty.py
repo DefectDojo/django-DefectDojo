@@ -1,7 +1,6 @@
 import datetime
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_MAP = {
@@ -61,11 +60,7 @@ class GuardDuty:
             component_name = resource.get("Type")
             if component_name in {"AwsEcrContainerImage", "AwsEc2Instance"}:
                 host_value = f"{component_name}_{resource.get('Id')}".replace(":", "_").replace("/", "_")
-                if locations_enabled():
-                    locations.append(LocationData.url(host=host_value))
-                else:
-                    # TODO: Delete this after the move to Locations
-                    locations.append(Endpoint(host=host_value))
+                locations.append(LocationData.url(host=host_value))
             if component_name == "AwsEcrContainerImage":
                 details = resource.get("Details", {}).get("AwsEcrContainerImage")
                 arn = resource.get("Id")
@@ -103,11 +98,7 @@ class GuardDuty:
             dynamic_finding=False,
             component_name=component_name,
         )
-        if locations_enabled():
-            result.unsaved_locations = locations
-        else:
-            # TODO: Delete this after the move to Locations
-            result.unsaved_endpoints = locations
+        result.unsaved_locations = locations
         if epss_score is not None:
             result.epss_score = epss_score
         # Add the unsaved vulnerability ids

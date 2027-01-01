@@ -8,8 +8,7 @@ from cpe import CPE
 from cvss.exceptions import CVSSError
 from django.core.exceptions import ImproperlyConfigured
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 #######
@@ -306,30 +305,6 @@ class BaseEngineParser:
         locations = self.parse_locations(item)
         finding.unsaved_locations.extend(locations)
 
-    # TODO: Delete this after the move to Locations
-    def construct_endpoint(self, host: str, port: int | None) -> Endpoint:
-        endpoint = Endpoint.from_uri(host)
-        if endpoint.host:
-            if port:
-                endpoint.port = port
-        else:
-            endpoint = Endpoint(host=host, port=port)
-        return endpoint
-
-    # TODO: Delete this after the move to Locations
-    def parse_endpoints(self, item: dict[str, Any]) -> list[Endpoint]:
-        # Endpoint requires a host
-        host = self.get_url(item) or self.get_host(item)
-        if host:
-            port = self.get_port(item)
-            return [self.construct_endpoint(host, port)]
-        return []
-
-    # TODO: Delete this after the move to Locations
-    def set_endpoints(self, finding: Finding, item: Any) -> None:
-        endpoints = self.parse_endpoints(item)
-        finding.unsaved_endpoints.extend(endpoints)
-
     #####
     # For severity (extracted from various cvss vectors)
     #####
@@ -367,11 +342,7 @@ class BaseEngineParser:
 
     def process_whole_item(self, finding: Finding, item: Any) -> None:
         self.set_severity(finding, item)
-        if locations_enabled():
-            self.set_locations(finding, item)
-        else:
-            # TODO: Delete this after the move to Locations
-            self.set_endpoints(finding, item)
+        self.set_locations(finding, item)
 
     # Returns the complete field processing map: common fields plus any engine-specific
     def get_engine_fields(self) -> dict[str, FieldType]:
@@ -380,14 +351,6 @@ class BaseEngineParser:
             **self._ENGINE_FIELDS_MAP}
 
     def get_finding_key(self, finding: Finding) -> tuple:
-        # TODO: Delete this after the move to Locations
-        if not locations_enabled():
-            return (
-                finding.severity,
-                finding.title,
-                tuple(sorted([(e.host, e.port) for e in finding.unsaved_endpoints])),
-                self.SCANNING_ENGINE,
-            )
         return (
             finding.severity,
             finding.title,

@@ -4,8 +4,7 @@ from contextlib import suppress
 from datetime import datetime
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Statuses the connector treats as not worth importing. Note "accepted_risk" is NOT here: those are
@@ -308,11 +307,7 @@ class DetectifyParser:
                 return
             data = {"host": parsed.hostname, "protocol": parsed.scheme or None, "port": parsed.port}
             path = parsed.path or None
-            if locations_enabled():
-                finding.unsaved_locations.append(LocationData.url(path=path, **data))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(path=path.lstrip("/") if path else None, **data))
+            finding.unsaved_locations.append(LocationData.url(path=path, **data))
 
     def date(self, timestamp):
         """An RFC3339 created_at as a date; the connector leaves it unset when it will not parse."""

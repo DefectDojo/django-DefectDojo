@@ -4,8 +4,7 @@ from contextlib import suppress
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # 42Crunch grades both audit and scan issues on one integer scale, 1 = info and 5 = critical.
@@ -321,15 +320,9 @@ class FortytwocrunchParser:
             host = parsed.hostname or ""
             if not parsed.scheme or not host or not self.usable_host(host):
                 return
-            if locations_enabled():
-                finding.unsaved_locations.append(
-                    LocationData.url(host=host, protocol=parsed.scheme, port=parsed.port),
-                )
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(
-                    Endpoint(host=host, protocol=parsed.scheme, port=parsed.port),
-                )
+            finding.unsaved_locations.append(
+                LocationData.url(host=host, protocol=parsed.scheme, port=parsed.port),
+            )
 
     def usable_host(self, value):
         """

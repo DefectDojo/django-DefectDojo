@@ -3,8 +3,7 @@ import json
 import dateutil
 from netaddr import IPAddress
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_MAPPING = {
@@ -106,17 +105,10 @@ class AsffParser:
                         # flipped to exclude "global" addresses.
                         #
                         # Ref: https://netaddr.readthedocs.io/en/latest/api.html#netaddr.IPAddress.is_global
-                        if locations_enabled():
-                            finding.unsaved_locations.extend(
-                                LocationData.url(host=ip) for ip in details.get("IpV4Addresses", [])
-                                if not IPAddress(ip).is_global()
-                            )
-                        else:
-                            # TODO: Delete this after the move to Locations
-                            finding.unsaved_endpoints.extend(
-                                Endpoint(host=ip) for ip in details.get("IpV4Addresses", [])
-                                if not IPAddress(ip).is_global()
-                            )
+                        finding.unsaved_locations.extend(
+                            LocationData.url(host=ip) for ip in details.get("IpV4Addresses", [])
+                            if not IPAddress(ip).is_global()
+                        )
             result.append(finding)
         return result
 

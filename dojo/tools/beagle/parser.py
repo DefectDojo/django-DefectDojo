@@ -6,8 +6,7 @@ from datetime import UTC, datetime
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_BY_LABEL = {
@@ -465,17 +464,10 @@ class BeagleParser:
             parsed = urlparse(url)
             if not parsed.hostname or not self.usable_host(parsed.hostname):
                 return
-            if locations_enabled():
-                finding.unsaved_locations.append(LocationData.url(
-                    host=parsed.hostname, protocol=parsed.scheme or None, port=parsed.port,
-                    path=parsed.path.lstrip("/"), query=parsed.query,
-                ))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(
-                    host=parsed.hostname, protocol=parsed.scheme or None, port=parsed.port,
-                    path=parsed.path.lstrip("/") or None, query=parsed.query or None,
-                ))
+            finding.unsaved_locations.append(LocationData.url(
+                host=parsed.hostname, protocol=parsed.scheme or None, port=parsed.port,
+                path=parsed.path.lstrip("/"), query=parsed.query,
+            ))
 
     def usable_host(self, value):
         """

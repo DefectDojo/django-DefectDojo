@@ -4,8 +4,7 @@ import re
 
 import html2text
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -58,11 +57,7 @@ class BurpGraphQLParser:
                 find.unsaved_cwes = cwes
 
             find.unsaved_req_resp = issue.get("Evidence")
-            if locations_enabled():
-                find.unsaved_locations = issue.get("Locations")
-            else:
-                # TODO: Delete this after the move to Locations
-                find.unsaved_endpoints = issue.get("Locations")
+            find.unsaved_locations = issue.get("Locations")
 
             items.append(find)
 
@@ -103,11 +98,7 @@ class BurpGraphQLParser:
             )
 
         url = issue["origin"] + issue["path"]
-        if locations_enabled():
-            finding["Locations"].append(LocationData.url(url=url))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding["Locations"].append(Endpoint.from_uri(url))
+        finding["Locations"].append(LocationData.url(url=url))
 
     def create_finding(self, issue):
         finding = {}
@@ -155,11 +146,7 @@ class BurpGraphQLParser:
             finding["Severity"] = "Info"
 
         url = issue["origin"] + issue["path"]
-        if locations_enabled():
-            finding["Locations"] = [LocationData.url(url=url)]
-        else:
-            # TODO: Delete this after the move to Locations
-            finding["Locations"] = [Endpoint.from_uri(url)]
+        finding["Locations"] = [LocationData.url(url=url)]
 
         if issue.get("evidence"):
             finding["Evidence"] = self.parse_evidence(issue.get("evidence"))
