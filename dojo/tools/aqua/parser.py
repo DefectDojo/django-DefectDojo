@@ -316,10 +316,10 @@ class AquaParser:
             return "Critical"
         if score == 0:
             return "Info"
-        if score < 4:
+        if score < 4.0:
             return "Low"
-        if 4.0 < score < 7.0:
+        if score < 7.0:
             return "Medium"
-        if 7.0 < score < 9.0:
+        if score < 9.0:
             return "High"
         return "Critical"

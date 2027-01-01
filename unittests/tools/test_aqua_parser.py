@@ -168,3 +168,20 @@ Aqua severity (high) used for classification.
             self.assertEqual(2, len(findings))
             self.assertEqual("CVE-2023-0004 - No resource name (No version) ", findings[0].title)
             self.assertEqual("CVE-2023-0005 - busybox (1.30.1) ", findings[1].title)
+
+    def test_severity_of_score_boundaries(self):
+        """A score on a CVSS band boundary gets that band's severity, as in CVSS v3.1"""
+        parser = AquaParser()
+        for score, severity in [
+            (0, "Info"),
+            (0.1, "Low"),
+            (3.9, "Low"),
+            (4.0, "Medium"),
+            (6.9, "Medium"),
+            (7.0, "High"),
+            (8.9, "High"),
+            (9.0, "Critical"),
+            (10.0, "Critical"),
+        ]:
+            with self.subTest(score=score):
+                self.assertEqual(severity, parser.severity_of(score))

@@ -46,11 +46,11 @@ class NspParser:
 def get_item(item_node, test):
     # Following the CVSS Scoring per https://nvd.nist.gov/vuln-metrics/cvss
 
-    if item_node["cvss_score"] <= 3.9:
+    if item_node["cvss_score"] < 4.0:
         severity = "Low"
-    elif item_node["cvss_score"] > 4.0 and item_node["cvss_score"] <= 6.9:
+    elif item_node["cvss_score"] < 7.0:
         severity = "Medium"
-    elif item_node["cvss_score"] > 7.0 and item_node["cvss_score"] <= 8.9:
+    elif item_node["cvss_score"] < 9.0:
         severity = "High"
     else:
         severity = "Critical"
