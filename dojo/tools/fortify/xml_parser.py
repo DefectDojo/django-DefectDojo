@@ -140,7 +140,9 @@ class FortifyXMLParser:
             title = self.format_title(
                 issue["Category"], issue["FileName"], issue["LineStart"],
             )
-            if title not in dupes:
+            # The title has only the name of the file, and files in different folders can share a name.
+            dupe_key = (title, issue["FilePath"])
+            if dupe_key not in dupes:
                 finding = Finding(
                     title=title,
                     severity=issue["Friority"],
@@ -165,7 +167,7 @@ class FortifyXMLParser:
                         ),
                     )
                 items.append(finding)
-                dupes.add(title)
+                dupes.add(dupe_key)
         return items
 
     def format_description(self, issue, meta_info) -> str:

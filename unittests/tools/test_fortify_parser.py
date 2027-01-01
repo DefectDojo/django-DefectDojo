@@ -47,6 +47,19 @@ class TestFortifyParser(DojoTestCase):
                 self.assertEqual(11, finding.line)
                 self.assertEqual("53C25D2FC6950554F16D3CEF9E41EF6F", finding.unique_id_from_tool)
 
+    def test_fortify_same_file_name_in_different_folders(self):
+        with (get_unit_tests_scans_path("fortify") / "fortify_same_file_name.xml").open(encoding="utf-8") as testfile:
+            parser = FortifyParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            self.assertEqual(
+                [
+                    ("Cross-Site Scripting: Reflected - index.jsp: 12", "src/main/webapp/admin/index.jsp"),
+                    ("Cross-Site Scripting: Reflected - index.jsp: 12", "src/main/webapp/shop/index.jsp"),
+                ],
+                [(finding.title, finding.file_path) for finding in findings],
+            )
+
     def test_fortify_issue6260(self):
         with (get_unit_tests_scans_path("fortify") / "issue6260.xml").open(encoding="utf-8") as testfile:
             parser = FortifyParser()

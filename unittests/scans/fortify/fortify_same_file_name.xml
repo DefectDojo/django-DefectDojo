@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<ReportDefinition type="standard">
+  <TemplateName>Fortify Security Report</TemplateName>
+  <ReportSection enabled="true" optionalSubsections="true">
+    <Title>Results Outline</Title>
+    <SubSection enabled="true">
+      <Title>Vulnerability Examples by Category</Title>
+      <IssueListing listing="true" limit="-1">
+        <Chart chartType="list">
+          <GroupingSection count="3">
+            <groupTitle>Cross-Site Scripting: Reflected</groupTitle>
+            <MajorAttributeSummary>
+              <MetaInfo>
+                <Name>Explanation</Name>
+                <Value>Data enters a web application through a web request and is sent to a web browser without validation.</Value>
+              </MetaInfo>
+            </MajorAttributeSummary>
+            <Issue iid="0D5B0C7F3A8E4B0F9C1D2E3F4A5B6C71" ruleID="5A65AA01-6CE4-4BC6-BE24-9CFF2A2CAF05">
+              <Category>Cross-Site Scripting: Reflected</Category>
+              <Folder>Critical</Folder>
+              <Kingdom>Input Validation and Representation</Kingdom>
+              <Abstract>Sending unvalidated data to a web browser can result in the browser executing malicious code.</Abstract>
+              <Friority>Critical</Friority>
+              <Primary>
+                <FileName>index.jsp</FileName>
+                <FilePath>src/main/webapp/admin/index.jsp</FilePath>
+                <LineStart>12</LineStart>
+                <Snippet>&lt;%= request.getParameter("user") %&gt;</Snippet>
+              </Primary>
+            </Issue>
+            <Issue iid="0D5B0C7F3A8E4B0F9C1D2E3F4A5B6C72" ruleID="5A65AA01-6CE4-4BC6-BE24-9CFF2A2CAF05">
+              <Category>Cross-Site Scripting: Reflected</Category>
+              <Folder>Critical</Folder>
+              <Kingdom>Input Validation and Representation</Kingdom>
+              <Abstract>Sending unvalidated data to a web browser can result in the browser executing malicious code.</Abstract>
+              <Friority>Critical</Friority>
+              <Primary>
+                <FileName>index.jsp</FileName>
+                <FilePath>src/main/webapp/shop/index.jsp</FilePath>
+                <LineStart>12</LineStart>
+                <Snippet>&lt;%= request.getParameter("item") %&gt;</Snippet>
+              </Primary>
+            </Issue>
+            <Issue iid="0D5B0C7F3A8E4B0F9C1D2E3F4A5B6C73" ruleID="5A65AA01-6CE4-4BC6-BE24-9CFF2A2CAF05">
+              <Category>Cross-Site Scripting: Reflected</Category>
+              <Folder>Critical</Folder>
+              <Kingdom>Input Validation and Representation</Kingdom>
+              <Abstract>Sending unvalidated data to a web browser can result in the browser executing malicious code.</Abstract>
+              <Friority>Critical</Friority>
+              <Primary>
+                <FileName>index.jsp</FileName>
+                <FilePath>src/main/webapp/shop/index.jsp</FilePath>
+                <LineStart>12</LineStart>
+                <Snippet>&lt;%= request.getParameter("item") %&gt;</Snippet>
+              </Primary>
+            </Issue>
+          </GroupingSection>
+        </Chart>
+      </IssueListing>
+    </SubSection>
+  </ReportSection>
+</ReportDefinition>
