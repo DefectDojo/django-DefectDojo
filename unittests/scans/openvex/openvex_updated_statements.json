@@ -1,0 +1,108 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://openvex.dev/docs/public/vex-3333333333333333333333333333333333",
+  "author": "Example Org",
+  "role": "Document Creator",
+  "timestamp": "2026-07-29T00:00:00Z",
+  "last_updated": "2026-07-31T00:00:00Z",
+  "version": 3,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20001"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "under_investigation",
+      "timestamp": "2026-07-29T00:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20001"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "fixed",
+      "timestamp": "2026-07-30T00:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20002"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present",
+      "timestamp": "2026-07-29T00:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20002"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Update to 1.30.1-r4.",
+      "timestamp": "2026-07-31T00:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20003"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "fixed",
+      "timestamp": "2026-07-31T00:00:00Z"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20003"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Update to 1.30.1-r4."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20004"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "under_investigation"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-20004"
+      },
+      "products": [
+        {
+          "@id": "pkg:apk/alpine/busybox@1.30.1-r3"
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present"
+    }
+  ]
+}

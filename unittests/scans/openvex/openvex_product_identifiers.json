@@ -1,0 +1,52 @@
+{
+  "@context": "https://openvex.dev/ns/v0.2.0",
+  "@id": "https://openvex.dev/docs/public/vex-4444444444444444444444444444444444",
+  "author": "Example Org",
+  "role": "Document Creator",
+  "timestamp": "2026-07-29T00:00:00Z",
+  "version": 1,
+  "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2024-30001"
+      },
+      "products": [
+        {
+          "identifiers": {
+            "cpe23": "cpe:2.3:a:apache:log4j:2.4:*:*:*:*:*:*:*",
+            "purl": "pkg:maven/org.apache.logging.log4j/log4j-core@2.4"
+          }
+        }
+      ],
+      "status": "affected",
+      "action_statement": "Update to 2.17.1."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-30002"
+      },
+      "products": [
+        {
+          "identifiers": {
+            "cpe23": "cpe:2.3:a:apache:log4j:2.4:*:*:*:*:*:*:*"
+          }
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_present"
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2024-30003"
+      },
+      "products": [
+        {
+          "hashes": {
+            "sha-256": "402fa523b96591d4450ace90e32d9f779fcfd938903e1c5bf9d3701860b8f856"
+          }
+        }
+      ],
+      "status": "fixed"
+    }
+  ]
+}
