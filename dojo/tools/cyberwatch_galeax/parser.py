@@ -127,6 +127,7 @@ class CyberwatchGaleaxParser:
                 "cvssv3_score": cvssv3_score,
                 "products": {},
                 "no_product_locations": set(),
+                "no_product_servers": {},
             }
 
         c_data = cve_data[cve_code]
@@ -151,8 +152,12 @@ class CyberwatchGaleaxParser:
         if updates_assets:
             self.collect_products_data(updates_assets, server_lookup, c_data)
         else:
-            for server_name in server_lookup:
+            # No product versions for this CVE, so the servers that carry it are the
+            # finding's locations. Keep their records: their active flag and fixed_at
+            # date are the only statement the report makes about the finding's state.
+            for server_name, server in server_lookup.items():
                 c_data["no_product_locations"].add(server_name)
+                c_data["no_product_servers"][server_name] = server
 
     def collect_products_data(self, updates_assets, server_lookup, c_data):
         """Given updates_assets and a server lookup, populate product data with locations, versions, and mitigation info."""
@@ -184,9 +189,10 @@ class CyberwatchGaleaxParser:
                     active_status = True
                 else:
                     mitigated_date = self.parse_fixed_at(fixed_at_str)
-                    mitigated_dates.append(mitigated_date)
+                    if mitigated_date is not None:
+                        mitigated_dates.append(mitigated_date)
 
-                p_data["endpoints"].add(asset)
+                p_data["locations"].add(asset)
 
             mitigated_date = None if active_status else (max(mitigated_dates) if mitigated_dates else None)
             p_data["active_mitigated_data"].append((active_status, mitigated_date))
@@ -205,8 +211,12 @@ class CyberwatchGaleaxParser:
         products = c_data["products"]
 
         if not products:
-            mitigated_date = timezone.now()
-            mitigation = f"Fixed At: {mitigated_date}"
+            active_status, mitigated_date = self.determine_no_product_state(
+                c_data.get("no_product_servers", {}),
+            )
+            mitigation = "No mitigation provided."
+            if mitigated_date is not None and not active_status:
+                mitigation = f"Fixed At: {mitigated_date}"
             if locations_enabled():
                 locations = [LocationData.url(host=e) for e in c_data["no_product_locations"]]
             else:
@@ -222,7 +232,7 @@ class CyberwatchGaleaxParser:
                     mitigation=mitigation,
                     impact=impact,
                     references=references,
-                    active=False,
+                    active=active_status,
                     mitigated=mitigated_date,
                     cvssv3=cvssv3,
                     cvssv3_score=cvssv3_score,
@@ -278,10 +288,24 @@ class CyberwatchGaleaxParser:
         component_version_str = ", ".join(unique_versions) if unique_versions else "N/A"
 
         active_status = any(am[0] for am in p_data["active_mitigated_data"])
-        mitigated_date = (max(am[1] for am in p_data["active_mitigated_data"] if am[1])
-                          if [am[1] for am in p_data["active_mitigated_data"] if am[1]] and not active_status
-                          else (timezone.now() if not active_status else None))
+        mitigated_dates = [am[1] for am in p_data["active_mitigated_data"] if am[1]]
+        mitigated_date = max(mitigated_dates) if mitigated_dates and not active_status else None
         return component_version_str, active_status, mitigated_date
+
+    def determine_no_product_state(self, servers):
+        """Active status and mitigated date of a CVE that has no updates_assets, from its servers."""
+        active_status = False
+        mitigated_dates = []
+        for server in servers.values():
+            if server.get("active"):
+                active_status = True
+            else:
+                mitigated_date = self.parse_fixed_at(server.get("fixed_at"))
+                if mitigated_date is not None:
+                    mitigated_dates.append(mitigated_date)
+        if active_status:
+            return True, None
+        return False, max(mitigated_dates) if mitigated_dates else None
 
     def create_finding(
         self,
@@ -502,13 +526,13 @@ class CyberwatchGaleaxParser:
             return timezone.now()
 
     def parse_fixed_at(self, fixed_at_str):
-        """Parse fixed_at datetime, defaulting to now if parsing fails."""
+        """Parse fixed_at datetime, or return None when the report does not carry a usable one."""
         if fixed_at_str:
             try:
                 return datetime.strptime(fixed_at_str, "%Y-%m-%dT%H:%M:%S.%f%z")
             except ValueError as e:
                 logger.error('Error parsing fixed_at date "%s": %s', fixed_at_str, e)
-        return datetime.now()
+        return None
 
     def parse_datetime(self, dt_str):
         """Parse a datetime string with fallback to now on error."""
