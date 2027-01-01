@@ -48,6 +48,13 @@ class TagAddCountTest(DojoAPITestCase):
         Finding.objects.get(pk=finding.pk).tags.add(*added)
         self.assertCountMatchesLinks("foo")
 
+    def test_add_keeps_the_order_the_tags_were_given_in(self):
+        # add() locks the tag rows in id order; an API answer repeats the manager's list, so that list must not move.
+        finding = self._finding()
+        finding.tags.add("linked")
+        finding.tags.add("order-c", "linked", "order-a", "order-b")
+        self.assertEqual(finding.tags.get_tag_list(), ["linked", "order-c", "order-a", "order-b"])
+
     def test_second_merge_into_same_finding_counts_merged_tag_once(self):
         destination = self._finding("Merge destination")
         client = Client()
