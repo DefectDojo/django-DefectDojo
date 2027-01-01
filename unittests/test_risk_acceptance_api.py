@@ -764,7 +764,15 @@ class TestRiskAcceptanceApi(APITestCase):
         product.enable_full_risk_acceptance = False
         product.save()
 
-        new_finding = self.create_finding(test=finding.test)
+        new_finding = type(finding).objects.create(
+            test=finding.test,
+            title="New Finding",
+            severity="High",
+            numerical_severity="S1",
+            active=True,
+            verified=True,
+            reporter=finding.reporter,
+        )
         response = self.client.patch(
             reverse("risk_acceptance-detail", args=(risk_acceptance.id,)),
             {"accepted_findings": [finding.id, new_finding.id]},
