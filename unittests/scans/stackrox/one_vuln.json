@@ -1,0 +1,25 @@
+{
+  "result": {
+    "summary": {
+      "CRITICAL": 0,
+      "IMPORTANT": 0,
+      "LOW": 0,
+      "MODERATE": 1,
+      "TOTAL-COMPONENTS": 1,
+      "TOTAL-VULNERABILITIES": 1
+    },
+    "vulnerabilities": [
+      {
+        "cveId": "CVE-2021-44832",
+        "cveSeverity": "MODERATE",
+        "cveCVSS": 6.6,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2021-44832",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "log4j-core",
+        "componentVersion": "2.17.0",
+        "componentFixedVersion": "2.17.1"
+      }
+    ]
+  }
+}

@@ -1,0 +1,80 @@
+{
+  "result": {
+    "summary": {
+      "CRITICAL": 1,
+      "IMPORTANT": 3,
+      "LOW": 1,
+      "MODERATE": 1,
+      "TOTAL-COMPONENTS": 6,
+      "TOTAL-VULNERABILITIES": 6
+    },
+    "vulnerabilities": [
+      {
+        "cveId": "CVE-2024-3094",
+        "cveSeverity": "CRITICAL",
+        "cveCVSS": 10.0,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2024-3094",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "xz-utils",
+        "componentVersion": "5.6.1",
+        "componentFixedVersion": "5.6.1+really5.4.5-1"
+      },
+      {
+        "cveId": "CVE-2023-38545",
+        "cveSeverity": "IMPORTANT",
+        "cveCVSS": 9.8,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2023-38545",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "curl",
+        "componentVersion": "7.88.1",
+        "componentFixedVersion": "7.88.1-10+deb12u4"
+      },
+      {
+        "cveId": "CVE-2023-4911",
+        "cveSeverity": "IMPORTANT",
+        "cveCVSS": 7.8,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2023-4911",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "glibc",
+        "componentVersion": "2.36",
+        "componentFixedVersion": ""
+      },
+      {
+        "cveId": "CVE-2023-4911",
+        "cveSeverity": "IMPORTANT",
+        "cveCVSS": 7.8,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2023-4911",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "glibc",
+        "componentVersion": "2.37",
+        "componentFixedVersion": ""
+      },
+      {
+        "cveId": "CVE-2022-48303",
+        "cveSeverity": "MODERATE",
+        "cveCVSS": 5.5,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2022-48303",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "tar",
+        "componentVersion": "1.34",
+        "componentFixedVersion": ""
+      },
+      {
+        "cveId": "CVE-2011-3374",
+        "cveSeverity": "LOW",
+        "cveCVSS": 3.7,
+        "cveInfo": "https://nvd.nist.gov/vuln/detail/CVE-2011-3374",
+        "advisoryId": "",
+        "advisoryInfo": "",
+        "componentName": "apt",
+        "componentVersion": "",
+        "componentFixedVersion": ""
+      }
+    ]
+  }
+}

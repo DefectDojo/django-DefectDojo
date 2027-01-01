@@ -1,0 +1,94 @@
+{
+  "id": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "name": {
+    "registry": "registry.example.com",
+    "remote": "shop/backend",
+    "tag": "1.4.2",
+    "fullName": "registry.example.com/shop/backend:1.4.2"
+  },
+  "scan": {
+    "scanTime": "2026-12-01T09:00:00Z",
+    "components": [
+      {
+        "name": "log4j-core",
+        "version": "2.14.1",
+        "vulns": [
+          {
+            "cve": "CVE-2021-44228",
+            "cvss": 10,
+            "summary": "JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+            "link": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+            "fixedBy": "2.15.0",
+            "scoreVersion": "V3",
+            "cvssV3": {
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+              "exploitabilityScore": 3.9,
+              "impactScore": 6,
+              "attackVector": "ATTACK_NETWORK",
+              "scope": "CHANGED",
+              "confidentiality": "IMPACT_HIGH",
+              "integrity": "IMPACT_HIGH",
+              "availability": "IMPACT_HIGH",
+              "score": 10,
+              "severity": "CRITICAL"
+            },
+            "publishedOn": "2021-12-10T10:15:09Z",
+            "vulnerabilityType": "IMAGE_VULNERABILITY",
+            "severity": "CRITICAL_VULNERABILITY_SEVERITY",
+            "epss": {
+              "epssProbability": 0.94358,
+              "epssPercentile": 0.99957
+            },
+            "cisaKev": true
+          }
+        ],
+        "layerIndex": 3,
+        "source": "JAVA",
+        "location": "app/lib/log4j-core-2.14.1.jar",
+        "fixedBy": "2.15.0"
+      },
+      {
+        "name": "log4j-core",
+        "version": "2.14.1",
+        "vulns": [
+          {
+            "cve": "CVE-2021-44228",
+            "cvss": 10,
+            "summary": "JNDI features used in configuration, log messages, and parameters do not protect against attacker controlled LDAP and other JNDI related endpoints.",
+            "link": "https://nvd.nist.gov/vuln/detail/CVE-2021-44228",
+            "fixedBy": "2.15.0",
+            "scoreVersion": "V3",
+            "cvssV3": {
+              "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+              "exploitabilityScore": 3.9,
+              "impactScore": 6,
+              "attackVector": "ATTACK_NETWORK",
+              "scope": "CHANGED",
+              "confidentiality": "IMPACT_HIGH",
+              "integrity": "IMPACT_HIGH",
+              "availability": "IMPACT_HIGH",
+              "score": 10,
+              "severity": "CRITICAL"
+            },
+            "publishedOn": "2021-12-10T10:15:09Z",
+            "vulnerabilityType": "IMAGE_VULNERABILITY",
+            "severity": "CRITICAL_VULNERABILITY_SEVERITY",
+            "epss": {
+              "epssProbability": 0.94358,
+              "epssPercentile": 0.99957
+            },
+            "cisaKev": true
+          }
+        ],
+        "layerIndex": 3,
+        "source": "JAVA",
+        "location": "opt/agent/log4j-core-2.14.1.jar",
+        "fixedBy": "2.15.0"
+      }
+    ],
+    "operatingSystem": "debian:12"
+  },
+  "components": 2,
+  "cves": 1,
+  "fixableCves": 1
+}
