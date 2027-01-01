@@ -5,7 +5,7 @@ from datetime import datetime
 from defusedxml import ElementTree
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
@@ -274,9 +274,6 @@ class VeracodeXMLParser:
         url_host = xml_node.attrib.get("url")
         if locations_enabled():
             finding.unsaved_locations = [LocationData.url(url=url_host)]
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = [Endpoint.from_uri(url_host)]
 
         finding.unsaved_tags = ["dast"]
 

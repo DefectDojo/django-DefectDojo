@@ -4,7 +4,7 @@ import json
 from datetime import datetime
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -350,21 +350,11 @@ class SslLabsParser:
             finding.unsaved_locations.append(
                 LocationData.url(host=host, port=port, protocol=protocol),
             )
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(
-                Endpoint(host=host, port=port, protocol=protocol),
-            )
 
     def add_location_from_request_url(self, finding, request_url):
         if locations_enabled():
             finding.unsaved_locations.append(
                 LocationData.url(url=request_url),
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(
-                Endpoint.from_uri(request_url),
             )
 
     # Criticality rating

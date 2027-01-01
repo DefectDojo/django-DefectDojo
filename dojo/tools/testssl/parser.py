@@ -3,7 +3,7 @@ import hashlib
 import io
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -82,13 +82,6 @@ class TestsslParser:
                     finding.unsaved_locations.append(
                         LocationData.url(host=row["fqdn/ip"].split("/")[0], port=port),
                     )
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [
-                        Endpoint(host=row["fqdn/ip"].split("/")[0]),
-                    ]
-                    if row.get("port") and row["port"].isdigit():
-                        finding.unsaved_endpoints[0].port = int(row["port"])
 
                 # internal de-duplication
                 dupe_key = hashlib.sha256(
@@ -104,11 +97,6 @@ class TestsslParser:
                     if locations_enabled():
                         dupes[dupe_key].unsaved_locations.extend(
                             finding.unsaved_locations,
-                        )
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        dupes[dupe_key].unsaved_endpoints.extend(
-                            finding.unsaved_endpoints,
                         )
                     if dupes[dupe_key].unsaved_vulnerability_ids:
                         dupes[dupe_key].unsaved_vulnerability_ids.extend(

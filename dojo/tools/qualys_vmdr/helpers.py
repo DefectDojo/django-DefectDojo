@@ -4,7 +4,6 @@ import re
 
 from dateutil import parser as dateutil_parser
 
-from dojo.models import Endpoint
 from dojo.tools.locations import LocationData
 
 SEVERITY_MAPPING = {
@@ -152,11 +151,6 @@ def _extract_hosts(ipv4_field, ipv6_field):
     if ipv6_field and ipv6_field.strip():
         return [ipv6_field.strip()]
     return []
-
-
-# TODO: Delete this after the move to Locations
-def parse_endpoints(ipv4_field, ipv6_field):
-    return [Endpoint(host=host) for host in _extract_hosts(ipv4_field, ipv6_field)]
 
 
 def parse_locations(ipv4_field, ipv6_field, asset_name="", operating_system=""):

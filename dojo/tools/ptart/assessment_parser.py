@@ -62,9 +62,6 @@ class PTARTAssessmentParser:
 
         if locations_enabled():
             finding.unsaved_locations = ptart_tools.parse_locations_from_hit(hit)
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = ptart_tools.parse_locations_from_hit(hit)
 
         # Add screenshots to files, and add other attachments as well.
         finding.unsaved_files = ptart_tools.parse_screenshots_from_hit(hit)

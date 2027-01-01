@@ -4,7 +4,7 @@ from defusedxml import ElementTree
 from html2text import html2text
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -130,12 +130,6 @@ class ZapParser:
                     if locations_enabled():
                         clean_uri = parsed_uri._replace(query="", fragment="").geturl()
                         finding.unsaved_locations.append(LocationData.url(url=clean_uri))
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        url = Endpoint.from_uri(uri)
-                        url.query = None
-                        url.fragment = None
-                        finding.unsaved_endpoints.append(url)
                     finding.unsaved_req_resp.append(
                         {"req": request, "resp": response},
                     )

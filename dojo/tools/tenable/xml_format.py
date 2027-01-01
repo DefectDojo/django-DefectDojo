@@ -6,7 +6,7 @@ from defusedxml import ElementTree
 from hyperlink._url import SCHEME_PORT_MAP  # noqa: PLC2701
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding, Test
+from dojo.models import Finding, Test
 from dojo.tools.locations import LocationAssociationData, LocationData
 
 LOGGER = logging.getLogger(__name__)
@@ -332,19 +332,5 @@ class TenableXMLParser:
                                 association=reported_host,
                             )
                         find.unsaved_locations.append(location)
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        # Create a new endpoint object
-                        if fqdn is not None and "://" in fqdn:
-                            endpoint = Endpoint.from_uri(fqdn)
-                        elif protocol == "general":
-                            endpoint = Endpoint(host=fqdn or ip)
-                        else:
-                            endpoint = Endpoint(
-                                protocol=protocol,
-                                host=fqdn or ip,
-                                port=port,
-                            )
-                        find.unsaved_endpoints.append(endpoint)
 
         return list(dupes.values())

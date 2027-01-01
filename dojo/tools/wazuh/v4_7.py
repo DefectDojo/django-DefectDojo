@@ -1,7 +1,7 @@
 import hashlib
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -78,11 +78,6 @@ class WazuhV4_7:
                             find.unsaved_locations = [LocationData.url(host=agent_name)]
                         elif agent_ip:
                             find.unsaved_locations = [LocationData.url(host=agent_ip)]
-                    # TODO: Delete this after the move to Locations
-                    elif agent_name:
-                        find.unsaved_endpoints = [Endpoint(host=agent_name)]
-                    elif agent_ip:
-                        find.unsaved_endpoints = [Endpoint(host=agent_ip)]
 
                     if id:
                         find.unsaved_vulnerability_ids = cve

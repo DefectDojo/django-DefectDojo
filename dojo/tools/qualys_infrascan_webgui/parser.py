@@ -6,7 +6,7 @@ from dateutil import parser
 from defusedxml import ElementTree
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -104,10 +104,6 @@ def issue_r(raw_row, vuln, scan_date):
             if locations_enabled():
                 location = LocationData.url(host=issue_row["fqdn"]) if issue_row["fqdn"] else LocationData.url(host=issue_row["ip_address"])
                 finding.unsaved_locations = [location]
-            else:
-                # TODO: Delete this after the move to Locations
-                ep = Endpoint(host=issue_row["fqdn"]) if issue_row["fqdn"] else Endpoint(host=issue_row["ip_address"])
-                finding.unsaved_endpoints = [ep]
             ret_rows.append(finding)
     return ret_rows
 

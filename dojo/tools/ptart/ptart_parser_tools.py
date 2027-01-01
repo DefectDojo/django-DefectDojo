@@ -4,8 +4,6 @@ from datetime import datetime
 import cvss
 from django.core.exceptions import ValidationError
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint
 from dojo.tools.locations import LocationData
 
 ATTACHMENT_ERROR = "Attachment data not found"
@@ -167,8 +165,7 @@ def parse_locations_from_hit(hit):
         # Workaround for Defect Dojo being silly when parsing uris.
         # If there's no protocol, it will assume the hostname is the protocol.
         asset = f"https://{asset}" if "://" not in asset else asset
-        # TODO: Delete this after the move to Locations
-        location = LocationData.url(url=asset) if locations_enabled() else Endpoint.from_uri(asset)
+        location = LocationData.url(url=asset)
     except ValidationError:
         location = None
     return [] if not location else [location]

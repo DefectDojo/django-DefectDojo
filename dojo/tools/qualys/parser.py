@@ -6,7 +6,7 @@ from cvss import CVSS3
 from defusedxml import ElementTree
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationAssociationData, LocationData
 from dojo.tools.qualys import csv_parser
@@ -368,10 +368,6 @@ def parse_finding(host, glossary):
                 else LocationData.url(host=issue_row["ip_address"])
             )
             finding.unsaved_locations = [location]
-        else:
-            # TODO: Delete this after the move to Locations
-            location = Endpoint(host=issue_row["fqdn"]) if issue_row["fqdn"] else Endpoint(host=issue_row["ip_address"])
-            finding.unsaved_endpoints = [location]
         finding.unsaved_vulnerability_ids = temp.get("cve_list", [])
         ret_rows.append(finding)
     return ret_rows

@@ -4,7 +4,7 @@ from xml.dom import NamespaceErr
 from defusedxml import ElementTree
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 __author__ = "dr3dd589"
@@ -92,8 +92,4 @@ class SslscanParser:
                             if locations_enabled():
                                 location = LocationData.url(url=host) if "://" in host else LocationData.url(host=host, port=port)
                                 finding.unsaved_locations.append(location)
-                            else:
-                                # TODO: Delete this after the move to Locations
-                                endpoint = Endpoint.from_uri(host) if "://" in host else Endpoint(host=host, port=port)
-                                finding.unsaved_endpoints.append(endpoint)
         return list(dupes.values())

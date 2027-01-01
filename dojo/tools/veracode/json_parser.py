@@ -5,7 +5,7 @@ from cvss import CVSS3
 from dateutil import parser
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
@@ -220,26 +220,6 @@ class VeracodeJSONParser:
                         path=path,
                     ),
                 )
-        # TODO: Delete this after the move to Locations
-        # Add the url to the finding
-        elif url := finding_details.get("url"):
-            # Create the Endpoint object from the url
-            finding.unsaved_endpoints.append(
-                Endpoint.from_uri(url),
-            )
-        else:
-            # build it from the other attributes
-            host = finding_details.get("hostname")
-            port = finding_details.get("port")
-            path = finding_details.get("path")
-            # Create the Endpoint object from all of the pieces
-            finding.unsaved_endpoints.append(
-                Endpoint(
-                    host=host,
-                    port=port,
-                    path=path,
-                ),
-            )
         # Add the plugin if available
         if plugin := finding_details.get("plugin"):
             finding.description += f"**Plugin**: {plugin}\n"

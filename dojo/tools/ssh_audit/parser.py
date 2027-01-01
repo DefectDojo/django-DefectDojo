@@ -1,7 +1,7 @@
 import json
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -38,9 +38,6 @@ class SSHAuditParser:
     def add_location(self, finding, host, port):
         if locations_enabled():
             finding.unsaved_locations.append(LocationData.url(host=host, port=port))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(host=host, port=port))
 
     def get_findings(self, filename, test):
         items = []

@@ -3,7 +3,7 @@ import hashlib
 import io
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -46,9 +46,6 @@ class TrustwaveParser:
             protocol = row.get("Protocol", "")
             if locations_enabled():
                 finding.unsaved_locations = [LocationData.url(host=host, port=port, protocol=protocol)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint(host=host, port=port, protocol=protocol)]
             finding.title = row["Vulnerability Name"]
             finding.description = row["Description"]
             finding.references = row.get("Evidence")

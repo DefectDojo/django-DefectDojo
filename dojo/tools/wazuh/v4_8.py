@@ -1,5 +1,5 @@
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -72,8 +72,6 @@ class WazuhV4_8:
             if agent_name is not None:
                 if locations_enabled():
                     find.unsaved_locations = [LocationData.url(host=agent_name)]
-                else:
-                    find.unsaved_endpoints = [Endpoint(host=agent_name)]
 
             find.unsaved_vulnerability_ids = [cve]
             dupes[dupe_key] = find
