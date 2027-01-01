@@ -23,6 +23,22 @@ class TestAsffParser(DojoTestCase):
         self.assertEqual(1, len(findings))
         self.assertEqual("Info", findings[0].severity)
 
+    def test_asff_severity_without_usable_value(self):
+        for severity in ({}, {"Product": 5}):
+            with self.subTest(severity=severity):
+                data = self.load_sample_json("one_vuln.json")
+                data[0]["Severity"] = severity
+                findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+                self.assertEqual(1, len(findings))
+                self.assertEqual("Info", findings[0].severity)
+
+    def test_asff_ec2_details_is_null(self):
+        data = self.load_sample_json("one_vuln.json")
+        data[0]["Resources"][0]["Details"] = None
+        findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(0, len(self.get_unsaved_locations(findings[0])))
+
     def test_asff_ec2_details_without_instance(self):
         data = self.load_sample_json("one_vuln.json")
         data[0]["Resources"][0]["Details"] = {"Other": {"key": "value"}}
