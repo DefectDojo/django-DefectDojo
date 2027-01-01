@@ -33,7 +33,7 @@ PyGithub==2.10.0
 lxml==6.2.1
 Markdown==3.11.5
 openpyxl==3.1.5
-psycopg[c]==3.3.10
+psycopg[c]==3.3.11
 cryptography==50.0.2
 python-dateutil==4.0.0
 redis==8.2.1
