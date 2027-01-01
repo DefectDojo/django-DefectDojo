@@ -196,6 +196,7 @@ class FindingViewFollowupsTest(DojoTestCase):
             ("image/gif", b"GIF89a rest"),
             ("image/webp", b"RIFF\x00\x00\x00\x00WEBPVP8 "),
             ("image/avif", b"\x00\x00\x00\x20ftypavif rest"),
+            ("image/avif", b"\x00\x00\x00\x20ftypavis rest"),
             ("image/bmp", b"BM rest"),
         ):
             with self.subTest(content_type):
@@ -212,6 +213,13 @@ class FindingViewFollowupsTest(DojoTestCase):
                 token = self._image_on(Finding.objects.get(id=2), content)
                 response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
                 self.assertEqual(404, response.status_code)
+
+    def test_an_upload_without_a_file_is_not_found(self):
+        token = self._image_on(Finding.objects.get(id=2))
+        FileUpload.objects.filter(pk=token.file_id).update(file="")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
+        self.assertEqual(404, response.status_code)
 
     def test_an_image_missing_from_storage_is_not_found(self):
         token = self._image_on(Finding.objects.get(id=2))

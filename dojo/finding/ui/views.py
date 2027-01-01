@@ -2217,7 +2217,7 @@ def _image_content_type(head: bytes) -> str | None:
         return "image/gif"
     if head.startswith(b"RIFF") and head[8:12] == b"WEBP":
         return "image/webp"
-    if head[4:12] == b"ftypavif":
+    if head[4:12] in {b"ftypavif", b"ftypavis"}:
         return "image/avif"
     if head.startswith(b"BM"):
         return "image/bmp"
@@ -2239,6 +2239,9 @@ def download_finding_pic(request, token):
         raise PermissionDenied
     for obj in owners:
         user_has_permission_or_403(request.user, obj, "view")
+
+    if not file_upload.file.name:
+        raise Http404
 
     # The file is served as it was uploaded, so its type comes from its content and never from its
     # name: an HTML or SVG file named like an image must not be displayed on this origin.
