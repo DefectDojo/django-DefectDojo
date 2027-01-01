@@ -19,7 +19,7 @@ class TestWazuhParser(DojoTestCase):
             self.validate_locations(findings)
             finding = findings[0]
             self.assertEqual("Medium", finding.severity)
-            self.assertEqual("CVE-1234-123123", finding.unsaved_vulnerability_ids)
+            self.assertEqual(["CVE-1234-123123"], finding.unsaved_vulnerability_ids)
             self.assertEqual("asdf", finding.component_name)
             self.assertEqual("4.3.1", finding.component_version)
             self.assertEqual(5.5, finding.cvssv3_score)
@@ -41,7 +41,7 @@ class TestWazuhParser(DojoTestCase):
             self.assertEqual(1, len(findings))
             finding = findings[0]
             self.assertEqual("Medium", finding.severity)
-            self.assertEqual("CVE-1234-1234", finding.unsaved_vulnerability_ids)
+            self.assertEqual(["CVE-1234-1234"], finding.unsaved_vulnerability_ids)
             self.assertEqual(6.5, finding.cvssv3_score)
             location = self.get_unsaved_locations(finding)[0]
             self.assertEqual("agent-1", location.host)

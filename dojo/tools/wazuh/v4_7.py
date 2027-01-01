@@ -84,8 +84,8 @@ class WazuhV4_7:
                     elif agent_ip:
                         find.unsaved_endpoints = [Endpoint(host=agent_ip)]
 
-                    if id:
-                        find.unsaved_vulnerability_ids = cve
+                    if cve:
+                        find.unsaved_vulnerability_ids = [cve]
 
                     dupes[dupe_key] = find
         return list(dupes.values())
