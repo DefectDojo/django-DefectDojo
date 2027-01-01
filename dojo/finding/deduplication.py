@@ -1,4 +1,6 @@
+import contextlib
 import inspect
+import ipaddress
 import logging
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -267,10 +269,17 @@ def get_endpoints_as_url(endpoints):
     When endpoints lack a protocol (scheme), str(e) returns a string like "10.20.197.218:6379"
     without the "//" prefix. hyperlink.parse() then misinterprets the hostname as the scheme.
     We prepend "//" if "://" is missing to ensure correct parsing.
+
+    str(e) also leaves an IPv6 host without brackets, and hyperlink.parse() then reads part of the
+    address as the port. We add the brackets, and leave out a zone ID ("%eth0"), which hyperlink rejects.
     """
     urls = []
     for e in endpoints:
         endpoint_str = str(e)
+        if e.host and ":" in e.host:
+            with contextlib.suppress(ValueError):
+                ipaddress.IPv6Address(e.host)
+                endpoint_str = endpoint_str.replace(e.host, f"[{e.host.partition('%')[0]}]", 1)
         if "://" not in endpoint_str:
             endpoint_str = "//" + endpoint_str
         urls.append(hyperlink.parse(endpoint_str))
