@@ -1,4 +1,7 @@
-from dojo.models import Test
+import io
+import json
+
+from dojo.models import Finding, Test
 from dojo.tools.gitlab_dep_scan.parser import GitlabDepScanParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
@@ -29,8 +32,22 @@ class TestGitlabDepScanParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
             self.assertEqual(1, len(findings))
             finding = findings[0]
-            self.assertEqual("776", finding.cwe)  # primary is the first CWE identifier
-            self.assertEqual(["776", "400"], finding.unsaved_cwes)  # both CWE identifiers are kept
+            self.assertEqual(776, finding.cwe)  # primary is the first CWE identifier
+            self.assertEqual([776, 400], finding.unsaved_cwes)  # both CWE identifiers are kept
+
+    def test_parse_file_with_cwe_prefix_in_value(self):
+        # a CWE identifier whose value is written as "CWE-776" is read as 776, and one without a number is skipped
+        with (get_unit_tests_scans_path("gitlab_dep_scan") / "gl-dependency-scanning-report-multiple-cwe-fabricated_v15.json").open(encoding="utf-8") as testfile:
+            report = json.load(testfile)
+        values = iter(["CWE-776", "NVD-CWE-noinfo"])
+        for identifier in report["vulnerabilities"][0]["identifiers"]:
+            if identifier["type"].lower() == "cwe":
+                identifier["value"] = next(values)
+        findings = GitlabDepScanParser().get_findings(io.StringIO(json.dumps(report)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(776, findings[0].cwe)
+        self.assertEqual([776], findings[0].unsaved_cwes)
+        Finding._meta.get_field("cwe").get_prep_value(findings[0].cwe)
 
     def test_parse_file_with_two_vuln_has_one_missing_component__v14(self):
         with (get_unit_tests_scans_path("gitlab_dep_scan") / "gl-dependency-scanning-report-2-vuln-missing-component_v14.json").open(encoding="utf-8") as testfile:

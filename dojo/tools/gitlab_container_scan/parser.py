@@ -3,6 +3,7 @@ import textwrap
 
 from dateutil.parser import parse
 
+from dojo.finding.cwe import cwe_label, cwe_number
 from dojo.models import Finding
 
 
@@ -54,7 +55,7 @@ class GitlabContainerScanParser:
             if cve:
                 return cve
         # Looks like a cve was not found, try to use the cwe, otherwise "fail"
-        return f"CWE-{cwe}" if cwe else None
+        return cwe_label(cwe)
 
     def _get_package_string(self, dependency):
         dependency_name = self._get_dependency_name(dependency)
@@ -110,7 +111,7 @@ class GitlabContainerScanParser:
                 cve = self._get_identifier_cve(identifier)
                 if cve:
                     unsaved_vulnerability_ids.append(cve)
-                cwe = self._get_identifier_cwe(identifier)
+                cwe = cwe_number(self._get_identifier_cwe(identifier))
                 if cwe:
                     unsaved_cwes.append(cwe)
             if unsaved_cwes:

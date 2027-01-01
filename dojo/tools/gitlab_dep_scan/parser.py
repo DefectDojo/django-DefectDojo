@@ -1,5 +1,6 @@
 import json
 
+from dojo.finding.cwe import cwe_number
 from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
@@ -110,8 +111,8 @@ class GitlabDepScanParser:
         if "identifiers" in vuln:
             for identifier in vuln["identifiers"]:
                 if identifier["type"].lower() == "cwe":
-                    cwe = identifier["value"]
-                    unsaved_cwes.append(identifier["value"])
+                    if number := cwe_number(identifier["value"]):
+                        unsaved_cwes.append(number)
                 elif identifier["type"].lower() == "cve":
                     vulnerability_id = identifier["value"]
                 else:
