@@ -23,6 +23,9 @@ if [ "$NUM_FILES" -gt 0 ]; then
     rm -f /app/dojo/settings/README.md
 fi
 
+# Keep Django startup logging in celery containers at the configured Celery level.
+export DD_LOG_LEVEL="${DD_CELERY_LOG_LEVEL}"
+
 wait_for_database_to_be_reachable
 wait_for_broker_to_be_reachable
 echo
@@ -32,5 +35,6 @@ python3 manage.py check
 
 exec celery --app=dojo \
     beat \
+  --loglevel="${DD_CELERY_LOG_LEVEL}" \
   --pidfile=/var/run/defectdojo/celery-beat.pid \
   --schedule=/var/run/defectdojo/celerybeat-schedule
