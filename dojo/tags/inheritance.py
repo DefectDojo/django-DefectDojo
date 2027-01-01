@@ -116,12 +116,12 @@ def _sync_inherited_tags(obj, incoming_inherited_tags):
     # avoid reentrancy: the `remove(...)` / `add(...)` writes fire m2m_changed
     with suppress_tag_inheritance():
         if to_remove:
-            lock_tag_rows(type(obj), "inherited_tags", to_remove | to_add)
+            lock_tag_rows(type(obj), "inherited_tags", add=to_add, remove=to_remove)
             obj.inherited_tags.remove(*to_remove)
         if to_add:
             obj.inherited_tags.add(*to_add)
         if to_remove:
-            lock_tag_rows(type(obj), "tags", to_remove | to_add_to_tags)
+            lock_tag_rows(type(obj), "tags", add=to_add_to_tags, remove=to_remove)
             obj.tags.remove(*to_remove)
         if to_add_to_tags:
             obj.tags.add(*to_add_to_tags)
@@ -524,7 +524,7 @@ def _sync_inheritance_for_ids(
     # `_sync_inherited_tags` writes them, so the two cannot deadlock on the same tag rows.
     for tag_field_name in ("inherited_tags", "tags"):
         if remove_map:
-            lock_tag_rows(model_class, tag_field_name, add_map.keys() | remove_map.keys())
+            lock_tag_rows(model_class, tag_field_name, add=add_map.keys(), remove=remove_map.keys())
         if add_map:
             bulk_add_tag_mapping(add_map, tag_field_name=tag_field_name)
         for name, instances in remove_map.items():

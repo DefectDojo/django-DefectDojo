@@ -43,25 +43,83 @@ def _send_bulk_tags_changed(model_class, instances, tag_names, tag_field_name, a
     )
 
 
-def lock_tag_rows(model_class, tag_field_name: str, tag_names) -> None:
+# The order in which every writer creates missing tags. A new row holds its unique name until its transaction ends, so
+# two callers creating the same names in opposite orders would deadlock on the unique index. Names that differ only in
+# case are one tag, so they get one place, and as sorted() is stable the first spelling given is still the one stored.
+TAG_NAME_ORDER = str.upper
+
+
+def _stored_tags(tag_model, names, *, case_sensitive: bool, using: str | None = None) -> list[tuple[str, object]]:
+    """Return ``(name as requested, stored tag)`` for every stored tag that matches one of ``names``, oldest first."""
+    names = list(names)
+    if case_sensitive:
+        return [(tag.name, tag) for tag in tag_model.objects.using(using).filter(name__in=names).order_by("pk")]
+    # Match each name the way tagulous does (name__iexact: UPPER("name"::text) = UPPER(%s)), which
+    # the UPPER(name) index serves; LOWER(name) is served by no index and reads the whole tag table.
+    # PostgreSQL upper-cases both sides: Python's str.upper() differs from it for some letters
+    # ("ß", and letters newer than the database's Unicode tables), and would match other tags.
+    return [
+        (tag.requested_name, tag)
+        for tag in tag_model.objects.raw(
+            "SELECT t.*, requested.name AS requested_name"
+            " FROM unnest(%s::text[]) AS requested(name)"
+            f" JOIN {connection.ops.quote_name(tag_model._meta.db_table)} t"
+            ' ON UPPER(t."name"::text) = UPPER(requested.name)'
+            " ORDER BY t.id",
+            [names],
+            using=using,
+        )
+    ]
+
+
+def _create_missing_tags(tag_model, names, *, case_sensitive: bool) -> dict[str, object]:
     """
-    Lock the rows of ``tag_names`` in ascending id order, for a caller about to change their counts in several steps.
+    Create the tags of ``names``, which were not found, and return each by the name given.
+
+    get_or_create calls model.save(), which lets tagulous generate the slug field. bulk_create bypasses save(), so the
+    slug is never set, causing unique constraint failures.
+    """
+    created = {}
+    for name in sorted(names, key=TAG_NAME_ORDER):
+        if case_sensitive:
+            created[name], _ = tag_model.objects.get_or_create(name=name, defaults={"protected": False})
+        else:
+            created[name], _ = tag_model.objects.get_or_create(
+                name__iexact=name, defaults={"name": name, "protected": False},
+            )
+    return created
+
+
+def lock_tag_rows(model_class, tag_field_name: str, *, add, remove) -> None:
+    """
+    Lock the rows of the tags a caller is about to ``add`` and ``remove``, in ascending id order.
 
     An add takes its rows in id order, but tagulous' ``remove()`` goes by name, and a remove and an add in one
     transaction can come back to a lower id. Another writer going the other way round then deadlocks (Postgres 40P01).
+    The tags to add that do not exist are created first: a writer that only adds creates its missing tags and then
+    updates the rows, so holding a row while waiting for a new name would deadlock with it too.
+
     Outside a transaction each step releases its rows before the next one, and a single row has no order, so neither
     costs a query. FOR NO KEY UPDATE is the lock the count UPDATE takes anyway.
     """
-    if len(tag_names) < 2:
+    names = {*add, *remove}
+    if len(names) < 2:
         return
-    tag_model = model_class._meta.get_field(tag_field_name).related_model
+    tag_field = model_class._meta.get_field(tag_field_name)
+    tag_model = tag_field.related_model
     db = router.db_for_write(tag_model)
     if not connections[db].in_atomic_block:
         return
+    case_sensitive = tag_field.tag_options.case_sensitive
+    stored = _stored_tags(tag_model, names, case_sensitive=case_sensitive, using=db)
+    found = {name for name, _ in stored}
+    created = _create_missing_tags(
+        tag_model, [name for name in add if name not in found], case_sensitive=case_sensitive,
+    )
     list(
         tag_model.objects.using(db)
         .select_for_update(no_key=True)
-        .filter(name__in=tag_names)
+        .filter(pk__in={tag.pk for _, tag in stored} | {tag.pk for tag in created.values()})
         .order_by("pk")
         .values_list("pk", flat=True),
     )
@@ -141,10 +199,8 @@ def bulk_add_tags_to_instances(tag_or_tags, instances, tag_field_name: str = "ta
                 target_field_name = field_name
 
     # Query 1: ensure every tag exists, resolving each to its row up front.
-    # In name order: a new row holds its unique name until the transaction ends, so two callers creating the same
-    # names in opposite orders would deadlock on the unique index.
     resolved_tags = []
-    for single_tag_name in sorted(tag_names):
+    for single_tag_name in sorted(tag_names, key=TAG_NAME_ORDER):
         if not single_tag_name:
             continue
         if tag_field.tag_options.case_sensitive:
@@ -419,37 +475,14 @@ def bulk_add_tag_mapping(
     all_tag_names = list(tag_to_instances.keys())
 
     # --- Query 1: fetch existing tag objects, keyed by the name as requested ---
+    # Where several stored tags differ only in case, a name resolves to the oldest of them.
     existing_tags: dict[str, object] = {}
-    if case_sensitive:
-        existing_tags.update((t.name, t) for t in tag_model.objects.filter(name__in=all_tag_names))
-    else:
-        # Match each name the way tagulous does (name__iexact: UPPER("name"::text) = UPPER(%s)), which
-        # the UPPER(name) index serves; LOWER(name) is served by no index and reads the whole tag table.
-        # PostgreSQL upper-cases both sides: Python's str.upper() differs from it for some letters
-        # ("ß", and letters newer than the database's Unicode tables), and would match other tags.
-        # Where several stored tags differ only in case, a name resolves to the oldest of them.
-        for t in tag_model.objects.raw(
-            "SELECT t.*, requested.name AS requested_name"
-            " FROM unnest(%s::text[]) AS requested(name)"
-            f" JOIN {connection.ops.quote_name(tag_model._meta.db_table)} t"
-            ' ON UPPER(t."name"::text) = UPPER(requested.name)'
-            " ORDER BY t.id",
-            [all_tag_names],
-        ):
-            existing_tags.setdefault(t.requested_name, t)
-    missing_names = [n for n in all_tag_names if n not in existing_tags]
+    for name, tag in _stored_tags(tag_model, all_tag_names, case_sensitive=case_sensitive):
+        existing_tags.setdefault(name, tag)
 
     # --- Query 2: create missing tag objects ---
-    # Use get_or_create to call model.save(), which lets tagulous generate the slug field.
-    # bulk_create bypasses save() so slug is never set, causing unique constraint failures.
-    if missing_names:
-        # In name order, as in bulk_add_tags_to_instances: a new row holds its unique name until the transaction ends.
-        for n in sorted(missing_names):
-            if case_sensitive:
-                tag, _ = tag_model.objects.get_or_create(name=n, defaults={"protected": False})
-            else:
-                tag, _ = tag_model.objects.get_or_create(name__iexact=n, defaults={"name": n, "protected": False})
-            existing_tags[n] = tag
+    missing_names = [n for n in all_tag_names if n not in existing_tags]
+    existing_tags.update(_create_missing_tags(tag_model, missing_names, case_sensitive=case_sensitive))
 
     # --- Query 3: fetch all pre-existing (instance, tag) through-model rows ---
     all_instance_ids = {inst.pk for inst in all_instances}
@@ -567,6 +600,9 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
         field for field in model_class._meta.get_fields()
         if hasattr(field, "tag_options")
     ]
+    # `inherited_tags` first, the order the inheritance sync writes the two in, so a delete and an import that share
+    # inherited tags wait for each other instead of deadlocking.
+    tag_fields.sort(key=lambda field: field.name != "inherited_tags")
 
     for tag_field in tag_fields:
 
@@ -633,7 +669,7 @@ def install_tag_add_dedupe():
 
     ``add()`` then updates the count of one tag after another. In a transaction each row stays locked until the end,
     so two writers that were given the same tags in different orders could deadlock (Postgres 40P01). The names are
-    resolved in name order, because a new row holds its unique name, and the rows are updated in id order, as every
+    resolved in name order (see TAG_NAME_ORDER), and the rows are updated in id order, as every
     other count writer does (see bulk_add_tags_to_instances).
     """
     original_add = TagRelatedManagerMixin.add
@@ -644,7 +680,7 @@ def install_tag_add_dedupe():
     @functools.wraps(original_add)
     def add(self, *objs, **kwargs):
         given = [self.tag_model(name=obj) if isinstance(obj, str) else obj for obj in objs]
-        by_name = sorted(range(len(given)), key=lambda index: given[index].name)
+        by_name = sorted(range(len(given)), key=lambda index: TAG_NAME_ORDER(given[index].name))
         rows = dict(zip(by_name, self._ensure_tags_in_db([given[index] for index in by_name]), strict=True))
         tags = list(dict.fromkeys(rows[index] for index in range(len(given))))
         original_add(self, *sorted(tags, key=lambda tag: tag.pk), **kwargs)
