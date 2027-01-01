@@ -31,12 +31,11 @@ class ESLintParser:
 
         items = []
         for item in data:
-            findingdetail = ""
-
             if len(item["messages"]) == 0:
                 continue
 
             for message in item["messages"]:
+                findingdetail = ""
                 title = "Finding Not defined" if message["message"] is None else str(message["message"])
 
                 if message["ruleId"] is not None:
