@@ -216,8 +216,7 @@ class TestHaloSecurityParser(DojoTestCase):
         This scan type's deduplication hashes the ENDPOINTS.
 
         An unpopulated endpoint would leave the hash computed over nothing and every rescan would
-        reimport. Asserted through get_unsaved_locations so it passes in both
-        V3_FEATURE_LOCATIONS modes.
+        reimport.
         """
         finding = self.parse("halosecurity_one_vuln.json")[0]
         locations = self.get_unsaved_locations(finding)

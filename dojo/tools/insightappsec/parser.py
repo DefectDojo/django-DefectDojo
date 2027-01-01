@@ -6,8 +6,7 @@ from html.parser import HTMLParser
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # InsightAppSec's severity enum, matched CASE-SENSITIVELY as the connector does.
@@ -428,17 +427,10 @@ class InsightAppSecParser:
             host = parsed.hostname or ""
             if not host or not self.usable_host(host):
                 return
-            if locations_enabled():
-                finding.unsaved_locations.append(LocationData.url(
-                    host=host, protocol=parsed.scheme or None, port=port,
-                    path=parsed.path.lstrip("/"), query=parsed.query,
-                ))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(
-                    host=host, protocol=parsed.scheme or None, port=port,
-                    path=parsed.path.lstrip("/") or None, query=parsed.query or None,
-                ))
+            finding.unsaved_locations.append(LocationData.url(
+                host=host, protocol=parsed.scheme or None, port=port,
+                path=parsed.path.lstrip("/"), query=parsed.query,
+            ))
 
     def usable_host(self, value):
         """

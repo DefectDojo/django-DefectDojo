@@ -1,7 +1,6 @@
 import json
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # An open port is an observation, not a weakness - whether it should be open is a question about the
@@ -101,13 +100,8 @@ class MasscanParser:
             # An open port is a host and port, not a URL, so the endpoint is built from those two.
             # A bare host would otherwise be parsed as a URL path, which is why the "//" is needed.
             # An open port is a host and a port, not a URL, so those are passed as fields rather
-            # than parsed out of a string. unsaved_locations and unsaved_endpoints are chosen by
-            # V3_FEATURE_LOCATIONS, as in the nmap parser.
-            if locations_enabled():
-                finding.unsaved_locations = [LocationData.url(host=host, port=port)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint(host=host, port=port)]
+            # than parsed out of a string.
+            finding.unsaved_locations = [LocationData.url(host=host, port=port)]
         return finding
 
     def build_description(self, record, port_record, host, port, protocol):

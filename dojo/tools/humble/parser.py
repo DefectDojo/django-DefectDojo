@@ -1,7 +1,6 @@
 import json
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -34,11 +33,7 @@ class HumbleParser:
                         static_finding=False,
                         dynamic_finding=True)
                     items.append(finding)
-                    if locations_enabled():
-                        finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                    finding.unsaved_locations = [LocationData.url(url=url)]
             for content in data["[2. Fingerprint HTTP Response Headers]"]:
                 if content != "Nothing to report, all seems OK!":
                     finding = Finding(title="Available fingerprint:" + str(content),
@@ -47,11 +42,7 @@ class HumbleParser:
                         static_finding=False,
                         dynamic_finding=True)
                     items.append(finding)
-                    if locations_enabled():
-                        finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                    finding.unsaved_locations = [LocationData.url(url=url)]
             for content in data["[3. Deprecated HTTP Response Headers/Protocols and Insecure Values]"]:
                 if content != "Nothing to report, all seems OK!":
                     finding = Finding(title="Deprecated header: " + str(content),
@@ -60,11 +51,7 @@ class HumbleParser:
                         static_finding=False,
                         dynamic_finding=True)
                     items.append(finding)
-                    if locations_enabled():
-                        finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                    finding.unsaved_locations = [LocationData.url(url=url)]
             for content in data["[4. Empty HTTP Response Headers Values]"]:
                 if content != "Nothing to report, all seems OK!":
                     finding = Finding(title="Empty HTTP response header: " + str(content),
@@ -73,9 +60,5 @@ class HumbleParser:
                         static_finding=False,
                         dynamic_finding=True)
                     items.append(finding)
-                    if locations_enabled():
-                        finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                    finding.unsaved_locations = [LocationData.url(url=url)]
         return items

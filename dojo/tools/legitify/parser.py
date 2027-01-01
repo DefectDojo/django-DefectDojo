@@ -1,7 +1,6 @@
 import json
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -71,10 +70,6 @@ class LegitifyParser:
                     vuln_id_from_tool=policy_info.get("policyName", None),
                     fix_available=fix_available,
                 )
-                if locations_enabled():
-                    finding.unsaved_locations = [LocationData.url(url=url) for url in sorted_locations]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [Endpoint.from_uri(url) for url in sorted_locations]
+                finding.unsaved_locations = [LocationData.url(url=url) for url in sorted_locations]
                 findings.append(finding)
         return findings

@@ -1,7 +1,6 @@
 import json
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # httpx reports what a URL is running and what it answered with. That is inventory rather than a
@@ -76,14 +75,7 @@ class HttpxParser:
             dynamic_finding=True,
         )
         # httpx reports the full URL it probed, so the endpoint needs no reconstructing.
-        # Finding.__init__ creates unsaved_locations OR unsaved_endpoints depending on
-        # V3_FEATURE_LOCATIONS, and only the matching importer reads it, so the location is
-        # built and attached the way the nmap parser does it.
-        if locations_enabled():
-            finding.unsaved_locations = [LocationData.url(url=url)]
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+        finding.unsaved_locations = [LocationData.url(url=url)]
         return finding
 
     def build_description(self, record, url, status):

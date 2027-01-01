@@ -7,7 +7,7 @@ from dateutil.parser import parse
 
 from dojo.finding.cwe import cwe_number, parse_cwes
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # The cloud resource columns and the LocationData.cloud_resource keys they fill. CloudResourceId
@@ -129,17 +129,9 @@ class GenericCSVParser:
 
             # manage endpoints
             if row.get("Url"):
-                if locations_enabled():
-                    finding.unsaved_locations = [
-                        LocationData.url(url=row["Url"]) if "://" in row["Url"] else LocationData.url(url="//" + row["Url"]),
-                    ]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [
-                        Endpoint.from_uri(row["Url"])
-                        if "://" in row["Url"]
-                        else Endpoint.from_uri("//" + row["Url"]),
-                    ]
+                finding.unsaved_locations = [
+                    LocationData.url(url=row["Url"]) if "://" in row["Url"] else LocationData.url(url="//" + row["Url"]),
+                ]
 
             # manage cloud resource
             cloud_resource_id = self._cell(row, "CloudResourceId")
@@ -159,11 +151,7 @@ class GenericCSVParser:
             key = hashlib.sha256(key_parts.encode()).hexdigest()
             if key in dupes:
                 find = dupes[key]
-                if locations_enabled():
-                    find.unsaved_locations.extend(finding.unsaved_locations)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    find.unsaved_endpoints.extend(finding.unsaved_endpoints)
+                find.unsaved_locations.extend(finding.unsaved_locations)
                 if find.unsaved_vulnerability_ids:
                     find.unsaved_vulnerability_ids.extend(
                         finding.unsaved_vulnerability_ids,

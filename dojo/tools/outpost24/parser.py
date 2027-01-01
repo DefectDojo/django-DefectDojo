@@ -2,8 +2,7 @@ import logging
 
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -82,14 +81,8 @@ class Outpost24Parser:
                     logger.debug("General port given. Assigning 0 as default.")
                     port = 0
                 # manage endpoint/location
-                if locations_enabled():
-                    finding.unsaved_locations = [
-                        LocationData.url(protocol=protocol, host=host, port=port),
-                    ]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [
-                        Endpoint(protocol=protocol, host=host, port=port),
-                    ]
+                finding.unsaved_locations = [
+                    LocationData.url(protocol=protocol, host=host, port=port),
+                ]
             items.append(finding)
         return items

@@ -4,8 +4,7 @@ from contextlib import suppress
 from datetime import date as _date
 from ipaddress import ip_address
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_BY_RATING = {
@@ -333,11 +332,7 @@ class OstorlabParser:
                 # A host DefectDojo rejects makes Endpoint.clean() raise, and that fails the WHOLE
                 # import rather than the one finding.
                 return
-            if locations_enabled():
-                finding.unsaved_locations.append(LocationData.url(host=host))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(host=host))
+            finding.unsaved_locations.append(LocationData.url(host=host))
             return
 
     def usable_host(self, value):

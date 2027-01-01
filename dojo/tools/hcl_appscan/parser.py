@@ -1,9 +1,9 @@
+import contextlib
 from xml.dom import NamespaceErr
 
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -124,13 +124,7 @@ class HCLAppScanParser:
                     static_finding=False,
                 )
                 findings.append(prepared_finding)
-                try:
-                    if locations_enabled():
-                        prepared_finding.unsaved_locations = [LocationData.url(host=host, port=port)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        prepared_finding.unsaved_endpoints = [Endpoint(host=host, port=port)]
-                except UnboundLocalError:
-                    pass
+                with contextlib.suppress(UnboundLocalError):
+                    prepared_finding.unsaved_locations = [LocationData.url(host=host, port=port)]
             return findings
         return findings

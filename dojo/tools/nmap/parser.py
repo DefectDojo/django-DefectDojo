@@ -4,8 +4,7 @@ import datetime
 from cpe import CPE
 from defusedxml.ElementTree import parse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationAssociationData, LocationData
 
 
@@ -87,15 +86,9 @@ class NmapParser:
                     "portid" in port_element.attrib
                     and port_element.attrib["portid"].isdigit()
                 ) else None
-                if locations_enabled():
-                    location = LocationData.url(
-                        host=fqdn or ip, protocol=protocol, port=port, association=reported_host,
-                    )
-                else:
-                    # TODO: Delete this after the move to Locations
-                    location = Endpoint(
-                        host=fqdn or ip, protocol=protocol, port=port,
-                    )
+                location = LocationData.url(
+                    host=fqdn or ip, protocol=protocol, port=port, association=reported_host,
+                )
 
                 # filter on open ports
                 if port_element.find("state").attrib.get("state") != "open":
@@ -159,11 +152,7 @@ class NmapParser:
                     if report_date:
                         find.date = report_date
 
-                if locations_enabled():
-                    find.unsaved_locations.append(location)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    find.unsaved_endpoints.append(location)
+                find.unsaved_locations.append(location)
         return list(dupes.values())
 
     def convert_cvss_score(self, raw_value):
@@ -225,11 +214,7 @@ class NmapParser:
                     vuln_id_from_tool=vuln_id,
                     nb_occurences=1,
                 )
-                if locations_enabled():
-                    finding.unsaved_locations = [location]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [location]
+                finding.unsaved_locations = [location]
 
                 # manage if CVE is in metadata
                 if (
@@ -248,11 +233,7 @@ class NmapParser:
                         find.description += (
                             "\n-----\n\n" + finding.description
                         )  # fives '-' produces an horizontal line
-                    if locations_enabled():
-                        find.unsaved_locations.extend(finding.unsaved_locations)
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        find.unsaved_endpoints.extend(finding.unsaved_endpoints)
+                    find.unsaved_locations.extend(finding.unsaved_locations)
                     find.nb_occurences += finding.nb_occurences
                 else:
                     dupes[dupe_key] = finding

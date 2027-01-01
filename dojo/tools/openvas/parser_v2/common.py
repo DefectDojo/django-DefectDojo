@@ -2,7 +2,7 @@ import hashlib
 from dataclasses import dataclass
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -47,11 +47,7 @@ def setup_finding(test) -> tuple[Finding, OpenVASFindingAuxData]:
     """Base setup and init for findings and auxiliary data"""
     finding = Finding(test=test, dynamic_finding=True, static_finding=False, severity="Info", nb_occurences=1, cwe=None)
     finding.unsaved_vulnerability_ids = []
-    if locations_enabled():
-        finding._location_builder = _MutableLocationParts()
-    else:
-        # TODO: Delete this after the move to Locations
-        finding.unsaved_endpoints = [Endpoint()]
+    finding._location_builder = _MutableLocationParts()
 
     aux_info = OpenVASFindingAuxData([])
 
@@ -60,9 +56,6 @@ def setup_finding(test) -> tuple[Finding, OpenVASFindingAuxData]:
 
 def get_location(finding: Finding):
     """Get the mutable location object for building up location data incrementally."""
-    # TODO: Delete this after the move to Locations
-    if not locations_enabled():
-        return finding.unsaved_endpoints[0]
     return finding._location_builder
 
 
@@ -141,15 +134,9 @@ def deduplicate(dupes: dict[str, Finding], finding: Finding):
                 org.steps_to_reproduce += tmp
 
         # combine identical findings on different hosts into one with multiple hosts
-        if locations_enabled():
-            location = finding.unsaved_locations[0]
-            if location not in org.unsaved_locations:
-                org.unsaved_locations += finding.unsaved_locations
-        else:
-            # TODO: Delete this after the move to Locations
-            location = get_location(finding)
-            if location not in org.unsaved_endpoints:
-                org.unsaved_endpoints += finding.unsaved_endpoints
+        location = finding.unsaved_locations[0]
+        if location not in org.unsaved_locations:
+            org.unsaved_locations += finding.unsaved_locations
 
 
 def gen_finding_hash(finding: Finding) -> str:

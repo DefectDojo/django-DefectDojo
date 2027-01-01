@@ -3,8 +3,7 @@ from xml.dom import NamespaceErr
 
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -70,13 +69,9 @@ class OpenVASXMLParser:
                 static_finding=False,
                 vuln_id_from_tool=script_id,
             )
-            if locations_enabled():
-                finding.unsaved_locations = [LocationData.url(
-                    host=loc_host, port=loc_port, protocol=loc_protocol,
-                )]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint(host=loc_host, port=loc_port, protocol=loc_protocol)]
+            finding.unsaved_locations = [LocationData.url(
+                host=loc_host, port=loc_port, protocol=loc_protocol,
+            )]
             findings.append(finding)
         return findings
 

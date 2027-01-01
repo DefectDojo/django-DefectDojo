@@ -5,8 +5,7 @@ from datetime import date as _date
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Group-IB writes its severity as a phrase, e.g. "Critical severity", so it is matched by CONTAINMENT
@@ -248,13 +247,9 @@ class GroupibParser:
             finding.component_name = asset
             return
 
-        if locations_enabled():
-            finding.unsaved_locations.append(
-                LocationData.url(host=host, port=port, protocol=protocol),
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(host=host, port=port, protocol=protocol))
+        finding.unsaved_locations.append(
+            LocationData.url(host=host, port=port, protocol=protocol),
+        )
 
     def endpoint_parts(self, asset):
         """

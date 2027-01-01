@@ -1017,17 +1017,6 @@ class TestGenericJSONParserPackage(DojoTestCase):
         (dependency,) = self._dependency_locations(finding)
         self.assertEqual("pkg:maven/commons-collections/commons-collections@3.2.1", dependency.data["purl"])
 
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_parse_json_purl_without_locations_still_sets_the_component(self):
-        content = json.dumps({"findings": [{
-            "title": "t", "severity": "High", "description": "d",
-            "purl": "pkg:npm/%40angular/core@16.0.0",
-        }]})
-        (finding,) = GenericParser().get_findings(TestFile("findings.json", content), Test())
-        self.assertEqual("core", finding.component_name)
-        self.assertEqual("16.0.0", finding.component_version)
-        self.assertEqual([], getattr(finding, "unsaved_locations", []))
-
     def _parse_one(self, **fields):
         content = json.dumps({"findings": [{"title": "t", "severity": "High", "description": "d", **fields}]})
         (finding,) = GenericParser().get_findings(TestFile("findings.json", content), Test())
@@ -1204,11 +1193,6 @@ class TestGenericParserCloudResource(DojoTestCase):
             with self.subTest(value=value), self.assertRaisesMessage(ValueError, message):
                 self._parse_json(cloud_resource=value)
 
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_json_without_locations_accepts_the_field_and_builds_no_location(self):
-        (finding,) = self._parse_json(cloud_resource={"resource_id": "arn:aws:s3:::b"})
-        self.assertEqual([], self._cloud_locations(finding))
-
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_csv_builds_cloud_locations_and_keeps_resources_apart(self):
         findings = self._parse_file("generic_cloud_resource.csv")
@@ -1240,10 +1224,3 @@ class TestGenericParserCloudResource(DojoTestCase):
         self.assertEqual(2, assets.nb_occurences)
         self.assertEqual(2, len(self._cloud_locations(assets)))
         self.assertEqual([], by_resource[None].unsaved_locations)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_csv_without_locations_still_keeps_resources_apart(self):
-        findings = self._parse_file("generic_cloud_resource.csv")
-        self.assertEqual(4, len(findings))
-        for finding in findings:
-            self.assertEqual([], self._cloud_locations(finding))
