@@ -569,11 +569,7 @@ class DojoTestUtilsMixin:
 
     def get_unsaved_locations(self, finding):
         if not hasattr(finding, "_cached_unsaved_locations"):
-            if settings.V3_FEATURE_LOCATIONS:
-                locations = LocationManager.make_abstract_locations(finding.unsaved_locations)
-            else:
-                # TODO: Delete this after the move to Locations
-                locations = finding.unsaved_endpoints
+            locations = LocationManager.make_abstract_locations(finding.unsaved_locations)
             for loc in locations:
                 loc.clean()
             finding._cached_unsaved_locations = locations
