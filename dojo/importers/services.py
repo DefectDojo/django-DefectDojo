@@ -31,6 +31,7 @@ from dojo.models import Development_Environment, Dojo_User
 from dojo.utils import get_current_request
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import date
 
     from django.core.files.uploadedfile import UploadedFile
@@ -52,6 +53,15 @@ class ImportResult:
     test_import: Test_Import | None
     close_old_findings: bool              # effective value
     do_not_reactivate: bool               # effective value
+
+
+class TargetTestExists(Exception):  # noqa: N818 -- an outcome auto_import_scan acts on; not an "*Error" by name
+
+    """``import_scan`` was to create its test, and another request had created it by then."""
+
+    def __init__(self, test: Test) -> None:
+        super().__init__(f"Test {test.pk} exists already")
+        self.test = test
 
 
 def _resolve_environment(name: str | None, *, auto_create: bool) -> Development_Environment:
@@ -169,6 +179,12 @@ def import_scan(
     group_by: str | None = None,
     deduplication_execution_mode: str | None = None,
     push_to_jira: bool = False,
+    # ``auto_import_scan`` only. Called with the importer, inside its import lock scope, to look for
+    # the target test once more and to create it if it is still not there
+    # (``AutoCreateContextManager.get_or_create_test``); returns the test and whether it was
+    # created. A test that was there by then is not imported into: it is handed back to
+    # ``auto_import_scan`` in ``TargetTestExists``.
+    get_or_create_test: Callable[[Any], tuple[Test, bool]] | None = None,
     **extra: Any,
 ) -> ImportResult:
     """Import a scan into a new test on ``engagement`` (mirrors ``ImportScanSerializer.save()``)."""
@@ -194,7 +210,14 @@ def import_scan(
     )
     options["engagement"] = engagement
     importer = importer_class(**options)
-    result_tuple = importer.process_scan(scan_file)
+    if get_or_create_test is None:
+        result_tuple = importer.process_scan(scan_file)
+    else:
+        with importer.import_lock_scope():
+            test, created = get_or_create_test(importer)
+            if not created:
+                raise TargetTestExists(test)
+            result_tuple = importer.process_scan(scan_file)
     return _unpack(result_tuple, mode="import", close_old_findings=close_old_findings, do_not_reactivate=do_not_reactivate)
 
 
@@ -305,6 +328,29 @@ def auto_import_scan(
     except (ValueError, TypeError) as exc:
         raise ValueError(str(exc))
 
+    if target_test is None and auto_create_context:
+        context["engagement"] = auto.get_or_create_engagement(**context)
+        try:
+            return import_scan(
+                user=user,
+                scan_file=scan_file,
+                scan_type=scan_type,
+                engagement=context["engagement"],
+                # Do not close old findings when creating a brand new test.
+                close_old_findings=False,
+                do_not_reactivate=do_not_reactivate,
+                auto_create_context=auto_create_context,
+                test_title=test_title,
+                importer_class=importer_class,
+                # Two requests arriving together both found no test. It is looked for again, and
+                # created, under a lock on the engagement row, so only one of them creates it.
+                get_or_create_test=lambda importer: auto.get_or_create_test(importer, **context),
+                **kwargs,
+            )
+        except TargetTestExists as exists:
+            # A concurrent request created the test first, so this one reimports into it
+            target_test = exists.test
+
     if target_test is not None:
         return reimport_scan(
             user=user,
@@ -316,22 +362,6 @@ def auto_import_scan(
             auto_create_context=auto_create_context,
             test_title=test_title,
             reimporter_class=reimporter_class,
-            **kwargs,
-        )
-
-    if auto_create_context:
-        resolved_engagement = auto.get_or_create_engagement(**context)
-        return import_scan(
-            user=user,
-            scan_file=scan_file,
-            scan_type=scan_type,
-            engagement=resolved_engagement,
-            # Do not close old findings when creating a brand new test.
-            close_old_findings=False,
-            do_not_reactivate=do_not_reactivate,
-            auto_create_context=auto_create_context,
-            test_title=test_title,
-            importer_class=importer_class,
             **kwargs,
         )
 
