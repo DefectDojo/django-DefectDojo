@@ -1486,6 +1486,16 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         except Exception:
             logger.exception("could not write the reactivation notes of a reimport that failed")
 
+    @staticmethod
+    def _normalized_occurrence_count(value) -> int | None:
+        """Return a parser-supplied occurrence count as an int, or None when it is absent or unusable."""
+        if value is None or isinstance(value, bool):
+            return None
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return None
+
     def process_matched_active_finding(
         self,
         unsaved_finding: Finding,
@@ -1507,6 +1517,17 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
             if existing_finding.fix_available != unsaved_finding.fix_available:
                 existing_finding.fix_available = unsaved_finding.fix_available
                 existing_finding.fix_version = unsaved_finding.fix_version
+            # The occurrence count is not part of any hash_code configuration, so a report
+            # that reports a different count still matches the stored finding. Refresh it,
+            # otherwise the count stays at whatever the first import of the report saw.
+            # A report that carries no count leaves the stored one alone. Parsers may hand
+            # over the count as a string (StackHawk's "totalCount": "10"), so compare as int:
+            # comparing "10" with 10 would rewrite every matched finding on every reimport.
+            reported_count = self._normalized_occurrence_count(unsaved_finding.nb_occurences)
+            if reported_count is not None and existing_finding.nb_occurences != reported_count:
+                existing_finding.nb_occurences = reported_count
+                if not self.save_matched_finding(existing_finding, no_options=True):
+                    return existing_finding, True
             if unsaved_finding.is_mitigated:
                 logger.debug("Reimported mitigated item matches a finding that is currently open, closing.")
                 # TODO: Implement a date comparison for opened defectdojo findings before closing them by reimporting,
