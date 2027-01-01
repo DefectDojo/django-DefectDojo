@@ -237,6 +237,18 @@ class TestQualysParser(DojoTestCase):
             self.validate_locations(findings)
             self.assertEqual(1, len(findings))
 
+    @skip_unless_v3
+    def test_parse_file_attaches_host_os(self):
+        with (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").open(encoding="utf-8") as testfile:
+            findings = QualysParser().get_findings(testfile, Test())
+        host_os = {
+            location.host: location.get_association_data().relationship_data.get("os")
+            for finding in findings
+            for location in self.get_unsaved_locations(finding)
+        }
+        self.assertEqual("Ubuntu / Tiny Core Linux / Linux 2.6.x", host_os["demo13.s02.sjc01.qualys.com"])
+        self.assertEqual("Windows 2012 Standard", host_os["trn-win2012-dc.trn.qualys.com"])
+
     def test_parse_file_with_cvss_values_and_scores(self):
         with (
             get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").open(encoding="utf-8",
@@ -345,12 +357,15 @@ class TestQualysParser(DojoTestCase):
         # The location's host is the DNS name, as before.
         self.assertEqual("demo13.s02.sjc01.qualys.com", location.host)
         self.assertEqual(
-            {"reported_host": {"hostname": "demo13.s02.sjc01.qualys.com", "ip": ["64.41.200.243"]}},
+            {
+                "os": "Ubuntu / Tiny Core Linux / Linux 2.6.x",
+                "reported_host": {"hostname": "demo13.s02.sjc01.qualys.com", "ip": ["64.41.200.243"]},
+            },
             location.get_association_data().relationship_data,
         )
 
     @skip_unless_v3
-    def test_xml_host_with_only_an_ip_has_no_association(self):
+    def test_xml_host_with_only_an_ip_has_no_reported_host(self):
         sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
         without_dns = re.sub(r"<DNS><!\[CDATA\[demo13\.[^\]]*\]\]></DNS>", "", sample, count=1)
         self.assertNotEqual(sample, without_dns)
@@ -359,7 +374,11 @@ class TestQualysParser(DojoTestCase):
 
         location = self.get_unsaved_locations(findings[0])[0]
         self.assertEqual("64.41.200.243", location.host)
-        self.assertFalse(location.get_association_data())
+        # Only the host OS is left on the reference
+        self.assertEqual(
+            {"os": "Ubuntu / Tiny Core Linux / Linux 2.6.x"},
+            location.get_association_data().relationship_data,
+        )
 
     @skip_unless_v3
     def test_csv_host_with_dns_and_ip_keeps_the_ip_on_the_reference(self):

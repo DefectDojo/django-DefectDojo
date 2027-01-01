@@ -50,6 +50,29 @@ class TestNmapParser(DojoTestCase):
                 self.assertEqual(21, location.port)
                 self.assertEqual("tcp", location.protocol)
 
+    @skip_unless_v3
+    def test_parse_file_with_os_detection_attaches_host_os(self):
+        with (get_unit_tests_scans_path("nmap") / "nmap_os_detection.xml").open(encoding="utf-8") as testfile:
+            parser = NmapParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            self.assertEqual(2, len(findings))
+            locations = {
+                location.host: location
+                for finding in findings
+                for location in self.get_unsaved_locations(finding)
+            }
+            # The highest-accuracy OS match is used, next to the host's reported names
+            self.assertEqual(
+                {
+                    "os": "Microsoft Windows Server 2019",
+                    "reported_host": {"hostname": "win-dc01.corp.example", "ip": ["10.0.0.10"]},
+                },
+                locations["win-dc01.corp.example"].get_association_data().relationship_data,
+            )
+            # A host without OS detection gets no association data
+            self.assertFalse(locations["10.0.0.20"].get_association_data())
+
     def test_parse_file_with_script_vulner(self):
         with (get_unit_tests_scans_path("nmap") / "nmap_script_vulners.xml").open(encoding="utf-8") as testfile:
             parser = NmapParser()
