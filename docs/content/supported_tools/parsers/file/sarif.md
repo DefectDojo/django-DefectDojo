@@ -41,6 +41,10 @@ This constraint is what makes reimport's comparison logic reliable: when a Findi
 
 A Finding gets a CVE as its vulnerability ID when the result's `ruleId` contains one. Many dependency scanners key a result by another identifier, such as a GHSA or RUSTSEC id, and list the CVE as a tag instead. So DefectDojo also reads the `tags` in the rule's and the result's `properties`: every tag that is a CVE id (`CVE-2021-44228`) or a GHSA id (`GHSA-jfh8-c2jp-5v3q`) and nothing else becomes a vulnerability ID, as does a `ruleId` that is itself a GHSA id. Matching ignores case and surrounding spaces, and the ID is stored in its standard form (`CVE-...` upper case, `GHSA-...` with a lower-case suffix). CVEs come first, so a CVE from the `ruleId` stays the primary one. The tags stay on the Finding as tags too.
 
+## Suppressed Results
+
+A result with an accepted suppression, or with a suppression that has no `status`, is imported as inactive and as a false positive. If any of its suppressions has the status `underReview` or `rejected`, the result is imported as a normal active finding.
+
 ## Support for Deduplication (Fingerprinting)
 
 The SARIF parser takes into account data for fingerprinting, based on the `fingerprints` and `partialFingerprints` properties in the SARIF file. It's possible to activate deduplication based on this data by customizing settings:

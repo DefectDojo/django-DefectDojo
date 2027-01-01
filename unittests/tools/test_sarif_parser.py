@@ -38,6 +38,24 @@ class TestSarifParser(DojoTestCase):
                     self.assertEqual(False, finding.false_p)
                     self.assertEqual(True, finding.active)
 
+    def test_suppression_status(self):
+        """Only an accepted suppression (or one without a status) suppresses the result"""
+        with (get_unit_tests_scans_path("sarif") / "suppression_status.sarif").open(encoding="utf-8") as testfile:
+            findings = SarifParser().get_findings(testfile, Test())
+        suppressed_by_rule = {
+            "no-status": True,
+            "accepted": True,
+            "under-review": False,
+            "rejected": False,
+            "accepted-and-rejected": False,
+            "empty": False,
+        }
+        self.assertEqual(list(suppressed_by_rule), [finding.vuln_id_from_tool for finding in findings])
+        for finding in findings:
+            with self.subTest(rule=finding.vuln_id_from_tool):
+                self.assertEqual(suppressed_by_rule[finding.vuln_id_from_tool], finding.false_p)
+                self.assertEqual(not suppressed_by_rule[finding.vuln_id_from_tool], finding.active)
+
     def test_example2_report(self):
         with (get_unit_tests_scans_path("sarif") / "appendix_k.sarif").open(encoding="utf-8") as testfile:
             parser = SarifParser()
