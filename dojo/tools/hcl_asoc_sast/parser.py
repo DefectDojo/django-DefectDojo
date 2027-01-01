@@ -40,6 +40,14 @@ class HCLASoCSASTParser:
             for finding in report:
                 title = ""
                 description = ""
+                severity = "Info"
+                cwe = 0
+                line = None
+                location = None
+                recommendations = ""
+                externalreferences = ""
+                issuetypename = ""
+                remediation = ""
                 for item in finding:
                     match item.tag:
                         case "severity":
@@ -90,10 +98,6 @@ class HCLASoCSASTParser:
                                             description = description + self.xmltreehelper(iitem) + "\n"
 
                         case "fix":
-                            recommendations = ""
-                            externalreferences = ""
-                            issuetypename = ""
-                            remediation = ""
                             fix = item.iter()
                             for fitem in fix:
                                 if fitem.tag == "types":
