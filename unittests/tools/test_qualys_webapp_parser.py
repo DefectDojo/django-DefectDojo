@@ -1,11 +1,50 @@
+from defusedxml import ElementTree
 from django.test import override_settings
 
 from dojo.models import Test
-from dojo.tools.qualys_webapp.parser import QualysWebAppParser
+from dojo.tools.qualys_webapp.parser import QualysWebAppParser, get_unique_vulnerabilities
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestQualysWebAppParser(DojoTestCase):
+    @override_settings(V3_FEATURE_LOCATIONS=True)
+    def test_unique_id_keeps_host_without_a_usable_port(self):
+        for address in ("example.org", "example.org:invalid", "example.org:65536"):
+            with self.subTest(address=address):
+                vulnerability = ElementTree.fromstring(f"""
+                    <VULNERABILITY>
+                        <QID>42</QID>
+                        <UNIQUE_ID>123</UNIQUE_ID>
+                        <URL>https://{address}/path</URL>
+                    </VULNERABILITY>
+                """)
+                finding = get_unique_vulnerabilities([vulnerability], Test())["123"]
+                location = finding.unsaved_locations[0].data
+                self.assertEqual("example.org", location["host"])
+                self.assertIsNone(location["port"])
+
+    def test_unique_id_preserves_ipv6_host_and_port(self):
+        vulnerability = ElementTree.fromstring("""
+            <VULNERABILITY>
+                <QID>42</QID>
+                <UNIQUE_ID>123</UNIQUE_ID>
+                <URL>https://[2001:db8::1]:8443/path?q=1#details</URL>
+            </VULNERABILITY>
+        """)
+        for enabled in (True, False):
+            with self.subTest(locations=enabled), self.settings(V3_FEATURE_LOCATIONS=enabled):
+                finding = get_unique_vulnerabilities([vulnerability], Test())["123"]
+                if enabled:
+                    location = finding.unsaved_locations[0].data
+                    self.assertEqual("2001:db8::1", location["host"])
+                    self.assertEqual(8443, location["port"])
+                else:
+                    endpoint = finding.unsaved_endpoints[0]
+                    self.assertEqual("2001:db8::1", endpoint.host)
+                    self.assertEqual(8443, endpoint.port)
+                    self.assertEqual("/path", endpoint.path)
+                    self.assertEqual("q=1", endpoint.query)
+                    self.assertEqual("details", endpoint.fragment)
 
     def test_qualys_webapp_parser_with_no_vuln_has_no_findings(self):
         testfile = (get_unit_tests_scans_path("qualys_webapp") / "qualys_webapp_no_vuln.xml").open(encoding="utf-8")
