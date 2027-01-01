@@ -1,3 +1,4 @@
+import io
 import json
 from datetime import datetime
 
@@ -14,6 +15,36 @@ class TestAsffParser(DojoTestCase):
     def load_sample_json(self, file_name):
         with sample_path(file_name).open(encoding="utf-8") as file:
             return json.load(file)
+
+    def test_asff_missing_severity(self):
+        data = self.load_sample_json("one_vuln.json")
+        del data[0]["Severity"]
+        findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual("Info", findings[0].severity)
+
+    def test_asff_severity_without_usable_value(self):
+        for severity in ({}, {"Product": 5}):
+            with self.subTest(severity=severity):
+                data = self.load_sample_json("one_vuln.json")
+                data[0]["Severity"] = severity
+                findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+                self.assertEqual(1, len(findings))
+                self.assertEqual("Info", findings[0].severity)
+
+    def test_asff_ec2_details_is_null(self):
+        data = self.load_sample_json("one_vuln.json")
+        data[0]["Resources"][0]["Details"] = None
+        findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(0, len(self.get_unsaved_locations(findings[0])))
+
+    def test_asff_ec2_details_without_instance(self):
+        data = self.load_sample_json("one_vuln.json")
+        data[0]["Resources"][0]["Details"] = {"Other": {"key": "value"}}
+        findings = AsffParser().get_findings(io.StringIO(json.dumps(data)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual(0, len(self.get_unsaved_locations(findings[0])))
 
     def common_check_finding(self, finding, data, index, *, guarddutydate=False):
         parser = AsffParser()

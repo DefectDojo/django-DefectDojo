@@ -87,7 +87,7 @@ class AsffParser:
 
             if "Resources" in item:
                 for resource in item["Resources"]:
-                    if resource["Type"] == "AwsEc2Instance" and "Details" in resource:
+                    if resource["Type"] == "AwsEc2Instance" and "AwsEc2Instance" in (resource.get("Details") or {}):
                         details = resource["Details"]["AwsEc2Instance"]
                         # Adding only non-"global" IP addresses as locations:
                         #
@@ -121,6 +121,8 @@ class AsffParser:
         return result
 
     def get_severity(self, data):
+        if not data:
+            return "Info"
         if data.get("Label"):
             return SEVERITY_MAPPING[data.get("Label")]
         if isinstance(data.get("Normalized"), int):
@@ -138,4 +140,4 @@ class AsffParser:
             if data.get("Normalized") > 0:
                 return "Low"
             return "Info"
-        return None
+        return "Info"
