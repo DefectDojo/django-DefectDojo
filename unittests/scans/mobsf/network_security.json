@@ -1,0 +1,56 @@
+{
+    "version": "v4.0.7",
+    "title": "Static Analysis",
+    "file_name": "example.apk",
+    "app_name": "Example",
+    "app_type": "apk",
+    "package_name": "com.example.app",
+    "network_security": {
+        "network_findings": [
+            {
+                "scope": [
+                    "*"
+                ],
+                "description": "Base config is insecurely configured to permit clear text traffic to all domains.",
+                "severity": "high"
+            },
+            {
+                "scope": [
+                    "*"
+                ],
+                "description": "Base config is configured to trust system certificates.",
+                "severity": "warning"
+            },
+            {
+                "scope": [
+                    "api.example.com",
+                    "www.example.com"
+                ],
+                "description": "Domain config is securely configured to disallow clear text traffic to these domains in scope.",
+                "severity": "secure"
+            },
+            {
+                "scope": [
+                    null,
+                    "cdn.example.com"
+                ],
+                "description": "Domain config is securely configured to disallow clear text traffic to these domains in scope.",
+                "severity": "secure"
+            },
+            {
+                "scope": [
+                    "api.example.com",
+                    "www.example.com"
+                ],
+                "description": "Certificate pinning expires on 2030-01-01. After this date pinning will be disabled. [Pin: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA= Digest: SHA-256]",
+                "severity": "info"
+            }
+        ],
+        "network_summary": {
+            "high": 1,
+            "warning": 1,
+            "info": 1,
+            "secure": 2
+        }
+    }
+}

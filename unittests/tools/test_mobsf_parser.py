@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Engagement, Product, Test
 from dojo.tools.mobsf.parser import MobSFParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -124,7 +127,7 @@ class TestMobSFParser(DojoTestCase):
         parser = MobSFParser()
         findings = parser.get_findings(testfile, test)
         testfile.close()
-        self.assertEqual(93, len(findings))
+        self.assertEqual(94, len(findings))
 
     def test_parse_damnvulnrablebank(self):
         test = Test()
@@ -135,7 +138,46 @@ class TestMobSFParser(DojoTestCase):
         parser = MobSFParser()
         findings = parser.get_findings(testfile, test)
         testfile.close()
-        self.assertEqual(80, len(findings))
+        self.assertEqual(83, len(findings))
+
+    def test_parse_network_security(self):
+        with (get_unit_tests_scans_path("mobsf") / "network_security.json").open(encoding="utf-8") as testfile:
+            findings = MobSFParser().get_findings(testfile, Test())
+        self.assertEqual(
+            [
+                ("Base config is insecurely configured to permit clear text traffic to all domains", "High"),
+                ("Base config is configured to trust system certificates", "Low"),
+                ("Domain config is securely configured to disallow clear text traffic to these domains in scope", "Info"),
+                ("Domain config is securely configured to disallow clear text traffic to these domains in scope", "Info"),
+                ("Certificate pinning expires on 2030-01-01", "Info"),
+            ],
+            [(finding.title, finding.severity) for finding in findings],
+        )
+        self.assertIn("**Category:** Network Security", findings[0].description)
+        # The scope keeps two domain configs with the same text apart
+        self.assertIn("**Scope:** api.example.com, www.example.com", findings[2].description)
+        self.assertIn("**Scope:** cdn.example.com", findings[3].description)
+
+    def test_parse_network_security_list(self):
+        with (get_unit_tests_scans_path("mobsf") / "network_security_list.json").open(encoding="utf-8") as testfile:
+            findings = MobSFParser().get_findings(testfile, Test())
+        self.assertEqual(
+            [
+                ("Base config is configured to disallow clear text traffic to all domains", "Info"),
+                ("Base config is configured to trust user installed certificates", "High"),
+            ],
+            [(finding.title, finding.severity) for finding in findings],
+        )
+
+    def test_parse_network_security_missing_scope(self):
+        report = io.StringIO(json.dumps({"network_security": [{"description": "Text.", "severity": "high"}]}))
+        findings = MobSFParser().get_findings(report, Test())
+        self.assertEqual([("Text", "High")], [(finding.title, finding.severity) for finding in findings])
+
+    def test_parse_network_security_null_scope(self):
+        report = io.StringIO(json.dumps({"network_security": [{"description": "Text.", "severity": "high", "scope": None}]}))
+        findings = MobSFParser().get_findings(report, Test())
+        self.assertEqual([("Text", "High")], [(finding.title, finding.severity) for finding in findings])
 
     def test_parse_no_findings(self):
         with (get_unit_tests_scans_path("mobsf") / "no_findings.json").open(encoding="utf-8") as testfile:
