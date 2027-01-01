@@ -125,8 +125,11 @@ class YarnAuditParser:
             description += title + "\n"
             description += npm_advisory_id + "\n"
             description += overview + "\n"
+            cves = tree.get("advisories").get(element).get("cves") or []
+            # Advisories without a CVE are identified by their GitHub advisory ID.
+            advisory_id = cves[0] if cves else tree.get("advisories").get(element).get("github_advisory_id") or str(element)
             dojo_finding = Finding(
-                title=tree.get("advisories").get(element).get("cves")[0] + "_" + tree.get("advisories").get(element).get("module_name"),
+                title=advisory_id + "_" + tree.get("advisories").get(element).get("module_name"),
                 test=test,
                 severity=self.severitytranslator(severity=tree.get("advisories").get(element).get("severity")),
                 description=description,
@@ -142,10 +145,8 @@ class YarnAuditParser:
                 static_finding=True,
                 dynamic_finding=False,
             )
-            if tree.get("advisories").get(element).get("cves") != []:
-                dojo_finding.unsaved_vulnerability_ids = []
-                for cve in tree.get("advisories").get(element).get("cves"):
-                    dojo_finding.unsaved_vulnerability_ids.append(cve)
+            if cves:
+                dojo_finding.unsaved_vulnerability_ids = list(cves)
             advisory_cwes = tree.get("advisories").get(element).get("cwe")
             if advisory_cwes != []:
                 dojo_finding.cwe = advisory_cwes[0].strip("CWE-")

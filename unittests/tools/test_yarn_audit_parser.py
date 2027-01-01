@@ -110,3 +110,16 @@ class TestYarnAuditParser(DojoTestCase):
             self.assertEqual(4, len(findings))
             self.assertEqual(findings[0].title, "@babel/plugin-proposal-class-properties (deprecation)")
             self.assertEqual(findings[1].severity, "Medium")
+
+    def test_yarn_audit_parser_auditci_advisory_without_cve(self):
+        with (get_unit_tests_scans_path("yarn_audit") / "auditci_advisory_without_cve.json").open(encoding="utf-8") as testfile:
+            parser = YarnAuditParser()
+            findings = parser.get_findings(testfile, self.get_test())
+            self.assertEqual(2, len(findings))
+            self.assertEqual("CVE-2020-7788_ini", findings[0].title)
+            self.assertEqual(["CVE-2020-7788"], findings[0].unsaved_vulnerability_ids)
+            self.assertEqual("GHSA-fqv4-87wh-p5jg_blink-server", findings[1].title)
+            self.assertEqual("High", findings[1].severity)
+            self.assertEqual("blink-server", findings[1].component_name)
+            self.assertEqual("0.1.5", findings[1].component_version)
+            self.assertIsNone(findings[1].unsaved_vulnerability_ids)
