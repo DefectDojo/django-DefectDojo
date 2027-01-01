@@ -573,6 +573,84 @@ class RiskAcceptanceTestUI(DojoTestCase):
         self.assertFalse(status.mitigated)
         self.assertFalse(status.risk_accepted)
 
+    # Regression: a finding closed while it was risk accepted, before the expiry, came back active when its acceptance
+    # expired, and its save cleared the close. Bulk Edit and an API PATCH both close one without taking it out.
+    @patch("dojo.risk_acceptance.helper.push_to_jira_after_commit")
+    @patch("dojo.risk_acceptance.helper.create_notification")
+    def _expire_with_a_member_closed_while_accepted(self, closed_fields, notify, push):
+        risk_acceptance = self._accepted(name="Accept: closed before the expiry")
+        # What an expiry can also do to the findings it gives back. None of it applies to a closed one.
+        risk_acceptance.restore_verified_expired = True
+        risk_acceptance.restart_sla_expired = True
+        risk_acceptance.save()
+        closed, held = risk_acceptance.accepted_findings.order_by("id")
+        for field, value in closed_fields.items():
+            setattr(closed, field, value)
+        closed.verified = False
+        closed.sla_start_date = timezone.now().date() - datetime.timedelta(days=30)
+        closed.save(dedupe_option=False)
+        status = self._endpoint_status(closed, "closed-while-accepted.example.com", mitigated=True, risk_accepted=True)
+        closed.refresh_from_db()
+        self.assertEqual((False, True), (closed.active, closed.risk_accepted), "closed while still risk accepted")
+        kept = (*closed_fields, "mitigated", "mitigated_by_id", "verified", "sla_start_date")
+        before = {field: getattr(closed, field) for field in kept}
+        push.reset_mock()
+
+        ra_helper.expire_now(risk_acceptance)
+
+        self._assert_still_closed(closed, status, before)
+        self._assert_reopened([held])
+        self.assertEqual(
+            {closed.id, held.id}, set(risk_acceptance.accepted_findings.values_list("id", flat=True)),
+            "an expiry keeps every member listed",
+        )
+        self.assertEqual([held], notify.call_args.kwargs["reactivated_findings"])
+        self.assertEqual([held], [call.args[0] for call in push.call_args_list])
+
+    def test_expire_keeps_a_member_mitigated_while_accepted_closed(self):
+        self._expire_with_a_member_closed_while_accepted({"is_mitigated": True, "mitigated": timezone.now()})
+
+    def test_expire_keeps_a_member_marked_false_positive_while_accepted_closed(self):
+        self._expire_with_a_member_closed_while_accepted({"false_p": True})
+
+    def test_expire_keeps_a_member_marked_out_of_scope_while_accepted_closed(self):
+        self._expire_with_a_member_closed_while_accepted({"out_of_scope": True})
+
+    def test_expire_reopens_a_member_with_only_a_leftover_mitigated_date(self):
+        """The control: an open finding can carry an old mitigated date, and that does not make it closed."""
+        risk_acceptance = self._accepted(name="Accept: leftover mitigated date")
+        leftover, held = risk_acceptance.accepted_findings.order_by("id")
+        Finding.objects.filter(id=leftover.id).update(mitigated=timezone.now(), is_mitigated=False)
+
+        ra_helper.expire_now(risk_acceptance)
+
+        self._assert_reopened([leftover, held])
+
+    def test_expiration_job_keeps_a_member_mitigated_through_bulk_edit_closed(self):
+        risk_acceptance = self._accepted(name="Accept: closed through bulk edit")
+        risk_acceptance.expiration_date = timezone.now() - datetime.timedelta(days=1)
+        risk_acceptance.save()
+        closed, held = risk_acceptance.accepted_findings.order_by("id")
+        response = self.client.post(reverse("finding_bulk_update_all"), {
+            "finding_to_update": [closed.id], "status": "on", "is_mitigated": "on",
+        })
+        self.assertEqual(302, response.status_code, response.content[:1000])
+        closed.refresh_from_db()
+        self.assertTrue(closed.is_mitigated, "bulk edit mitigated the member")
+        self.assertTrue(risk_acceptance.accepted_findings.filter(id=closed.id).exists(), "it is still a member")
+        mitigated = closed.mitigated
+
+        ra_helper.expiration_handler()
+
+        risk_acceptance.refresh_from_db()
+        self.assertIsNotNone(risk_acceptance.expiration_date_handled, "the job expired the acceptance")
+        closed.refresh_from_db()
+        self.assertFalse(closed.active, msg=f"the expiry reopened the mitigated member, active={closed.active}")
+        self.assertFalse(closed.risk_accepted, msg=f"risk_accepted={closed.risk_accepted}")
+        self.assertTrue(closed.is_mitigated, msg=f"is_mitigated={closed.is_mitigated}")
+        self.assertEqual(mitigated, closed.mitigated)
+        self._assert_reopened([held])
+
     # Regression: removing a duplicate the acceptance never accepted, deleting its acceptance, or expiring an
     # acceptance that reactivates its findings set the duplicate active.
     def _with_an_unaccepted_duplicate(self):
