@@ -139,14 +139,14 @@ jobs:
           git commit -m "ci: update Chart annotations from PR #${{ github.event.pull_request.number }}" || echo "No changes to commit"
 
       - name: Run helm-docs (update)
-        uses: losisin/helm-docs-github-action@9e0787c426fdec38be6288bb5c0559dcb388412c # v2
+        uses: losisin/helm-docs-github-action@7a7a0734760b2e7f07d7d9670c5400c4b260291a # v2
         if: github.actor == 'renovate[bot]' || github.actor == 'dependabot[bot]'
         with:
           chart-search-root: "helm/defectdojo"
           git-push: true
 
       - name: Run helm-docs (check)
-        uses: losisin/helm-docs-github-action@9e0787c426fdec38be6288bb5c0559dcb388412c # v2
+        uses: losisin/helm-docs-github-action@7a7a0734760b2e7f07d7d9670c5400c4b260291a # v2
         if: ${{ !(github.actor == 'renovate[bot]' || github.actor == 'dependabot[bot]') }}
         with:
           fail-on-diff: true
