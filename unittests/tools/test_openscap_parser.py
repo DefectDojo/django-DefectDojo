@@ -64,3 +64,19 @@ class TestOpenscapParser(DojoTestCase):
         self.assertEqual("lower.test.net", self.get_unsaved_locations(finding)[0].host)
         self.assertEqual("192.168.248.1", self.get_unsaved_locations(finding)[1].host)
         self.assertEqual("2001:8::1", self.get_unsaved_locations(finding)[2].host)
+
+    def test_openscap_parser_with_checks_without_name(self):
+        with (get_unit_tests_scans_path("openscap") / "script_checks.xml").open(encoding="utf-8") as testfile:
+            findings = OpenscapParser().get_findings(testfile, Test())
+        self.validate_locations(findings)
+        self.assertEqual(3, len(findings))
+        self.assertEqual("First script check", findings[0].title)
+        self.assertEqual("High", findings[0].severity)
+        self.assertEqual("**href** : check_one.sh\n", findings[0].references)
+        # the last two rules run the same script
+        self.assertEqual("Second script check", findings[1].title)
+        self.assertEqual("Low", findings[1].severity)
+        self.assertEqual("**href** : check_two.sh\n", findings[1].references)
+        self.assertEqual("Third script check", findings[2].title)
+        self.assertEqual("Medium", findings[2].severity)
+        self.assertEqual("**href** : check_two.sh\n", findings[2].references)

@@ -85,9 +85,9 @@ class OpenscapParser:
                 for check_content in rule_result.findall(
                     f"./{namespace}check/{namespace}check-content-ref",
                 ):
-                    references += (
-                        "**name:** : " + check_content.attrib["name"] + "\n"
-                    )
+                    # name is optional, for example script checks only have a href
+                    if name := check_content.attrib.get("name"):
+                        references += "**name:** : " + name + "\n"
                     references += (
                         "**href** : " + check_content.attrib["href"] + "\n"
                     )
@@ -124,8 +124,9 @@ class OpenscapParser:
                             endpoint = Endpoint.from_uri(ip) if "://" in ip else Endpoint.from_uri("//" + ip)
                         finding.unsaved_endpoints.append(endpoint)
 
+                # without a name, different rules can have the same references
                 dupe_key = hashlib.sha256(
-                    references.encode("utf-8"),
+                    (rule_result.attrib["idref"] + "\n" + references).encode("utf-8"),
                 ).hexdigest()
                 if dupe_key in dupes:
                     find = dupes[dupe_key]
