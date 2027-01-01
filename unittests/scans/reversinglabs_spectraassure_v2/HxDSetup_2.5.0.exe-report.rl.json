@@ -1,0 +1,2401 @@
+{
+  "report": {
+    "info": {
+      "file": {
+        "hashes": [
+          [
+            "sha256",
+            "5065041c7b03c24b9533a5b32b33db58f2b4924cd84bed41834ff2db51c1cb7c"
+          ]
+        ],
+        "name": "HxDSetup.zip"
+      }
+    },
+    "metadata": {
+      "components": {
+        "10935aec-fc5d-5ca8-9169-148f21e3195d": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "0c0d54b28674f9311e7dc9b164bc711d04ed1f1281ac3e8ea5a1435ed1c4bad9"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "19794441-d26b-5628-b413-6f9ea3865993": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "44b7cc8efd42c8b1e9173557f18c0284acd82144f91f0734b7674ab7b3dca579"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "2baaf5bb-25c6-5769-9cd3-dd03dd2a1472": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "dccfa4b16aa79e273cc7ffc35493c495a7fd09f92a4b790f2dc41c65f64d5378"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97"
+            ],
+            "purl": "",
+            "version": "2.5",
+            "vulnerabilities": null
+          },
+          "name": "HxDSetup.exe",
+          "path": "HxDSetup.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "b3abd6c443a31a91ff809f8201129091d43b9bc3e8a08b19d993288feffb98ef"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "421f668b-ed59-59ba-96af-ac204c6e2aef": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "5065041c7b03c24b9533a5b32b33db58f2b4924cd84bed41834ff2db51c1cb7c"
+            ]
+          ],
+          "identity": {
+            "dependencies": [],
+            "purl": "",
+            "version": "Generic",
+            "vulnerabilities": null
+          },
+          "name": "HxDSetup.zip",
+          "path": "",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "9d73eb87c05656189d12442a11617b361c9716bd3c9d982aa7805acde7dd9e80"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "52f29584-ccda-5755-b1a4-0303b975f5dc": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "708d1d6c5a959a300e08be360b0016e1d6a3c27e06bf856f39f908b13524433d"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "54116980-7abe-5ee1-8724-ecacd674bc04": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "778f19fc756419447553baa2d834d0857c6029f2278caa24cfb465f3e75c2128"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "55611630-9c80-562e-86d9-eccfd58598de": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "676627d9847a0de280b98d7dacc69a052de1950c701f59245b02cee3508e6bac"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "59975618-c010-5ce8-a8b9-90f610f605e2": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "1d70d0c34e83e6070c805df331677c6c9aed1a0a8ba98b9b410f58be6ece6969"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "612fa7b2-675d-5e28-8d90-3817c2f9bfbf": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "9f3716cdcbe2f4a13238b07c85219b2e3b10245e43535e0cbca8a5caa3afc1b6"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "668231c0-c275-58a6-aaa9-f39292d77a3a": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "f1fc564a986e238bad0c1aae1b46eed4877bf7e02239ae311a3e29750cd9d735"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "70a551be-f887-5436-b703-2561b9b50618": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "42578a70bb3de07b64402b15c9e482df7080aab8647e85f9f8aac4ce9e85027d"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "7d410e1d-b7e9-522f-bfa3-100958a48f53": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "fcf5d58bbedae7b3e5952f65a60378f563409c3716e4069ad195a070c30fd57f"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "7e826b77-b464-5338-ac97-f580b1c55cc8": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "926525237d78317e51cba71f9f167fe21c38af7aaa06357433ddf28e75122b31"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "8e8e1101-b4cc-5694-bf7b-6593d6df961a": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "5dadccdf141b321ce5e278ae6930904adc47f53a06cd129a4655db4dcc3f6aee"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "926feb4a-34cb-5a8f-be18-a6bd80ac3472": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "ae742195737cd0a7038b9e02d7163a334aeaae7ac983e387701d257dda9b950d"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "03e101d5d65377d559680848648ffa4c111d32d128b6e89dde8b441de7b6bf8e"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "9686745a-0f5a-56ba-8871-1275a4324002": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "e555e5cfc5d8dc4d79764f156cc867bc2ef4ca5db1b13f2eb78e3209b1b5f913"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "97335980-a090-567c-99bf-d3e84da32672": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "78da2002b12445485dffd2dca7e679a722c47f03175baab9be3fa43cdffb7607"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "9d8e8fe0-ac56-53ba-8499-18e9c56050ee": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "1ffdf43145eb04bd767a63895dcede3432c5f38541a88b1af0628500b5caf87c"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "a391d6ca-a978-500a-ab59-61d4ad764c6f": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "9d460040a454deeb3fe69300fe6b9017350e1efcb1f52f7f14a4702d96cb45ca"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "a393a71a-60d2-5efa-bd96-8b19054753cf": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "da5508376db89ee84dc8b6591df258c62c69111cbca8dbd339312b70c3ae5370"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "a534d14ca56dbd36af7e9b92408123d3b7da0616d446b1384f48cf735d18f7fc"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "ab1ef6aa-9cd5-5d46-b7df-7579877900ff": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "32ee2c69fd8971b60a11a2923261340ae08e534dcf493a7b50143ced974f616b"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "aba2c680-35f5-5797-879b-f3265554cb4c": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "0b16d8d5bd1a46da689d1d79d63e2c16a3ddbc6ae410f2e614c25a55de311fa0"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "afaf0eaf-8602-55d8-af87-c3678273027d": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "7ecaa82768d3975d151d0272710b7c746120fa02984e2f7079a85e2b8f20b496"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "b1e21f91-48e0-5f6d-826c-5e76af44c9ea": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "835fd673f5747291ed919a5a90ab47145f8ad103af1b64be848dc08b1b3529b0"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "9adc323ef69dfedb112d08346e2a84c529a3967a536a64a17754b934f8a24e77"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "55d455e059211e5523d52abfb18ba1d310a75ff7c1f7a5f88c7ae99e7c104aa1"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "bc9d2fef-29d5-5959-b3fd-c3c5a6804915": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "65502c37ff064f6a505b7314d3629d0c317b7ed7681f80c09ff9e29c22676eae"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "c01acf301fc4d4a94ee359d17ab0ea8db39ac4bf85f2742b105d6295b1c275d2"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "c1cb673f-322d-5379-927f-066dcbbc5ad3": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "56b59a0d0dcbbba888b310570e6dceeddf6bbdd89e5814cc67b8904502e1cbf0"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "c3262547-df5b-5489-9c9d-4a38d5b09e58": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "ca2c323eb8c9308be61988051b84f312b5428584c710d23030f0016a80be0b56"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "c4214f08-7a88-5438-94fb-de515d7fdd11": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "8e075861530671825c43c1517e984bc87740175dcebb8be072a8b1a13b2fa737"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "d198eaf3-9efc-5460-998f-aafc695395d4": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "7ab6c6caff1dd610f9c8cfd54ed78b593c584f15ffd811ef19234f6cf6b7d114"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD64.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD64.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "d25965a1-3ca1-5b77-a720-c583a5ccdb49": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "1fc927cb6747c105d1a66e4792f166b857a9e42bc1b58a08a6698c2d05e62087"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        },
+        "f9400c8d-9d07-5e77-b956-5ae72f20fb0f": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "6b981d953c0f95f7fe4dd8d633127b0a27010ebd07dfe82fda34be581a4b7905"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "0ada0db6-c21c-4f23-a986-f74710becaa0",
+              "16a5ad53-0162-476d-9286-c9984e26bde3",
+              "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060",
+              "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c",
+              "3c88485c-0933-4ef9-822b-7bb1ea60a1a1",
+              "4082c5a1-5bad-4934-ab1f-fc00f224e5e8",
+              "47057b4b-8f01-4e2f-a090-2a271525af04",
+              "722eb92c-f6d9-4fee-a367-2870bb16007a",
+              "840cca40-a6a9-4f86-b7c1-dad8e2608391",
+              "8a81cd6d-692f-45f1-b0bd-c468e863a61e",
+              "8c5880d9-107d-4cb7-9b33-c3d9765adbdf",
+              "8f89a331-0a3a-4d74-8713-54a03cee58a4",
+              "9613c0d3-87fe-4ed1-a7b6-db54d901fac5",
+              "b915dfca-f41d-4c8e-8721-3d3fce6fa362",
+              "c135b4ca-e85b-45ec-929c-49570c45ce56",
+              "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2",
+              "ce81772a-dca0-4478-9e13-42d199b8c45e",
+              "dd389525-5eb3-46ca-989f-1e92b7761ba3",
+              "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97",
+              "e306535e-3f40-4202-8b00-b0f569fd0f08",
+              "e394f186-0944-4d1f-951e-6b250fc73924",
+              "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c",
+              "ea822842-46ca-4973-9e35-53861e6e3a94",
+              "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5"
+            ],
+            "purl": "",
+            "version": "2.5.0.0",
+            "vulnerabilities": null
+          },
+          "name": "HxD32.exe",
+          "path": "HxDSetup.exe/%InstallDir%/HxD32.exe",
+          "quality": {
+            "status": "fail"
+          }
+        }
+      },
+      "dependencies": {
+        "0ada0db6-c21c-4f23-a986-f74710becaa0": {
+          "product": "dwmapi",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "16a5ad53-0162-476d-9286-c9984e26bde3": {
+          "product": "comctl32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "2a1ba7d2-3ea5-4791-b419-9ca5c02f6060": {
+          "product": "wtsapi32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "3404592c-78a9-41e3-a5e6-4cb10d7f0a4c": {
+          "product": "ole32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "3c88485c-0933-4ef9-822b-7bb1ea60a1a1": {
+          "product": "user32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "4082c5a1-5bad-4934-ab1f-fc00f224e5e8": {
+          "product": "msvcrt",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "47057b4b-8f01-4e2f-a090-2a271525af04": {
+          "product": "winmm",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "722eb92c-f6d9-4fee-a367-2870bb16007a": {
+          "product": "gdi32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "840cca40-a6a9-4f86-b7c1-dad8e2608391": {
+          "product": "shlwapi",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "8a81cd6d-692f-45f1-b0bd-c468e863a61e": {
+          "product": "imm32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "8c5880d9-107d-4cb7-9b33-c3d9765adbdf": {
+          "product": "comdlg32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "8f89a331-0a3a-4d74-8713-54a03cee58a4": {
+          "product": "advapi32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "9613c0d3-87fe-4ed1-a7b6-db54d901fac5": {
+          "product": "wininet",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "b915dfca-f41d-4c8e-8721-3d3fce6fa362": {
+          "product": "oleaut32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "c135b4ca-e85b-45ec-929c-49570c45ce56": {
+          "product": "shell32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "c6cfb7ee-e85d-4cec-a3f6-9ccf637d28f2": {
+          "product": "msimg32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "ce81772a-dca0-4478-9e13-42d199b8c45e": {
+          "product": "ntdll",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "dd389525-5eb3-46ca-989f-1e92b7761ba3": {
+          "product": "windowscodecs",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "dd7f22e9-9f9f-4b7e-9d6f-8a5db23a1f97": {
+          "product": "kernel32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "e306535e-3f40-4202-8b00-b0f569fd0f08": {
+          "product": "winspool",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "e394f186-0944-4d1f-951e-6b250fc73924": {
+          "product": "version",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "e797bddd-91a0-4bb7-8ac1-dbf2d1390d5c": {
+          "product": "zlib",
+          "purl": "",
+          "version": "1.2.7",
+          "vulnerabilities": {
+            "active": [
+              "CVE-2016-9840",
+              "CVE-2016-9841",
+              "CVE-2016-9842",
+              "CVE-2016-9843",
+              "CVE-2018-25032",
+              "CVE-2022-37434"
+            ],
+            "triaged": []
+          }
+        },
+        "ea822842-46ca-4973-9e35-53861e6e3a94": {
+          "product": "uxtheme",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "f0db4d5d-6754-41f9-8c8b-a8a1dcd418a5": {
+          "product": "oleacc",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        }
+      },
+      "secrets": null,
+      "violations": {
+        "2ec6f8b6-f0b0-45e4-a3cc-6309bfb2ffa1": {
+          "category": "vulnerabilities",
+          "description": "Detected presence of critical severity vulnerabilities.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ31104",
+          "severity": "high",
+          "status": "fail"
+        },
+        "2ef370da-b08e-4da8-91c2-4c8cc9934b5b": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that do not implement CFG vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2baaf5bb-25c6-5769-9cd3-dd03dd2a1472",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ14122",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "6b5c7926-3306-46da-99d0-19e8ccf80610": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that try to implement ASLR but do not have relocations to support that vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "2baaf5bb-25c6-5769-9cd3-dd03dd2a1472"
+            ]
+          },
+          "rule_id": "SQ14107",
+          "severity": "high",
+          "status": "pass"
+        },
+        "7e23d69a-1466-40d7-aa3d-f5cbf87281eb": {
+          "category": "vulnerabilities",
+          "description": "Detected presence of severe vulnerabilities with active exploitation.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ31102",
+          "severity": "high",
+          "status": "fail"
+        },
+        "80035b74-ff72-43e7-aefe-e789f70c9978": {
+          "category": "hardening",
+          "description": "Detected Windows executable files with imported functions susceptible to pointer hijacking.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2baaf5bb-25c6-5769-9cd3-dd03dd2a1472",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ14156",
+          "severity": "high",
+          "status": "pass"
+        },
+        "8ddc9446-3135-4737-847d-fbaa8846ea50": {
+          "category": "threats",
+          "description": "Detected possible false positive detections by third-party scanners.",
+          "references": {
+            "component": [
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ30101",
+          "severity": "low",
+          "status": "pass"
+        },
+        "a5701ba3-0e0c-4cdf-8def-ae17bc4ab47d": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that do not implement the high entropy ASLR vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4"
+            ]
+          },
+          "rule_id": "SQ14106",
+          "severity": "low",
+          "status": "pass"
+        },
+        "aef8b375-fa41-414a-96b5-8badab1068a8": {
+          "category": "hardening",
+          "description": "Detected Windows executable files with delay import functions susceptible to pointer hijacking.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ14157",
+          "severity": "high",
+          "status": "pass"
+        },
+        "cbf70302-bc76-43db-b274-30778bfee912": {
+          "category": "hardening",
+          "description": "Detected Windows executable files with exception handlers susceptible to pointer hijacking.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4"
+            ]
+          },
+          "rule_id": "SQ14159",
+          "severity": "high",
+          "status": "pass"
+        },
+        "e67fe532-7669-415c-8178-8c8b77482d51": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that trigger ASLR compatibility mode and reduce its effectiveness.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4"
+            ]
+          },
+          "rule_id": "SQ14109",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "e9b33235-5e8b-4391-b15d-e83a64e6fc86": {
+          "category": "vulnerabilities",
+          "description": "Detected presence of high severity vulnerabilities.",
+          "references": {
+            "component": [
+              "10935aec-fc5d-5ca8-9169-148f21e3195d",
+              "19794441-d26b-5628-b413-6f9ea3865993",
+              "2c0fa9af-d6e6-588b-aed1-d5baa0cf50c0",
+              "4d8e129e-68bd-55f9-a7a1-436dfc32d5a3",
+              "52f29584-ccda-5755-b1a4-0303b975f5dc",
+              "54116980-7abe-5ee1-8724-ecacd674bc04",
+              "55611630-9c80-562e-86d9-eccfd58598de",
+              "59975618-c010-5ce8-a8b9-90f610f605e2",
+              "612fa7b2-675d-5e28-8d90-3817c2f9bfbf",
+              "668231c0-c275-58a6-aaa9-f39292d77a3a",
+              "70a551be-f887-5436-b703-2561b9b50618",
+              "7d410e1d-b7e9-522f-bfa3-100958a48f53",
+              "7e826b77-b464-5338-ac97-f580b1c55cc8",
+              "8e8e1101-b4cc-5694-bf7b-6593d6df961a",
+              "926feb4a-34cb-5a8f-be18-a6bd80ac3472",
+              "946b8563-4ba9-5ad1-bbf1-5b5d4e058c16",
+              "9686745a-0f5a-56ba-8871-1275a4324002",
+              "97335980-a090-567c-99bf-d3e84da32672",
+              "9d8e8fe0-ac56-53ba-8499-18e9c56050ee",
+              "a391d6ca-a978-500a-ab59-61d4ad764c6f",
+              "a393a71a-60d2-5efa-bd96-8b19054753cf",
+              "a977f88b-7e0d-5ef6-bf0e-b322ac5c332f",
+              "ab1ef6aa-9cd5-5d46-b7df-7579877900ff",
+              "aba2c680-35f5-5797-879b-f3265554cb4c",
+              "afaf0eaf-8602-55d8-af87-c3678273027d",
+              "b1e21f91-48e0-5f6d-826c-5e76af44c9ea",
+              "b8b1a74e-7c4c-52e2-9aa4-c191e6be9aa7",
+              "bb6ff529-b2dc-5ac2-b1ca-f1d8a54d6040",
+              "bc9d2fef-29d5-5959-b3fd-c3c5a6804915",
+              "be4f0cd8-f8a2-5752-851c-15c4c70a8a7d",
+              "c1cb673f-322d-5379-927f-066dcbbc5ad3",
+              "c3262547-df5b-5489-9c9d-4a38d5b09e58",
+              "c4214f08-7a88-5438-94fb-de515d7fdd11",
+              "d198eaf3-9efc-5460-998f-aafc695395d4",
+              "d25965a1-3ca1-5b77-a720-c583a5ccdb49",
+              "f9400c8d-9d07-5e77-b956-5ae72f20fb0f"
+            ]
+          },
+          "rule_id": "SQ31105",
+          "severity": "high",
+          "status": "pass"
+        }
+      },
+      "vulnerabilities": {
+        "CVE-2016-9840": {
+          "cvss": {
+            "baseScore": "8.8",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "zlib's inftrees.c might allow context-dependent attackers to have an impact due to improper pointer arithmetic."
+        },
+        "CVE-2016-9841": {
+          "cvss": {
+            "baseScore": "9.8",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "zlib's inffast.c might allow context-dependent attackers to have an impact due to improper pointer arithmetic."
+        },
+        "CVE-2016-9842": {
+          "cvss": {
+            "baseScore": "8.8",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "zlib's inflateMark function may allow context-dependent attackers to have an impact via left shifts of negative integers."
+        },
+        "CVE-2016-9843": {
+          "cvss": {
+            "baseScore": "9.8",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "Zlib's crc32_big function may allow context-dependent attackers to have an impact via big-endian CRC calculation."
+        },
+        "CVE-2018-25032": {
+          "cvss": {
+            "baseScore": "7.5",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "zlib is vulnerable to memory corruption when deflating input with many distant matches."
+        },
+        "CVE-2022-37434": {
+          "cvss": {
+            "baseScore": "9.8",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "zlib has a heap-based buffer over-read or buffer overflow in inflate via a large gzip header extra field."
+        }
+      }
+    }
+  },
+  "schema": 3,
+  "timestamp": "2026-08-20T10:21:25Z",
+  "version": "5.5.1.197"
+}

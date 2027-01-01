@@ -1584,6 +1584,7 @@ HASHCODE_FIELDS_PER_SCANNER = {
     # retune their rules' severities between releases.
     "zizmor Scan": ["vuln_id_from_tool", "file_path", "line"],
     "poutine Scan": ["vuln_id_from_tool", "file_path", "line"],
+    "ReversingLabs Spectra Assure v2": ["unique_id_from_tool", "component_name", "component_version"],
     # Hardening and CIS parsers. This is the legacy field list, pinned so the stored hash_code does
     # not move: these parsers store nothing more stable today, so there is no better identity to
     # key on yet. Follow-up issues track giving each one a real identity.
@@ -2074,6 +2075,7 @@ DEDUPLICATION_ALGORITHM_PER_PARSER = {
     # unique_id_from_tool is the EyalSec event id, taken verbatim from the export. EyalSec keeps one event per flow
     # and counts its occurrences, so the id is the same in every export.
     "EyalSec es-python Scan": DEDUPE_ALGO_UNIQUE_ID_FROM_TOOL,
+    "ReversingLabs Spectra Assure v2": DEDUPE_ALGO_HASH_CODE,
 }
 DEDUPLICATION_ALGORITHM_PER_PARSER_SHIPPED = copy.deepcopy(DEDUPLICATION_ALGORITHM_PER_PARSER)
 

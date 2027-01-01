@@ -1,0 +1,547 @@
+{
+  "report": {
+    "info": {
+      "file": {
+        "hashes": [
+          [
+            "sha256",
+            "858399ee9ee49e15a78c7018dbf0dd73dba8337d6f0adb841896ba553c9a646c"
+          ]
+        ],
+        "name": "putty-64bit-0.80-installer.msi"
+      }
+    },
+    "metadata": {
+      "components": {
+        "41daa4af-6fd5-59e7-9786-5b1d214eb3ec": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "097f1c3f27b18010448d77e3f70c4d9f774cb9c5ab435c62baa1c00e4cadd5ef"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "62824565-9317-41fc-8775-e678f8c36018",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "a7f679e8-83b3-42fd-be3d-f1085ba28a55",
+              "bc608276-4f15-40f7-9050-efdf726aaef4",
+              "c4a1a189-0f08-4800-90dc-e1385873feab",
+              "d6a4f7b0-50d8-4d1e-b058-1f71853b2738",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "3.10.3.3007",
+            "vulnerabilities": null
+          },
+          "name": "WixUIWixca",
+          "path": "WixUIWixca",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "476e421f-7a43-5cf8-8a02-1e1ddd135f3e": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "858399ee9ee49e15a78c7018dbf0dd73dba8337d6f0adb841896ba553c9a646c"
+            ]
+          ],
+          "identity": {
+            "dependencies": [],
+            "purl": "",
+            "version": "Generic",
+            "vulnerabilities": null
+          },
+          "name": "putty-64bit-0.80-installer.msi",
+          "path": "",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "567d2410-56c1-5ec5-b9dc-611267fe98af": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "882e5983812165d416f6c9c19f12bf7408b4a3a52515ecb39553a7a11247de0e"
+            ]
+          ],
+          "identity": {
+            "dependencies": [],
+            "purl": "",
+            "version": "Generic",
+            "vulnerabilities": null
+          },
+          "name": "website.url",
+          "path": "%ProgramFiles32%/PuTTY/website.url",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "5b6c0450-6d73-5f1d-8512-a622855c648e": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "71cf414127887dcc4e5282bafd6e67a7dd1840d6d25a03af1664eceda2c6816a"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "Release0.80",
+            "vulnerabilities": null
+          },
+          "name": "pscp.exe",
+          "path": "%ProgramFiles32%/PuTTY/pscp.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "8c755149-8dc7-56d0-80c3-558414a9970e": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "b830f9c9130c60f31829707ce94dd868db458494af3d9d9b380909ebd32c7ddd"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "Release0.80",
+            "vulnerabilities": null
+          },
+          "name": "psftp.exe",
+          "path": "%ProgramFiles32%/PuTTY/psftp.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "9b7779f0-eb9d-5395-8d61-8b67ebb4375c": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "f3a84471da9a6b42763159a881124322785e61460c6f5a0edb903f0e2da223ed"
+            ]
+          ],
+          "identity": {
+            "dependencies": [],
+            "purl": "",
+            "version": "Generic",
+            "vulnerabilities": null
+          },
+          "name": "config-ssh-portfwd.html",
+          "path": "%ProgramFiles32%/PuTTY/putty.chm/config-ssh-portfwd.html",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "b070f30a-23b1-512c-b3c1-87374340ff7f": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "33971e14b7dd85326bc6d50aca9dd506e68e9104f2811dcbd07fe92bfcbcbb50"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "62824565-9317-41fc-8775-e678f8c36018",
+              "6c5ac6b7-c9cc-4da4-aac9-aaee4348415c",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "bc608276-4f15-40f7-9050-efdf726aaef4",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "0.80",
+            "vulnerabilities": null
+          },
+          "name": "puttygen.exe",
+          "path": "%ProgramFiles32%/PuTTY/puttygen.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "c0af4698-d31a-50e9-9a4c-7c5cfbd4acaa": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "e7d461204302d4ed4f47079a70070da9f6fe10b074c37cf8463f91f4709cdfb8"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "Release0.80",
+            "vulnerabilities": null
+          },
+          "name": "plink.exe",
+          "path": "%ProgramFiles32%/PuTTY/plink.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "d2a6625b-5171-5760-b750-88ec59271e74": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "fb7a6eb19d1d1042d3bd8b3add9271116b8b6db3714dfcc0b6fee8e088d4a2cc"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "6c5ac6b7-c9cc-4da4-aac9-aaee4348415c",
+              "6f8479b9-752b-46e2-b4f6-d8a890dbc1d0",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "a7f679e8-83b3-42fd-be3d-f1085ba28a55",
+              "c4a1a189-0f08-4800-90dc-e1385873feab",
+              "f239255b-3835-4938-8522-a2ef2805a9bb",
+              "fcfbe9f3-6e9b-4651-a4d2-703d772f05fd"
+            ],
+            "purl": "",
+            "version": "3.10.3.3007",
+            "vulnerabilities": null
+          },
+          "name": "WixCA",
+          "path": "WixCA",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "d59dd4c7-5580-58bf-b7fa-475f0e8833e4": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "40b18df87fdfd4c621d4fba68d63dcefabacc39eb06f15c1fbe5244cf799641d"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "62824565-9317-41fc-8775-e678f8c36018",
+              "6c5ac6b7-c9cc-4da4-aac9-aaee4348415c",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "bc608276-4f15-40f7-9050-efdf726aaef4",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "Release0.80",
+            "vulnerabilities": null
+          },
+          "name": "pageant.exe",
+          "path": "%ProgramFiles32%/PuTTY/pageant.exe",
+          "quality": {
+            "status": "pass"
+          }
+        },
+        "e06501c2-178a-5d01-9e77-6eafa406abe3": {
+          "classification": {
+            "result": ""
+          },
+          "hashes": [
+            [
+              "sha256",
+              "512e27ef54ccaca2dded62e43b7983bff7c29ef911ce504d099253ff03ef73da"
+            ]
+          ],
+          "identity": {
+            "dependencies": [
+              "56c64764-ae98-44be-8213-dc3dce8fca83",
+              "62824565-9317-41fc-8775-e678f8c36018",
+              "6c5ac6b7-c9cc-4da4-aac9-aaee4348415c",
+              "6f8479b9-752b-46e2-b4f6-d8a890dbc1d0",
+              "7b4886e1-b71e-417a-99c8-0ab23bdc8675",
+              "bc608276-4f15-40f7-9050-efdf726aaef4",
+              "dc05aa41-e523-4ff2-a752-7de6809f228b",
+              "f239255b-3835-4938-8522-a2ef2805a9bb"
+            ],
+            "purl": "",
+            "version": "0.80",
+            "vulnerabilities": {
+              "active": [
+                "CVE-2024-31497"
+              ],
+              "triaged": []
+            }
+          },
+          "name": "putty.exe",
+          "path": "%ProgramFiles32%/PuTTY/putty.exe",
+          "quality": {
+            "status": "pass"
+          }
+        }
+      },
+      "dependencies": {
+        "56c64764-ae98-44be-8213-dc3dce8fca83": {
+          "product": "kernel32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "62824565-9317-41fc-8775-e678f8c36018": {
+          "product": "gdi32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "6c5ac6b7-c9cc-4da4-aac9-aaee4348415c": {
+          "product": "shell32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "6f8479b9-752b-46e2-b4f6-d8a890dbc1d0": {
+          "product": "ole32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "7b4886e1-b71e-417a-99c8-0ab23bdc8675": {
+          "product": "user32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "a7f679e8-83b3-42fd-be3d-f1085ba28a55": {
+          "product": "msi",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "bc608276-4f15-40f7-9050-efdf726aaef4": {
+          "product": "comdlg32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "c4a1a189-0f08-4800-90dc-e1385873feab": {
+          "product": "version",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "d6a4f7b0-50d8-4d1e-b058-1f71853b2738": {
+          "product": "shlwapi",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "dc05aa41-e523-4ff2-a752-7de6809f228b": {
+          "product": "imm32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "f239255b-3835-4938-8522-a2ef2805a9bb": {
+          "product": "advapi32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        },
+        "fcfbe9f3-6e9b-4651-a4d2-703d772f05fd": {
+          "product": "oleaut32",
+          "purl": "",
+          "version": "Generic",
+          "vulnerabilities": null
+        }
+      },
+      "secrets": null,
+      "violations": {
+        "19315951-4296-4b7a-8208-b4fefd30c0d5": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that do not implement long jump control flow vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "41daa4af-6fd5-59e7-9786-5b1d214eb3ec",
+              "5b6c0450-6d73-5f1d-8512-a622855c648e",
+              "8c755149-8dc7-56d0-80c3-558414a9970e",
+              "b070f30a-23b1-512c-b3c1-87374340ff7f",
+              "c0af4698-d31a-50e9-9a4c-7c5cfbd4acaa",
+              "d2a6625b-5171-5760-b750-88ec59271e74",
+              "d59dd4c7-5580-58bf-b7fa-475f0e8833e4",
+              "e06501c2-178a-5d01-9e77-6eafa406abe3"
+            ]
+          },
+          "rule_id": "SQ14127",
+          "severity": "low",
+          "status": "pass"
+        },
+        "1b7c1aa6-cf09-417b-96bf-5ac46c6ea4f2": {
+          "category": "vulnerabilities",
+          "description": "Detected presence of medium severity vulnerabilities.",
+          "references": {
+            "component": [
+              "e06501c2-178a-5d01-9e77-6eafa406abe3"
+            ]
+          },
+          "rule_id": "SQ31106",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "42694d87-4fce-4fde-8b68-7b70f6612173": {
+          "category": "signatures",
+          "description": "Detected digital signatures that rely on a weak digest algorithm for integrity validation.",
+          "references": {
+            "component": [
+              "476e421f-7a43-5cf8-8a02-1e1ddd135f3e",
+              "5b6c0450-6d73-5f1d-8512-a622855c648e",
+              "8c755149-8dc7-56d0-80c3-558414a9970e",
+              "b070f30a-23b1-512c-b3c1-87374340ff7f",
+              "c0af4698-d31a-50e9-9a4c-7c5cfbd4acaa",
+              "d59dd4c7-5580-58bf-b7fa-475f0e8833e4",
+              "e06501c2-178a-5d01-9e77-6eafa406abe3"
+            ]
+          },
+          "rule_id": "SQ20119",
+          "severity": "low",
+          "status": "pass"
+        },
+        "6d0f4bef-0f87-4b2c-a6c5-bb679933fc4c": {
+          "category": "signatures",
+          "description": "Detected digital signatures that have not been performed with an extended validation certificate.",
+          "references": {
+            "component": [
+              "476e421f-7a43-5cf8-8a02-1e1ddd135f3e",
+              "5b6c0450-6d73-5f1d-8512-a622855c648e",
+              "8c755149-8dc7-56d0-80c3-558414a9970e",
+              "b070f30a-23b1-512c-b3c1-87374340ff7f",
+              "c0af4698-d31a-50e9-9a4c-7c5cfbd4acaa",
+              "d59dd4c7-5580-58bf-b7fa-475f0e8833e4",
+              "e06501c2-178a-5d01-9e77-6eafa406abe3"
+            ]
+          },
+          "rule_id": "SQ20121",
+          "severity": "low",
+          "status": "pass"
+        },
+        "6d1ea235-b9a7-4d42-9d2f-14e01799ceb4": {
+          "category": "hunting",
+          "description": "Detected presence of files containing URLs that use non-standard ports.",
+          "references": {
+            "component": [
+              "9b7779f0-eb9d-5395-8d61-8b67ebb4375c"
+            ]
+          },
+          "rule_id": "TH17115",
+          "severity": "low",
+          "status": "pass"
+        },
+        "7f2e1827-a5e7-4e05-a1a4-9fbe44407f6c": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that were compiled without following the recommended SDL process.",
+          "references": {
+            "component": [
+              "41daa4af-6fd5-59e7-9786-5b1d214eb3ec",
+              "d2a6625b-5171-5760-b750-88ec59271e74"
+            ]
+          },
+          "rule_id": "SQ14138",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "952ad4f1-a4d2-4de0-b0b4-bc5659ec3156": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that do not implement CFG vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "5b6c0450-6d73-5f1d-8512-a622855c648e",
+              "8c755149-8dc7-56d0-80c3-558414a9970e",
+              "b070f30a-23b1-512c-b3c1-87374340ff7f",
+              "c0af4698-d31a-50e9-9a4c-7c5cfbd4acaa",
+              "d59dd4c7-5580-58bf-b7fa-475f0e8833e4",
+              "e06501c2-178a-5d01-9e77-6eafa406abe3"
+            ]
+          },
+          "rule_id": "SQ14122",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "b01998e2-2bba-4c1a-8bbb-87870307135b": {
+          "category": "hardening",
+          "description": "Detected Windows executable files that might not cover all statically linked libraries with CFG vulnerability mitigation protection.",
+          "references": {
+            "component": [
+              "41daa4af-6fd5-59e7-9786-5b1d214eb3ec",
+              "d2a6625b-5171-5760-b750-88ec59271e74"
+            ]
+          },
+          "rule_id": "SQ14124",
+          "severity": "medium",
+          "status": "pass"
+        },
+        "e7108a4b-5f84-4de3-a5c9-19ad75b13122": {
+          "category": "hardening",
+          "description": "Detected Windows shared library files that do not suppress exports which reduces CFG vulnerability mitigation protection effectiveness.",
+          "references": {
+            "component": [
+              "41daa4af-6fd5-59e7-9786-5b1d214eb3ec",
+              "d2a6625b-5171-5760-b750-88ec59271e74"
+            ]
+          },
+          "rule_id": "SQ14125",
+          "severity": "medium",
+          "status": "pass"
+        }
+      },
+      "vulnerabilities": {
+        "CVE-2024-31497": {
+          "cvss": {
+            "baseScore": "5.9",
+            "version": 3
+          },
+          "exploit": [
+            "EXISTS",
+            "FIXABLE"
+          ],
+          "summary": "PuTTY's biased ECDSA nonce generation allows an attacker to recover a user's secret key."
+        }
+      }
+    }
+  },
+  "schema": 3,
+  "timestamp": "2026-08-20T10:21:52Z",
+  "version": "5.5.1.197"
+}
