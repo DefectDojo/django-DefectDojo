@@ -1,6 +1,7 @@
 
 from dojo.models import Engagement, Finding, Product, Test
 from dojo.tools.tenable.parser import TenableParser
+from dojo.tools.tenable.xml_format import TenableXMLParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
 
 
@@ -378,3 +379,19 @@ Plugin Modification Date: Feb 3, 2021 12:00:00 UTC"""
         self.assertEqual(1, len(ip_only))
         self.assertEqual("192.0.2.10", ip_only[0].host)
         self.assertFalse(ip_only[0].get_association_data())
+
+    def test_nessus_cvss_severity_boundaries(self):
+        """The ranges follow the CVSS v3 qualitative severity rating scale."""
+        parser = TenableXMLParser()
+        for score, severity in (
+            ("0.0", "Info"),
+            ("0.1", "Low"),
+            ("3.9", "Low"),
+            ("4.0", "Medium"),
+            ("6.9", "Medium"),
+            ("7.0", "High"),
+            ("8.9", "High"),
+            ("9.0", "Critical"),
+        ):
+            with self.subTest(score=score):
+                self.assertEqual(severity, parser.get_cvss_severity(score))
