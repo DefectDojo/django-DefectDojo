@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Test
 from dojo.tools.semgrep.parser import SemgrepParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -160,3 +163,22 @@ class TestSemgrepParser(DojoTestCase):
             self.assertEqual(None, findings[1].unique_id_from_tool)
             self.assertEqual("sample/function.go", findings[1].file_path)
             self.assertEqual(37, findings[1].line)
+
+    def test_parse_sca_moderate_severity(self):
+        # Semgrep Supply Chain rates an advisory from the GitHub Advisory Database, whose scale
+        # is low, moderate, high and critical. convert_severity() knew WARNING and MEDIUM but not
+        # MODERATE, so one Moderate advisory failed the whole import with
+        # "Unknown value for severity: MODERATE" instead of importing the report.
+        payload = {
+            "vulns": [
+                {
+                    "title": "Prototype pollution in lodash",
+                    "advisory": {"severity": "MODERATE", "description": "Prototype pollution", "references": {}},
+                    "dependencyFileLocation": {"path": "package.json", "startLine": 12},
+                    "repositoryId": "repo-1",
+                },
+            ],
+        }
+        findings = SemgrepParser().get_findings(io.StringIO(json.dumps(payload)), Test())
+        self.assertEqual(1, len(findings))
+        self.assertEqual("Medium", findings[0].severity)
