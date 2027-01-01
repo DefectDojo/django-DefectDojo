@@ -140,3 +140,12 @@ class TestCargoAuditParser(DojoTestCase):
                 self.assertEqual("No information about patched version", finding.mitigation)
                 self.assertEqual(["RUSTSEC-2026-0002"], finding.unsaved_vulnerability_ids)
                 self.assertEqual([], finding.unsaved_tags)
+
+    def test_parse_no_patched_version(self):
+        with (get_unit_tests_scans_path("cargo_audit") / "no_patched_version.json").open(encoding="utf-8") as testfile:
+            parser = CargoAuditParser()
+            findings = parser.get_findings(testfile, Test())
+            self.assertEqual(1, len(findings))
+            finding = findings[0]
+            self.assertEqual("RUSTSEC-2020-0043", finding.vuln_id_from_tool)
+            self.assertEqual("No information about patched version", finding.mitigation)
