@@ -102,11 +102,14 @@ def _sync_inherited_tags(obj, incoming_inherited_tags):
 
     current_inherited = {tag.name for tag in obj.inherited_tags.all()}
     current_tags = {tag.name for tag in obj.tags.all()}
-    to_remove = current_inherited - target
-    to_add = target - current_inherited
+    # The same case-insensitive rule the bulk helpers resolve names with: a name that
+    # only changed spelling is neither added nor removed here either (#17471).
+    case_sensitive = obj._meta.get_field("inherited_tags").tag_options.case_sensitive
+    to_add, to_remove = _tag_names_added_and_removed(target, current_inherited, case_sensitive=case_sensitive)
     # Sticky: any target name already absent from obj.tags AND not covered by
     # to_add (user-driven m2m_changed stripped it). Re-add separately.
-    sticky_missing = (target - current_tags) - to_add
+    missing_from_tags, _ = _tag_names_added_and_removed(target, current_tags, case_sensitive=case_sensitive)
+    sticky_missing = missing_from_tags - to_add
 
     # avoid reentrancy: the `remove(*to_remove)` / `add(*to_add)` / `add(*sticky_missing)` writes fire m2m_changed
     with suppress_tag_inheritance():
@@ -412,6 +415,27 @@ _LOCATION_PREFETCH_FOR_INHERITANCE = (
 )
 
 
+def _tag_names_added_and_removed(target, old, *, case_sensitive):
+    """
+    Split the difference between two tag-name sets into names to add and to remove.
+
+    A name that is only respelled between the two sets (``"foo"`` -> ``"Foo"``) is
+    neither added nor removed. The bulk helpers resolve both spellings to the same
+    tag row, so planning an add and a remove for it would end with that row deleted
+    (#17471). Where Python's ``upper()`` merges two names the database keeps apart,
+    the pair is left untouched instead of deleted, so the disagreement can only
+    ever keep a tag, never drop one.
+    """
+    if case_sensitive:
+        return target - old, old - target
+    old_keys = {name.upper() for name in old}
+    target_keys = {name.upper() for name in target}
+    return (
+        {name for name in target if name.upper() not in old_keys},
+        {name for name in old if name.upper() not in target_keys},
+    )
+
+
 def _sync_inheritance_for_ids(
     model_class: type[Model],
     child_ids: Iterable[int],
@@ -470,6 +494,10 @@ def _sync_inheritance_for_ids(
     inherited_field = model_class._meta.get_field("inherited_tags")
     inherited_through = inherited_field.remote_field.through
     inherited_tag_model = inherited_field.related_model
+    # Tag names are matched case-insensitively unless the field says otherwise:
+    # ``bulk_add_tag_mapping`` resolves names with ``UPPER()`` and the other bulk
+    # helpers use ``name__iexact``. The diff below has to use the same rule.
+    case_sensitive = inherited_field.tag_options.case_sensitive
 
     # Resolve through-table FK column for the source side.
     source_field_name = None
@@ -508,9 +536,10 @@ def _sync_inheritance_for_ids(
         old = old_inherited_by_child.get(pk, set())
         if target == old:
             continue
-        for name in target - old:
+        to_add, to_remove = _tag_names_added_and_removed(target, old, case_sensitive=case_sensitive)
+        for name in to_add:
             add_map[name].append(_stub(pk))
-        for name in old - target:
+        for name in to_remove:
             remove_map[name].append(_stub(pk))
 
     # Apply adds. Both `tags` and `inherited_tags` get the same set of new
