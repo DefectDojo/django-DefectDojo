@@ -18,6 +18,8 @@ class QualysVMDRParser:
         content = filename.read()
         if isinstance(content, bytes):
             content = content.decode("utf-8", errors="replace")
+        # Both the report title and the first header field are matched by prefix.
+        content = content.removeprefix("\ufeff")
         # Normalize line endings (Qualys exports use \r\n)
         content = content.replace("\r\n", "\n").replace("\r", "\n")
 
