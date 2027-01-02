@@ -27,6 +27,7 @@ from dojo.location.models import Location, LocationProductReference
 from dojo.location.status import ProductLocationStatus
 from dojo.models import Endpoint, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tags.inheritance import (
+    _sync_inheritance_for_ids,  # noqa: PLC2701 -- private API tested directly
     _sync_inherited_tags,  # noqa: PLC2701 -- private API tested directly
     get_products,
     is_tag_inheritance_enabled,
@@ -345,6 +346,61 @@ class TestPerProductTagInheritance(DojoTestCase):
 
         self.assertEqual([t.name for t in finding.tags.all()], ["product-tag"])
         self.assertEqual([t.name for t in finding.inherited_tags.all()], ["product-tag"])
+
+
+# ---------------------------------------------------------------------------
+# Integration tests — tag names that only change case
+# ---------------------------------------------------------------------------
+
+@versioned_fixtures
+class TestTagNameRespellings(DojoTestCase):
+
+    """
+    A tag whose name only changes case must survive both inheritance sync paths (#17471).
+
+    The bulk helpers resolve tag names case-insensitively, so a respelled name has to
+    count as unchanged: adding "Foo" next to an inherited "foo" resolves to the tag row
+    that is already there, and removing "foo" afterwards deletes it.
+    """
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        self.system_settings(enable_product_tag_inheritance=True)
+
+    def test_bulk_sync_keeps_tag_respelled_in_target(self):
+        product = self.create_product("Respell Bulk", tags=[])
+        engagement = self.create_engagement("Respell Bulk Eng", product)
+
+        _sync_inheritance_for_ids(Engagement, [engagement.pk], target_tag_names={"foo"})
+        self.assertEqual({tag.name for tag in engagement.tags.all()}, {"foo"})
+        self.assertEqual({tag.name for tag in engagement.inherited_tags.all()}, {"foo"})
+
+        _sync_inheritance_for_ids(Engagement, [engagement.pk], target_tag_names={"Foo"})
+
+        engagement = Engagement.objects.get(pk=engagement.pk)
+        self.assertEqual(len(list(engagement.tags.all())), 1)
+        self.assertEqual(len(list(engagement.inherited_tags.all())), 1)
+
+    def test_per_instance_sync_keeps_tag_respelled_in_target(self):
+        product = self.create_product("Respell Single", tags=[])
+        engagement = self.create_engagement("Respell Single Eng", product)
+
+        _sync_inherited_tags(engagement, {"foo"})
+
+        engagement = Engagement.objects.get(pk=engagement.pk)
+        with CaptureQueriesContext(connection) as ctx:
+            _sync_inherited_tags(engagement, {"Foo"})
+
+        engagement = Engagement.objects.get(pk=engagement.pk)
+        self.assertEqual(len(list(engagement.tags.all())), 1)
+        self.assertEqual(len(list(engagement.inherited_tags.all())), 1)
+        deletes = [query["sql"] for query in ctx.captured_queries if query["sql"].startswith("DELETE")]
+        self.assertEqual(
+            deletes, [],
+            msg="a name that only changed case must not be removed and added again, "
+                f"got: {deletes}",
+        )
 
 
 # ---------------------------------------------------------------------------
