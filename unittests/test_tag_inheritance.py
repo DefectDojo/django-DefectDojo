@@ -23,7 +23,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from dojo.importers.location_manager import LocationManager
-from dojo.location.models import Location, LocationProductReference
+from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import ProductLocationStatus
 from dojo.models import Endpoint, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tags.inheritance import (
@@ -535,6 +535,97 @@ class TestLocationMultipleProductInheritance(DojoTestCase):
         tag_names = sorted(t.name for t in location.tags.all())
         self.assertIn("yes-tag", tag_names)
         self.assertNotIn("no-tag", tag_names)
+
+
+@skip_unless_v3
+@versioned_fixtures
+class TestLocationRelatedProductsDuringConcurrentDelete(DojoTestCase):
+
+    """
+    A location link whose finding disappears while the inheritance prefetch runs (#17472).
+
+    `apply_inherited_tags_for_findings` prefetches a location's finding links and, in
+    separate queries, the findings and their tests and engagements. An engagement that
+    shares the location can be deleted between those queries, leaving a link whose finding
+    is gone. `iter_related_products` read straight through the link and raised
+    `RelatedObjectDoesNotExist`, which turned the import into a 500 after its findings had
+    been written.
+    """
+
+    fixtures = ["dojo_testdata.json"]
+
+    def setUp(self):
+        self.system_settings(enable_product_tag_inheritance=True)
+
+    def test_iter_related_products_skips_a_link_whose_finding_is_gone(self):
+        from dojo.tags.inheritance import _LOCATION_PREFETCH_FOR_INHERITANCE  # noqa: PLC0415, PLC2701 -- the prefetch the import path uses
+
+        kept = self.create_product("Race Kept", tags=["kept-tag"])
+        doomed = self.create_product("Race Doomed", tags=["doomed-tag"])
+        kept_engagement = self.create_engagement("Race Kept Eng", kept)
+        doomed_engagement = self.create_engagement("Race Doomed Eng", doomed)
+
+        location = Location(location_type="url", location_value="https://race.example.com")
+        location.save()
+
+        reporter, _ = User.objects.get_or_create(username="tag_inherit_test_user", defaults={"is_active": True})
+        test_type, _ = Test_Type.objects.get_or_create(name="Tag Inherit Test")
+        for engagement in (kept_engagement, doomed_engagement):
+            test = Test.objects.create(
+                engagement=engagement,
+                test_type=test_type,
+                target_start=timezone.now(),
+                target_end=timezone.now(),
+            )
+            finding = Finding.objects.create(test=test, title="Race finding", severity="Medium", reporter=reporter)
+            LocationFindingReference.objects.create(location=location, finding=finding, test=test)
+
+        deleted = []
+
+        def delete_the_other_engagement(execute, sql, params, many, context):
+            result = execute(sql, params, many, context)
+            if not deleted and sql.lstrip().lower().startswith("select") and "dojo_locationfindingreference" in sql.lower():
+                deleted.append(True)
+                doomed_engagement.delete()
+            return result
+
+        with connection.execute_wrapper(delete_the_other_engagement):
+            locations = list(
+                Location.objects.filter(pk=location.pk).prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE),
+            )
+            products = locations[0].iter_related_products()
+
+        self.assertTrue(deleted, msg="the engagement was never deleted mid-prefetch, so the race was not exercised")
+        self.assertIn("Race Kept", {product.name for product in products})
+
+    def test_iter_related_products_skips_a_link_whose_product_is_gone(self):
+        from dojo.tags.inheritance import _LOCATION_PREFETCH_FOR_INHERITANCE  # noqa: PLC0415, PLC2701 -- the prefetch the import path uses
+
+        kept = self.create_product("Race Kept Product", tags=["kept-tag"])
+        doomed = self.create_product("Race Doomed Product", tags=["doomed-tag"])
+
+        location = Location(location_type="url", location_value="https://race-product.example.com")
+        location.save()
+        LocationProductReference.objects.create(location=location, product=kept, status=ProductLocationStatus.Active)
+        LocationProductReference.objects.create(location=location, product=doomed, status=ProductLocationStatus.Active)
+
+        deleted = []
+
+        def delete_the_other_product(execute, sql, params, many, context):
+            result = execute(sql, params, many, context)
+            if not deleted and sql.lstrip().lower().startswith("select") and "dojo_locationproductreference" in sql.lower():
+                deleted.append(True)
+                doomed.delete()
+            return result
+
+        with connection.execute_wrapper(delete_the_other_product):
+            locations = list(
+                Location.objects.filter(pk=location.pk).prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE),
+            )
+            products = locations[0].iter_related_products()
+
+        self.assertTrue(deleted, msg="the product was never deleted mid-prefetch, so the race was not exercised")
+        self.assertIn("Race Kept Product", {product.name for product in products})
 
 
 # ---------------------------------------------------------------------------
