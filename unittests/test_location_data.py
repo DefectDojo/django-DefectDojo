@@ -8,7 +8,7 @@ from dojo.importers.location_manager import LocationManager
 from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tools.locations import LocationAssociationData, LocationData, cpe_strings
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 
 class TestLocationDataCodeFactory(DojoTestCase):
@@ -84,7 +84,6 @@ class TestCpeStrings(DojoTestCase):
         self.assertEqual([], cpe_strings("cpe:2.3:a:x:x:1:*:*:*:*:*:*:*"))
 
 
-@skip_unless_v3
 class TestLocationDataCpeFactory(DojoTestCase):
     def test_the_cpe_is_carried_as_the_report_gives_it(self):
         # The consumer normalizes; the factory passes a 2.3 string or a 2.2 URI through untouched.
@@ -95,7 +94,6 @@ class TestLocationDataCpeFactory(DojoTestCase):
                 self.assertEqual({"cpe": value}, data.data)
 
 
-@skip_unless_v3
 class TestGetLocationsHashSymmetry(DojoTestCase):
     @classmethod
     def setUpTestData(cls):

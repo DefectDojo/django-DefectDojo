@@ -7,12 +7,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from dojo.models import Finding, Product_Type, Test, User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class SimpleMetricsCountsTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

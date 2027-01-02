@@ -24,12 +24,11 @@ from dojo.finding.helper import save_vulnerability_ids
 from dojo.models import Finding, User
 from dojo.reports.queries import prefetch_related_findings_for_report
 from dojo.vulnerability.queries import vulnerability_id_prefetch
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class ReportFindingVulnerabilityPrefetchTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

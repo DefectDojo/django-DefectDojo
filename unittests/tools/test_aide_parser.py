@@ -3,7 +3,7 @@ import time
 
 from dojo.models import Finding, Test
 from dojo.tools.aide.parser import AideParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestAideParser(DojoTestCase):
@@ -142,7 +142,6 @@ class TestAideParser(DojoTestCase):
     def test_empty_report(self):
         self.assertEqual([], list(AideParser().get_findings(io.StringIO(""), Test())))
 
-    @skip_unless_v3
     def test_locations(self):
         findings = self.parse("aide_one_vuln.txt")
         locations = findings[0].unsaved_locations

@@ -94,7 +94,7 @@ from dojo.models import (
 )
 from dojo.system_settings.ui.forms import SystemSettingsForm
 from dojo.user.utils import get_configuration_permissions_fields
-from unittests.dojo_test_case import DojoAPITestCase, skip_unless_v2, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 FindingEvent = apps.get_model("dojo", "FindingEvent")
 RAW_REQUEST = b"GET / HTTP/1.1\r\nX: \xff\xfe\r\n"
@@ -216,9 +216,8 @@ class TestShippedDeduplicationSettings(SimpleTestCase):
             live.pop()
 
 
-@versioned_fixtures
 class TestInstallId(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -242,9 +241,8 @@ class TestInstallId(DojoAPITestCase):
         self.assertNotIn("install_id", SystemSettingsForm().fields)
 
 
-@versioned_fixtures
 class TestExportSerializers(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -394,9 +392,8 @@ class TestExportSerializers(DojoAPITestCase):
         self.assertEqual([1], data["risk_acceptances"])
 
 
-@versioned_fixtures
 class TestProductExportStream(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -733,9 +730,8 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertEqual(["integer"], [parameter["schema"]["type"] for parameter in parameters if parameter["in"] == "path"])
 
 
-@versioned_fixtures
 class TestExportImportHistory(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -897,9 +893,8 @@ class TestExportImportHistory(DojoAPITestCase):
                     self.assertEqual(400, self.client.get(url, {name: "maybe"}).status_code)
 
 
-@versioned_fixtures
 class TestExportAuditHistory(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     AUDIT_LABELS = ["dojo.product", "dojo.engagement", "dojo.test", "dojo.finding", "dojo.finding_group", "dojo.risk_acceptance"]
 
     @classmethod
@@ -1187,9 +1182,8 @@ class TestExportAuditHistory(DojoAPITestCase):
         self.assertEqual(baseline, counts())
 
 
-@versioned_fixtures
 class TestExportProductExtras(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     EXTRA_LINES = {"tracking_file", "benchmark", "answered_survey", "product_endpoint"}
 
     @classmethod
@@ -1450,9 +1444,8 @@ class TestExportProductExtras(DojoAPITestCase):
                 self.assertIn("product_extras", response.json())
 
 
-@versioned_fixtures
 class TestExportJira(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     JIRA_KEYS = {"jira_projects", "jira_project", "jira_issue"}
 
     @classmethod
@@ -1619,9 +1612,8 @@ class TestExportJira(DojoAPITestCase):
                 self.assertIn("jira", response.json())
 
 
-@versioned_fixtures
 class TestExportThreatModelAndLinks(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -1863,9 +1855,8 @@ def seed_external_issues(case):
     Finding.objects.filter(id=case.finding.id).update(sonarqube_issue=case.sonarqube)
 
 
-@versioned_fixtures
 class TestExportProductEndpoints(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -1895,34 +1886,6 @@ class TestExportProductEndpoints(DojoAPITestCase):
         expected = product_endpoint_rows(2).values_list("location_id" if locations_enabled() else "id", flat=True)
         self.assertEqual(set(expected), set(rows))
 
-    @skip_unless_v2
-    def test_product_endpoint_lines_carry_endpoint_meta(self):
-        tagged = make_endpoint(self.product, "meta.example")
-        tagged.tags.add("beta", "alpha")
-        DojoMeta.objects.create(endpoint=tagged, name="owner", value="team-a")
-        DojoMeta.objects.create(endpoint=tagged, name="env", value="prod")
-        elsewhere = make_endpoint(self.other_product, "elsewhere.example")
-        DojoMeta.objects.create(endpoint=elsewhere, name="leak", value="x")
-        rows = self.rows()
-        self.assertEqual(
-            {
-                "id": tagged.id,
-                "uri": str(tagged),
-                "location_type": None,
-                "tags": ["alpha", "beta"],
-                "status": None,
-                "relationship": None,
-                "relationship_data": None,
-                "meta": [{"name": "owner", "value": "team-a"}, {"name": "env", "value": "prod"}],
-                "location_meta": [],
-            },
-            rows[tagged.id],
-        )
-        self.assertEqual(([], []), (rows[self.orphan.id]["meta"], rows[self.orphan.id]["tags"]))
-        self.assertNotIn(elsewhere.id, rows)
-        self.assertEqual([{"name": "leak", "value": "x"}], self.rows(1)[elsewhere.id]["meta"])
-
-    @skip_unless_v3
     def test_product_endpoint_lines_carry_location_status_and_scoped_meta(self):
         shared = Location.objects.create(location_type="url", location_value="https://shared.example")
         shared.associate_with_product(
@@ -1990,9 +1953,8 @@ class TestExportProductEndpoints(DojoAPITestCase):
         self.assertNotIn("product_endpoints", manifest["totals"])
 
 
-@versioned_fixtures
 class TestExportManifest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

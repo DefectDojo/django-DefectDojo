@@ -5,7 +5,7 @@ from django.urls import reverse
 from dojo.location.models import Location
 from dojo.models import Finding, Finding_Group, Product, Test
 from dojo.utils import parse_ids
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class ParseIdsTest(DojoTestCase):
@@ -14,10 +14,9 @@ class ParseIdsTest(DojoTestCase):
         self.assertEqual(parse_ids(["2", "abc", "-1", "²", "1.5", "", " 3", "1" * 20, "1" * 19]), [2, int("1" * 19)])
 
 
-@versioned_fixtures
 class NonNumericIdFilterTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         cache.clear()
@@ -38,7 +37,6 @@ class NonNumericIdFilterTest(DojoTestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIsNotNone(response.context["product_tab"])
 
-    @skip_unless_v3
     def test_view_endpoint_non_numeric_product_returns_200(self):
         location = Location.objects.first()
         response = self.get(reverse("view_endpoint", args=[location.id]), "product=abc")

@@ -1,7 +1,6 @@
 from operator import itemgetter
 from unittest.mock import patch
 
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.db import connection
 from django.test import TestCase
@@ -10,7 +9,7 @@ from django.utils import timezone
 from parameterized import parameterized
 
 from dojo.location.models import Location
-from dojo.models import Endpoint, Engagement, Finding, Product, Product_Type, Test, Test_Type
+from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tags.utils import (
     bulk_add_tag_mapping,
     bulk_add_tags_to_instances,
@@ -20,11 +19,11 @@ from dojo.tags.utils import (
     bulk_tags_changed,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 
 class BulkTagUtilsTest(TestCase):
-    LOCATION_CLASS = Location if settings.V3_FEATURE_LOCATIONS else Endpoint
+    LOCATION_CLASS = Location
 
     def setUp(self):
         # Tag model backing Endpoint.tags
@@ -37,9 +36,6 @@ class BulkTagUtilsTest(TestCase):
         return self.LOCATION_CLASS.tags.tag_model
 
     def _make_location(self, hostname, product):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return Endpoint.objects.create(product=product, host=hostname)
         url = URL.get_or_create_from_values(host=hostname)
         url.location.associate_with_product(product)
         return url.location
@@ -257,9 +253,6 @@ class BulkTagUtilsTest(TestCase):
         self.assertIn("does not have field", str(cm.exception))
 
     def get_tag_field_name(self):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return "host"
         return "location_type"
 
     def test_bulk_add_non_tag_field(self):
@@ -278,7 +271,7 @@ class BulkTagMappingTest(TestCase):
 
     """Tests for bulk_add_tag_mapping — the multi-tag, ~5-query variant."""
 
-    LOCATION_CLASS = Location if settings.V3_FEATURE_LOCATIONS else Endpoint
+    LOCATION_CLASS = Location
 
     def setUp(self):
         self.tag_model = self.LOCATION_CLASS.tags.tag_model
@@ -286,8 +279,6 @@ class BulkTagMappingTest(TestCase):
         self.product = Product.objects.create(name="Mapping Product", description="test", prod_type=self.product_type)
 
     def _make_location(self, hostname):
-        if not settings.V3_FEATURE_LOCATIONS:
-            return Endpoint.objects.create(product=self.product, host=hostname)
         url = URL.get_or_create_from_values(host=hostname)
         url.location.associate_with_product(self.product)
         return url.location
@@ -589,9 +580,8 @@ class BulkTagMappingNameLookupTest(TestCase):
         self.assertEqual(1, len(self._name_lookups(ctx.captured_queries)), msg=ctx.captured_queries)
 
 
-@versioned_fixtures
 class BulkTagUtilsInheritanceTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

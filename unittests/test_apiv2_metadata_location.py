@@ -25,7 +25,7 @@ from dojo.location.status import ProductLocationStatus
 from dojo.models import Dojo_User, DojoMeta, Product, Product_Member, Product_Type, Role, User
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoAPITestCase, DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoAPITestCase, DojoTestCase
 
 
 @patch("dojo.api_v2.serializers.locations_enabled", new=lambda: True)
@@ -105,7 +105,6 @@ class TestMetaSerializerLocation(DojoTestCase):
         self.assertIn("location_product", serializer.errors)
 
 
-@skip_unless_v3
 class TestMetadataLocationProductAuthorization(DojoAPITestCase):
 
     """

@@ -11,9 +11,9 @@ from django.test.utils import CaptureQueriesContext
 from django.utils import timezone
 
 from dojo.auditlog.helpers import get_delete_event_user
-from dojo.models import Endpoint, Engagement, Finding_Group, Product, Product_Type, Test, Test_Type
+from dojo.models import Engagement, Finding_Group, Product, Product_Type, Test, Test_Type
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v2
+from unittests.dojo_test_case import DojoTestCase
 
 
 def event_tables_read(captured_queries):
@@ -94,12 +94,6 @@ class TestDeleteNotificationNamesDeleter(DojoTestCase):
     def test_url(self):
         url = URL.get_or_create_from_values(host="delete-signal.example.com")
         self.assert_lookup(url, "dojo.url.signals", "url_deleted")
-
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    def test_endpoint(self):
-        endpoint = Endpoint.objects.create(product=self.product, host="delete-signal.example.com")
-        self.assert_lookup(endpoint, "dojo.endpoint.signals", "endpoint_deleted")
 
     def test_delete_without_a_user_names_nobody(self):
         description, tables = self.delete_and_capture(self.test, "dojo.test.signals", "test_deleted", as_deleter=False)

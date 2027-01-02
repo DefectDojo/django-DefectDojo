@@ -4,7 +4,7 @@ from parameterized import parameterized
 
 from dojo.models import Dojo_User, Engagement, Finding, Finding_Group, Test, Test_Type
 from dojo.tools.trivy.parser import TrivyParser
-from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 
 SCAN_TYPE = "Trivy Scan"
 # One vulnerability, so the create_finding_groups_for_all_findings=False path (which only
@@ -12,7 +12,6 @@ SCAN_TYPE = "Trivy Scan"
 SCAN_FILE = get_unit_tests_scans_path("trivy") / "issue_9092.json"
 
 
-@versioned_fixtures
 class TestReimportFindingGroupDuplicates(DojoAPITestCase):
 
     """
@@ -27,7 +26,7 @@ class TestReimportFindingGroupDuplicates(DojoAPITestCase):
     The lookup must reuse the oldest existing group for (test, name), whoever created it.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

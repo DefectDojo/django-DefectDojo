@@ -21,7 +21,7 @@ from dojo.finding.ui.views import (
     calculate_possible_related_actions_for_similar_finding,
 )
 from dojo.models import Engagement, Finding, Test, Test_Type
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 # dojo_testdata.json: finding 2 is an active cluster root and 3-6 are its duplicates; finding 7 is a
 # standalone inactive finding in the same test.
@@ -30,11 +30,10 @@ MEMBERS = (3, 4, 5, 6)
 OTHER = 7
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class MarkFindingDuplicateSelfReferenceTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.client.force_login(User.objects.get(username="admin"))

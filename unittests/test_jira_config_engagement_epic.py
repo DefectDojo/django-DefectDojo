@@ -9,15 +9,14 @@ from django.urls import reverse
 from vcr import VCR
 
 from dojo.models import Engagement
-from unittests.dojo_test_case import DojoTestCase, DojoVCRTestCase, get_unit_tests_path, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase, DojoVCRTestCase, get_unit_tests_path
 from unittests.test_jira_config_engagement import JIRAConfigEngagementBase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class JIRAConfigEngagementEpicTest(DojoVCRTestCase, JIRAConfigEngagementBase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     product_id = 999
 
@@ -81,7 +80,6 @@ class JIRAConfigEngagementEpicTest(DojoVCRTestCase, JIRAConfigEngagementBase):
         self.assertTrue(engagement.has_jira_issue)
 
 
-@versioned_fixtures
 class JIRAEpicMappingAsyncPushTest(DojoTestCase):
 
     """
@@ -102,7 +100,7 @@ class JIRAEpicMappingAsyncPushTest(DojoTestCase):
     config through inheritance, so the epic push is still attempted.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     # engagement 2 belongs to product 1, whose JIRA_Project has
     # enable_engagement_epic_mapping set, inherited via get_jira_project()
@@ -171,7 +169,6 @@ class JIRAEpicMappingAsyncPushTest(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class JIRAPushFailureReportingTest(DojoTestCase):
 
     """
@@ -181,7 +178,7 @@ class JIRAPushFailureReportingTest(DojoTestCase):
     be reached.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     finding_id = 2
 

@@ -36,8 +36,6 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import skip_unless_v3
-
 
 class _BulkSerializer(serializers.Serializer):
     types = BulkPrimaryKeyRelatedField(many=True, queryset=Test_Type.objects.all())
@@ -130,7 +128,6 @@ class _FindingWriteScaffold:
         self.assertEqual(counts[2], counts[6], f"query counts by endpoint count: {counts}")
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TestFindingEndpointsWriteLocations(_FindingWriteScaffold, TestCase):
 
@@ -185,7 +182,6 @@ class TestFindingEndpointsWriteLocations(_FindingWriteScaffold, TestCase):
         self.assertTrue(LocationFindingReference.objects.filter(pk=theirs.pk, finding=other).exists())
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TestFindingEndpointsWriteLinksNewLocationsTogether(_FindingWriteScaffold, TestCase):
 

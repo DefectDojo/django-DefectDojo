@@ -17,7 +17,7 @@ from dojo.location.queries import remove_location_references
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 from .test_permissions_audit import LegacyAuthMirrorMixin
 
 PASSWORD = "testTEST1234!@#$"
@@ -25,7 +25,6 @@ SHARED_HOST = "shared-writes.example.test"
 OWN_HOST = "own-writes.example.test"
 
 
-@skip_unless_v3
 class TestLocationReferenceScopedWrites(LegacyAuthMirrorMixin, DojoTestCase):
 
     @classmethod

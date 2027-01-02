@@ -20,14 +20,13 @@ from django.utils.http import urlencode
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.models import Endpoint, Endpoint_Status, Engagement, Finding, Risk_Acceptance, System_Settings
 from dojo.utils import get_system_setting
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class RiskAcceptanceTestUI(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     data_risk_accceptance = {
         "name": "Accept: Unit test",

@@ -16,7 +16,6 @@ from rest_framework.test import APIClient, APITestCase
 from dojo.api_v2.exception_handler import custom_exception_handler
 from dojo.models import System_Settings
 from dojo.product.api.views import ProductViewSet
-from unittests.dojo_test_case import versioned_fixtures
 
 
 class ServiceUnavailableError(APIException):
@@ -24,10 +23,9 @@ class ServiceUnavailableError(APIException):
     default_detail = "backend unavailable"
 
 
-@versioned_fixtures
 class ApiServerErrorLoggingTest(APITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

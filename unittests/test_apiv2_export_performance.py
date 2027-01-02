@@ -55,7 +55,7 @@ from dojo.models import (
     TextQuestion,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 # Keyed on locations_enabled(). Each batch of findings runs one query per prefetch in finding_queryset(): notes,
 # their history, vulnerability_references, finding_cwe_set, reviewers, found_by, risk_acceptance_set, tags,
@@ -74,9 +74,8 @@ QUERIES_PER_FINDING_BATCH = {
 PRODUCT_ENDPOINT_QUERIES_PER_PAGE = 3
 
 
-@versioned_fixtures
 class TestProductExportQueryCount(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

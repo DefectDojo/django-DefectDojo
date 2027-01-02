@@ -10,7 +10,7 @@ from dojo.authorization.roles_permissions import Permissions
 from dojo.deprecations import get_deprecation
 from dojo.models import Test
 from dojo.tools.factory import PARSERS
-from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 
 REMOVED_SCAN_TYPES = (
     "BlackDuck API",
@@ -22,9 +22,8 @@ REMOVED_SCAN_TYPES = (
 )
 
 
-@versioned_fixtures
 class TestApiScanConfigurationRemoved(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

@@ -37,7 +37,7 @@ from dojo.models import (
 from dojo.url.models import URL
 from dojo.urls import v2_api
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 from .test_rest_framework import BASE_API_URL
 
 # Routes that are not plain list routes. Every entry is a route this sweep stops
@@ -50,7 +50,6 @@ SWEEP_EXEMPT = {
 }
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ApiV2EndpointDeprecationSweep(DojoTestCase):
     def setUp(self):
@@ -157,7 +156,6 @@ class ApiV2EndpointDeprecationSweep(DojoTestCase):
         self.assertEqual(failures, [], f"v2 routes answered 5xx or fell into the deprecation sunset: {failures}")
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ApiV2EndpointSunsetBackstop(DojoTestCase):
 

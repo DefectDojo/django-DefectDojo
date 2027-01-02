@@ -47,7 +47,7 @@ from dojo.notifications.helper import (
 )
 from dojo.notifications.models import Notification_Webhooks
 from dojo.notifications.render_cache import MAX_VARIANTS, NotificationRenderCache
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 
@@ -63,11 +63,10 @@ def _superuser(username, *, channels=("alert", "mail")):
     return user
 
 
-@versioned_fixtures
 @override_settings(EMAIL_BACKEND=EMAIL_BACKEND)
 class TestNotificationFanoutQueryCount(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -115,13 +114,12 @@ class TestNotificationFanoutQueryCount(DojoTestCase):
         )
 
 
-@versioned_fixtures
 @override_settings(EMAIL_BACKEND=EMAIL_BACKEND)
 class TestNotificationFanoutBehaviour(DojoTestCase):
 
     """Same recipients, same channels, same alert content as one-at-a-time delivery."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -207,12 +205,11 @@ class TestNotificationFanoutBehaviour(DojoTestCase):
         self.assertGreater(len(written), 1, f"batches written: {written}")
 
 
-@versioned_fixtures
 class TestScanAddedLeavesTheRequest(DojoTestCase):
 
     """notify_scan_added hands the fan-out to the worker with ids, not instances."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _importer(self):
         test = Test.objects.first()
@@ -395,7 +392,6 @@ def _last_alert_id():
     return Alerts.objects.order_by("-id").values_list("id", flat=True).first() or 0
 
 
-@versioned_fixtures
 @override_settings(EMAIL_BACKEND=EMAIL_BACKEND)
 class TestNotificationRenderedOncePerTemplate(DojoTestCase):
 
@@ -404,7 +400,7 @@ class TestNotificationRenderedOncePerTemplate(DojoTestCase):
     recipient still gets exactly the message a render of their own would produce.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -479,11 +475,10 @@ class _WebhookResponse:
 # system Slack channel, a webhook with no owner) render with no recipient, and render before
 # the personal sends. That render read nothing through the recipient, so the cache handed it
 # to every later recipient: "Hello ," mails and "user": null in user-owned webhooks.
-@versioned_fixtures
 @override_settings(EMAIL_BACKEND=EMAIL_BACKEND)
 class TestSystemDestinationRendersFirst(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -552,13 +547,12 @@ class TestSystemDestinationRendersFirst(DojoTestCase):
         self.assertIsNone(system.get("user"), system)
 
 
-@versioned_fixtures
 @override_settings(EMAIL_BACKEND=COUNTING_BACKEND)
 class TestNotificationMailConnection(DojoTestCase):
 
     """A fan-out's mails share one connection per batch instead of one each."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)
@@ -672,12 +666,11 @@ class TestNotificationMailConnection(DojoTestCase):
         self.assertEqual(len(mail.outbox), 2)
 
 
-@versioned_fixtures
 class TestWebhookOwnersReadOnce(DojoTestCase):
 
     """Recipients who chose the webhooks channel but own no endpoint cost no query each."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         system_settings = System_Settings.objects.get(no_cache=True)

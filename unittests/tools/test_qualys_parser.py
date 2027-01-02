@@ -9,7 +9,7 @@ from django.test import override_settings
 
 from dojo.models import Test
 from dojo.tools.qualys.parser import QualysParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 def _report_with_hosts(count):
@@ -337,7 +337,6 @@ class TestQualysParser(DojoTestCase):
 
             self.assertEqual(expected_counts, counts)
 
-    @skip_unless_v3
     def test_xml_host_with_dns_and_ip_keeps_the_ip_on_the_reference(self):
         with (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").open(encoding="utf-8") as testfile:
             findings = QualysParser().get_findings(testfile, Test())
@@ -349,7 +348,6 @@ class TestQualysParser(DojoTestCase):
             location.get_association_data().relationship_data,
         )
 
-    @skip_unless_v3
     def test_xml_host_with_only_an_ip_has_no_association(self):
         sample = (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.xml").read_text(encoding="utf-8")
         without_dns = re.sub(r"<DNS><!\[CDATA\[demo13\.[^\]]*\]\]></DNS>", "", sample, count=1)
@@ -361,7 +359,6 @@ class TestQualysParser(DojoTestCase):
         self.assertEqual("64.41.200.243", location.host)
         self.assertFalse(location.get_association_data())
 
-    @skip_unless_v3
     def test_csv_host_with_dns_and_ip_keeps_the_ip_on_the_reference(self):
         with (get_unit_tests_scans_path("qualys") / "Qualys_Sample_Report.csv").open(encoding="utf-8") as testfile:
             findings = QualysParser().get_findings(testfile, Test())
@@ -378,7 +375,6 @@ class TestQualysParser(DojoTestCase):
             location.get_association_data().relationship_data,
         )
 
-    @skip_unless_v3
     def test_csv_host_with_fqdn_and_ip_keeps_the_fqdn_location(self):
         report = _csv_report_with_first_row(FQDN="host-a.example.com", DNS="host-a", IP="192.0.2.10")
 
@@ -391,7 +387,6 @@ class TestQualysParser(DojoTestCase):
             location.get_association_data().relationship_data,
         )
 
-    @skip_unless_v3
     def test_csv_host_with_only_an_ip_has_no_association(self):
         report = _csv_report_with_first_row(FQDN="", DNS="", IP="192.0.2.10")
 
@@ -401,7 +396,6 @@ class TestQualysParser(DojoTestCase):
         self.assertEqual("192.0.2.10", location.host)
         self.assertFalse(location.get_association_data())
 
-    @skip_unless_v3
     def test_pci_csv_without_a_dns_name_has_no_association(self):
         with (get_unit_tests_scans_path("qualys") / "monthly_pci_issue6932.csv").open(encoding="utf-8") as testfile:
             findings = QualysParser().get_findings(testfile, Test())

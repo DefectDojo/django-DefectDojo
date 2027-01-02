@@ -24,16 +24,12 @@ Active LocationFindingReference, which reproduces the reported scenario.
 from django.urls import reverse
 
 from dojo.models import Dojo_User
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestFindingListLocationBreadcrumb(DojoTestCase):
 
-    # versioned_fixtures swaps this for dojo_testdata_locations.json when
-    # V3_FEATURE_LOCATIONS is enabled.
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

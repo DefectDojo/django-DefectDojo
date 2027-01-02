@@ -6,11 +6,10 @@ from rest_framework import serializers
 from dojo.authorization.serializer_guards import CONTACT_FIELDS, ActiveUserContactGuardMixin
 from dojo.models import Dojo_User, Product, Product_Type, User
 from dojo.product.ui.forms import ProductForm
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase
 
 
 @override_settings(SECURE_SSL_REDIRECT=False)
-@versioned_fixtures
 class InactiveUserContactAssignmentTest(DojoAPITestCase):
 
     """
@@ -20,7 +19,7 @@ class InactiveUserContactAssignmentTest(DojoAPITestCase):
     both do.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -222,7 +221,6 @@ class ContactGuardCoverageTest(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class ProductFormInactiveContactTest(DojoTestCase):
 
     """
@@ -232,7 +230,7 @@ class ProductFormInactiveContactTest(DojoTestCase):
     the contact. The current value stays selectable; nothing else joins the list.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         # ProductForm.__init__ narrows prod_type through get_authorized_product_types,

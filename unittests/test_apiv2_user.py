@@ -12,15 +12,13 @@ from rest_framework.test import APIClient, APITestCase
 
 from dojo.authorization.models import Global_Role, Role
 from dojo.models import User, UserContactInfo
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class UserTest(APITestCase):
 
     """Test the User APIv2 endpoint."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

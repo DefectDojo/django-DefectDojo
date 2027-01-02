@@ -7,12 +7,11 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.models import Test, User
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 
-@versioned_fixtures
 class TestGenericMetaImports(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")

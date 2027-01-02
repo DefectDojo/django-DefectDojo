@@ -11,7 +11,7 @@ from dojo.deprecations import get_deprecation
 from dojo.models import User
 from dojo.urls import v2_api
 from dojo.user.utils import get_configuration_permissions_fields
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 MODELS = ("Tool_Type", "Tool_Configuration", "Tool_Product_Settings", "Tool_Product_History")
 API_PATHS = ("tool_types", "tool_configurations", "tool_product_settings")
@@ -24,10 +24,9 @@ CLASSIC_URL_NAMES = (
 MODULES = ("dojo.tool_type", "dojo.tool_config", "dojo.tool_product")
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TestToolTypesAndConfigurationsRemoved(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_the_models_are_gone(self):
         for name in MODELS:

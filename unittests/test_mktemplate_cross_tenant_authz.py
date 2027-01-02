@@ -16,10 +16,9 @@ from dojo.models import (
     Test_Type,
     User,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class MkTemplateCrossTenantAuthzTest(DojoTestCase):
 
     """
@@ -29,7 +28,7 @@ class MkTemplateCrossTenantAuthzTest(DojoTestCase):
     copy another product's finding into globally scoped template storage.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

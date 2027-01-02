@@ -6,7 +6,7 @@ assertions run **unchanged** against the consolidated ``POST /api/v3/import`` en
 mixing in :class:`ApiV3ImportShim`, which overrides only the two endpoint helper methods
 (``import_scan_with_params`` / ``reimport_scan_with_params``). Everything else -- the finding-list
 DB assertions, the endpoint→location count redirect, ``block_execution`` for synchronous
-dedupe, the ``@versioned_fixtures`` locations fixture -- is inherited from the v2 class. Both APIs
+dedupe, the locations fixture -- is inherited from the v2 class. Both APIs
 therefore prove the same import DB state.
 
 The v2 base class is referenced via the ``_v2corpus`` module attribute (never bound as a module-level

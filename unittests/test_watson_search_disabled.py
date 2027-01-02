@@ -13,8 +13,8 @@ User = get_user_model()
 # (DD_WATSON_SEARCH_ENABLED=False) the view must stop serving instead of calling
 # watson.filter/search on models that were never registered.
 #
-# V3_FEATURE_LOCATIONS is pinned off so this matches OSS CI defaults (the deprecated
-# Endpoint model raises under V3, which is unrelated to what we assert here).
+# V3_FEATURE_LOCATIONS is pinned off: watson still registers the legacy Endpoint model, whose __init__
+# raises with Locations on. The pin goes with the Endpoint model.
 @override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False)
 class TestSimpleSearchWatsonToggle(DojoTestCase):
 

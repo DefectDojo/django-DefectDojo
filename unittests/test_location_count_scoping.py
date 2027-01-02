@@ -23,14 +23,12 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 from dojo.url.queries import annotate_host_contents
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 SHARED_HOST = "counts-shared.example.com"
 OWN_HOST = "counts-own.example.com"
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestLocationCountScoping(DojoTestCase):
 
     """
@@ -38,7 +36,7 @@ class TestLocationCountScoping(DojoTestCase):
     rows must describe only the caller's own products, like the rows themselves do.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

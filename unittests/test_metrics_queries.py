@@ -10,7 +10,7 @@ from django.urls import reverse
 from dojo.metrics import utils
 from dojo.models import Engagement, Finding, Product, Test, User
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
 class MockMessages:
@@ -46,10 +46,9 @@ CLOSED_FINDINGS = [FINDING_11, FINDING_16]
 ACCEPTED_FINDINGS = [FINDING_9, FINDING_10, FINDING_11]
 
 
-@versioned_fixtures
 @override_settings(SETTINGS_CACHE_L1_TTL=30, SETTINGS_CACHE_L2_TTL=-1)
 class FindingQueriesTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json", "unit_metrics_additional_data.json"]
+    fixtures = ["dojo_testdata_locations.json", "unit_metrics_additional_data.json"]
 
     def setUp(self):
         # user1 is a fixture-defined non-staff non-superuser. Under legacy
@@ -266,13 +265,12 @@ class FindingQueriesTest(DojoTestCase):
             finding_both_within.delete()
 
 
-@versioned_fixtures
 @override_settings(SETTINGS_CACHE_L1_TTL=30, SETTINGS_CACHE_L2_TTL=-1)
 class RemovedEndpointMetricsViewTest(DojoTestCase):
 
     """The "Measure Affected Endpoints" view is gone: an old ?type=Endpoint link shows the Finding metrics."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.client.force_login(self.get_test_admin())

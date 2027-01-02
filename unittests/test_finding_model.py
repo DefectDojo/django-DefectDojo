@@ -22,7 +22,7 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 from dojo.utils import create_bleached_link
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class _AnchorParser(HTMLParser):
@@ -513,7 +513,6 @@ class TestFindingModelMixin:
         # the above here only shows that invalid vectors can be saved
 
 
-@skip_unless_v3
 class TestFindingModel(DojoTestCase, TestFindingModelMixin):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -591,9 +590,8 @@ class TestFindingComponentNormalization(DojoTestCase):
         self.assertEqual(distinct_names, {None})
 
 
-@versioned_fixtures
 class TestFindingSLAExpiration(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         testuser = User.objects.get(username="admin")

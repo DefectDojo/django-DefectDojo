@@ -3,10 +3,9 @@ from django.core.exceptions import ValidationError
 
 from dojo.location.utils import url_get_or_create
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 
-@skip_unless_v3
 class TestURLModel(DojoTestCase):
 
     def test_empty(self):

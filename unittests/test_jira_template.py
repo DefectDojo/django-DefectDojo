@@ -3,14 +3,13 @@ import logging
 
 from dojo.jira import helper as jira_helper
 from dojo.models import Product
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class JIRATemplatetTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         DojoTestCase.__init__(self, *args, **kwargs)

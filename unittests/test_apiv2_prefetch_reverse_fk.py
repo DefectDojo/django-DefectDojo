@@ -38,15 +38,14 @@ from dojo.models import (
     Test,
     Test_Type,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class PrefetchReverseForeignKeyTest(DojoTestCase):
 
     """Prefetching ``Finding.locations`` (a reverse FK) must not raise."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

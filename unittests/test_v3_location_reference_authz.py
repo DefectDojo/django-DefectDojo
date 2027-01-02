@@ -30,12 +30,11 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoAPITestCase
 
 GENERIC_FINDINGS = b'{"findings": [{"title": "probe", "severity": "Info", "description": "probe"}]}'
 
 
-@skip_unless_v3
 class V3LocationReferenceAuthzTests(DojoAPITestCase):
 
     """Two products, two users; each user is authorized only for their own product."""

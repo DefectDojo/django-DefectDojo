@@ -5,7 +5,7 @@ from dateutil.tz import tzlocal, tzoffset
 
 from dojo.models import Test
 from dojo.tools.dependency_check.parser import DependencyCheckParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v2, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 logger = logging.getLogger(__name__)
 
@@ -319,7 +319,6 @@ class TestDependencyCheckParser(DojoTestCase):
         }
         return per_finding, {location.type for location in test.unsaved_metadata}
 
-    @skip_unless_v3
     def test_findings_carry_the_cpes_dependency_check_matched(self):
         # Both report shapes, in report order: identifiers/vulnerabilityIds/id (a 2.3 string) and the
         # older identifier[@type="cpe"] (a 2.2 URI, passed through as spelled). A dependency with no
@@ -335,7 +334,6 @@ class TestDependencyCheckParser(DojoTestCase):
         self.assertTrue(cpes_by_file["yargs-parser:5.0.0"])
         self.assertTrue(all(cpes == [] for cpes in cpes_by_file["yargs-parser:5.0.0"]))
 
-    @skip_unless_v3
     def test_cpe_values_are_stripped_and_deduplicated(self):
         # PR6439.xml wraps one id in whitespace; the jar names five CPEs and each arrives once.
         per_finding, _product_types = self._cpe_locations("PR6439.xml")
@@ -355,14 +353,6 @@ class TestDependencyCheckParser(DojoTestCase):
         woodstox = [cpes for (file_path, _title), cpes in per_finding.items() if file_path == "woodstox-core-6.2.8.jar"]
         self.assertEqual([[]], woodstox)
 
-    @skip_unless_v3
     def test_single_cpe_from_version_6_5_3(self):
         per_finding, _product_types = self._cpe_locations("version-6.5.3.xml")
         self.assertEqual([["cpe:2.3:a:apache:log4j:2.12.4:*:*:*:*:*:*:*"]], list(per_finding.values()))
-
-    @skip_unless_v2
-    def test_cpes_add_no_locations_with_locations_off(self):
-        per_finding, product_types = self._cpe_locations("multiple_vulnerabilities_has_multiple_findings.xml")
-        self.assertTrue(per_finding)
-        self.assertTrue(all(cpes == [] for cpes in per_finding.values()))
-        self.assertEqual(set(), product_types)

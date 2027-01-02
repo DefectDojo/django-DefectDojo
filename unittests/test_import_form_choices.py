@@ -13,15 +13,14 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class ImportFormChoicesTest(DojoTestCase):
 
     """The import and re-import pages offer the user's own endpoints."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         product_type = Product_Type.objects.create(name="import form choices")

@@ -1,11 +1,10 @@
 from dojo.models import Engagement, Finding, Product, Product_Type, Test
 from dojo.query_hooks import _DEFAULT_QUERYSET_FILTERS, register_default_queryset_filter  # noqa: PLC2701
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestDefaultQuerysetHooks(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self._saved = {label: dict(funcs) for label, funcs in _DEFAULT_QUERYSET_FILTERS.items()}

@@ -13,7 +13,7 @@ from rest_framework.views import APIView
 from dojo.middleware import LoginRequiredMiddleware
 from dojo.models import User
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
 class TokenAuthenticatedView(APIView):
@@ -24,9 +24,8 @@ class TokenAuthenticatedView(APIView):
         return Response({"username": request.user.username})
 
 
-@versioned_fixtures
 class TestLoginRequiredMiddlewareDdUser(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

@@ -35,15 +35,14 @@ from dojo.models import (
     Test,
     Test_Type,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class PrefetchTestFindingGroupsTest(DojoTestCase):
 
     """``?prefetch=test`` must cost the same for a test with 1 finding group or note as for 6."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

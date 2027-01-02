@@ -38,9 +38,6 @@ from unittests.dojo_test_case import (
     DojoAPITestCase,
     DojoTestCase,
     get_unit_tests_scans_path,
-    skip_unless_v2,
-    skip_unless_v3,
-    versioned_fixtures,
 )
 
 logger = logging.getLogger(__name__)
@@ -233,7 +230,6 @@ class TestInheritInstanceTagsEarlyExit(unittest.TestCase):
 # Integration tests — inheritance disabled
 # ---------------------------------------------------------------------------
 
-@versioned_fixtures
 class TestInheritanceDisabled(DojoTestCase):
 
     """
@@ -244,7 +240,7 @@ class TestInheritanceDisabled(DojoTestCase):
     survive unmodified.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_product_tag_inheritance=False)
@@ -267,7 +263,6 @@ class TestInheritanceDisabled(DojoTestCase):
 # Integration tests — per-product flag
 # ---------------------------------------------------------------------------
 
-@versioned_fixtures
 class TestPerProductTagInheritance(DojoTestCase):
 
     """
@@ -279,7 +274,7 @@ class TestPerProductTagInheritance(DojoTestCase):
     that was previously untested.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_product_tag_inheritance=False)
@@ -351,45 +346,11 @@ class TestPerProductTagInheritance(DojoTestCase):
 # Integration tests — endpoint inheritance (v2 only)
 # ---------------------------------------------------------------------------
 
-@skip_unless_v2
-@versioned_fixtures
-class TestEndpointTagInheritance(DojoTestCase):
-
-    """
-    Integration tests (v2 only) for Endpoint tag inheritance.
-
-    get_products() handles Endpoint but it was never exercised by the existing suite.
-    Verifies tags propagate on creation and that inherited tags are sticky
-    (the make_inherited_tags_sticky signal re-adds them if removed).
-    Skipped when V3_FEATURE_LOCATIONS is enabled — Endpoints are replaced by Locations in v3.
-    """
-
-    fixtures = ["dojo_testdata.json"]
-
-    def setUp(self):
-        self.system_settings(enable_product_tag_inheritance=True)
-        self.product = self.create_product("Endpoint Tag Test", tags=["alpha", "beta"])
-
-    def test_new_endpoint_inherits_product_tags(self):
-        endpoint = Endpoint(host="test.example.com", product=self.product)
-        endpoint.save()
-        tag_names = sorted(t.name for t in endpoint.tags.all())
-        self.assertEqual(tag_names, ["alpha", "beta"])
-
-    def test_inherited_tag_cannot_be_removed_from_endpoint(self):
-        endpoint = Endpoint(host="sticky.example.com", product=self.product)
-        endpoint.save()
-        before = sorted(t.name for t in endpoint.tags.all())
-        endpoint.tags.remove("alpha")
-        after = sorted(t.name for t in endpoint.tags.all())
-        self.assertEqual(before, after)
-
 
 # ---------------------------------------------------------------------------
 # Integration tests — location inheritance (v3 only)
 # ---------------------------------------------------------------------------
 
-@skip_unless_v3
 class TestTagInheritanceOnPersist(DojoTestCase):
 
     """
@@ -468,8 +429,6 @@ class TestTagInheritanceOnPersist(DojoTestCase):
                 self.assertNotIn(inherited_through.lower(), sql, f"Unexpected inherited_tags mutation: {q['sql']}")
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestLocationMultipleProductInheritance(DojoTestCase):
 
     """
@@ -483,7 +442,7 @@ class TestLocationMultipleProductInheritance(DojoTestCase):
     Skipped when V3_FEATURE_LOCATIONS is disabled.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_product_tag_inheritance=True)
@@ -542,12 +501,11 @@ class TestLocationMultipleProductInheritance(DojoTestCase):
 # ---------------------------------------------------------------------------
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-@versioned_fixtures
 class InheritedTagsTests(DojoAPITestCase):
 
     """Non-import tests for inherited tags functionality."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self, *args, **kwargs):
         super().setUp()
@@ -634,9 +592,6 @@ class InheritedTagsImportMixin:
         }
 
     def _get_location(self, finding):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return finding.endpoints.all().first()
         return finding.locations.all().first().location
 
     def test_import_without_tags(self):
@@ -703,12 +658,11 @@ class InheritedTagsImportMixin:
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-@versioned_fixtures
 class InheritedTagsImportTestAPI(DojoAPITestCase, InheritedTagsImportMixin):
 
     """Test inherited tags during import/reimport via API."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -721,12 +675,11 @@ class InheritedTagsImportTestAPI(DojoAPITestCase, InheritedTagsImportMixin):
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-@versioned_fixtures
 class InheritedTagsImportTestUI(DojoAPITestCase, InheritedTagsImportMixin):
 
     """Test inherited tags during import/reimport via UI."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

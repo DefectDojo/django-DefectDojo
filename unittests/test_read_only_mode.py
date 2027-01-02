@@ -13,7 +13,7 @@ from dojo.middleware import READ_ONLY_MODE_MESSAGE, ReadOnlyModeMiddleware, get_
 from dojo.models import Product_Type, System_Settings, User
 from dojo.system_settings.ui.forms import SystemSettingsForm
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
 def set_read_only_mode(*, enabled: bool) -> None:
@@ -29,9 +29,8 @@ def admin_api_client() -> APIClient:
     return client
 
 
-@versioned_fixtures
 class TestReadOnlyModeSetting(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_read_only_mode_defaults_off(self):
         self.assertFalse(System_Settings.objects.get(no_cache=True).read_only_mode)
@@ -45,9 +44,8 @@ def rf_middleware(path, **headers):
     return ReadOnlyModeMiddleware(lambda _request: HttpResponse("OK"))(request)
 
 
-@versioned_fixtures
 class TestReadOnlyModeMiddleware(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -199,10 +197,9 @@ def read_only_plain_probe():
     PROBE_CALLS.append("plain")
 
 
-@versioned_fixtures
 @override_settings(CELERY_BEAT_SCHEDULE={"probe": {"task": read_only_beat_probe.name, "schedule": 60}})
 class TestReadOnlyModeBeatTasks(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -252,9 +249,8 @@ class TestReadOnlyModeBeatTasks(DojoTestCase):
 READ_ONLY_BANNER = {"source": "read_only_mode", "message": str(READ_ONLY_MODE_MESSAGE), "style": "warning"}
 
 
-@versioned_fixtures
 class TestReadOnlyModeBanner(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_banner_in_context_when_locked(self):
         set_read_only_mode(enabled=True)

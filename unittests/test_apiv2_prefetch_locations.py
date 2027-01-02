@@ -14,10 +14,8 @@ and points at the reference component, and a list/detail request returns the
 references keyed by the same ids the finding's ``endpoints`` field carries.
 """
 
-from unittest import skipUnless
 from unittest.mock import patch
 
-from django.conf import settings
 from django.test import override_settings
 from django.utils.timezone import now
 from drf_spectacular.settings import spectacular_settings
@@ -191,10 +189,6 @@ class PrefetchLocationsOptionTest(DojoAPITestCase):
 
     # ---- the OpenAPI document -----------------------------------------------
 
-    @skipUnless(
-        settings.V3_FEATURE_LOCATIONS,
-        "the Location routes (and so their schema components) are mounted at import time",
-    )
     def test_openapi_schema_advertises_locations(self):
         generator = spectacular_settings.DEFAULT_GENERATOR_CLASS()
         schema = generator.get_schema(request=None, public=True)

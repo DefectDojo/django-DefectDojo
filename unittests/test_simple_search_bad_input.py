@@ -2,20 +2,19 @@ from django.test import override_settings
 from django.urls import reverse
 
 from dojo.models import Dojo_User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 # Each of these used to return a 500. The query string is visitor input and the request
 # method is whatever a client decides to send, so neither may reach an unguarded queryset
 # or a local the view only assigns on the GET path.
 #
-# V3_FEATURE_LOCATIONS is pinned off to match OSS CI defaults, as in
-# test_simple_search_scoping.py.
+# V3_FEATURE_LOCATIONS is pinned off: watson still registers the legacy Endpoint model, whose __init__
+# raises with Locations on. The pin goes with the Endpoint model.
 
 
 @override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
-@versioned_fixtures
 class TestSimpleSearchBadInput(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

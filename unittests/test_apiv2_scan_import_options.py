@@ -6,15 +6,13 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
 from dojo.models import Finding, Test, Test_Type
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class ScanImportOptionsTest(APITestCase):
 
     """Test uploading empty reports or no report at all"""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     EMPTY_ZAP_SCAN = """<?xml version="1.0"?>
 <OWASPZAPReport version="2.7.0" generated="Tue, 17 Apr 2018 07:18:05">
 </OWASPZAPReport>

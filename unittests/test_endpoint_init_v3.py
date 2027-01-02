@@ -58,12 +58,11 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@skip_unless_v3
 class TestEndpointInitV3(DojoTestCase):
 
     """

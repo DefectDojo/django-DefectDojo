@@ -8,14 +8,13 @@ from django.test import Client
 from django.urls import reverse
 
 from dojo.models import Finding, Product
-from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class TagTests(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self, *args, **kwargs):
         super().setUp()
@@ -458,12 +457,11 @@ class TagImportMixin:
         assert_tags_in_findings(findings, 2, ["security", "network"])
 
 
-@versioned_fixtures
 class TagImportTestAPI(DojoAPITestCase, TagImportMixin):
 
     """Test tag handling during import/reimport via API."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -475,12 +473,11 @@ class TagImportTestAPI(DojoAPITestCase, TagImportMixin):
         TagImportMixin.setUp(self)
 
 
-@versioned_fixtures
 class TagImportTestUI(DojoAPITestCase, TagImportMixin):
 
     """Test tag handling during import/reimport via UI."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

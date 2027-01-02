@@ -14,7 +14,7 @@ from django.utils import timezone
 
 from dojo.labels import get_labels
 from dojo.models import Finding, User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 TOP_TEN_DESCRIPTION = (
     "This bar chart represents the number of bugs categorized by severity for each entry in the ranking. "
@@ -23,9 +23,8 @@ TOP_TEN_DESCRIPTION = (
 )
 
 
-@versioned_fixtures
 class MetricsAssetLabelsTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def assert_on_page(self, text, content):
         self.assertTrue(text in content, f"{text!r} not on the page")

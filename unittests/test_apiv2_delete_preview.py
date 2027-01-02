@@ -32,12 +32,11 @@ from dojo.models import (
     User,
 )
 from dojo.user.api.serializer import UserSerializer
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class DeletePreviewPermissionTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.author = User.objects.create(username="delete-preview-author")
@@ -91,12 +90,11 @@ class _DestroyIsAdminOnlyViewSet(DeletePreviewModelMixin, mixins.RetrieveModelMi
         return super().get_permissions()
 
 
-@versioned_fixtures
 class DeletePreviewActionPermissionTest(DojoTestCase):
 
     """A viewset whose get_permissions() reads self.action holds delete_preview to its destroy permissions."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.target = User.objects.create(username="delete-preview-action-target")
@@ -122,7 +120,6 @@ class DeletePreviewActionPermissionTest(DojoTestCase):
         self.assertIn(self.target.id, [row["id"] for row in response.data["results"]])
 
 
-@versioned_fixtures
 class DeletePreviewObjectPermissionTest(DojoTestCase):
 
     """
@@ -131,7 +128,7 @@ class DeletePreviewObjectPermissionTest(DojoTestCase):
     admit, not to every user who may view the object.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _authorized_client(self, product, *, is_staff):
         user = Dojo_User.objects.create(username=f"delete-preview-member-{is_staff}", is_staff=is_staff)
@@ -169,7 +166,6 @@ class DeletePreviewObjectPermissionTest(DojoTestCase):
                 self.assertIn(pk, [row["id"] for row in response.json()["results"]])
 
 
-@versioned_fixtures
 class DeletePreviewBoundTest(DojoTestCase):
 
     """
@@ -179,7 +175,7 @@ class DeletePreviewBoundTest(DojoTestCase):
     product with millions of findings ran for many minutes and held gigabytes of memory.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.admin = User.objects.get(username="admin")
@@ -315,12 +311,11 @@ class DeletePreviewBoundTest(DojoTestCase):
         self.assertEqual([{"model": "Product", "id": 2, "name": str(Product.objects.get(id=2))}], body["results"])
 
 
-@versioned_fixtures
 class DeletePreviewConfigurationPermissionTest(DojoTestCase):
 
     """Configuration viewsets guarded by BaseDjangoModelPermission hold delete_preview to the delete permission."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.regulation = Regulation.objects.create(name="Delete preview regulation", acronym="DPR", category="privacy", jurisdiction="EU")
@@ -343,12 +338,11 @@ class DeletePreviewConfigurationPermissionTest(DojoTestCase):
         self.assertEqual(200, client.get(reverse("regulations-delete-preview", args=(self.regulation.id,))).status_code)
 
 
-@versioned_fixtures
 class DeletePreviewNoteVisibilityTest(DojoTestCase):
 
     """A delete preview other than a user's labels a note the reader may not read with a placeholder."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.note_type = Note_Type.objects.create(name="Delete preview note type")

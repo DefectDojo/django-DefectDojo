@@ -11,13 +11,12 @@ from rest_framework.test import APIClient
 
 from dojo.models import Engagement, Test, Test_Type, User
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestApiV2TestScanTypeReadOnlyAfterCreate(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token, _ = Token.objects.get_or_create(user=User.objects.get(username="admin"))

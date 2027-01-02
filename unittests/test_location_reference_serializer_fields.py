@@ -25,15 +25,12 @@ from dojo.models import (
     Test,
     Test_Type,
 )
-from unittests.dojo_test_case import skip_unless_v3, versioned_fixtures
 
 
 # Regression: location reference endpoints omitted location_type/location_value from every response
-@skip_unless_v3
-@versioned_fixtures
 class LocationReferenceSerializerFieldsTest(APITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

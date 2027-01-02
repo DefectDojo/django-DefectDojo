@@ -8,13 +8,12 @@ from django.urls import reverse
 
 from dojo.models import Dojo_User, UserContactInfo
 from dojo.user.ui.views import login_password_ratelimit_key
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 @override_settings(RATE_LIMITER_BLOCK=True, RATE_LIMITER_ACCOUNT_LOCKOUT=True, RATE_LIMITER_RATE="2/m")
 class LoginRateLimitTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         cache.clear()

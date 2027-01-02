@@ -2,10 +2,9 @@ from django.test import override_settings
 
 from dojo.models import Test_Import, User
 
-from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 
 
-@versioned_fixtures
 class ImportResponseTestImportIdTest(DojoAPITestCase):
 
     """
@@ -17,7 +16,7 @@ class ImportResponseTestImportIdTest(DojoAPITestCase):
     the same test can make wrong.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")

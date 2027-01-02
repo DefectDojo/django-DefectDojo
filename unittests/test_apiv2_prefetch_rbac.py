@@ -26,15 +26,14 @@ from dojo.models import (
     Test,
     Test_Type,
 )
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 
-@versioned_fixtures
 class PrefetchRBACTest(DojoAPITestCase):
 
     """Verify that the prefetch path enforces authorization on related objects."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         # A regular (non-superuser) user with Owner role on product 1 -- the

@@ -6,7 +6,6 @@ from pathlib import Path
 from unittest.mock import patch
 
 from dateutil.relativedelta import relativedelta
-from django.conf import settings
 from django.test import override_settings
 from django.test.client import Client
 from django.urls import reverse
@@ -15,7 +14,7 @@ from parameterized import parameterized
 
 from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type, User
 
-from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 from .test_utils import assertTestImportModelsCreated
 
 logger = logging.getLogger(__name__)
@@ -2010,9 +2009,6 @@ class ImportReimportMixin:
 
     @parameterized.expand(
         [
-            ("Test False Positive Status (Endpoint Status)", {"false_positive": True}, "status_finding"),
-            ("Test Out of Scope Status (Endpoint Status)", {"out_of_scope": True}, "status_finding"),
-            ("Test Risk Accepted Status (Endpoint Status)", {"risk_accepted": True}, "status_finding"),
             ("Test False Positive Status (Locations)", {"status": "FalsePositive"}, "locations"),
             ("Test Out of Scope Status (Locations)", {"status": "OutOfScope"}, "locations"),
             ("Test Risk Accepted Status (Locations)", {"status": "RiskAccepted"}, "locations"),
@@ -2024,27 +2020,10 @@ class ImportReimportMixin:
         because these statuses are often set by humans. The same needs to apply for the Endpoint Status as
         they are an extension of the finding being partially mitigated.
         """
-        if settings.V3_FEATURE_LOCATIONS:
-            # TODO: Delete this after the move to Locations
-            if m2m_key == "status_finding":
-                # This test will fail for endpoint statuses with locations enabled
-                # return early here
-                return
-            context = {
-                "auditor": User.objects.get(username="admin"),
-                "audit_time": timezone.now(),
-            }
-        # TODO: Delete this after the move to Locations
-        else:
-            if m2m_key == "locations":
-                # This test will fail for locations with locations disabled
-                # return early here
-                return
-            context = {
-                "mitigated": True,
-                "mitigated_by": User.objects.get(username="admin"),
-                "mitigated_time": timezone.now(),
-            }
+        context = {
+            "auditor": User.objects.get(username="admin"),
+            "audit_time": timezone.now(),
+        }
         # Now start the test
         with assertTestImportModelsCreated(self, imports=1, affected_findings=1, created=1):
             import0 = self.import_scan_with_params(
@@ -2296,28 +2275,17 @@ class ImportReimportMixin:
 
     def check_endpoints(self, engagement_findings):
         # findings should have only one location, added with endpoint_to_add
-        if settings.V3_FEATURE_LOCATIONS:
-            for finding in engagement_findings:
-                self.assertEqual(finding.locations.count(), 1)
-                self.assertEqual(finding.locations.first().location.id, 1)
-        else:
-            # TODO: Delete this after the move to Locations
-            for finding in engagement_findings:
-                self.assertEqual(finding.endpoints.count(), 1)
-                self.assertEqual(finding.endpoints.first().id, 1)
+        for finding in engagement_findings:
+            self.assertEqual(finding.locations.count(), 1)
+            self.assertEqual(finding.locations.first().location.id, 1)
 
     def get_first_import_date(self, finding):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            self.assertEqual(finding.status_finding.count(), 1)
-            return finding.status_finding.first().date
         self.assertEqual(finding.locations.count(), 1)
         return finding.locations.first().created
 
 
-@versioned_fixtures
 class ImportReimportTestAPI(DojoAPITestCase, ImportReimportMixin):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         # super(ImportReimportMixin, self).__init__(*args, **kwargs)
@@ -3099,15 +3067,9 @@ class ImportReimportTestAPI(DojoAPITestCase, ImportReimportMixin):
                 f"Expected 0 duplicate findings (duplicates within report should match), got {duplicate_findings}")
 
     def db_endpoint_count(self):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return super().db_endpoint_count()
         return self.db_location_count()
 
     def db_endpoint_status_count(self, mitigated=None):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return super().db_endpoint_status_count(mitigated=mitigated)
         return self.db_location_status_count(mitigated)
 
     # Regression: a Generic Findings Import whose component_name exceeded the Finding
@@ -3122,9 +3084,8 @@ class ImportReimportTestAPI(DojoAPITestCase, ImportReimportMixin):
         self.assertEqual(0, persisted, msg=f"expected no finding persisted from a rejected import, persisted={persisted}")
 
 
-@versioned_fixtures
 class ImportReimportTestUI(DojoAPITestCase, ImportReimportMixin):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     client_ui = Client()
 
     def __init__(self, *args, **kwargs):
@@ -3269,15 +3230,9 @@ class ImportReimportTestUI(DojoAPITestCase, ImportReimportMixin):
             return self.reimport_scan_ui(test_id, payload)
 
     def db_endpoint_count(self):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return super().db_endpoint_count()
         return self.db_location_count()
 
     def db_endpoint_status_count(self, mitigated=None):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return super().db_endpoint_status_count(mitigated=mitigated)
         return self.db_location_status_count(mitigated)
 
 

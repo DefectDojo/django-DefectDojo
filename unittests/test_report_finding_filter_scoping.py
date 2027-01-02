@@ -2,13 +2,12 @@ from django.urls import reverse
 from django.utils.timezone import now
 
 from dojo.models import Dojo_User, Engagement, Product, Product_Type, Test, Test_Type
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestReportFindingFilterScoping(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     TITLE_A = "REPORT_FILTER_TEST_A_7c1e"
     TITLE_B = "REPORT_FILTER_TEST_B_4f9d"

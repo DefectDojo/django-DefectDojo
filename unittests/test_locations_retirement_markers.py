@@ -8,7 +8,8 @@ from django.urls import resolve, reverse
 
 import dojo
 
-MARKER = "# TODO: Delete this after the move to Locations"
+# Built in two parts so this file does not carry the marker itself (deprecation-ledger/reconcile.py).
+MARKER = "# TODO: " + "Delete this after the move to Locations"
 DOJO_ROOT = Path(dojo.__file__).resolve().parent
 LOCATIONS_BRANCH = re.compile(r"^\s*if locations_enabled\(\):\s*$")
 

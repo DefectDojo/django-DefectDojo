@@ -13,7 +13,7 @@ from dojo.jira.models import JIRA_Issue
 from dojo.models import Engagement, Finding, Risk_Acceptance, System_Settings
 from dojo.notifications import ticket_comments
 from dojo.notifications.helper import NotificationManagerHelpers, sla_compute_and_notify
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 from unittests.test_notifications_sla import SlaNotifyTestBase
 
 
@@ -129,7 +129,6 @@ class TestTicketCommentRegistry(_IsolatedRegistry, TestCase):
             self.assertEqual(ticket_comments.ticket_link_filter(), Q(id=1))
 
 
-@versioned_fixtures
 class TestSlaTicketComments(_IsolatedRegistry, SlaNotifyTestBase):
 
     def setUp(self):
@@ -245,10 +244,9 @@ class TestSlaTicketComments(_IsolatedRegistry, SlaNotifyTestBase):
         self.assertEqual(self._notified_finding_ids(mock_create_notification), [linked.id])
 
 
-@versioned_fixtures
 class TestRiskAcceptanceTicketComments(_IsolatedRegistry, DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.isolate_registry()
@@ -406,7 +404,6 @@ class TestRiskAcceptanceTicketComments(_IsolatedRegistry, DojoTestCase):
         creator.assert_not_called()
 
 
-@versioned_fixtures
 class TestExpirationRunIsBounded(_IsolatedRegistry, DojoTestCase):
 
     """
@@ -418,7 +415,7 @@ class TestExpirationRunIsBounded(_IsolatedRegistry, DojoTestCase):
     issue, and one connector comment batch per event.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     ACCEPTANCES = 5
 

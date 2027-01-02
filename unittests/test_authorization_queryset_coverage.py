@@ -10,14 +10,13 @@ have caught an allow-all `_for_queryset` regression on any of these filters.
 
 from unittest.mock import patch
 
-from dojo.endpoint.queries import get_authorized_endpoint_status, get_authorized_endpoints
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import (
     get_authorized_findings,
     get_authorized_findings_for_queryset,
 )
 from dojo.finding_group.queries import get_authorized_finding_groups
-from dojo.models import Dojo_User, Endpoint, Finding, Test
+from dojo.models import Dojo_User, Finding, Test
 from dojo.product.queries import (
     get_authorized_app_analysis,
     get_authorized_engagement_presets,
@@ -29,15 +28,14 @@ from dojo.risk_acceptance.queries import get_authorized_risk_acceptances
 from dojo.test.queries import get_authorized_test_imports, get_authorized_tests
 from dojo.vulnerability.queries import get_authorized_finding_vulnerability_references
 
-from .dojo_test_case import DojoTestCase, skip_unless_v2, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 _GCU = "dojo.authorization.query_registrations.get_current_user"
 
 
-@versioned_fixtures
 class TestAuthorizationQuerysetCoverage(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -93,30 +91,6 @@ class TestAuthorizationQuerysetCoverage(DojoTestCase):
                         qs.count(), qs.model.objects.count(),
                         msg=f"{label} did not return all objects for a superuser",
                     )
-
-    @skip_unless_v2
-    def test_endpoints_scoping(self):
-        # Endpoint is deprecated under V3 (Locations); exercise under V2 only.
-        ep_in = Endpoint.objects.create(product=self.product, host="cov-in.example.com")
-        other_product = Test.objects.exclude(engagement__product=self.product).first().engagement.product
-        ep_out = Endpoint.objects.create(product=other_product, host="cov-out.example.com")
-
-        with patch(_GCU, return_value=self.scoped_user):
-            for label, call in [
-                ("endpoints", lambda: get_authorized_endpoints("view")),
-                ("endpoints_for_queryset", lambda: get_authorized_endpoints("view")),
-            ]:
-                with self.subTest(filter=label):
-                    eps = call()
-                    self.assertIn(ep_in, eps)
-                    self.assertNotIn(ep_out, eps)
-
-        with patch(_GCU, return_value=self.no_access_user):
-            self.assertEqual(get_authorized_endpoints("view").count(), 0)
-            self.assertEqual(get_authorized_endpoint_status("view").count(), 0)
-
-        with patch(_GCU, return_value=self.superuser):
-            self.assertEqual(get_authorized_endpoints("view").count(), Endpoint.objects.count())
 
     def test_product_types_scoping(self):
         # get_authorized_product_types keys off product_type.authorized_users, so

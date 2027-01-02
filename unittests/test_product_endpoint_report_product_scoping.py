@@ -25,16 +25,14 @@ from dojo.models import (
     User,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestProductEndpointReportProductScoping(DojoTestCase):
 
     """Two products, each with its own location and active finding."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

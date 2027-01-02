@@ -16,10 +16,9 @@ from dojo.models import (
     Test_Type,
     User,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestLocationFindingReferenceAuthorization(DojoTestCase):
 
     """
@@ -33,7 +32,7 @@ class TestLocationFindingReferenceAuthorization(DojoTestCase):
     and verifies each Reader only sees their product's references.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

@@ -11,7 +11,7 @@ from dojo.finding.cwe import (
 )
 from dojo.finding.helper import save_cwes
 from dojo.models import Finding, Finding_CWE, User
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase
 
 
 class TestCweHelpers(SimpleTestCase):
@@ -53,9 +53,8 @@ class TestCweHelpers(SimpleTestCase):
         self.assertEqual(finding_cwe_labels(None, None), [])
 
 
-@versioned_fixtures
 class TestFindingCwe(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = Finding.objects.get(id=2)
@@ -93,9 +92,8 @@ class TestFindingCwe(DojoTestCase):
         self.assertEqual({"CWE-79", "CWE-89"}, set(copy.finding_cwe_set.values_list("cwe", flat=True)))
 
 
-@versioned_fixtures
 class TestFindingCwesAPI(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -218,12 +216,11 @@ class TestFindingCwesAPI(DojoAPITestCase):
         self.assertEqual({"CWE-79", "CWE-89"}, {entry["cwe"] for entry in cwes})
 
 
-@versioned_fixtures
 class TestFindingCweHashCode(DojoTestCase):
 
     """get_cwes() and its use in compute_hash_code, incl. the unsaved_cwes import path."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = Finding.objects.get(id=2)

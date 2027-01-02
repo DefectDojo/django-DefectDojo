@@ -7,7 +7,7 @@ from dojo.authorization.authorization import user_has_permission
 from dojo.authorization.roles_permissions import Permissions
 from dojo.authorization.serializer_guards import AuthorizedUsersMemberGuardMixin
 from dojo.models import Dojo_User, Product, Product_Type, User
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 
 def _all_model_serializers():
@@ -20,7 +20,6 @@ def _all_model_serializers():
     return found
 
 
-@versioned_fixtures
 class V3AliasAuthorizedUsersApiPermissionTest(DojoAPITestCase):
 
     """
@@ -32,7 +31,7 @@ class V3AliasAuthorizedUsersApiPermissionTest(DojoAPITestCase):
     counterparts do in test_product_authorized_users_api_authz.py.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

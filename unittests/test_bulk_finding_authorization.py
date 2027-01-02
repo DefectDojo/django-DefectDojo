@@ -14,13 +14,12 @@ from django.urls import reverse
 from dojo.authorization.authorization import user_has_permission
 from dojo.models import Dojo_User, Finding, Finding_Group, Test
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestBulkFindingAuthorizationScoping(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -88,7 +87,6 @@ class TestBulkFindingAuthorizationScoping(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class TestBulkFindingDeleteRequiresStaff(DojoTestCase):
 
     """
@@ -97,7 +95,7 @@ class TestBulkFindingDeleteRequiresStaff(DojoTestCase):
     editing a finding, not deleting it.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -136,7 +134,6 @@ class TestBulkFindingDeleteRequiresStaff(DojoTestCase):
         self.assertFalse(self._bulk_delete_as(staff))
 
 
-@versioned_fixtures
 class TestFindingGroupTestInvariant(DojoTestCase):
 
     """
@@ -146,7 +143,7 @@ class TestFindingGroupTestInvariant(DojoTestCase):
     findings of the other one.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -203,7 +200,6 @@ class TestFindingGroupTestInvariant(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class TestMergeFindingDeleteRequiresStaff(DojoTestCase):
 
     """
@@ -212,7 +208,7 @@ class TestMergeFindingDeleteRequiresStaff(DojoTestCase):
     leaving the non-destructive action available to a plain member.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

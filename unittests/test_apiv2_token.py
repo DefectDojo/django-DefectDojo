@@ -10,15 +10,13 @@ from rest_framework.test import APIClient, APITestCase
 from dojo.models import User, UserContactInfo
 from dojo.user.authentication import token_expires_at, token_is_expired
 from dojo.user.ui.forms import UserContactInfoForm
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class ApiTokenTest(APITestCase):
 
     """Test API token expiry enforcement and the revoke-by-key endpoint."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

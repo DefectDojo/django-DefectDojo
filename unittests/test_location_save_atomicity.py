@@ -12,10 +12,9 @@ from dojo.models import (
     User,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 
-@skip_unless_v3
 class LocationSaveAtomicityTest(DojoTestCase):
 
     """

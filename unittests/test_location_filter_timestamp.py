@@ -20,13 +20,11 @@ from dojo.models import (
 )
 from dojo.url.api.filters import URLFilter
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 HOST = "timestamp-filter.example.com"
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestLocationFilterTimestamps(DojoTestCase):
 
     """
@@ -41,7 +39,7 @@ class TestLocationFilterTimestamps(DojoTestCase):
     model fields.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

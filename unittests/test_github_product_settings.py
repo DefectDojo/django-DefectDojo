@@ -5,15 +5,14 @@ from django.urls import reverse
 from dojo.github.models import GITHUB_Conf, GITHUB_Issue, GITHUB_PKey
 from dojo.github.services import close_external_issue_github
 from dojo.models import Finding
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class GitHubProductSettingsTest(DojoTestCase):
 
     """A product has at most one usable GitHub record, also when an old double submit left several."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_github=True)

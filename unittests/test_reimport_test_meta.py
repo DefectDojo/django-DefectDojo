@@ -4,15 +4,14 @@ from django.urls import reverse
 
 from dojo.models import Test, User
 
-from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase, get_unit_tests_scans_path
 
 FIELDS = ("version", "branch_tag", "build_id", "commit_hash")
 STORED = {"version": "1.0.0", "branch_tag": "main", "build_id": "build-7", "commit_hash": "abc123"}
 
 
-@versioned_fixtures
 class ReimportTestMetaTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")
@@ -57,9 +56,8 @@ class ReimportTestMetaTest(DojoAPITestCase):
         self.assertEqual({**STORED, "version": ""}, self._stored(test), msg=f"persisted={self._stored(test)}")
 
 
-@versioned_fixtures
 class ReimportTestMetaUITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")

@@ -28,7 +28,6 @@ from unittests.dojo_test_case import (
     DojoAPITestCase,
     DojoTestCase,
     get_unit_tests_scans_path,
-    versioned_fixtures,
 )
 
 logger = logging.getLogger(__name__)
@@ -66,13 +65,6 @@ def _make_product_with_findings(name: str, *, n_findings: int, tags: list[str] |
             reporter=user,
         )
     return product
-
-
-def _make_endpoints(product: Product, n: int) -> None:
-    """Create N Endpoints attached directly to the product (V2 only)."""
-    for i in range(n):
-        ep = Endpoint(host=f"perf-{product.id}-{i}.example.com", product=product)
-        ep.save()
 
 
 def _make_locations(product: Product, n: int) -> None:
@@ -152,7 +144,7 @@ class TagInheritancePerfBaselines(DojoTestCase):
             ContentType.objects.get_for_model(model)
 
     # ------------------------------------------------------------------
-    # Helpers shared by V2/V3 variants of the same scenario.
+    # Helpers shared by the scenarios.
     # ------------------------------------------------------------------
 
     def _do_product_tag_add_findings(self, name: str, expected: int) -> None:
@@ -216,19 +208,16 @@ class TagInheritancePerfBaselines(DojoTestCase):
         self.assertIn("user-only", finding_tag_names)
         self.assertIn("inherited", finding_tag_names)  # still sticky
 
-    def _do_propagate_sync_only(self, name: str, expected: int, *, with_endpoints: bool, with_locations: bool) -> None:
+    def _do_propagate_sync_only(self, name: str, expected: int) -> None:
         """
         Measure `propagate_tags_on_product_sync(product)` in isolation — no tag change.
 
         Captures the raw sweep cost for a product with a realistic mix of children:
-        N findings + (V2) N endpoints or (V3) N locations. Should be roughly idempotent
+        N findings + N locations. Should be roughly idempotent
         (no add/remove to apply) so the number reflects diff-detection overhead.
         """
         product = _make_product_with_findings(name, n_findings=100, tags=["t1", "t2"])
-        if with_endpoints:
-            _make_endpoints(product, n=100)
-        if with_locations:
-            _make_locations(product, n=100)
+        _make_locations(product, n=100)
         with self.assertNumQueries(expected):
             propagate_tags_on_product_sync(product)
         finding = Finding.objects.filter(test__engagement__product=product).first()
@@ -243,60 +232,36 @@ class TagInheritancePerfBaselines(DojoTestCase):
         self.assertIn("inherited", {t.name for t in finding.tags.all()})
 
     # ------------------------------------------------------------------
-    # Product tag add / remove (Findings only) - V2 + V3 variants.
+    # Product tag add / remove (Findings only).
     # ------------------------------------------------------------------
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_product_tag_add_propagates_to_100_findings_v2(self):
-        self._do_product_tag_add_findings("perf-add-v2", self.EXPECTED_PRODUCT_TAG_ADD_100_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_product_tag_add_propagates_to_100_findings_v3(self):
         self._do_product_tag_add_findings("perf-add-v3", self.EXPECTED_PRODUCT_TAG_ADD_100_V3)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_product_tag_remove_propagates_to_100_findings_v2(self):
-        self._do_product_tag_remove_findings("perf-remove-v2", self.EXPECTED_PRODUCT_TAG_REMOVE_100_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_product_tag_remove_propagates_to_100_findings_v3(self):
         self._do_product_tag_remove_findings("perf-remove-v3", self.EXPECTED_PRODUCT_TAG_REMOVE_100_V3)
 
     # ------------------------------------------------------------------
-    # Child creation under inheritance - V2 + V3 variants.
+    # Child creation under inheritance.
     # ------------------------------------------------------------------
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_create_one_finding_under_inheritance_v2(self):
-        self._do_create_one_finding("perf-create-one-v2", self.EXPECTED_CREATE_ONE_FINDING_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_create_one_finding_under_inheritance_v3(self):
         self._do_create_one_finding("perf-create-one-v3", self.EXPECTED_CREATE_ONE_FINDING_V3)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_create_100_findings_under_inheritance_v2(self):
-        self._do_create_100_findings("perf-create-100-v2", self.EXPECTED_CREATE_100_FINDINGS_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_create_100_findings_under_inheritance_v3(self):
         self._do_create_100_findings("perf-create-100-v3", self.EXPECTED_CREATE_100_FINDINGS_V3)
 
     # ------------------------------------------------------------------
-    # Sticky enforcement on child tag edits - V2 + V3 variants.
+    # Sticky enforcement on child tag edits.
     # ------------------------------------------------------------------
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_finding_add_user_tag_sticky_path_v2(self):
-        self._do_finding_add_user_tag("perf-sticky-add-v2", self.EXPECTED_FINDING_ADD_USER_TAG_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_finding_add_user_tag_sticky_path_v3(self):
         self._do_finding_add_user_tag("perf-sticky-add-v3", self.EXPECTED_FINDING_ADD_USER_TAG_V3)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_finding_remove_inherited_tag_sticky_re_adds_v2(self):
-        self._do_finding_remove_inherited("perf-sticky-rm-v2", self.EXPECTED_FINDING_REMOVE_INHERITED_V2)
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_finding_remove_inherited_tag_sticky_re_adds_v3(self):
@@ -307,58 +272,15 @@ class TagInheritancePerfBaselines(DojoTestCase):
     # Measures the raw sweep cost over a product's children.
     # ------------------------------------------------------------------
 
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_propagate_tags_on_product_sync_v2(self):
-        self._do_propagate_sync_only(
-            "perf-sync-v2",
-            self.EXPECTED_PROPAGATE_SYNC_V2,
-            with_endpoints=True,
-            with_locations=False,
-        )
-
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_baseline_propagate_tags_on_product_sync_v3(self):
         self._do_propagate_sync_only(
             "perf-sync-v3",
             self.EXPECTED_PROPAGATE_SYNC_V3,
-            with_endpoints=False,
-            with_locations=True,
         )
 
     # ------------------------------------------------------------------
-    # V2: propagation to Endpoints (skipped under V3_FEATURE_LOCATIONS)
-    # ------------------------------------------------------------------
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_product_tag_add_propagates_to_100_endpoints_v2(self):
-        """`product.tags.add("x")` then sync -> propagate to 100 Endpoints (V2)."""
-        product = _make_product_with_findings("perf-add-eps", n_findings=0, tags=["initial"])
-        _make_endpoints(product, n=100)
-
-        with self.assertNumQueries(self.EXPECTED_PRODUCT_TAG_ADD_100_ENDPOINTS):
-            product.tags.add("perf-added-ep")
-            propagate_tags_on_product_sync(product)
-
-        endpoint = Endpoint.objects.filter(product=product).first()
-        self.assertIn("perf-added-ep", [t.name for t in endpoint.tags.all()])
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_baseline_product_tag_remove_propagates_to_100_endpoints_v2(self):
-        """`product.tags.remove("x")` then sync -> remove from 100 Endpoints (V2)."""
-        product = _make_product_with_findings("perf-remove-eps", n_findings=0, tags=["to-remove-ep", "stays-ep"])
-        _make_endpoints(product, n=100)
-
-        with self.assertNumQueries(self.EXPECTED_PRODUCT_TAG_REMOVE_100_ENDPOINTS):
-            product.tags.remove("to-remove-ep")
-            propagate_tags_on_product_sync(product)
-
-        endpoint = Endpoint.objects.filter(product=product).first()
-        endpoint_tag_names = {t.name for t in endpoint.tags.all()}
-        self.assertNotIn("to-remove-ep", endpoint_tag_names)
-        self.assertIn("stays-ep", endpoint_tag_names)
-
-    # ------------------------------------------------------------------
-    # V3: propagation to Locations (skipped under V2)
+    # Propagation to Locations
     # ------------------------------------------------------------------
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
@@ -395,33 +317,21 @@ class TagInheritancePerfBaselines(DojoTestCase):
     # ------------------------------------------------------------------
     # Pinned baselines (current code; tighten in PR #1 / PR #2)
     # ------------------------------------------------------------------
-    # Each scenario pins V2 and V3 separately because the propagation code
-    # branches on V3_FEATURE_LOCATIONS. Per-test @override_settings forces
-    # the appropriate mode so all variants execute in a single suite run.
+    # Locations only: the Endpoint (V2) variants went with the flag-off mode.
 
     # Findings-only scenarios.
     # Pre-Phase-A V2: 4758 add, 4540 remove. V3: 4759/4541.
     # Phase A bulk-propagate drops these dramatically.
-    EXPECTED_PRODUCT_TAG_ADD_100_V2 = 91
     EXPECTED_PRODUCT_TAG_ADD_100_V3 = 91
-    EXPECTED_PRODUCT_TAG_REMOVE_100_V2 = 53
     EXPECTED_PRODUCT_TAG_REMOVE_100_V3 = 53
 
     # Removing the SonarQube API tool issue updater (which read finding.test.test_type on
     # every finding save) took two queries per created finding off these.
-    EXPECTED_CREATE_ONE_FINDING_V2 = 54
     EXPECTED_CREATE_ONE_FINDING_V3 = 54
-    EXPECTED_CREATE_100_FINDINGS_V2 = 3024
     EXPECTED_CREATE_100_FINDINGS_V3 = 3024
 
-    EXPECTED_FINDING_ADD_USER_TAG_V2 = 17
     EXPECTED_FINDING_ADD_USER_TAG_V3 = 17
-    EXPECTED_FINDING_REMOVE_INHERITED_V2 = 18
     EXPECTED_FINDING_REMOVE_INHERITED_V3 = 18
-
-    # V2 endpoint paths. Pre-Phase-A: 3958 add, 3740 remove.
-    EXPECTED_PRODUCT_TAG_ADD_100_ENDPOINTS = 91
-    EXPECTED_PRODUCT_TAG_REMOVE_100_ENDPOINTS = 53
 
     # V3 location paths. Pre-Phase-A: 4532 add, 4307 remove.
     EXPECTED_PRODUCT_TAG_ADD_100_LOCATIONS = 125
@@ -429,7 +339,6 @@ class TagInheritancePerfBaselines(DojoTestCase):
 
     # propagate_tags_on_product_sync direct invocation (no tag change).
     # Product with 100 findings + 100 endpoints (V2) or + 100 locations (V3).
-    EXPECTED_PROPAGATE_SYNC_V2 = 9
     EXPECTED_PROPAGATE_SYNC_V3 = 18
 
 
@@ -440,7 +349,6 @@ class TagInheritancePerfBaselines(DojoTestCase):
     SETTINGS_CACHE_L1_TTL=30,
     SETTINGS_CACHE_L2_TTL=-1,
 )
-@versioned_fixtures
 class TagInheritanceImportPerfBaselines(DojoAPITestCase):
 
     """
@@ -458,7 +366,7 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
       - Reimport of the same scan with no changes (idempotent path).
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

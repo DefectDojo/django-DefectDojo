@@ -16,8 +16,6 @@ from dojo.authorization.roles_permissions import Roles
 from dojo.finding.helper import save_vulnerability_ids
 from dojo.models import (
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     JIRA_Issue,
@@ -29,7 +27,6 @@ from dojo.models import (
     Test_Type,
     User,
 )
-from unittests.dojo_test_case import skip_unless_v2
 
 
 class TestBulkRiskAcceptanceApi(APITestCase):
@@ -420,17 +417,6 @@ class TestBulkRiskAcceptanceSideEffects(APITestCase):
         for finding in findings:
             finding.refresh_from_db()
             self.assertGreater(finding.last_status_update, old)
-
-    @skip_unless_v2
-    def test_accept_risks_marks_endpoint_statuses(self):
-        test, findings = self._test_with_findings(2)
-        endpoint = Endpoint.objects.create(product=self.product, protocol="https", host="side-effects.example.com")
-        statuses = [Endpoint_Status.objects.create(finding=finding, endpoint=endpoint) for finding in findings]
-        self._accept(test)
-        for status in statuses:
-            status.refresh_from_db()
-            self.assertTrue(status.mitigated)
-            self.assertTrue(status.risk_accepted)
 
     def test_accept_risks_pushes_findings_with_a_jira_issue(self):
         test, findings = self._test_with_findings(3)

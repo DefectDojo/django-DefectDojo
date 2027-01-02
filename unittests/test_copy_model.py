@@ -13,7 +13,7 @@ from dojo.risk_acceptance import helper as ra_helper
 from dojo.test.services import copy_test
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 
 class TestCopyFindingModel(DojoTestCase):
@@ -115,8 +115,6 @@ class TestCopyFindingModel(DojoTestCase):
         # Do the notes match
         self.assertQuerySetEqual(finding.notes.all(), finding_copy.notes.all())
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v3
     def test_duplicate_finding_with_locations(self):
         # Set the scene
         user, _ = User.objects.get_or_create(username="admin")
@@ -457,8 +455,6 @@ class TestCopyFindingCrossProduct(DojoTestCase):
         test_b = self.create_test(engagement=engagement_b, scan_type="NPM Audit Scan", title="test_b")
         return user, product_a, product_b, test_a, test_b
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v3
     def test_copy_finding_to_other_product_rehomes_location(self):
         user, product_a, product_b, test_a, test_b = self._two_products()
         finding = Finding.objects.create(test=test_a, reporter=user)
@@ -497,8 +493,6 @@ class TestMoveEngagementProduct(DojoTestCase):
         engagement.save()
         reassign_engagement_product_endpoints(engagement, old_product, new_product)
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v3
     def test_move_engagement_rehomes_locations(self):
         _user, product_a, product_b, engagement, finding = self._setup()
         url = URL(host="host-a.example.com")
@@ -523,7 +517,6 @@ class TestMoveEngagementProduct(DojoTestCase):
         self.assertIn(product_a.id, graded_product_ids)
         self.assertIn(product_b.id, graded_product_ids)
 
-    @skip_unless_v3
     def test_move_engagement_reassesses_shared_old_product_location_status(self):
         # A location shared with another finding that stays in the old product must keep
         # its old-product association, but its status must be reassessed: moving the only

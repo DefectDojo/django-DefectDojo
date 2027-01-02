@@ -6,10 +6,8 @@ from rest_framework.test import APIClient, APITestCase
 from single_session.models import UserSession
 
 from dojo.models import Finding, Notes, User
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class UserDeleteAuthzTest(APITestCase):
 
     """
@@ -19,7 +17,7 @@ class UserDeleteAuthzTest(APITestCase):
     the same privilege floor.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.delegate = User.objects.create_user(

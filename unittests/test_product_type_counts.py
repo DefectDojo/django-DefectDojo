@@ -2,12 +2,11 @@ from django.urls import reverse
 
 from dojo.models import Dojo_User, Product, Product_Type
 from dojo.product_type.ui.views import prefetch_for_product_type
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestProductTypeCounts(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_prefetch_for_product_type_prod_count_matches_direct_count(self):
         product_type = Product_Type.objects.create(name="PT count test")

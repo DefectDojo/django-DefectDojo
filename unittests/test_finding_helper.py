@@ -30,7 +30,7 @@ from dojo.models import (
 )
 from dojo.risk_acceptance import helper as ra_helper
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase
 
 logger = logging.getLogger(__name__)
 
@@ -39,9 +39,8 @@ logger = logging.getLogger(__name__)
 frozen_datetime = timezone.now()
 
 
-@versioned_fixtures
 class TestUpdateFindingStatusSignal(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.user_1 = User.objects.get(id="1")
@@ -235,7 +234,6 @@ class TestUpdateFindingStatusSignal(DojoTestCase):
             )
 
 
-@versioned_fixtures
 class TestDeletedFindingIds(DojoTestCase):
 
     """
@@ -247,7 +245,7 @@ class TestDeletedFindingIds(DojoTestCase):
     only rejected at COMMIT, so the reference has to be dropped before the write.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -334,9 +332,8 @@ class TestSaveVulnerabilityIds(DojoTestCase):
         self.assertEqual("REF-1", finding_template.cve)
 
 
-@versioned_fixtures
 class TestFindingVulnerabilityIdsAPI(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

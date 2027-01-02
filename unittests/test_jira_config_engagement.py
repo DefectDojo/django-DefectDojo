@@ -10,7 +10,7 @@ from django.utils.http import urlencode
 
 from dojo.jira import helper as jira_helper
 from dojo.models import Engagement, Product
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
@@ -239,9 +239,8 @@ class JIRAConfigEngagementBase:
         return response
 
 
-@versioned_fixtures
 class JIRAConfigEngagementTest(DojoTestCase, JIRAConfigEngagementBase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     product_id = 999
 

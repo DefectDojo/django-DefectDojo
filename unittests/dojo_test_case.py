@@ -5,7 +5,6 @@ from functools import wraps
 from itertools import chain
 from pathlib import Path
 from pprint import pformat
-from unittest import skipIf
 
 from django.conf import settings
 from django.test import TestCase
@@ -124,28 +123,6 @@ def with_system_setting(field, value):
         return wrapper
 
     return decorator
-
-
-skip_unless_v3 = skipIf(
-    not settings.V3_FEATURE_LOCATIONS,
-    "Skipping because V3_FEATURE_LOCATIONS is disabled.",
-)
-
-
-skip_unless_v2 = skipIf(
-    settings.V3_FEATURE_LOCATIONS,
-    "Skipping because V3_FEATURE_LOCATIONS is enabled.",
-)
-
-
-def versioned_fixtures(test_class):
-    if settings.V3_FEATURE_LOCATIONS:
-        if hasattr(test_class, "fixtures"):
-            test_class.fixtures = [
-                "dojo_testdata_locations.json" if fixture_name == "dojo_testdata.json" else fixture_name
-                for fixture_name in test_class.fixtures
-            ]
-    return test_class
 
 
 class DojoTestUtilsMixin:
@@ -925,23 +902,13 @@ class DojoAPITestCase(APITestCase, DojoTestUtilsMixin):
                         + ": is_mitigated: " + str(finding["is_mitigated"]) + ": notes: " + str([n["id"] for n in finding["notes"]])
                         + ": endpoints: " + str(finding["endpoints"]))
 
-        if settings.V3_FEATURE_LOCATIONS:
-            logger.debug("locations")
-            for loc in Location.objects.order_by("id"):
-                logger.debug(str(loc.id) + ": " + str(loc))
+        logger.debug("locations")
+        for loc in Location.objects.order_by("id"):
+            logger.debug(str(loc.id) + ": " + str(loc))
 
-            logger.debug("location finding refs")
-            for ref in LocationFindingReference.objects.order_by("id"):
-                logger.debug(str(ref.id) + ": " + str(ref.location) + ": " + str(ref.location.id) + ": " + str(ref.status == FindingLocationStatus.Mitigated))
-        else:
-            # TODO: Delete this after the move to Locations
-            logger.debug("endpoints")
-            for ep in Endpoint.objects.all():
-                logger.debug(str(ep.id) + ": " + str(ep))
-
-            logger.debug("endpoint statuses")
-            for eps in Endpoint_Status.objects.all():
-                logger.debug(str(eps.id) + ": " + str(eps.endpoint) + ": " + str(eps.endpoint.id) + ": " + str(eps.mitigated))
+        logger.debug("location finding refs")
+        for ref in LocationFindingReference.objects.order_by("id"):
+            logger.debug(str(ref.id) + ": " + str(ref.location) + ": " + str(ref.location.id) + ": " + str(ref.status == FindingLocationStatus.Mitigated))
 
     def get_product_api(self, product_id):
         response = self.client.get(reverse("product-list") + f"{product_id}/", format="json")

@@ -17,7 +17,6 @@ from unittests.dojo_test_case import (
     get_unit_tests_path,
     get_unit_tests_scans_path,
     toggle_system_setting_boolean,
-    versioned_fixtures,
     with_system_setting,
 )
 
@@ -45,9 +44,8 @@ logger = logging.getLogger(__name__)
 # please check the recorded files on sensitive data before committing to git
 
 
-@versioned_fixtures
 class JIRAImportAndPushTestApi(DojoVCRAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         # TODO: remove __init__ if it does nothing...

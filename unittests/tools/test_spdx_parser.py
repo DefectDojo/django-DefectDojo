@@ -1,6 +1,6 @@
 from dojo.models import Finding, Test
 from dojo.tools.spdx.parser import SpdxParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v2, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestSpdxParser(DojoTestCase):
@@ -19,7 +19,6 @@ class TestSpdxParser(DojoTestCase):
         findings = self.parse("spdx_no_vuln.json")
         self.assertEqual(0, len(findings))
 
-    @skip_unless_v3
     def test_no_vuln_still_records_component_inventory(self):
         """
         SPDX must behave like CycloneDX: packages become dependency locations on the test, never findings.
@@ -134,7 +133,6 @@ class TestSpdxParser(DojoTestCase):
         with (get_unit_tests_scans_path("spdx") / "spdx_no_vuln.json").open(encoding="utf-8") as file:
             self.assertIn("cpe23Type", file.read())
 
-    @skip_unless_v3
     def test_checksums_become_location_hashes(self):
         test = Test()
         with (get_unit_tests_scans_path("spdx") / "spdx_many_vuln.json").open(encoding="utf-8") as file:
@@ -165,7 +163,6 @@ class TestSpdxParser(DojoTestCase):
         }
         return per_finding, {location.type for location in test.unsaved_metadata}
 
-    @skip_unless_v3
     def test_findings_carry_their_package_cpes(self):
         # Each CPE reference once, in report order and as spelled (a 2.2 URI stays a URI); a package
         # with no CPE gives its finding none; inventory packages add no CPE locations.
@@ -182,7 +179,6 @@ class TestSpdxParser(DojoTestCase):
         )
         self.assertEqual({"dependency"}, product_types)
 
-    @skip_unless_v3
     def test_tag_value_findings_carry_their_package_cpes(self):
         per_finding, _product_types = self._cpe_locations("spdx_one_vuln.spdx")
         json_per_finding, _ = self._cpe_locations("spdx_one_vuln.json")
@@ -199,12 +195,6 @@ class TestSpdxParser(DojoTestCase):
             },
             json_per_finding,
         )
-
-    @skip_unless_v2
-    def test_package_cpes_add_no_locations_with_locations_off(self):
-        per_finding, product_types = self._cpe_locations("spdx_cpe_locations.json")
-        self.assertEqual({"CVE-2099-2001": [], "CVE-2099-2002": []}, per_finding)
-        self.assertEqual(set(), product_types)
 
     def test_tag_value_matches_json(self):
         """

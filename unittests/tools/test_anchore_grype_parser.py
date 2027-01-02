@@ -4,7 +4,7 @@ from datetime import date
 
 from dojo.models import Finding, Test
 from dojo.tools.anchore_grype.parser import AnchoreGrypeParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestAnchoreGrypeParser(DojoTestCase):
@@ -412,7 +412,6 @@ class TestAnchoreGrypeParser(DojoTestCase):
 
 
 class TestAnchoreGrypeParserDependencyLocations(DojoTestCase):
-    @skip_unless_v3
     def test_the_dependency_carries_the_package_url_and_every_cpe(self):
         with (get_unit_tests_scans_path("anchore_grype") / "check_all_fields.json").open(encoding="utf-8") as test_file:
             findings = AnchoreGrypeParser().get_findings(test_file, Test())
@@ -427,7 +426,6 @@ class TestAnchoreGrypeParserDependencyLocations(DojoTestCase):
 
 
 class TestAnchoreGrypeParserImageLocations(DojoTestCase):
-    @skip_unless_v3
     def test_image_source_attaches_the_manifest_digest_image(self):
         with (get_unit_tests_scans_path("anchore_grype") / "many_vulns.json").open(encoding="utf-8") as test_file:
             findings = AnchoreGrypeParser().get_findings(test_file, Test())
@@ -437,7 +435,6 @@ class TestAnchoreGrypeParserImageLocations(DojoTestCase):
             images = [loc.data for loc in finding.unsaved_locations if loc.type == "image"]
             self.assertEqual([expected], images)
 
-    @skip_unless_v3
     def test_a_source_or_target_that_is_not_an_object_attaches_no_image(self):
         with (get_unit_tests_scans_path("anchore_grype") / "many_vulns.json").open(encoding="utf-8") as test_file:
             report = json.load(test_file)

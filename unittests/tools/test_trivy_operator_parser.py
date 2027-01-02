@@ -2,7 +2,7 @@ from datetime import date
 
 from dojo.models import Test
 from dojo.tools.trivy_operator.parser import TrivyOperatorParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 def sample_path(file_name):
@@ -216,7 +216,6 @@ class TestTrivyOperatorParser(DojoTestCase):
 
 
 class TestTrivyOperatorParserImageLocations(DojoTestCase):
-    @skip_unless_v3
     def test_vulnerability_reports_carry_the_scanned_image(self):
         with (get_unit_tests_scans_path("trivy_operator") / "all_reports_in_dict.json").open(encoding="utf-8") as test_file:
             findings = TrivyOperatorParser().get_findings(test_file, Test())

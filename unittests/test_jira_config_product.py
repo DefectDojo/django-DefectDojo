@@ -11,14 +11,13 @@ from parameterized import parameterized
 
 import dojo.jira.helper as jira_helper
 from dojo.models import JIRA_Instance, JIRA_Project, Product
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class JIRAConfigProductTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     data_jira_instance = {
             "configuration_name": "something_jira",

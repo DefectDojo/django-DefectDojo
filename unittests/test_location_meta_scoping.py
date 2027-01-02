@@ -19,7 +19,7 @@ from dojo.models import Dojo_User, DojoMeta, Product, Product_Type
 from dojo.url.models import URL
 from dojo.url.ui.forms import URLForm
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 from .test_permissions_audit import LegacyAuthMirrorMixin
 
 PASSWORD = "testTEST1234!@#$"
@@ -30,7 +30,6 @@ CSV = (
 )
 
 
-@skip_unless_v3
 class TestSharedLocationMetaScoping(LegacyAuthMirrorMixin, DojoTestCase):
 
     @classmethod

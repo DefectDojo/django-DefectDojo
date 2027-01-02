@@ -6,7 +6,7 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.models import JIRA_Instance
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 URL = "https://jira.example.com"
 OTHER_URL = "https://jira-new.example.com"
@@ -14,9 +14,8 @@ PASSWORD = "stored-jira-password"
 NEW_PASSWORD = "new-jira-password"
 
 
-@versioned_fixtures
 class JIRAInstanceEditTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_jira=True)

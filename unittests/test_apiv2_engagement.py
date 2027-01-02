@@ -28,7 +28,7 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 PASSWORD = "testTEST1234!@#$"
 
@@ -90,8 +90,6 @@ class TestMoveEngagementProductAPI(DojoTestCase):
     def _move_url(self, engagement):
         return reverse("engagement-detail", args=[engagement.id])
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v3
     def test_api_move_engagement_rehomes_locations(self):
         engagement, finding = self._engagement_with_finding()
         url = URL(host="host-a.example.com")

@@ -16,16 +16,15 @@ from dojo.models import (
     Test,
     User,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
-@versioned_fixtures
 class ViewEngineerMetricsTest(DojoTestCase):
 
     """Test suite for the optimized view_engineer endpoint"""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         """Set up test data and common objects"""

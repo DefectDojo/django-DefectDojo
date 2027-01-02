@@ -3,7 +3,7 @@ import json
 
 from dojo.models import Finding, Test
 from dojo.tools.secretlint.parser import SecretlintParser, short_rule_name
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestSecretlintParser(DojoTestCase):
@@ -248,7 +248,6 @@ class TestSecretlintParser(DojoTestCase):
         self.assertEqual(1, len(findings))
         self.assertEqual("aws/AWSSecretAccessKey", findings[0].vuln_id_from_tool)
 
-    @skip_unless_v3
     def test_locations(self):
         findings = self.parse("secretlint_one_vuln.json")
         self.assertEqual(1, len(findings))

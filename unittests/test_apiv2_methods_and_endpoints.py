@@ -36,13 +36,12 @@ from dojo.models import (
     UserAnnouncement,
 )
 from dojo.urls import v2_api
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 from unittests.test_rest_framework import BASE_API_URL, get_open_api3_json_schema
 
 
-@versioned_fixtures
 class ApiEndpointMethods(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -103,9 +102,8 @@ class ApiEndpointMethods(DojoTestCase):
             )
 
 
-@versioned_fixtures
 class ApiEndpoints(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

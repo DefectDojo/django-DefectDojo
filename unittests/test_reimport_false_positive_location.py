@@ -26,7 +26,7 @@ from dojo.finding.deduplication import (
 )
 from dojo.models import Finding, Test, User
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 SCAN_TYPE = "Generic Findings Import"
 
@@ -45,13 +45,12 @@ def _finding(host):
     }
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class FalsePositiveHistoryLocationTest(DojoAPITestCase):
 
     # Regression: false-positive history marked another host's finding false positive on a shared hash_code.
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")
@@ -115,13 +114,12 @@ class FalsePositiveHistoryLocationTest(DojoAPITestCase):
         self.assertEqual(other.active, not expected_false_p)
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ReimportStillReportedSuppressedFindingTest(DojoAPITestCase):
 
     # Regression: reimport mitigated a still-reported false-positive or out-of-scope finding.
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.login_as_admin()

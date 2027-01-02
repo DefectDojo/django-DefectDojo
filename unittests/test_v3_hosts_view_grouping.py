@@ -17,11 +17,10 @@ from django.urls import reverse
 
 from dojo.models import Dojo_User, Product, Product_Type
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 
 @override_settings(V3_FEATURE_LOCATIONS=True, SECURE_SSL_REDIRECT=False)
-@skip_unless_v3
 class HostsViewGroupingTests(DojoTestCase):
 
     """One product, one host with three URL locations, one reader."""

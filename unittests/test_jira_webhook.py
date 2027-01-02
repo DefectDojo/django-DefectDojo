@@ -9,14 +9,13 @@ from django.urls import reverse
 
 import dojo.jira.helper as jira_helper
 from dojo.models import JIRA_Issue
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class JIRAWebhookTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     jira_issue_comment_template_json = {
         "timestamp": 1605117321425,
