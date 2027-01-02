@@ -19,6 +19,7 @@ from django.conf import settings
 from django.db import connection, connections, models, router, transaction
 from django.dispatch import Signal
 from django_tagulous.models.managers import TagRelatedManagerMixin
+from django_tagulous.models.tagged import TaggedQuerySet
 from django_tagulous.utils import parse_tags
 
 from dojo.models import Product  # local import to avoid circulars at import time
@@ -616,3 +617,28 @@ def install_tag_add_dedupe():
 
     add._dojo_dedupe = True
     TagRelatedManagerMixin.add = add
+
+
+def install_tag_create_before_save():
+    """
+    Make ``objects.create(tags=...)`` assign the tags before the object is saved.
+
+    django-tagulous 2.2.3 creates the object without its tags, then assigns and saves them.
+    By then the ``post_save`` handler has added the inherited tags, which are not in the
+    assigned list, so tagulous removes them and the sticky handler adds them back (#17473).
+    Passing the tags to the constructor makes ``create(tags=...)`` work like
+    ``Model(tags=...).save()``: the tags are saved once, from ``post_save``.
+    """
+    original_create = TaggedQuerySet.create
+    if getattr(original_create, "_dojo_tags_before_save", False):
+        # Already installed (ready() ran twice, e.g. in tests): do not wrap the wrapper.
+        return
+
+    @functools.wraps(original_create)
+    def create(self, **kwargs):
+        # Atomic like the original, so a failed tag write does not leave the object behind.
+        with transaction.atomic():
+            return super(TaggedQuerySet, self).create(**kwargs)
+
+    create._dojo_tags_before_save = True
+    TaggedQuerySet.create = create

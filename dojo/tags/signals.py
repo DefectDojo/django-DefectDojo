@@ -13,6 +13,7 @@ from dojo.tags.inheritance import (
     _sync_inherited_tags,
     get_products_to_inherit_tags_from,
     is_suppressed,
+    suppress_tag_inheritance,
 )
 
 logger = logging.getLogger(__name__)
@@ -60,7 +61,11 @@ def auto_inherit_product_tags(instance):
         return
     # Commit the instance's own (possibly pre-save assigned) tags before we
     # read/merge them, so inheritance never clobbers them — see #15092.
-    _flush_pending_tag_fields(instance)
+    # Suppressed, because each tag written here fires m2m_changed: a nested sync
+    # would add the inherited tags before tagulous is done saving its own list,
+    # and tagulous would remove them again (#17473). The sync below adds them.
+    with suppress_tag_inheritance():
+        _flush_pending_tag_fields(instance)
     incoming_inherited_tags = [tag.name for product in products for tag in product.tags.all()]
     _sync_inherited_tags(instance, incoming_inherited_tags)
 
