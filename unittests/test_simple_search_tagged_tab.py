@@ -27,9 +27,7 @@ TAGGED_LISTS = (
 )
 
 
-# V3_FEATURE_LOCATIONS is pinned off: watson still registers the legacy Endpoint model, whose __init__
-# raises with Locations on. The pin goes with the Endpoint model.
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False)
+@override_settings(SECURE_SSL_REDIRECT=False)
 class TestSimpleSearchTaggedTab(DojoTestCase):
     fixtures = ["dojo_testdata_locations.json"]
 

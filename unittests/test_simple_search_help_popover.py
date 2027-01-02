@@ -32,7 +32,7 @@ class _SimpleSearchPopoverParser(HTMLParser):
             self.popover_values.append(attrs.get("data-content") or "")
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchHelpPopover(DojoTestCase):
     fixtures = ["dojo_testdata_locations.json"]
 

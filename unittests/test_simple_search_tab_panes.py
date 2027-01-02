@@ -24,12 +24,9 @@ CARRIES_ACTIVE = re.compile(r"\bactive\b")
 # The status code assertion matters as much as the pane assertion: an `id:` query leaves
 # the view without a filter form, which used to make the filter panel raise while
 # rendering.
-#
-# V3_FEATURE_LOCATIONS is pinned off: watson still registers the legacy Endpoint model, whose __init__
-# raises with Locations on. The pin goes with the Endpoint model.
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchTabPanes(DojoTestCase):
     fixtures = ["dojo_testdata_locations.json"]
 

@@ -18,9 +18,7 @@ from unittests.dojo_test_case import DojoTestCase
 TAG = "searchlabelcheck"
 
 
-# V3_FEATURE_LOCATIONS is pinned off: watson still registers the legacy Endpoint model, whose __init__
-# raises with Locations on. The pin goes with the Endpoint model.
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchAssetLabels(DojoTestCase):
     fixtures = ["dojo_testdata_locations.json"]
 

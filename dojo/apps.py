@@ -116,8 +116,6 @@ def register_watson_models(app_config):
     # sast_source_file_path = models.CharField(null=True, blank=True, max_length=4000, help_text="Source filepath of the attack vector")
 
     watson.register(app_config.get_model("Finding_Template"))
-    # TODO: Delete this after the move to Locations
-    watson.register(app_config.get_model("Endpoint"), store=("product__name", ))  # add product name also?
     watson.register(app_config.get_model("Location"))
     watson.register(app_config.get_model("Engagement"), fields=get_model_fields_with_extra(app_config.get_model("Engagement"), ("id", "product__name")), store=("product__name", ))
     watson.register(app_config.get_model("App_Analysis"))
