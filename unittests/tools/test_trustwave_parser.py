@@ -52,3 +52,19 @@ class TestTrustwaveParser(DojoTestCase):
             self.assertEqual("www.example43.com", location.host)
             self.assertEqual("tcp", location.protocol)
             self.assertEqual(443, location.port)
+
+    def test_same_finding_on_different_hosts(self):
+        test = Test()
+        test.engagement = Engagement()
+        test.engagement.product = Product()
+        with sample_path("same_vuln_different_hosts.csv").open(encoding="utf-8") as test_file:
+            parser = TrustwaveParser()
+            findings = parser.get_findings(test_file, test)
+            self.validate_locations(findings)
+            # The same vulnerability on two hosts is two findings. The repeated
+            # row for the first host still merges into that host's finding.
+            self.assertEqual(len(findings), 2)
+            hosts = [self.get_unsaved_locations(finding)[0].host for finding in findings]
+            self.assertEqual(hosts, ["host-a.example.com", "host-b.example.com"])
+            self.assertEqual(findings[0].nb_occurences, 2)
+            self.assertEqual(findings[1].nb_occurences, 1)
