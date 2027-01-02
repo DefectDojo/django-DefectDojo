@@ -666,8 +666,10 @@ class TagInheritanceImportPerfBaselines(DojoAPITestCase):
     # +1 on every path (measured, both modes): the serializer reads the inactive test types for its
     # scan_type choices per request (DeferredChoiceField in dojo/api_v2/serializers.py), a read that
     # used to run once at import, outside any request.
-    EXPECTED_ZAP_IMPORT_V2 = 288
-    EXPECTED_ZAP_IMPORT_V3 = 314
+    # -29 import (measured, both modes): creating the test writes its inherited tags once, instead of
+    # removing them and writing them again (#17473).
+    EXPECTED_ZAP_IMPORT_V2 = 259
+    EXPECTED_ZAP_IMPORT_V3 = 285
     EXPECTED_ZAP_REIMPORT_NO_CHANGE_V2 = 67
     EXPECTED_ZAP_REIMPORT_NO_CHANGE_V3 = 78
     EXPECTED_ZAP_REIMPORT_WITH_NEW_V2 = 146

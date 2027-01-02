@@ -346,6 +346,50 @@ class TestPerProductTagInheritance(DojoTestCase):
         self.assertEqual([t.name for t in finding.tags.all()], ["product-tag"])
         self.assertEqual([t.name for t in finding.inherited_tags.all()], ["product-tag"])
 
+    def test_creating_a_test_writes_each_tag_once(self):
+        """Tags passed on creation must not make the inherited tags be removed and written again (#17473)."""
+        product = self.create_product("Inherit Once", tags=["inherit-a", "inherit-b"])
+        product.enable_product_tag_inheritance = True
+        product.save()
+        engagement = self.create_engagement("Eng", product)
+        kwargs = {
+            "engagement": engagement,
+            "test_type": Test_Type.objects.get(name="ZAP Scan"),
+            "target_start": timezone.now(),
+            "target_end": timezone.now(),
+        }
+
+        def create(tags):
+            return Test.objects.create(**kwargs, tags=tags)
+
+        def save(tags):
+            test = Test(**kwargs, tags=tags)
+            test.save()
+            return test
+
+        through = Test.tags.through
+        tag_table = Test.tags.tag_model._meta.db_table
+        for make_test in (create, save):
+            for own_tags in ([], ["own-a", "own-b"]):
+                with self.subTest(make_test=make_test.__name__, own_tags=own_tags):
+                    expected = sorted(["inherit-a", "inherit-b", *own_tags])
+                    counts_before = dict(Test.tags.tag_model.objects.values_list("name", "count"))
+
+                    with CaptureQueriesContext(connection) as ctx:
+                        test = make_test(own_tags)
+
+                    queries = [q["sql"] for q in ctx.captured_queries]
+                    deletes = [sql for sql in queries if sql.startswith(f'DELETE FROM "{through._meta.db_table}"')]
+                    count_updates = [sql for sql in queries if sql.startswith(f'UPDATE "{tag_table}"')]
+                    self.assertEqual(deletes, [])
+                    self.assertEqual(len(count_updates), len(expected), count_updates)
+
+                    test = Test.objects.get(pk=test.pk)
+                    self.assertEqual(sorted(t.name for t in test.tags.all()), expected)
+                    self.assertEqual(sorted(t.name for t in test.inherited_tags.all()), ["inherit-a", "inherit-b"])
+                    for tag in test.tags.all():
+                        self.assertEqual(tag.count, counts_before.get(tag.name, 0) + 1, tag.name)
+
 
 # ---------------------------------------------------------------------------
 # Integration tests — endpoint inheritance (v2 only)
