@@ -25,10 +25,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 import dojo
-from dojo.endpoint.models import Endpoint, Endpoint_Status
 from dojo.export.api.serializers import (
     MAX_FILE_BYTES_DEFAULT,
-    ExportEndpointStatusSerializer,
     ExportEngagementSerializer,
     ExportFindingSerializer,
     ExportRiskAcceptanceSerializer,
@@ -42,7 +40,6 @@ from dojo.export.api.views import ACTIONS_PER_LINE, AUDIT_MODELS, COUNT_KEYS, PR
 from dojo.finding.api.serializer import FindingSerializer
 from dojo.github.models import GITHUB_Conf, GITHUB_Issue, GITHUB_PKey
 from dojo.location.api.serializers import LocationFindingReferenceSerializer
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import (
@@ -163,24 +160,20 @@ def seed_check_lists(case):
 
 
 def product_endpoint_rows(product_id):
-    model = LocationProductReference if locations_enabled() else Endpoint
-    return model.objects.filter(product_id=product_id)
+    return LocationProductReference.objects.filter(product_id=product_id)
 
 
 def seed_location_product_references(product):
     # The locations fixture gives a location a finding reference and no product reference. A scan makes both.
-    if locations_enabled():
-        for location in Location.objects.filter(findings__finding__test__engagement__product=product).distinct():
-            location.associate_with_product(product)
+    for location in Location.objects.filter(findings__finding__test__engagement__product=product).distinct():
+        location.associate_with_product(product)
 
 
 def make_endpoint(product, host):
-    """An Endpoint in endpoints mode. In locations mode a Location that the product references."""
-    if locations_enabled():
-        row = Location.objects.create(location_type="url", location_value=f"https://{host}")
-        row.associate_with_product(product)
-        return row
-    return Endpoint.objects.create(product=product, protocol="https", host=host)
+    """A Location that the product references."""
+    row = Location.objects.create(location_type="url", location_value=f"https://{host}")
+    row.associate_with_product(product)
+    return row
 
 
 SHIPPED_DEDUPLICATION_MAPS = {
@@ -252,9 +245,7 @@ class TestExportSerializers(DojoAPITestCase):
         self.finding = Finding.objects.filter(test__engagement__product_id=2).order_by("id").first()
 
     def endpoint_entries(self, finding):
-        if locations_enabled():
-            return export_endpoint_entries(finding, LocationFindingReferenceSerializer(), locations=True)
-        return export_endpoint_entries(finding, ExportEndpointStatusSerializer(), locations=False)
+        return export_endpoint_entries(finding, LocationFindingReferenceSerializer())
 
     def test_export_file_inlines_small_file(self):
         file_upload = make_file(self, "poc.txt")
@@ -358,22 +349,15 @@ class TestExportSerializers(DojoAPITestCase):
         self.assertEqual(5, proof["size"])
 
     def test_endpoint_entries_carry_uri_and_status(self):
-        if locations_enabled():
-            finding = Finding.objects.filter(locations__isnull=False).order_by("id").first()
-        else:
-            finding = Finding.objects.filter(endpoints__isnull=False).order_by("id").first()
+        finding = Finding.objects.filter(locations__isnull=False).order_by("id").first()
         entries = self.endpoint_entries(finding)
         self.assertTrue(entries)
         for entry in entries:
             self.assertEqual({"id", "uri", "location_type", "tags", "status"}, set(entry))
             self.assertIsInstance(entry["uri"], str)
             self.assertTrue(entry["uri"])
-            if locations_enabled():
-                self.assertIn(entry["status"]["status"], FindingLocationStatus.values)
-                self.assertEqual("url", entry["location_type"])
-            else:
-                self.assertIsInstance(entry["status"]["risk_accepted"], bool)
-                self.assertIsNone(entry["location_type"])
+            self.assertIn(entry["status"]["status"], FindingLocationStatus.values)
+            self.assertEqual("url", entry["location_type"])
 
     def test_endpoint_entries_empty_for_a_finding_without_endpoints(self):
         finding = Finding.objects.filter(endpoints__isnull=True, locations__isnull=True).order_by("id").first()
@@ -562,8 +546,7 @@ class TestProductExportStream(DojoAPITestCase):
         self.assertEqual(sum(len(data["endpoints"]) for data in findings), counts["endpoints"])
         self.assertEqual(sum(len(data["notes"]) for data in body), counts["notes"])
         self.assertEqual(sum(len(data.get("files", [])) for data in body), counts["files"])
-        status_model = LocationFindingReference if locations_enabled() else Endpoint_Status
-        self.assertEqual(status_model.objects.filter(finding__test__engagement__product_id=2).count(), counts["endpoints"])
+        self.assertEqual(LocationFindingReference.objects.filter(finding__test__engagement__product_id=2).count(), counts["endpoints"])
         # The fixture has 3 notes and no files on product 2. seed_product adds 4 notes and 3 files.
         self.assertEqual(7, counts["notes"])
         self.assertEqual(3, counts["files"])
@@ -1883,7 +1866,7 @@ class TestExportProductEndpoints(DojoAPITestCase):
         self.assertNotIn(self.orphan.id, on_findings)
         self.assertEqual(str(self.orphan), rows[self.orphan.id]["uri"])
         self.assertLessEqual(on_findings, set(rows))
-        expected = product_endpoint_rows(2).values_list("location_id" if locations_enabled() else "id", flat=True)
+        expected = product_endpoint_rows(2).values_list("location_id", flat=True)
         self.assertEqual(set(expected), set(rows))
 
     def test_product_endpoint_lines_carry_location_status_and_scoped_meta(self):
@@ -1931,10 +1914,9 @@ class TestExportProductEndpoints(DojoAPITestCase):
     def test_product_endpoint_lines_are_in_id_order_whatever_the_page_size(self):
         # The default order of an endpoint is its host, so a host that sorts first and was added last exposes it.
         make_endpoint(self.product, "aaa.example")
-        if locations_enabled():
-            low, high = (Location.objects.create(location_type="url", location_value=f"https://{name}.example") for name in ("low", "high"))
-            high.associate_with_product(self.product)
-            low.associate_with_product(self.product)
+        low, high = (Location.objects.create(location_type="url", location_value=f"https://{name}.example") for name in ("low", "high"))
+        high.associate_with_product(self.product)
+        low.associate_with_product(self.product)
         expected = [row["id"] for row in self.rows().values()]
         self.assertGreater(len(expected), 3)
         self.assertEqual(sorted(expected), expected)

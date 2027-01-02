@@ -2,10 +2,8 @@ import logging
 import threading
 from functools import wraps
 
-from django.conf import settings
 from django.contrib import messages
 from django.core.exceptions import ImproperlyConfigured
-from django.http import Http404
 from django_ratelimit import UNSAFE
 from django_ratelimit.core import is_ratelimited
 from django_ratelimit.exceptions import Ratelimited
@@ -193,26 +191,5 @@ def deprecated_view(key):
 
         _wrapped.deprecation = key
         return _wrapped
-
-    return decorator
-
-
-def require_v3_feature_set():
-    """Decorator that raises 404 if the V3_FEATURE_LOCATIONS is False."""
-
-    def decorator(func):
-        @wraps(func)
-        def _wrapped_view(request, *args, **kwargs):
-            # This request gate stays on settings.V3_FEATURE_LOCATIONS rather than the
-            # runtime dojo.location.feature accessor: it is meant to guard views whose
-            # routes are mounted at boot from dojo/urls.py, so it must stay consistent
-            # with that boot-time wiring. See dojo/location/feature.py and
-            # pro/features/relabel.py:14-28.
-            if not getattr(settings, "V3_FEATURE_LOCATIONS", False):
-                msg = "V3_FEATURE_LOCATIONS must be enabled."
-                raise Http404(msg)
-            return func(request, *args, **kwargs)
-
-        return _wrapped_view
 
     return decorator

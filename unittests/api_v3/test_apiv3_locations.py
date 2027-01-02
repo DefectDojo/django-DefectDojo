@@ -5,19 +5,14 @@ Covers: the read-only ``/locations`` resource (slim/detail shapes incl. URL-subt
 orderings, pagination, the v2 superuser-only RBAC mirror, constant query count); the
 ``/findings/{id}/locations`` and ``/assets/{id}/locations`` edge sub-resources (edge shapes,
 auditor ref, parent-inherited authorization 404, pagination, constant query count); the
-``?fields=`` / ``?expand=`` interplay; and flag-off behaviour (whole /api/v3/ tree absent).
+``?fields=`` / ``?expand=`` interplay.
 """
 from __future__ import annotations
 
-import importlib
-
 from django.db import connection
-from django.test import override_settings
 from django.test.utils import CaptureQueriesContext
-from django.urls import Resolver404, clear_url_caches, resolve
 from django.utils import timezone
 
-import dojo.urls
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.models import Finding, Product, User
 
@@ -296,29 +291,3 @@ class TestApiV3FieldsExpandInterplay(ApiV3TestCase):
         self.get_json(
             "findings", data={"expand": "locations", "fields": "id,locations,bogus_field"}, expected=400,
         )
-
-
-class TestApiV3LocationsFlagOff(ApiV3TestCase):
-
-    """With V3_FEATURE_LOCATIONS=False the entire /api/v3/ tree is unmounted (D5/§4.1)."""
-
-    def test_flag_off_unmounts_entire_v3_tree(self):
-        # Flag is on in the test settings: the whole v3 tree resolves.
-        resolve(self.v3_url("locations"))
-        resolve(self.v3_url("findings"))
-
-        try:
-            with override_settings(V3_FEATURE_LOCATIONS=False):
-                clear_url_caches()
-                importlib.reload(dojo.urls)
-                # Nothing under the v3 prefix resolves once the flag is off -- the mount is gone.
-                for path in ("locations", "findings", "assets", "import"):
-                    with self.assertRaises(Resolver404):
-                        resolve(self.v3_url(path), urlconf=dojo.urls)
-        finally:
-            # Restore the real (flag-on) URLconf for the rest of the suite.
-            clear_url_caches()
-            importlib.reload(dojo.urls)
-
-        # Restored: the v3 tree resolves again.
-        resolve(self.v3_url("locations"))

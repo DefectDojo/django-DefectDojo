@@ -69,7 +69,7 @@ def _make_product_with_findings(name: str, *, n_findings: int, tags: list[str] |
 
 def _make_locations(product: Product, n: int) -> None:
     """Create N URL Locations attached to the product via LocationManager.persist (V3 only)."""
-    # Local imports so the file remains importable when V3_FEATURE_LOCATIONS=False.
+    # Local imports keep the importer and parser modules out of this module's import.
     from dojo.importers.location_manager import LocationManager  # noqa: PLC0415
     from dojo.tools.locations import LocationData  # noqa: PLC0415
 

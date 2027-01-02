@@ -23,7 +23,6 @@ from jira.exceptions import JIRAError
 from dojo.celery import app
 from dojo.celery_dispatch import dojo_dispatch_task
 from dojo.forms import JIRAEngagementForm, JIRAProjectForm
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     Engagement,
     Finding,
@@ -902,7 +901,6 @@ def jira_description(obj, **kwargs):
     elif isinstance(obj, Finding_Group):
         kwargs["finding_group"] = obj
 
-    kwargs["V3_FEATURE_LOCATIONS"] = locations_enabled()
     kwargs = get_jira_description_context_method()(obj, kwargs)
     description = render_to_string(template, kwargs)
     defect_dojo_obj_url = get_full_url(obj.get_absolute_url())

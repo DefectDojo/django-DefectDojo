@@ -6,7 +6,6 @@ from rest_framework import serializers
 from dojo.endpoint.utils import endpoint_meta_import
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.name_aliases import ENDPOINT_META_IMPORT_NAME_ALIASES, normalize_import_name_aliases
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.models import Product
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
@@ -63,26 +62,15 @@ class EndpointMetaImporterSerializer(serializers.Serializer):
             # Raise an explicit drf exception here
             raise ValidationError(str(e))
         try:
-            if locations_enabled():
-                endpoint_meta_import(
-                    file,
-                    product,
-                    create_endpoints,
-                    create_tags,
-                    create_dojo_meta,
-                    origin="API",
-                    object_class=Location,
-                )
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoint_meta_import(
-                    file,
-                    product,
-                    create_endpoints,
-                    create_tags,
-                    create_dojo_meta,
-                    origin="API",
-                )
+            endpoint_meta_import(
+                file,
+                product,
+                create_endpoints,
+                create_tags,
+                create_dojo_meta,
+                origin="API",
+                object_class=Location,
+            )
         except SyntaxError as se:
             raise Exception(se)
         except ValueError as ve:

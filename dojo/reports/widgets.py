@@ -16,7 +16,6 @@ from dojo.finding.ui.filters import (
     ReportFindingFilterWithoutObjectLookups,
 )
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.models import Finding
 from dojo.reports.queries import (
@@ -373,7 +372,6 @@ class EndpointList(Widget):
                                  "request": self.request,
                                  "title": self.title,
                                  "extra_help": self.extra_help,
-                                 "V3_FEATURE_LOCATIONS": locations_enabled(),
                                  })
         return mark_safe(html)
 

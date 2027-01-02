@@ -12,8 +12,6 @@ The Pro location page adds metadata through the flat ``metadata`` endpoint, send
   it and every entry written through the API landed unscoped.
 """
 
-from unittest.mock import patch
-
 from django.urls import reverse
 from rest_framework.test import APIRequestFactory
 
@@ -28,7 +26,6 @@ from dojo.url.models import URL
 from .dojo_test_case import DojoAPITestCase, DojoTestCase
 
 
-@patch("dojo.api_v2.serializers.locations_enabled", new=lambda: True)
 class TestMetaSerializerLocation(DojoTestCase):
     @classmethod
     def setUpTestData(cls):

@@ -38,7 +38,6 @@ from dojo.finding.helper import (
     WAS_ACCEPTED_FINDINGS_QUERY,
 )
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     App_Analysis,
     Development_Environment,
@@ -1262,12 +1261,6 @@ class ApiDojoMetaFilter(DojoFilter):
     name_case_insensitive = CharFilter(field_name="name", lookup_expr="iexact")
     value_case_insensitive = CharFilter(field_name="value", lookup_expr="iexact")
     endpoint = NumberFilter(field_name="location__products__id", lookup_expr="exact")
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # TODO: Delete this after the move to Locations
-        if not locations_enabled():
-            self.filters["endpoint"] = NumberFilter(field_name="endpoint", lookup_expr="exact")
 
     class Meta:
         model = DojoMeta

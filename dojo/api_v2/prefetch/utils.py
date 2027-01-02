@@ -1,6 +1,5 @@
 from django.db.models.fields import related
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding, Product
 
 # Reverse one-to-many relations advertised as prefetchable, per model.
@@ -109,9 +108,7 @@ def get_prefetchable_reverse_relations(model):
     Get the reverse one-to-many relations that are advertised as prefetchable for
     the given model, as ``(field_name, related_model)`` tuples.
 
-    Only the opted-in relations in ``_PREFETCHABLE_REVERSE_RELATIONS`` are returned,
-    and the Locations relations only while the Locations feature is enabled: with it
-    off, findings and products carry Endpoints instead and the relation is always empty.
+    Only the opted-in relations in ``_PREFETCHABLE_REVERSE_RELATIONS`` are returned.
 
     Args:
         model (django.db.models.Model): the model class to inspect
@@ -120,9 +117,6 @@ def get_prefetchable_reverse_relations(model):
         list[tuple[str, django.db.models.Model]]: the prefetchable reverse relations
 
     """
-    if not locations_enabled():
-        return []
-
     fields = []
     for field_name in _PREFETCHABLE_REVERSE_RELATIONS.get(model, ()):
         descriptor = getattr(model, field_name, None)

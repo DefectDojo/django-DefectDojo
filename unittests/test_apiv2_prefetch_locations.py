@@ -8,13 +8,10 @@ are reverse ForeignKeys named ``locations``. The prefetcher can resolve them (se
 document -- only discovered forward ForeignKeys and many-to-many fields, so
 ``locations`` never appeared in the documented options even though the request worked.
 
-These tests pin the advertised option: it is listed for findings and products while
-Locations is enabled and absent while it is disabled, the OpenAPI schema enumerates it
+These tests pin the advertised option: it is listed for findings and products, the OpenAPI schema enumerates it
 and points at the reference component, and a list/detail request returns the
 references keyed by the same ids the finding's ``endpoints`` field carries.
 """
-
-from unittest.mock import patch
 
 from django.test import override_settings
 from django.utils.timezone import now
@@ -33,14 +30,14 @@ from dojo.models import (
     Test,
     Test_Type,
 )
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase
+from unittests.dojo_test_case import DojoAPITestCase
 
 
 def _field_names(serializer_class):
     return [name for name, _ in get_prefetchable_fields(serializer_class)]
 
 
-@override_settings(V3_FEATURE_LOCATIONS=True, SECURE_SSL_REDIRECT=False)
+@override_settings(SECURE_SSL_REDIRECT=False)
 class PrefetchLocationsOptionTest(DojoAPITestCase):
 
     """With Locations enabled, ``locations`` is a documented and working prefetch option."""
@@ -210,26 +207,3 @@ class PrefetchLocationsOptionTest(DojoAPITestCase):
                     locations_property["additionalProperties"]["$ref"],
                 )
                 self.assertIn(component, schema["components"]["schemas"])
-
-
-@override_settings(V3_FEATURE_LOCATIONS=False)
-class PrefetchLocationsOptionDisabledTest(DojoTestCase):
-
-    """
-    With Locations disabled, findings and products carry Endpoints and ``locations`` is not advertised.
-
-    The gate is ``dojo.location.feature.locations_enabled()``; it is patched where the utils
-    module looks it up so the test holds whatever resolver a deployment has registered.
-    """
-
-    def setUp(self):
-        patcher = patch("dojo.api_v2.prefetch.utils.locations_enabled", return_value=False)
-        patcher.start()
-        self.addCleanup(patcher.stop)
-
-    def test_locations_is_not_a_prefetchable_field(self):
-        self.assertNotIn("locations", _field_names(FindingSerializer))
-        self.assertNotIn("locations", _field_names(ProductSerializer))
-
-    def test_endpoints_remains_a_prefetchable_field_on_findings(self):
-        self.assertIn("endpoints", _field_names(FindingSerializer))

@@ -22,7 +22,6 @@ from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.importers.name_aliases import normalize_import_name_aliases
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
 from dojo.models import (
@@ -35,7 +34,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     FileUpload,
     Finding,
@@ -264,19 +262,18 @@ class MetaSerializer(serializers.ModelSerializer):
     )
 
     def validate(self, data):
-        if locations_enabled():
-            # Legacy clients name the location through ``endpoint``. The field defaults to
-            # None, so only an endpoint that was actually given may stand in for ``location``;
-            # popping unconditionally used to replace a real location with None.
-            endpoint = data.pop("endpoint", None)
-            if endpoint is not None:
-                data["location"] = endpoint
+        # Legacy clients name the location through ``endpoint``. The field defaults to
+        # None, so only an endpoint that was actually given may stand in for ``location``;
+        # popping unconditionally used to replace a real location with None.
+        endpoint = data.pop("endpoint", None)
+        if endpoint is not None:
+            data["location"] = endpoint
         if (location_product := data.get("location_product")) is not None:
             if (location := data.get("location")) is None:
                 raise serializers.ValidationError({"location_product": "location_product only applies to location metadata."})
             if not LocationProductReference.objects.filter(location=location, product=location_product).exists():
                 raise serializers.ValidationError({"location_product": "The product does not reference this location."})
-        elif (location := data.get("location")) is not None and locations_enabled():
+        elif (location := data.get("location")) is not None:
             # Location metadata belongs to one product. A location recorded by a single
             # product is scoped to it; one recorded by several products takes the caller's
             # product when that is unambiguous, and otherwise the request has to say which one.
@@ -291,17 +288,6 @@ class MetaSerializer(serializers.ModelSerializer):
                 data["location_product"] = products.get()
         DojoMeta(**data).clean()
         return data
-
-    # TODO: Delete this after the move to Locations
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if not locations_enabled():
-            self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
-                queryset=Endpoint.objects.all(),
-                required=False,
-                default=None,
-                allow_null=True,
-            )
 
     class Meta:
         model = DojoMeta
@@ -329,17 +315,6 @@ class MetaMainSerializer(serializers.Serializer):
         allow_null=True,
     )
     metadata = MetadataSerializer(many=True)
-
-    # TODO: Delete this after the move to Locations
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if not locations_enabled():
-            self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
-                queryset=Endpoint.objects.all(),
-                required=False,
-                default=None,
-                allow_null=True,
-            )
 
     def validate(self, data):
         product_id = data.get("product", None)

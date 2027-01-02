@@ -2,8 +2,7 @@
 NinjaAPI instance and mount assembly for API v3 (alpha) (D1, D2 / §4.1).
 
 Builds the single ``NinjaAPI`` instance for v3 and assembles the OS routers via their factories
-(I5). Imported (and thus built) only when ``V3_FEATURE_LOCATIONS`` is on -- ``dojo/urls.py`` mounts
-it conditionally, so with the flag off ``/api/v3/`` does not exist at all and v3 carries no
+(I5). Imported (and thus built) by ``dojo/urls.py``, which mounts it; v3 carries no
 legacy-endpoint code path (D5).
 
 Auth is the pluggable ordered list ``[TokenAuth(), django_auth]`` (I7 / §4.2). CSRF for the

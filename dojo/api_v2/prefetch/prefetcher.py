@@ -17,7 +17,6 @@ from dojo.location.api.serializers import (
     LocationProductReferenceSerializer,
     LocationSerializer,
 )
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.queries import mark_tags_readable
 from dojo.models import Endpoint, FileUpload, Finding, Notes, Test
@@ -28,11 +27,11 @@ from dojo.vulnerability.queries import vulnerability_id_prefetch
 def _finding_prefetch_related():
     """
     The relations FindingSerializer reads, so the findings a page prefetches (``?prefetch=duplicate_finding``)
-    load each one once for the page rather than once per finding. Built per call: under V3 ``endpoints`` reads
-    the finding's ``locations``, and the notes and vulnerability id lookups are ``Prefetch`` objects.
+    load each one once for the page rather than once per finding. Built per call: ``endpoints`` reads the
+    finding's ``locations``, and the notes and vulnerability id lookups are ``Prefetch`` objects.
     """
     return (
-        "locations" if locations_enabled() else "endpoints",
+        "locations",
         "tags",
         "reviewers",
         "found_by",
@@ -230,9 +229,8 @@ class _Prefetcher:
         :param field_name: the name of the field we're getting a value for
         :return: a tuple of (the value of the field, whether the field is 'many'), or None if no override exists
         """
-        if locations_enabled():
-            if isinstance(model_instance, Finding) and field_name == "endpoints":
-                return model_instance.locations, True
+        if isinstance(model_instance, Finding) and field_name == "endpoints":
+            return model_instance.locations, True
         return None
 
     def get_field_value(self, model_instance, field_name):
@@ -280,9 +278,9 @@ class _Prefetcher:
     def get_prefetch_lookup(self, model_instance, field_name):
         """
         The ``prefetch_related`` lookup that loads ``field_name`` on ``model_instance``, mirroring
-        ``get_field_value_override`` (under V3 a finding's ``endpoints`` are its ``locations``).
+        ``get_field_value_override`` (a finding's ``endpoints`` are its ``locations``).
         """
-        if locations_enabled() and isinstance(model_instance, Finding) and field_name == "endpoints":
+        if isinstance(model_instance, Finding) and field_name == "endpoints":
             return "locations"
         return field_name
 

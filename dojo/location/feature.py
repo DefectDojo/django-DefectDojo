@@ -18,13 +18,9 @@ The register-with-override hook mirrors ``dojo.authorization.query_filters``: a
 default never clobbers an explicit override, so the wiring is order-independent
 regardless of which ``AppConfig.ready()`` runs first.
 
-Only *call-time* reads route through here. A handful of module-level sites decide
-route wiring at import and cannot follow a runtime toggle without re-mounting
-URLConf; those deliberately stay on ``settings.V3_FEATURE_LOCATIONS`` and are
-annotated where they live (``dojo/urls.py``),
-together with the ``Endpoint.__init__`` guard in ``dojo/endpoint/models.py``.
-See ``pro/features/relabel.py`` for the same split applied to the
-Organization/Asset relabel flag.
+Only *call-time* reads route through here. The ``Endpoint.__init__`` guard in
+``dojo/endpoint/models.py`` deliberately stays on ``settings.V3_FEATURE_LOCATIONS``.
+The URL wiring in ``dojo/urls.py`` no longer reads the flag: Locations is always on.
 """
 
 import logging
