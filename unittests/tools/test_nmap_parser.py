@@ -144,6 +144,8 @@ class TestNmapParser(DojoTestCase):
 **Port/Protocol:** 80/tcp
 
 
+
+
 ### Host
 
 **IP Address:** 54.239.28.85
@@ -151,6 +153,8 @@ class TestNmapParser(DojoTestCase):
 
 
 **Port/Protocol:** 80/tcp
+
+
 
 
 """
