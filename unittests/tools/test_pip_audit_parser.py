@@ -48,6 +48,25 @@ class TestPipAuditParser(DojoTestCase):
                     self.assertEqual("PYSEC-2021-76", findings[0].vuln_id_from_tool)
                     self.assertEqual("Upgrade to version: 1.1", findings[0].mitigation)
 
+    def test_parser_aliases(self):
+        # pip-audit lists the CVE and GHSA ids of an advisory under "aliases".
+        advisory = {
+            "id": "PYSEC-2019-179",
+            "fix_versions": ["1.0"],
+            "aliases": ["CVE-2019-1010083", "GHSA-5wv5-4vpf-pj6m"],
+            "description": "Advisory text",
+        }
+        dependencies = [{"name": "Flask", "version": "0.5", "vulns": [advisory]}]
+        for report in (dependencies, {"dependencies": dependencies, "fixes": []}):
+            with self.subTest(report=report):
+                findings = PipAuditParser().get_findings(StringIO(json.dumps(report)), Test())
+                self.assertEqual(1, len(findings))
+                self.assertEqual(
+                    ["PYSEC-2019-179", "CVE-2019-1010083", "GHSA-5wv5-4vpf-pj6m"],
+                    findings[0].unsaved_vulnerability_ids,
+                )
+                self.assertEqual("PYSEC-2019-179", findings[0].vuln_id_from_tool)
+
     def test_parser_many_vulns(self):
         testfiles = [get_unit_tests_scans_path("pip_audit") / "many_vulns.json",
                      get_unit_tests_scans_path("pip_audit") / "many_vulns_new.json"]
