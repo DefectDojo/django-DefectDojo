@@ -98,6 +98,11 @@ def get_item_findings(item, test):
             vulnerability_ids = []
             if vuln_id:
                 vulnerability_ids.append(vuln_id)
+            # pip-audit lists the CVE and GHSA ids for the same advisory as aliases.
+            # Keep them so the finding can be matched by CVE like other scanners.
+            for alias in vulnerability.get("aliases") or []:
+                if alias and alias not in vulnerability_ids:
+                    vulnerability_ids.append(alias)
             if vulnerability_ids:
                 finding.unsaved_vulnerability_ids = vulnerability_ids
 
