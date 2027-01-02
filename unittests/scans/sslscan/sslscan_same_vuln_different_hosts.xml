@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<document title="SSLScan Results" version="1.11.13-static" web="http://github.com/rbsec/sslscan">
+ <ssltest host="host-a.example.com" sniname="host-a.example.com" port="443">
+  <cipher status="accepted" sslversion="TLSv1.2" bits="128" cipher="RC4-SHA" id="0x0005" strength="weak" />
+ </ssltest>
+ <ssltest host="host-b.example.com" sniname="host-b.example.com" port="443">
+  <cipher status="accepted" sslversion="TLSv1.2" bits="128" cipher="RC4-SHA" id="0x0005" strength="weak" />
+ </ssltest>
+ <ssltest host="host-a.example.com" sniname="host-a.example.com" port="443">
+  <cipher status="accepted" sslversion="TLSv1.2" bits="128" cipher="RC4-SHA" id="0x0005" strength="weak" />
+ </ssltest>
+</document>
