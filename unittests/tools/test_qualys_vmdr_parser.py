@@ -1,4 +1,5 @@
 import time
+from io import BytesIO, StringIO
 from unittest.mock import patch
 
 from dojo.models import Test
@@ -22,6 +23,19 @@ class TestQualysVMDRParser(DojoTestCase):
         parser = QualysVMDRParser()
         description = parser.get_description_for_scan_types("Qualys VMDR")
         self.assertIn("Qualys VMDR", description)
+
+    def test_utf8_bom_preserves_report_type_and_identifier(self):
+        for scan, expected_id in (
+            ("one_vuln_qid.csv", "100269"),
+            ("one_vuln_cve.csv", "CVE-2021-44228"),
+            ("one_vuln_no_metadata_cve.csv", "CVE-2021-44228"),
+        ):
+            content = (get_unit_tests_scans_path("qualys_vmdr") / scan).read_text(encoding="utf-8")
+            for report in (BytesIO(content.encode("utf-8-sig")), StringIO("\ufeff" + content)):
+                with self.subTest(scan=scan, stream=type(report).__name__):
+                    findings = QualysVMDRParser().get_findings(report, Test())
+                    self.assertEqual(1, len(findings))
+                    self.assertEqual(expected_id, findings[0].vuln_id_from_tool)
 
     def test_parse_qid_no_findings(self):
         with (get_unit_tests_scans_path("qualys_vmdr") / "no_vuln_qid.csv").open(
