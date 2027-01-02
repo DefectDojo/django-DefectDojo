@@ -59,6 +59,9 @@ class ZoraParser:
                 dynamic_finding=True,
                 unique_id_from_tool=unique_id,
                 test=test,
+                # A finding that is saved as active has its mitigated flag
+                # cleared, so a passed check has to be inactive as well.
+                active=not is_mitigated,
                 is_mitigated=is_mitigated,
             )
             if row.get("fixVersion"):

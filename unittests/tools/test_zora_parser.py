@@ -47,3 +47,18 @@ class TestZoraParser(DojoTestCase):
             self.assertEqual("1.2.5-r1", finding.fix_version)
             self.assertFalse(finding.is_mitigated)
             self.assertEqual([], [f for f in findings if f.is_mitigated])
+
+    def test_parse_file_passed_checks_are_closed(self):
+        content = (
+            '"source","image","id","title","severity","status","description","fixVersion"\n'
+            '"Popeye","nginx","POP-106","No resources requests/limits defined","MEDIUM","PASS","ok",""\n'
+            '"Marvin","nginx","M-400","Image tagged latest","LOW","ok","ok",""\n'
+            '"Trivy","nginx","CVE-2025-26519","musl out-of-bounds write","HIGH","fixed","vulnerable","1.2.5-r1"\n'
+        )
+        findings = ZoraParser().get_findings(content, Test())
+        self.assertEqual(3, len(findings))
+        for finding in findings[:2]:
+            self.assertTrue(finding.is_mitigated)
+            self.assertFalse(finding.active)
+        self.assertFalse(findings[2].is_mitigated)
+        self.assertTrue(findings[2].active)
