@@ -5,8 +5,7 @@ import re
 import html2text
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -105,11 +104,7 @@ class BurpParser:
             # the type on its own.
             dupe_key = (item.vuln_id_from_tool, item.title)
             if dupe_key in items:
-                if locations_enabled():
-                    items[dupe_key].unsaved_locations += item.unsaved_locations
-                else:
-                    # TODO: Delete this after the move to Locations
-                    items[dupe_key].unsaved_endpoints += item.unsaved_endpoints
+                items[dupe_key].unsaved_locations += item.unsaved_locations
                 items[dupe_key].unsaved_req_resp += item.unsaved_req_resp
 
                 # Description details of the finding are added
@@ -310,11 +305,7 @@ def get_item(item_node, test):
     )
     finding.unsaved_req_resp = unsaved_req_resp
     # manage endpoint/location
-    if locations_enabled():
-        finding.unsaved_locations = [LocationData.url(url=url_host)]
-    else:
-        # TODO: Delete this after the move to Locations
-        finding.unsaved_endpoints = [Endpoint.from_uri(url_host)]
+    finding.unsaved_locations = [LocationData.url(url=url_host)]
     # manage cwes
     cwes = do_clean_cwe(item_node.findall("vulnerabilityClassifications"))
     if len(cwes) > 0:

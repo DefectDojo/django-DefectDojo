@@ -65,7 +65,6 @@ from dojo.finding.ui.views import (
     set_finding_as_original_with_reason,
 )
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     BurpRawRequestResponse,
     DojoMeta,
@@ -241,57 +240,30 @@ class FindingViewSet(
         return page
 
     def get_queryset(self):
-        if locations_enabled():
-            findings = get_authorized_findings(
-                "view",
-            ).prefetch_related(
-                "locations__location__url",
-                "reviewers",
-                "found_by",
-                notes_prefetch(),
-                "risk_acceptance_set",
-                "test",
-                "tags",
-                "jira_issue",
-                "finding_group_set",
-                "files",
-                "burprawrequestresponse_set",
-                "status_finding",
-                "finding_meta",
-                "test__test_type",
-                "test__engagement",
-                "test__environment",
-                "test__engagement__product",
-                "test__engagement__product__prod_type",
-                # cwes is serialized on every row; unprefetched it costs a query per finding
-                "finding_cwe_set",
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            findings = get_authorized_findings(
-                "view",
-            ).prefetch_related(
-                "endpoints",
-                "reviewers",
-                "found_by",
-                notes_prefetch(),
-                "risk_acceptance_set",
-                "test",
-                "tags",
-                "jira_issue",
-                "finding_group_set",
-                "files",
-                "burprawrequestresponse_set",
-                "status_finding",
-                "finding_meta",
-                "test__test_type",
-                "test__engagement",
-                "test__environment",
-                "test__engagement__product",
-                "test__engagement__product__prod_type",
-                # cwes is serialized on every row; unprefetched it costs a query per finding
-                "finding_cwe_set",
-            )
+        findings = get_authorized_findings(
+            "view",
+        ).prefetch_related(
+            "locations__location__url",
+            "reviewers",
+            "found_by",
+            notes_prefetch(),
+            "risk_acceptance_set",
+            "test",
+            "tags",
+            "jira_issue",
+            "finding_group_set",
+            "files",
+            "burprawrequestresponse_set",
+            "status_finding",
+            "finding_meta",
+            "test__test_type",
+            "test__engagement",
+            "test__environment",
+            "test__engagement__product",
+            "test__engagement__product__prod_type",
+            # cwes is serialized on every row; unprefetched it costs a query per finding
+            "finding_cwe_set",
+        )
 
         # No blanket .distinct(): get_authorized_findings filters by a scalar product-id IN (no row
         # multiplication), the prefetches above don't join, and ApiFindingFilter rewrites its to-many

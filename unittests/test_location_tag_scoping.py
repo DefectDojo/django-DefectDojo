@@ -18,7 +18,7 @@ from dojo.models import (
 )
 from dojo.tags.inheritance import apply_inherited_tags_for_locations
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 FOREIGN = "tagscope-foreign.example.test"
 OWN = "tagscope-own.example.test"
@@ -30,7 +30,6 @@ OWN_TAG = "myowntag"
 INHERITED_TAG = "inheritedsecret"
 
 
-@skip_unless_v3
 class LocationTagScopingTest(DojoTestCase):
 
     """

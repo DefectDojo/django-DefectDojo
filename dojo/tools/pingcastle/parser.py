@@ -6,7 +6,7 @@ import re
 from defusedxml.ElementTree import parse
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -87,11 +87,6 @@ class PingCastleParser:
                     finding.unsaved_locations.extend(dc_locations)
                 elif domain_fqdn:
                     finding.unsaved_locations.append(LocationData.url(host=domain_fqdn))
-            # TODO: Delete this after the move to Locations
-            elif self._is_dc_specific_risk(risk_id, model, rationale):
-                finding.unsaved_endpoints.extend(dc_locations)
-            elif domain_fqdn:
-                finding.unsaved_endpoints.append(Endpoint(host=domain_fqdn))
 
             if risk_id == "A-DC-Coerce":
                 self._enrich_coerce_with_rpc_interfaces(finding, dc_infos)
@@ -105,9 +100,6 @@ class PingCastleParser:
                 existing.description += "\n\n-----\n\n" + finding.description
                 if locations_enabled():
                     existing.unsaved_locations.extend(finding.unsaved_locations)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    existing.unsaved_endpoints.extend(finding.unsaved_endpoints)
             else:
                 dupes[dupe_key] = finding
         findings.extend(list(dupes.values()))
@@ -171,11 +163,6 @@ class PingCastleParser:
                 if name:
                     locations.append(LocationData.url(host=name))
                 locations.extend(LocationData.url(host=ip) for ip in ips)
-            else:
-                # TODO: Delete this after the move to Locations
-                if name:
-                    locations.append(Endpoint(host=name))
-                locations.extend(Endpoint(host=ip) for ip in ips)
         return dc_infos, locations
 
     def _enrich_coerce_with_rpc_interfaces(self, finding, dc_infos):

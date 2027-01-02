@@ -29,7 +29,7 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.test.ui import views as test_views
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class FindingMother:
@@ -145,9 +145,8 @@ class FindingTemplateTestUtil:
         return post_request
 
 
-@versioned_fixtures
 class TestApplyFindingTemplate(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = FindingMother.create()
@@ -303,9 +302,8 @@ class TestApplyFindingTemplate(DojoTestCase):
         self.assertContains(result, "There appears to be errors on the form")
 
 
-@versioned_fixtures
 class TestFindTemplateToApply(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = FindingMother.create()
@@ -340,9 +338,8 @@ class TestFindTemplateToApply(DojoTestCase):
         self.assertContains(result, "Apply Template to Finding")
 
 
-@versioned_fixtures
 class TestChooseFindingTemplateOptions(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = FindingMother.create()
@@ -381,9 +378,8 @@ class TestChooseFindingTemplateOptions(DojoTestCase):
         self.assertContains(result, "<h3> Apply template to a Finding</h3>")
 
 
-@versioned_fixtures
 class TestMkTemplate(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.finding = FindingMother.create()
@@ -458,9 +454,8 @@ class TestMkTemplate(DojoTestCase):
             self.make_request(user, self.finding.id)
 
 
-@versioned_fixtures
 class TestAddFindingFromTemplate(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.test = FindingMother.create().test
@@ -620,7 +615,6 @@ class TestAddFindingFromTemplate(DojoTestCase):
             self.assertGreaterEqual(self.template.last_used, original_last_used)
 
 
-@versioned_fixtures
 class TestFindingTemplateCrossTenantReadAuthz(DojoTestCase):
 
     """
@@ -632,7 +626,7 @@ class TestFindingTemplateCrossTenantReadAuthz(DojoTestCase):
     permission checked is on the same object whose data is returned.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     SECRET = "TENANT_B_SECRET_TEMPLATE_BODY"
 

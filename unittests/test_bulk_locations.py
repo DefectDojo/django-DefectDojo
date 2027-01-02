@@ -28,7 +28,7 @@ from dojo.location.status import FindingLocationStatus, ProductLocationStatus
 from dojo.models import Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.tools.locations import LocationAssociationData, LocationData
 from dojo.url.models import URL, HyperlinkParser
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 User = get_user_model()
 
@@ -58,7 +58,6 @@ def _make_finding():
 # ---------------------------------------------------------------------------
 # AbstractLocation.bulk_get_or_create (URL)
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestBulkGetOrCreateURL(DojoTestCase):
 
     def test_all_new(self):
@@ -199,7 +198,6 @@ class TestBulkGetOrCreateURL(DojoTestCase):
 # ---------------------------------------------------------------------------
 # LocationManager._bulk_get_or_create_locations (URL-only)
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestBulkGetOrCreateLocations(DojoTestCase):
 
     def test_supported_location_types_includes_url(self):
@@ -242,7 +240,6 @@ class TestBulkGetOrCreateLocations(DojoTestCase):
 # ---------------------------------------------------------------------------
 # LocationManager.persist — ref creation details
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestPersistRefCreation(DojoTestCase):
 
     def test_uses_association_data(self):
@@ -275,7 +272,6 @@ def _reported_host_location(host, ips, hostname=None):
     )
 
 
-@skip_unless_v3
 class TestPersistReportedHost(DojoTestCase):
 
     def setUp(self):
@@ -459,7 +455,6 @@ class TestPersistReportedHost(DojoTestCase):
 # ---------------------------------------------------------------------------
 # End-to-end: record + persist
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestRecordAndPersist(DojoTestCase):
 
     def test_full_pipeline(self):
@@ -552,46 +547,8 @@ class TestRecordAndPersist(DojoTestCase):
 
 
 # ---------------------------------------------------------------------------
-# EndpointManager: verify clean is called during record_for_finding
-# ---------------------------------------------------------------------------
-@skip_unless_v2
-class TestEndpointCleanOnRecord(DojoTestCase):
-
-    def test_endpoints_are_cleaned_during_record_for_finding(self):
-        """
-        Verify that EndpointManager.record_for_finding() runs clean() on endpoints.
-
-        Endpoint.clean() validates format (not normalize case). An endpoint with
-        an invalid protocol should trigger a warning log but still be recorded
-        (DefectDojo stores broken endpoints with a warning). An endpoint with a
-        valid protocol should pass through clean() without error.
-        """
-        # Keep imports here for reasy removal of this entire test in the future, once endpoints is gone
-        from dojo.importers.endpoint_manager import EndpointManager  # noqa: PLC0415
-        from dojo.models import Endpoint  # noqa: PLC0415
-
-        pt, _ = Product_Type.objects.get_or_create(name="EP Clean Test Type")
-        product = Product.objects.create(name="EP Clean Test Product", description="t", prod_type=pt)
-
-        mgr = EndpointManager(product)
-
-        finding = _make_finding()
-        # Valid endpoint + one with empty protocol (clean sets it to None)
-        ep_valid = Endpoint(protocol="https", host="good.example.com")
-        ep_empty_proto = Endpoint(protocol="", host="empty-proto.example.com")
-        finding.unsaved_endpoints = [ep_valid, ep_empty_proto]
-
-        mgr.record_for_finding(finding)
-
-        # clean() should have set empty protocol to None
-        self.assertEqual(ep_valid.protocol, "https")
-        self.assertIsNone(ep_empty_proto.protocol)
-
-
-# ---------------------------------------------------------------------------
 # Query efficiency
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestBulkQueryEfficiency(DojoTestCase):
 
     def test_bulk_fewer_queries_than_locations(self):
@@ -607,7 +564,6 @@ class TestBulkQueryEfficiency(DojoTestCase):
 # ---------------------------------------------------------------------------
 # Status update query efficiency
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestStatusUpdateQueryEfficiency(DojoTestCase):
 
     """
@@ -805,7 +761,6 @@ class TestStatusUpdateQueryEfficiency(DojoTestCase):
 # ---------------------------------------------------------------------------
 # URL string memoization + clean-once (locations import perf regression)
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestURLStringMemo(DojoTestCase):
 
     def test_str_memoized_for_unchanged_fields(self):
@@ -829,7 +784,6 @@ class TestURLStringMemo(DojoTestCase):
         self.assertEqual(url.identity_hash, expected)
 
 
-@skip_unless_v3
 class TestCleanedUnsavedLocationsMemo(DojoTestCase):
 
     def test_cleaning_runs_once_per_unsaved_list(self):
@@ -862,7 +816,6 @@ class TestCleanedUnsavedLocationsMemo(DojoTestCase):
         self.assertEqual(finding.locations.count(), 1)
 
 
-@skip_unless_v3
 class TestBulkGetOrCreateSkipsReclean(DojoTestCase):
 
     def test_cleaned_urls_are_not_recleaned(self):
@@ -879,7 +832,6 @@ class TestBulkGetOrCreateSkipsReclean(DojoTestCase):
         self.assertTrue(saved[0].identity_hash)
 
 
-@skip_unless_v3
 class TestDedupeLocationAccess(DojoTestCase):
 
     def _finding_with_location(self, host):
@@ -927,7 +879,6 @@ class TestDedupeLocationAccess(DojoTestCase):
 # ---------------------------------------------------------------------------
 # Recording locations before the finding is written
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestRecordBeforeFindingIsSaved(DojoTestCase):
 
     """
@@ -1031,7 +982,6 @@ class TestRecordBeforeFindingIsSaved(DojoTestCase):
 # that knew what the import was doing. Drop such references before the insert so the
 # surviving findings still get theirs. This mirrors the EnhancedFinding companion guard.
 # ---------------------------------------------------------------------------
-@skip_unless_v3
 class TestPersistDropsOrphanFindingRefs(DojoTestCase):
 
     """A finding reference for a finding that no longer exists is dropped, not written."""

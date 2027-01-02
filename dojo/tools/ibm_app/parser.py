@@ -3,8 +3,7 @@ import logging
 
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 LOGGER = logging.getLogger(__name__)
@@ -119,11 +118,7 @@ class IbmAppParser:
                         # As most of the actions of any vuln scanner depends on
                         # urls
                         if url:
-                            if locations_enabled():
-                                finding.unsaved_locations.append(LocationData.url(url=url))
-                            else:
-                                # TODO: Delete this after the move to Locations
-                                finding.unsaved_endpoints.append(Endpoint.from_uri(url))
+                            finding.unsaved_locations.append(LocationData.url(url=url))
 
         return list(dupes.values())
 

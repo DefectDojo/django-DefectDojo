@@ -1,7 +1,7 @@
 import json
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # TODO: discuss this list as maintenance subject
@@ -526,21 +526,14 @@ def get_finding(
     if location is not None:
         if locations_enabled():
             finding.unsaved_locations.append(location)
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(location)
     return finding
 
 
 def get_url(location):
     url = "unknown host"
     if location is not None:
-        if locations_enabled():
-            host = location.data.get("host") if location.data else None
-            port = location.data.get("port") if location.data else None
-        else:
-            host = location.host
-            port = location.port
+        host = location.data.get("host") if location.data else None
+        port = location.data.get("port") if location.data else None
         if host is not None:
             url = host
         if port is not None:
@@ -568,8 +561,5 @@ def get_location(node):
             port = si_node["port"]
 
     if hostname is not None:
-        # TODO: Delete this after the move to Locations
-        if not locations_enabled():
-            return Endpoint(host=hostname, port=port)
         return LocationData.url(host=hostname, port=port)
     return None

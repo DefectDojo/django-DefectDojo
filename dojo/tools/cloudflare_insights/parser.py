@@ -3,8 +3,7 @@ import io
 import json
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -118,11 +117,7 @@ class CloudflareInsightsParser:
             finding.active = not self._is_inactive_status(status)
             host = self._extract_host_from_subject(subject)
             if host:
-                if locations_enabled():
-                    finding.unsaved_locations = [LocationData.url(host=host, port=None)]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [Endpoint(host=host, port=None)]
+                finding.unsaved_locations = [LocationData.url(host=host, port=None)]
             findings.append(finding)
         return findings
 
@@ -163,11 +158,7 @@ class CloudflareInsightsParser:
             finding.active = not dismissed
             host = self._extract_host_from_subject(subject)
             if host:
-                if locations_enabled():
-                    finding.unsaved_locations = [LocationData.url(host=host, port=None)]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [Endpoint(host=host, port=None)]
+                finding.unsaved_locations = [LocationData.url(host=host, port=None)]
             findings.append(finding)
         return findings
 

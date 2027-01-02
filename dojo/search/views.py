@@ -10,13 +10,10 @@ from django.utils.translation import gettext as _
 from watson import search as watson
 
 from dojo.authorization.authorization import user_has_global_permission
-from dojo.endpoint.queries import get_authorized_endpoints
-from dojo.endpoint.ui.views import prefetch_for_endpoints
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.queries import get_authorized_findings, prefetch_for_findings
 from dojo.finding.ui.filters import FindingFilter, FindingFilterWithoutObjectLookups
 from dojo.forms import FindingBulkUpdateForm, SimpleSearchForm
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.queries import get_authorized_locations, prefetch_for_locations, readable_tag_match
 from dojo.models import Engagement, Finding, Finding_Template, Product, Test
@@ -138,11 +135,7 @@ def simple_search(request):
             authorized_tests = get_authorized_tests("view")
             authorized_engagements = get_authorized_engagements("view")
             authorized_products = get_authorized_products("view")
-            if locations_enabled():
-                authorized_endpoints = get_authorized_locations("view")
-            else:
-                # TODO: Delete this after the move to Locations
-                authorized_endpoints = get_authorized_endpoints("view")
+            authorized_endpoints = get_authorized_locations("view")
             authorized_finding_templates = (
                 Finding_Template.objects.all()
                 if user_has_global_permission(request.user, "edit")
@@ -239,11 +232,8 @@ def simple_search(request):
                 tagged_tests = authorized_tests.filter(Q1 | Q2).exclude(Q3 | Q4).distinct()[:max_results].prefetch_related("tags")
                 tagged_engagements = authorized_engagements.filter(Q1 | Q2).exclude(Q3 | Q4).distinct()[:max_results].prefetch_related("tags")
                 tagged_products = authorized_products.filter(Q1 | Q2).exclude(Q3 | Q4).distinct()[:max_results].prefetch_related("tags")
-                if locations_enabled():
-                    L1, L2, L3, L4 = location_tag_queries(tag, tags, not_tag, not_tags)
-                    tagged_endpoints = authorized_endpoints.filter(L1 | L2).exclude(L3 | L4).distinct()[:max_results].prefetch_related("tags")
-                else:
-                    tagged_endpoints = authorized_endpoints.filter(Q1 | Q2).exclude(Q3 | Q4).distinct()[:max_results].prefetch_related("tags")
+                L1, L2, L3, L4 = location_tag_queries(tag, tags, not_tag, not_tags)
+                tagged_endpoints = authorized_endpoints.filter(L1 | L2).exclude(L3 | L4).distinct()[:max_results].prefetch_related("tags")
             else:
                 tagged_findings = None
                 tagged_finding_templates = None
@@ -318,12 +308,8 @@ def simple_search(request):
 
                 endpoints = authorized_endpoints
                 endpoints = apply_tag_filters(endpoints, operators)
-                if locations_enabled():
-                    endpoints = endpoints.filter(Q(url__host__icontains=keywords_query) | Q(url__path__icontains=keywords_query) | Q(url__protocol__icontains=keywords_query) | Q(url__query__icontains=keywords_query) | Q(url__fragment__icontains=keywords_query))
-                    endpoints = prefetch_for_locations(endpoints, user=request.user)
-                else:
-                    endpoints = endpoints.filter(Q(host__icontains=keywords_query) | Q(path__icontains=keywords_query) | Q(protocol__icontains=keywords_query) | Q(query__icontains=keywords_query) | Q(fragment__icontains=keywords_query))
-                    endpoints = prefetch_for_endpoints(endpoints)
+                endpoints = endpoints.filter(Q(url__host__icontains=keywords_query) | Q(url__path__icontains=keywords_query) | Q(url__protocol__icontains=keywords_query) | Q(url__query__icontains=keywords_query) | Q(url__fragment__icontains=keywords_query))
+                endpoints = prefetch_for_locations(endpoints, user=request.user)
                 endpoints = endpoints[:max_results]
             else:
                 endpoints = None
@@ -591,10 +577,7 @@ def apply_tag_filters(qs, operators, *, skip_relations=False):
 
 def apply_endpoint_filter(qs, operators):
     if "endpoint" in operators:
-        if locations_enabled():
-            qs = qs.filter(locations__location__url__host__contains=",".join(operators["endpoint"]))
-        else:
-            qs = qs.filter(endpoints__host__contains=",".join(operators["endpoint"]))
+        qs = qs.filter(locations__location__url__host__contains=",".join(operators["endpoint"]))
 
     return qs
 

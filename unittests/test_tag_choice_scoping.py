@@ -6,11 +6,9 @@ from django.test import override_settings
 from django.urls import reverse
 from django.utils.timezone import now
 
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     Development_Environment,
     Dojo_User,
-    Endpoint,
     Engagement,
     Finding,
     Product,
@@ -20,7 +18,7 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 def tag_choices(response):
@@ -32,11 +30,10 @@ def tag_choices(response):
     return {name for name in names if name.startswith("scoping-")}
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class TestTagChoiceScoping(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     MODELS = ("product", "engagement", "test", "finding", "endpoint")
 
@@ -62,12 +59,9 @@ class TestTagChoiceScoping(DojoTestCase):
             test=test, title=f"Tag scoping {suffix}", description="x", severity="High", reporter=cls.superuser,
             active=True, verified=True,
         )
-        if locations_enabled():
-            url = URL.get_or_create_from_values(protocol="https", host=f"tag-scoping-{suffix}.example.com")
-            endpoint = url.location
-            endpoint.associate_with_product(product)
-        else:
-            endpoint = Endpoint.objects.create(product=product, protocol="https", host=f"tag-scoping-{suffix}.example.com")
+        url = URL.get_or_create_from_values(protocol="https", host=f"tag-scoping-{suffix}.example.com")
+        endpoint = url.location
+        endpoint.associate_with_product(product)
         tree = {"product": product, "engagement": engagement, "test": test, "finding": finding, "endpoint": endpoint}
         for model, obj in tree.items():
             obj.tags.add(f"scoping-{model}-{suffix}", "scoping-shared")
@@ -142,13 +136,10 @@ class TestTagChoiceScoping(DojoTestCase):
             with self.subTest(url=url):
                 offered = self.offered(self.member, url)
                 self.assertFalse(offered & self.tags_of(*self.MODELS, suffixes="b") - {"scoping-shared"})
-                if not (model == "endpoint" and url.endswith("/add") and not locations_enabled()):
-                    self.assertLessEqual(self.tags_of(model), offered)
+                self.assertLessEqual(self.tags_of(model), offered)
 
     def test_edit_pages_offer_a_superuser_every_tag(self):
         for url, model in self.edit_pages().items():
-            if model == "endpoint" and url.endswith("/add") and not locations_enabled():
-                continue
             with self.subTest(url=url):
                 self.assertLessEqual(self.tags_of(model, suffixes="ab"), self.offered(self.superuser, url))
 

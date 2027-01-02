@@ -6,7 +6,7 @@ from ipaddress import ip_address
 from urllib.parse import urlparse
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_BY_NAME = {
@@ -264,12 +264,6 @@ class SoosParser:
                 finding.unsaved_locations.append(LocationData.url(
                     host=host, protocol=parsed.scheme or None, port=parsed.port,
                     path=path, query=parsed.query,
-                ))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(
-                    host=host, protocol=parsed.scheme or None, port=parsed.port,
-                    path=path or None, query=parsed.query or None,
                 ))
 
     def usable_host(self, value):

@@ -3,7 +3,7 @@ import json
 
 from dojo.models import Finding, Test, User
 from dojo.tools.zizmor.parser import ZizmorParser
-from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_scans_path, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_scans_path
 
 # The sample reports were produced with zizmor 1.32.0, run from the root of a small repository of
 # deliberately insecure workflows:
@@ -262,12 +262,11 @@ class TestZizmorParser(DojoTestCase):
                 ZizmorParser().get_findings(io.StringIO(content), Test())
 
 
-@versioned_fixtures
 class TestZizmorImportReimport(DojoAPITestCase):
 
     """Import a report with two results on one line and reimport it: nothing may be marked duplicate or closed."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         # run deduplication synchronously, so duplicates are marked before the assertions

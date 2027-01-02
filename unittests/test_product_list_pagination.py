@@ -8,12 +8,11 @@ from dojo.models import Product, Product_Type
 from dojo.product.ui.filters import ProductFilter
 from dojo.product.ui.views import annotate_product_location_counts
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class ProductListPaginationAnnotationTests(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @staticmethod
     def _make_product_with_locations():

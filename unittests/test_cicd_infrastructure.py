@@ -14,7 +14,6 @@ from rest_framework.test import APIClient, APITestCase
 
 from dojo.cicd_infrastructure.ui.forms import CICDInfrastructureForm
 from dojo.models import CICDInfrastructure, User
-from unittests.dojo_test_case import versioned_fixtures
 
 # ---------------------------------------------------------------------------
 # Model
@@ -124,7 +123,6 @@ class CICDInfrastructureFormTests(APITestCase):
 # API
 # ---------------------------------------------------------------------------
 
-@versioned_fixtures
 class CICDInfrastructureAPITests(APITestCase):
 
     """
@@ -134,7 +132,7 @@ class CICDInfrastructureAPITests(APITestCase):
     require the matching configuration permission.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _client_for(self, username):
         token = Token.objects.get(user__username=username)
@@ -292,7 +290,6 @@ class CICDInfrastructureAPITests(APITestCase):
 # UI
 # ---------------------------------------------------------------------------
 
-@versioned_fixtures
 class CICDInfrastructureUIListTests(APITestCase):
 
     """
@@ -300,7 +297,7 @@ class CICDInfrastructureUIListTests(APITestCase):
     edit / delete siblings and as the navigation entry that links to it.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

@@ -65,7 +65,7 @@ Run the update script to refresh expected counts:
 python3 scripts/update_performance_test_counts.py
 ```
 
-The script runs both `TestDojoImporterPerformanceSmall` (v2 endpoints) and `TestDojoImporterPerformanceSmallLocations` (v3 locations), captures actual counts, and updates the test file when they differ from expectations.
+The script runs `TestDojoImporterPerformanceSmallLocations`, captures actual counts, and updates the test file when they differ from expectations.
 
 To verify all tests pass after updating:
 

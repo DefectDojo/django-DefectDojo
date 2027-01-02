@@ -4,8 +4,7 @@ from datetime import date
 
 from django.utils.dateparse import parse_datetime
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -93,11 +92,7 @@ class HydraParser:
             dynamic_finding=True,
             service=metadata.service_type,
         )
-        if locations_enabled():
-            finding.unsaved_locations = [LocationData.url(host=host, port=port)]
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = [Endpoint(host=host, port=port)]
+        finding.unsaved_locations = [LocationData.url(host=host, port=port)]
 
         return finding
 

@@ -1,7 +1,6 @@
 import json
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -34,11 +33,7 @@ class DrHeaderParser:
                     severity=severity,
                     static_finding=False)
         if url is not None:
-            if locations_enabled():
-                find.unsaved_locations = [LocationData.url(url=url)]
-            else:
-                # TODO: Delete this after the move to Locations
-                find.unsaved_endpoints = [Endpoint.from_uri(url)]
+            find.unsaved_locations = [LocationData.url(url=url)]
         return find
 
     def get_findings(self, filename, test):

@@ -250,12 +250,7 @@
                                         {{ test_import.version|default_if_none:"" }}
                                     </td>
                                     <td>
-                                        {% if V3_FEATURE_LOCATIONS %}
-                                            {{ test_import.import_settings.locations|default_if_none:"" }}
-                                        {% else %}
-                                            {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                            {{ test_import.import_settings.endpoint|default_if_none:"" }}
-                                        {% endif %}
+                                        {{ test_import.import_settings.locations|default_if_none:"" }}
                                     </td>
                                     <td>
                                         {% regroup test_import.test_import_finding_action_set.all by get_action_display as finding_action_list %}
@@ -1166,33 +1161,17 @@
                                                 {{ finding.file_path }}{% if finding.line %}:{{finding.line}}{% endif %}
                                             "></i>
                                         {% endif %}
-                                        {% if V3_FEATURE_LOCATIONS %}
-                                            {% if finding.locations.exists %}
-                                                <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
-                                                {% for ref in finding.locations.all %}
-                                                    {% if ref.status == "Mitigated" %} &#10003; {{ ref.location }}
+                                        {% if finding.locations.exists %}
+                                            <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
+                                            {% for ref in finding.locations.all %}
+                                                {% if ref.status == "Mitigated" %} &#10003; {{ ref.location }}
+                                                    <br/>
+                                                {% else %}
+                                                        &#10005; {{ ref.location }}
                                                         <br/>
-                                                    {% else %}
-                                                            &#10005; {{ ref.location }}
-                                                            <br/>
-                                                    {% endif %}
-                                                {% endfor %}
-                                                "></i>
-                                            {% endif %}
-                                        {% else %}
-                                            {% comment %} TODO: Delete this after the move to Locations {% endcomment %}
-                                            {% if finding.endpoints.all %}
-                                                <i class="fa-solid fa-sitemap has-popover dojo-sup" data-html="true" data-content="
-                                                {% for endpoint_status in finding.status_finding.all %}
-                                                    {% if endpoint_status.mitigated %} &#10003; {{ endpoint_status.endpoint }}
-                                                        <br/>
-                                                    {% else %}
-                                                            &#10005; {{ endpoint_status.endpoint }}
-                                                            <br/>
-                                                    {% endif %}
-                                                {% endfor %}
-                                                "></i>
-                                            {% endif %}
+                                                {% endif %}
+                                            {% endfor %}
+                                            "></i>
                                         {% endif %}
                                         {% if finding.component_name %}
                                             <i class="fa-solid fa-file has-popover dojo-sup"

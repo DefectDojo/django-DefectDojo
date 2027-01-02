@@ -6,7 +6,7 @@ from datetime import datetime
 from typing import TYPE_CHECKING
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 
 if TYPE_CHECKING:
     from dojo.location.models import AbstractLocation
@@ -177,20 +177,6 @@ class WhiteHatSentinelParser:
         """
         return re.sub(r"<p>|</p>", "", html_string)
 
-    # TODO: Delete this after the move to Locations
-    def _convert_attack_vectors_to_endpoints(
-        self, attack_vectors: list[dict],
-    ) -> list["Endpoint"]:
-        """
-        Takes a list of Attack Vectors dictionaries from the WhiteHat vuln API and converts them to Defect Dojo
-        Endpoints
-        Args:
-            attack_vectors: The list of Attack Vector dictionaries
-        Returns: A list of Defect Dojo Endpoints
-        """
-        # This should be in the Endpoint class should it not?
-        return [Endpoint.from_uri(attack_vector["request"]["url"]) for attack_vector in attack_vectors]
-
     def _convert_attack_vectors_to_locations(
             self, attack_vectors: list[dict],
     ) -> list["AbstractLocation"]:
@@ -284,14 +270,6 @@ class WhiteHatSentinelParser:
                     )
 
                     finding.unsaved_locations = locations
-                else:
-                    # TODO: Delete this after the move to Locations
-                    # Get Endpoints from Attack Vectors
-                    endpoints = self._convert_attack_vectors_to_endpoints(
-                        whitehat_vuln["attack_vectors"],
-                    )
-
-                    finding.unsaved_endpoints = endpoints
                 dupes[dupe_key] = finding
 
         return list(dupes.values())

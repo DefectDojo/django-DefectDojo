@@ -18,7 +18,7 @@ from dojo.models import (
     User,
 )
 
-from .dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from .dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 logger = logging.getLogger(__name__)
 
@@ -180,7 +180,6 @@ class TestImportersBlankEngagementStatus(DojoTestCase):
             msg=f"expected status={chosen!r} to survive the reimport, persisted={persisted.status!r}",
         )
 
-    @skip_unless_v3
     def test_a_new_engagement_still_rejects_an_invalid_status(self):
         """
         The fallback replaces an empty status only -- a wrong one must still be rejected.

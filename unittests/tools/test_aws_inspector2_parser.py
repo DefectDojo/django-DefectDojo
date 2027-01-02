@@ -1,7 +1,6 @@
 from datetime import date, datetime
 
 from dateutil.tz import tzoffset
-from django.conf import settings
 
 from dojo.models import Test
 from dojo.tools.aws_inspector2.parser import AWSInspector2Parser
@@ -67,12 +66,11 @@ class TestAWSInspector2Parser(DojoTestCase):
         # vulnerability ID still populated
         self.assertIn("CVE-2025-58187", finding.unsaved_vulnerability_ids)
         # LocationData.dependency populated for package vulnerability findings
-        if settings.V3_FEATURE_LOCATIONS:
-            dependency_locations = [loc for loc in finding.unsaved_locations if loc.type == "dependency"]
-            self.assertEqual(1, len(dependency_locations))
-            self.assertEqual("go/stdlib", dependency_locations[0].data["name"])
-            self.assertEqual("1.24.4", dependency_locations[0].data["version"])
-            self.assertEqual("extensions/collector", dependency_locations[0].data["file_path"])
+        dependency_locations = [loc for loc in finding.unsaved_locations if loc.type == "dependency"]
+        self.assertEqual(1, len(dependency_locations))
+        self.assertEqual("go/stdlib", dependency_locations[0].data["name"])
+        self.assertEqual("1.24.4", dependency_locations[0].data["version"])
+        self.assertEqual("extensions/collector", dependency_locations[0].data["file_path"])
 
     def test_aws_inspector2_parser_multi_cwe_finding(self):
         """A CODE_VULNERABILITY finding populates the primary cwe plus the full unsaved_cwes list."""

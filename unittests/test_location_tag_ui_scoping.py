@@ -23,7 +23,7 @@ from dojo.models import (
     User,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 SHARED_HOST = "uitagscope-shared.example.test"
 OWN_HOST = "uitagscope-own.example.test"
@@ -32,7 +32,6 @@ FOREIGN_TAG = "bsecretr7k2q9"
 OWN_TAG = "aownlabel"
 
 
-@skip_unless_v3
 @override_settings(WATSON_SEARCH_ENABLED=True)
 class LocationTagUIScopingTest(DojoTestCase):
     @classmethod

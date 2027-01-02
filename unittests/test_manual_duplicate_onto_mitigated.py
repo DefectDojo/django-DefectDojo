@@ -18,7 +18,7 @@ from rest_framework.test import APIClient
 
 from dojo.finding.deduplication import manual_duplicate_hides_open_finding
 from dojo.models import Finding
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 # dojo_testdata.json: finding 2 is an open cluster root (3-6 are its duplicates); finding 7 is a
 # standalone inactive finding in the same test.
@@ -32,11 +32,10 @@ def _mitigate(finding_id, **extra):
     )
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ManualDuplicateOntoMitigatedTest(DojoAPITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.admin = User.objects.get(username="admin")

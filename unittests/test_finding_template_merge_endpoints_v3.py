@@ -32,6 +32,7 @@ from dojo.models import (
     Test_Type,
     UserContactInfo,
 )
+from dojo.url.models import URL
 
 from .dojo_test_case import DojoTestCase
 
@@ -84,9 +85,8 @@ class TestFindingTemplateAndMergeWithEndpointsV3(DojoTestCase):
             target_end=timezone.now(),
         )
 
-    def _create_finding_with_legacy_endpoint(self, suffix):
-        """Create a finding carrying a legacy Endpoint row, as pre-V3 findings do."""
-        finding = Finding.objects.create(
+    def _create_finding(self, suffix):
+        return Finding.objects.create(
             test=self.test,
             title=f"Finding with legacy endpoint {suffix}",
             severity="High",
@@ -95,6 +95,10 @@ class TestFindingTemplateAndMergeWithEndpointsV3(DojoTestCase):
             impact="n/a",
             reporter=self.admin,
         )
+
+    def _create_finding_with_legacy_endpoint(self, suffix):
+        """Create a finding carrying a legacy Endpoint row, as pre-V3 findings do."""
+        finding = self._create_finding(suffix)
         # The Endpoint model is deprecated under V3; constructing/saving it in the
         # fixture requires the escape hatch. Linking it through Endpoint_Status
         # populates the legacy finding.endpoints m2m.
@@ -119,6 +123,48 @@ class TestFindingTemplateAndMergeWithEndpointsV3(DojoTestCase):
         self.assertEqual(response.status_code, 302)
         template = Finding_Template.objects.get(title=fixture.finding.title)
         self.assertIn("host-mktemplate.example.com", template.endpoints_text)
+
+    def _add_url_location(self, finding, value):
+        url = URL.create_location_from_value(value)
+        url.location.associate_with_finding(finding)
+        return url.location.location_value
+
+    def test_mktemplate_copies_url_locations(self):
+        """A template made from a finding keeps the finding's URL locations as its endpoint URLs."""
+        finding = self._create_finding("mktemplate-locations")
+        values = [
+            self._add_url_location(finding, "https://zulu.example.com/three"),
+            self._add_url_location(finding, "https://alpha.example.com/one"),
+        ]
+        response = self.ui_client.post(
+            reverse("mktemplate", kwargs={"fid": finding.id}),
+        )
+        self.assertEqual(response.status_code, 302)
+        template = Finding_Template.objects.get(title=finding.title)
+        self.assertEqual(sorted(values), template.endpoints)
+
+    def test_mktemplate_copies_url_locations_and_legacy_endpoints(self):
+        """A migrated finding keeps both its URL locations and the URLs of the legacy endpoints it still holds."""
+        fixture = self._create_finding_with_legacy_endpoint("mktemplate-both")
+        value = self._add_url_location(fixture.finding, "https://location.example.com/path")
+        response = self.ui_client.post(
+            reverse("mktemplate", kwargs={"fid": fixture.finding.id}),
+        )
+        self.assertEqual(response.status_code, 302)
+        template = Finding_Template.objects.get(title=fixture.finding.title)
+        self.assertEqual(value, template.endpoints[0])
+        self.assertEqual(2, len(template.endpoints))
+        self.assertIn("host-mktemplate-both.example.com", template.endpoints[1])
+
+    def test_mktemplate_without_locations_leaves_the_endpoint_urls_empty(self):
+        """A finding with no location and no legacy endpoint makes a template with no endpoint URLs."""
+        finding = self._create_finding("mktemplate-none")
+        response = self.ui_client.post(
+            reverse("mktemplate", kwargs={"fid": finding.id}),
+        )
+        self.assertEqual(response.status_code, 302)
+        template = Finding_Template.objects.get(title=finding.title)
+        self.assertIsNone(template.endpoints_text)
 
     def test_merge_findings_with_legacy_endpoints(self):
         """Merging a finding that carries legacy endpoints must not crash."""

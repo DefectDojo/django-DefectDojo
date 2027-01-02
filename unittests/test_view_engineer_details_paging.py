@@ -11,14 +11,13 @@ from django.urls import reverse
 from django.utils import timezone
 
 from dojo.models import Finding, User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 SEVERITY_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3, "Info": 4}
 
 
-@versioned_fixtures
 class EngineerDetailsPagingTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.engineer = User.objects.get(username="admin")

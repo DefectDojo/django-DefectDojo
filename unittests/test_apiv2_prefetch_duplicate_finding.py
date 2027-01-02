@@ -59,7 +59,7 @@ from dojo.request_cache import begin_task_cache, end_task_cache
 from dojo.risk_acceptance.api.serializer import RiskAcceptanceSerializer
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
 def _shapes(sqls):
@@ -123,12 +123,11 @@ def _risk_acceptance_reads(sqls):
     return [sql for sql in sqls if "dojo_risk_acceptance" in sql]
 
 
-@versioned_fixtures
 class PrefetchDuplicateFindingTest(DojoTestCase):
 
     """``?prefetch=duplicate_finding`` must cost the same for 2 distinct originals as for 6."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

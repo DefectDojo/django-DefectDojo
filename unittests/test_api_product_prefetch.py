@@ -200,14 +200,7 @@ class TestProductListNPlusOne(APITestCase):
         self.assertEqual(200, response.status_code)
         self.assertEqual(product.open_findings_list(), response.data["findings_list"])
 
-    @classmethod
-    def _v3_enabled(cls):
-        from django.conf import settings  # noqa: PLC0415
-        return getattr(settings, "V3_FEATURE_LOCATIONS", False)
-
     def test_asset_list_query_count_constant(self):
-        if not self._v3_enabled():
-            self.skipTest("V3_FEATURE_LOCATIONS is disabled")
         self._assert_constant_query_count("/api/v3/assets", expected_growth=0)
 
     def test_outside_of_sla_filter_uses_one_query(self):

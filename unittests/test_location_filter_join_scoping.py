@@ -26,7 +26,7 @@ from dojo.models import (
 )
 from dojo.url.filters import URLFilter
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 SHARED_HOST = "joinscope-shared.example.com"
 OWN_HOST = "joinscope-own.example.com"
@@ -42,8 +42,6 @@ SHARED_HOST_NAME = "outwardscope-shared.example.com"
 OWN_HOST_NAME = "outwardscope-own.example.com"
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestLocationFilterJoinScoping(DojoTestCase):
 
     """
@@ -53,7 +51,7 @@ class TestLocationFilterJoinScoping(DojoTestCase):
     shared row acts as an oracle for the other product's data.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):
@@ -202,8 +200,6 @@ class TestLocationFilterJoinScoping(DojoTestCase):
             self._matches(self.alice, url__host_contains="joinscope-own"), {self.own.id})
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestLocationOutwardPredicateScoping(DojoTestCase):
 
     """
@@ -212,7 +208,7 @@ class TestLocationOutwardPredicateScoping(DojoTestCase):
     and the vulnerable-endpoint view body.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

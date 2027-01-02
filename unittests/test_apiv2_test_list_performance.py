@@ -17,10 +17,9 @@ from dojo.models import (
     Test_Type,
 )
 from dojo.test.api.serializer import TestSerializer
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestListQueryCountTest(APITestCase):
 
     """
@@ -37,7 +36,7 @@ class TestListQueryCountTest(APITestCase):
     how many tests are returned.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")
@@ -128,7 +127,6 @@ class TestListQueryCountTest(APITestCase):
         )
 
 
-@versioned_fixtures
 class TestFindingGroupJiraQueryCountTest(DojoTestCase):
 
     """
@@ -142,7 +140,7 @@ class TestFindingGroupJiraQueryCountTest(DojoTestCase):
     one the serializer builds from an instance with nothing prefetched.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

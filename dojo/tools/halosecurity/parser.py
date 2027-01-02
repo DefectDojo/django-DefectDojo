@@ -5,8 +5,7 @@ from datetime import UTC, datetime
 from ipaddress import ip_address
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Halo Security grades severity as an INTEGER level, 5 highest. Level 1 and 0 both mean Info - 0
@@ -322,15 +321,9 @@ class HaloSecurityParser:
         host = parsed.hostname or ""
         if not host or not self.usable_host(host):
             return
-        if locations_enabled():
-            finding.unsaved_locations.append(LocationData.url(
-                host=host, protocol=parsed.scheme or None, port=port,
-            ))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(
-                host=host, protocol=parsed.scheme or None, port=port,
-            ))
+        finding.unsaved_locations.append(LocationData.url(
+            host=host, protocol=parsed.scheme or None, port=port,
+        ))
 
     def usable_host(self, value):
         """

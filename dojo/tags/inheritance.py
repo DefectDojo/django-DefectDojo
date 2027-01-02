@@ -20,7 +20,6 @@ from django_tagulous.models.managers import FakeTagRelatedManager
 # (signals registration, importers, the per-model ``inherit_tags()`` shim
 # in ``dojo.models``), the full model layer is initialised.
 from dojo.celery import app
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.models import Endpoint, Engagement, Finding, Product, Test
 from dojo.tags.utils import bulk_add_tag_mapping, bulk_remove_tags_from_instances
@@ -160,8 +159,7 @@ def propagate_tags_on_product_sync(product):
     Bulk-apply Product tag changes to all children using through-table SQL.
 
     Replaces the previous per-row `.save()` loop. For every child model owned
-    by the product (Engagement, Test, Finding, plus Endpoint or Location
-    depending on the V3_FEATURE_LOCATIONS flag), reads the existing
+    by the product (Engagement, Test, Finding and Location), reads the existing
     `inherited_tags` per child in one query, computes the diff against the
     Product's current tags, and applies adds/removes via the bulk tag
     helpers. Both `tags` and `inherited_tags` fields are kept in sync.
@@ -189,31 +187,23 @@ def propagate_tags_on_product_sync(product):
         Finding.objects.filter(test__engagement__product=product).values_list("pk", flat=True),
         target_tag_names=inherited_tag_names,
     )
-    if locations_enabled():
-        logger.debug("Propagating tags from %s to all locations", product)
-        # Locations can be linked to multiple products, so the inherited target
-        # is the union of every related product's tags. Materialize the full
-        # Locations (with the related-product prefetch chain) into a pk-keyed
-        # dict so the per-pk callback can look up each Location's instance.
-        locations_by_pk = {
-            loc.pk: loc
-            for loc in Location.objects.filter(
-                Q(products__product=product)
-                | Q(findings__finding__test__engagement__product=product),
-            ).distinct().prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE)
-        }
-        _sync_inheritance_for_ids(
-            Location,
-            locations_by_pk.keys(),
-            target_tag_names=lambda pk: _inherited_tag_names_for_location(locations_by_pk[pk]),
-        )
-    else:
-        logger.debug("Propagating tags from %s to all endpoints", product)
-        _sync_inheritance_for_ids(
-            Endpoint,
-            Endpoint.objects.filter(product=product).values_list("pk", flat=True),
-            target_tag_names=inherited_tag_names,
-        )
+    logger.debug("Propagating tags from %s to all locations", product)
+    # Locations can be linked to multiple products, so the inherited target
+    # is the union of every related product's tags. Materialize the full
+    # Locations (with the related-product prefetch chain) into a pk-keyed
+    # dict so the per-pk callback can look up each Location's instance.
+    locations_by_pk = {
+        loc.pk: loc
+        for loc in Location.objects.filter(
+            Q(products__product=product)
+            | Q(findings__finding__test__engagement__product=product),
+        ).distinct().prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE)
+    }
+    _sync_inheritance_for_ids(
+        Location,
+        locations_by_pk.keys(),
+        target_tag_names=lambda pk: _inherited_tag_names_for_location(locations_by_pk[pk]),
+    )
 
 
 @app.task(name="dojo.product.helpers.propagate_tags_on_product")
@@ -258,7 +248,7 @@ def apply_inherited_tags_for_findings(findings):
     Per-batch bulk inheritance for findings created during an import.
 
     Apply the owning Product's inherited tags to the given findings plus the
-    Endpoints (V2) / Locations (V3) reachable from them. Called from the
+    Locations reachable from them. Called from the
     importer hot path right before each batch dispatches to
     `post_process_findings_batch` so rules / deduplication see inherited tags
     on `finding.tags`.
@@ -282,24 +272,17 @@ def apply_inherited_tags_for_findings(findings):
         finding_ids,
         target_tag_names=inherited_tag_names,
     )
-    if locations_enabled():
-        locations_by_pk = {
-            loc.pk: loc
-            for loc in Location.objects.filter(
-                findings__finding_id__in=finding_ids,
-            ).distinct().prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE)
-        }
-        _sync_inheritance_for_ids(
-            Location,
-            locations_by_pk.keys(),
-            target_tag_names=lambda pk: _inherited_tag_names_for_location(locations_by_pk[pk]),
-        )
-    else:
-        _sync_inheritance_for_ids(
-            Endpoint,
-            Endpoint.objects.filter(status_endpoint__finding_id__in=finding_ids).distinct().values_list("pk", flat=True),
-            target_tag_names=inherited_tag_names,
-        )
+    locations_by_pk = {
+        loc.pk: loc
+        for loc in Location.objects.filter(
+            findings__finding_id__in=finding_ids,
+        ).distinct().prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE)
+    }
+    _sync_inheritance_for_ids(
+        Location,
+        locations_by_pk.keys(),
+        target_tag_names=lambda pk: _inherited_tag_names_for_location(locations_by_pk[pk]),
+    )
 
 
 def _inherited_tag_names_for_location(location):

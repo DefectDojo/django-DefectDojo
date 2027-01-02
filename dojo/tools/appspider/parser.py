@@ -1,8 +1,7 @@
 import html2text
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -76,20 +75,12 @@ class AppSpiderParser:
 
                 find.unsaved_req_resp.append({"req": req, "resp": resp})
 
-            if locations_enabled():
-                find.unsaved_locations.append(LocationData.url(url=vuln_url))
-            else:
-                # TODO: Delete this after the move to Locations
-                find.unsaved_endpoints.append(Endpoint.from_uri(vuln_url))
+            find.unsaved_locations.append(LocationData.url(url=vuln_url))
 
             if dupe_key in dupes:
                 orig_finding = dupes[dupe_key]
                 orig_finding.unsaved_req_resp.extend(find.unsaved_req_resp)
-                if locations_enabled():
-                    orig_finding.unsaved_locations.extend(find.unsaved_locations)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    orig_finding.unsaved_endpoints.extend(find.unsaved_endpoints)
+                orig_finding.unsaved_locations.extend(find.unsaved_locations)
             else:
                 dupes[dupe_key] = find
 

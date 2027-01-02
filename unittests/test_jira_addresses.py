@@ -17,7 +17,7 @@ from dojo.jira import helper as jira_helper
 from dojo.models import Engagement, Finding, JIRA_Instance, JIRA_Issue, JIRA_Project, Notes
 from dojo.notifications.models import Alerts
 from dojo.utils_ssrf import ConfiguredUrlNotAllowed
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 from unittests.local_network import ANSWER, NOT_ALLOWED, REDIRECTED, REFUSAL, answer, network
 
 SERVER_INFO = "/rest/api/2/serverInfo"
@@ -92,9 +92,8 @@ class TestJiraClientAddresses(DojoTestCase):
             self.assertIsNone(jira._session)
 
 
-@versioned_fixtures
 class TestJiraConnectionFailures(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -148,9 +147,8 @@ class TestJiraConnectionFailures(DojoTestCase):
                 self.assertEqual(jira_helper.describe_connection_failure(error), expected)
 
 
-@versioned_fixtures
 class TestCloseEpicAddresses(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -223,12 +221,11 @@ def _to(url):
     return answer(302, f"Location: {url}")
 
 
-@versioned_fixtures
 class TestWhatAFailureShows(DojoTestCase):
 
     """An alert or a response has what Jira itself said, and nothing another host answered."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

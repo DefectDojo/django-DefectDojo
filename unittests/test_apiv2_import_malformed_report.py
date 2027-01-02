@@ -11,18 +11,15 @@ from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
-from unittests.dojo_test_case import versioned_fixtures
-
 MALFORMED_XML = b'<?xml version="1.0"?><OWASPZAPReport version="2.7.0"><site'
 MALFORMED_JSON = b'{"Results": ['
 
 
-@versioned_fixtures
 class ImportMalformedReportTest(APITestCase):
 
     """Upload a report that the parser cannot read."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def import_scan(self, scan_type, filename, content):
         token = Token.objects.get(user__username="admin")

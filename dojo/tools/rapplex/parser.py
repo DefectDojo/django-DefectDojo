@@ -4,7 +4,7 @@ from datetime import datetime
 from html2text import html2text
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -82,10 +82,6 @@ class RapplexParser:
 
                     if locations_enabled():
                         finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        endpoint = Endpoint.from_uri(url)
-                        finding.unsaved_endpoints.append(endpoint)
 
                     findings.append(finding)
         return findings

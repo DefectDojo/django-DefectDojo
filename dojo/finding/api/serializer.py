@@ -17,7 +17,6 @@ from rest_framework.relations import MANY_RELATION_KWARGS
 import dojo.finding.helper as finding_helper
 from dojo.authorization.authorization import user_has_permission
 from dojo.celery_dispatch import dojo_dispatch_task
-from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.cwe import cwe_label, cwe_number
 from dojo.finding.helper import (
     save_cwes,
@@ -29,15 +28,13 @@ from dojo.finding.helper import (
 from dojo.finding.models import BurpRawRequestResponse
 from dojo.jira import services as jira_services
 from dojo.jira.api.serializers import JIRAIssueSerializer
-from dojo.location.feature import locations_enabled
-from dojo.location.models import LocationFindingReference
+from dojo.location.models import Location, LocationFindingReference
 from dojo.location.queries import get_authorized_location_finding_reference
 from dojo.models import (
     SEVERITIES,
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     Finding,
     Finding_CWE,
@@ -454,16 +451,16 @@ def sync_finding_locations(finding, location_refs):
 
     A reference to a location the write left out is removed and one to a new location is associated. A reference
     the finding already has to a submitted location stays as it is, with its status, audit and test, as an edit
-    in the UI and a legacy endpoint write leave theirs.
+    in the UI and a legacy endpoint write leave theirs. The new locations are linked together, in a fixed number of
+    queries however many there are.
     """
     submitted = {ref.location_id: ref for ref in location_refs}
     current = dict(LocationFindingReference.objects.filter(finding=finding).values_list("pk", "location_id"))
     if dropped := [pk for pk, location_id in current.items() if location_id not in submitted]:
         LocationFindingReference.objects.filter(pk__in=dropped).delete()
     linked = set(current.values())
-    for location_id, ref in submitted.items():
-        if location_id not in linked:
-            ref.location.associate_with_finding(finding)
+    if new := [location_id for location_id in submitted if location_id not in linked]:
+        Location.associate_many_with_finding(finding, new)
 
 
 class FindingSerializer(serializers.ModelSerializer):
@@ -525,7 +522,6 @@ class FindingSerializer(serializers.ModelSerializer):
         fields["tags"] = TagListSerializerField(required=False)
         return fields
 
-    # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # Scope the endpoints field to the references the requesting user is authorized
@@ -541,17 +537,11 @@ class FindingSerializer(serializers.ModelSerializer):
         # serialize, and query, a relation the response does not ask for.
         if "endpoints" not in self.fields:
             return
-        if not locations_enabled():
-            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
-                many=True, required=False,
-                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
-            )
-        else:
-            self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
-                source="locations", many=True, required=False,
-                queryset=get_authorized_location_finding_reference("view", user=user)
-                if user else LocationFindingReference.objects.none(),
-            )
+        self.fields["endpoints"] = BulkPrimaryKeyRelatedField(
+            source="locations", many=True, required=False,
+            queryset=get_authorized_location_finding_reference("view", user=user)
+            if user else LocationFindingReference.objects.none(),
+        )
 
     def shows_accepted_risks(self, obj) -> bool:
         """Whether accepted_risks lists obj's risk acceptances: only for a requester who may edit the finding."""
@@ -655,9 +645,7 @@ class FindingSerializer(serializers.ModelSerializer):
         elif isinstance(found_by, list) and len(found_by) == 0:
             instance.found_by.clear()
 
-        locations = None
-        if locations_enabled():
-            locations = validated_data.pop("locations", None)
+        locations = validated_data.pop("locations", None)
 
         instance = super().update(
             instance, validated_data,
@@ -671,7 +659,7 @@ class FindingSerializer(serializers.ModelSerializer):
             instance.unsaved_cwes = cwe_extras
             save_cwes(instance)
 
-        if locations_enabled() and locations is not None:
+        if locations is not None:
             sync_finding_locations(instance, locations)
 
         self.push_updated_finding_to_jira(instance, push_to_jira=push_to_jira)

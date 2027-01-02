@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from dojo.models import Finding, User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 def misaligned_headers(content):
@@ -32,9 +32,8 @@ def misaligned_headers(content):
     return problems, checked
 
 
-@versioned_fixtures
 class MetricsNumericHeaderAlignmentTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")

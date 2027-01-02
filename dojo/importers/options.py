@@ -17,7 +17,6 @@ from dojo.models import (
     DEDUPLICATION_EXECUTION_MODES,
     Development_Environment,
     Dojo_User,
-    Endpoint,
     Engagement,
     Finding,
     JIRA_Instance,
@@ -65,7 +64,7 @@ class ImporterOptions:
         self.do_not_reactivate: bool = self.validate_do_not_reactivate(*args, **kwargs)
         self.commit_hash: str | None = self.validate_commit_hash(*args, **kwargs)
         self.create_finding_groups_for_all_findings: bool = self.validate_create_finding_groups_for_all_findings(*args, **kwargs)
-        self.endpoints_to_add: list[Endpoint] | list[AbstractLocation] | None = self.validate_endpoints_to_add(*args, **kwargs)
+        self.endpoints_to_add: list[AbstractLocation] | None = self.validate_endpoints_to_add(*args, **kwargs)
         self.engagement: Engagement | None = self.validate_engagement(*args, **kwargs)
         self.environment: Development_Environment | None = self.validate_environment(*args, **kwargs)
         self.group_by: str = self.validate_group_by(*args, **kwargs)

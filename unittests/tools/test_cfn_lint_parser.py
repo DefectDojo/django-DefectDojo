@@ -3,7 +3,7 @@ import json
 
 from dojo.models import Finding, Test
 from dojo.tools.cfn_lint.parser import CfnLintParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestCfnLintParser(DojoTestCase):
@@ -159,7 +159,6 @@ class TestCfnLintParser(DojoTestCase):
         with self.assertRaises(TypeError):
             list(CfnLintParser().get_findings(io.StringIO("[7]"), Test()))
 
-    @skip_unless_v3
     def test_locations(self):
         findings = self.parse("cfn_lint_one_vuln.json")
         locations = findings[0].unsaved_locations

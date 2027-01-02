@@ -1,8 +1,7 @@
 import json
 from datetime import datetime
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -167,10 +166,6 @@ class CycognitoParser:
                 for cve_id in cve_ids:
                     finding.unsaved_vulnerability_ids.append(cve_id)
             if host := affected_asset.replace("ip/", "").replace("webapp/", "").replace("cert/", "").replace("domain/", ""):
-                if locations_enabled():
-                    finding.unsaved_locations.append(LocationData.url(host=host))
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints.append(Endpoint(host=host))
+                finding.unsaved_locations.append(LocationData.url(host=host))
             findings.append(finding)
         return findings

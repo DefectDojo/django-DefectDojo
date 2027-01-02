@@ -13,16 +13,14 @@ from django.urls import reverse
 
 from dojo.labels import get_labels
 from dojo.models import Dojo_User, Product, UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 TAG = "searchlabelcheck"
 
 
-# V3_FEATURE_LOCATIONS is pinned off to match OSS CI defaults, as in test_simple_search_scoping.py.
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
-@versioned_fixtures
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchAssetLabels(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = Dojo_User.objects.get(username="admin")

@@ -47,7 +47,6 @@ from dojo.importers.test_type_names import (
 )
 from dojo.jira import services as jira_services
 from dojo.jira.services import is_keep_in_sync
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationFindingReference
 from dojo.models import (
     DEDUPLICATION_EXECUTION_MODE_ASYNC_WAIT,
@@ -60,8 +59,6 @@ from dojo.models import (
     # Finding Severities
     SEVERITIES,
     BurpRawRequestResponse,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     FileUpload,
     Finding,
@@ -854,19 +851,16 @@ class BaseImporter(ImporterOptions):
 
     def add_tags_safe(
         self,
-        finding_or_location: Finding | Location | Endpoint,
+        finding_or_location: Finding | Location,
         tag,
     ):
-        """Adds tags to a finding, location, or endpoint, while catching any IntegrityErrors that might happen because of the background job having deleted a finding"""
+        """Adds tags to a finding or location, while catching any IntegrityErrors that might happen because of the background job having deleted a finding"""
         if isinstance(finding_or_location, Finding):
             msg = "finding"
         elif isinstance(finding_or_location, Location):
             msg = "location"
-            # TODO: Delete this after the move to Locations
-        elif isinstance(finding_or_location, Endpoint):
-            msg = "endpoint"
         else:
-            msg = f"finding_or_location must be a Finding, Location or Endpoint object not {type(finding_or_location)}"
+            msg = f"finding_or_location must be a Finding or Location object not {type(finding_or_location)}"
             raise TypeError(msg)
 
         logger.debug(f"adding tag: {tag} to " + msg + f"{finding_or_location.id}")
@@ -1662,12 +1656,11 @@ class BaseImporter(ImporterOptions):
 
     @staticmethod
     def _finding_ids_with_locations(finding_ids: list[int]) -> set[int]:
-        """The ids, of these, whose finding has a location (or, before Locations, an endpoint)."""
-        model = LocationFindingReference if locations_enabled() else Endpoint_Status
+        """The ids, of these, whose finding has a location."""
         found: set[int] = set()
         for chunk in batched(finding_ids, BaseImporter.MITIGATE_FINDINGS_BATCH_SIZE, strict=False):
             # order_by() drops the default ordering, which would make DISTINCT per row
-            found.update(model.objects.filter(finding_id__in=chunk).order_by().values_list("finding_id", flat=True).distinct())
+            found.update(LocationFindingReference.objects.filter(finding_id__in=chunk).order_by().values_list("finding_id", flat=True).distinct())
         return found
 
     def notify_scan_added(

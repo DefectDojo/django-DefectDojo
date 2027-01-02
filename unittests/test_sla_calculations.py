@@ -11,14 +11,13 @@ from dojo.models import (
     Test,
 )
 from dojo.templatetags.display_tags import finding_sla
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class TestSLACalculations(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpClass(cls):

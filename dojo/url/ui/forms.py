@@ -1,6 +1,7 @@
 import logging
 
 from django import forms
+from django.utils.translation import gettext_lazy as _
 from django_tagulous.forms import TagField
 
 from dojo.location.models import Location
@@ -52,4 +53,35 @@ class DeleteURLForm(forms.ModelForm):
 
     class Meta:
         model = URL
+        fields = ["id"]
+
+
+class ImportEndpointMetaForm(forms.Form):
+    file = forms.FileField(widget=forms.widgets.FileInput(
+        attrs={"accept": ".csv"}),
+        label=_("Choose meta file"),
+        required=True)  # Could not get required=True to actually accept the file as present
+    create_endpoints = forms.BooleanField(
+        label=_("Create nonexisting Endpoint"),
+        initial=True,
+        required=False,
+        help_text=_("Create endpoints that do not already exist"))
+    create_tags = forms.BooleanField(
+        label=_("Add Tags"),
+        initial=True,
+        required=False,
+        help_text=_("Add meta from file as tags in the format key:value"))
+    create_dojo_meta = forms.BooleanField(
+        label=_("Add Meta"),
+        initial=False,
+        required=False,
+        help_text=_("Add data from file as Metadata. Metadata is used for displaying custom fields"))
+
+
+class DeleteEndpointForm(forms.ModelForm):
+    id = forms.IntegerField(required=True,
+                            widget=forms.widgets.HiddenInput())
+
+    class Meta:
+        model = Location
         fields = ["id"]

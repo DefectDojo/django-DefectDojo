@@ -41,8 +41,6 @@ from dojo.url.models import URL
 from .dojo_test_case import (
     DojoTestCase,
     get_unit_tests_scans_path,
-    skip_unless_v3,
-    versioned_fixtures,
 )
 
 logger = logging.getLogger(__name__)
@@ -166,9 +164,8 @@ def endpoint_def(**kwargs):
     return kwargs
 
 
-@versioned_fixtures
 class TestDuplicationLogic(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
     # fixtures = ["dojo_testdata.json", "dojo_testdata2.json"]
 
     def run(self, result=None):
@@ -317,23 +314,11 @@ class TestDuplicationLogic(DojoTestCase):
         self.assert_finding(finding_new, not_pk=22, duplicate=False)
 
     def create_and_associate_endpoints(self, finding, *endpoint_defs: dict):
-        if settings.V3_FEATURE_LOCATIONS:
-            for e_def in endpoint_defs:
-                e_def.pop("product", None)
-                e_def.pop("finding", None)
-                url = URL.get_or_create_from_values(**e_def)
-                url.location.associate_with_finding(finding)
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints = []
-
-            for e_def in endpoint_defs:
-                endpoint = Endpoint(**e_def)
-                endpoint.save()
-                endpoints.append(endpoint)
-
-            for endpoint in endpoints:
-                finding.endpoints.add(endpoint)
+        for e_def in endpoint_defs:
+            e_def.pop("product", None)
+            e_def.pop("finding", None)
+            url = URL.get_or_create_from_values(**e_def)
+            url.location.associate_with_finding(finding)
 
     def test_identical_legacy_with_identical_endpoints_static(self):
         finding_new, finding_24 = self.copy_and_reset_finding_add_endpoints(find_id=24, static=True, dynamic=False)  # has myhost.com, myhost2.com
@@ -2186,13 +2171,8 @@ class TestDuplicationLogic(DojoTestCase):
         finding_new, finding_org = self.copy_and_reset_finding(find_id=find_id)
         # first save without dedupe to avoid hash_code calculation to happen without endpoints
         finding_new.save(dedupe_option=False)
-        if settings.V3_FEATURE_LOCATIONS:
-            for location_ref in finding_org.locations.all():
-                location_ref.location.associate_with_finding(finding_new)
-        else:
-            # TODO: Delete this after the move to Locations
-            for ep in finding_org.endpoints.all():
-                finding_new.endpoints.add(ep)
+        for location_ref in finding_org.locations.all():
+            location_ref.location.associate_with_finding(finding_new)
         finding_new.save(dedupe_option=False)
         # return saved new finding and reloaded existing finding
         return finding_new, finding_org
@@ -2264,11 +2244,9 @@ class TestDuplicationLogic(DojoTestCase):
         system_settings.save()
 
 
-@versioned_fixtures
 class TestDedupeRelatedMethods(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
-    @skip_unless_v3
     def test_build_candidate_scope_queryset_does_not_crash_when_locations_enabled_but_endpoint_exists(self):
         # Create an Endpoint and associate it with a Finding
         with Endpoint.allow_endpoint_init():

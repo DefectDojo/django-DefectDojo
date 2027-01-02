@@ -40,15 +40,6 @@ if TYPE_CHECKING:
     from dojo.importers.location_manager import UnsavedLocation
 
 
-def locations_enabled() -> bool:
-    # Lazy delegate: finding/models.py is imported during dojo.models population,
-    # before the dojo.location package can be imported without a circular import
-    # (dojo.location.__init__ -> admin -> models -> dojo.models, still partial).
-    from dojo.location.feature import locations_enabled as _impl  # noqa: PLC0415
-
-    return _impl()
-
-
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
 DELETE_JIRA_SYNC_UNSET = object()
@@ -572,11 +563,7 @@ class Finding(BaseModel):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        if locations_enabled():
-            self.unsaved_locations: list[UnsavedLocation] = []
-        else:
-            # TODO: Delete this after the move to Locations
-            self.unsaved_endpoints = []
+        self.unsaved_locations: list[UnsavedLocation] = []
         self.unsaved_request = None
         self.unsaved_response = None
         self.unsaved_tags = None
@@ -679,16 +666,9 @@ class Finding(BaseModel):
         if is_new_finding:
             # A new finding's static/dynamic flags come from file_path plus the locations
             # the parser attached, both of which are in memory -- no row required. The
-            # equivalent branch for an *existing* finding queries self.locations/endpoints
+            # equivalent branch for an *existing* finding queries self.locations
             # and so stays in save().
-            if locations_enabled():
-                if (self.file_path is not None) and (len(self.unsaved_locations) == 0):
-                    self.static_finding = True
-                    self.dynamic_finding = False
-                elif (self.file_path is not None):
-                    self.static_finding = True
-            # TODO: Delete this after the move to Locations
-            elif (self.file_path is not None) and (len(self.unsaved_endpoints) == 0):
+            if (self.file_path is not None) and (len(self.unsaved_locations) == 0):
                 self.static_finding = True
                 self.dynamic_finding = False
             elif (self.file_path is not None):
@@ -715,16 +695,9 @@ class Finding(BaseModel):
             finding_helper.update_finding_status(self, user, changed_fields={"id": (None, None)})
 
         # logger.debug('setting static / dynamic in save')
-        # need to have an id/pk before we can access locations/endpoints
+        # need to have an id/pk before we can access locations
         elif self.file_path is not None:
-            if locations_enabled():
-                if not self.locations.exists():
-                    self.static_finding = True
-                    self.dynamic_finding = False
-                else:
-                    self.static_finding = True
-            # TODO: Delete this after the move to Locations
-            elif not self.endpoints.exists():
+            if not self.locations.exists():
                 self.static_finding = True
                 self.dynamic_finding = False
             else:
@@ -782,18 +755,11 @@ class Finding(BaseModel):
         # Copy the files
         for files in old_files:
             copy.files.add(files.copy())
-        if locations_enabled():
-            # One row per location: a location several tests reported is copied once, onto the
-            # copy's own test (see copy_location_references).
-            from dojo.location.utils import copy_location_references  # noqa: PLC0415 -- circular import
+        # One row per location: a location several tests reported is copied once, onto the
+        # copy's own test (see copy_location_references).
+        from dojo.location.utils import copy_location_references  # noqa: PLC0415 -- circular import
 
-            copy_location_references(self, copy)
-        else:
-            # TODO: Delete this after the move to Locations
-            # Copy the endpoint_status
-            old_status_findings = list(self.status_finding.all())
-            for endpoint_status in old_status_findings:
-                endpoint_status.copy(finding=copy)  # adding or setting is not necessary, link is created by Endpoint_Status.copy()
+        copy_location_references(self, copy)
         # Assign any reviewers
         copy.reviewers.set(old_reviewers)
         # Assign any found_by
@@ -1002,41 +968,8 @@ class Finding(BaseModel):
 
         return _get_saved_cwes(self) or _get_unsaved_cwes(self)
 
-    # Get locations/endpoints to use for hash_code computation
+    # Get locations to use for hash_code computation
     def get_locations(self):
-        # TODO: Delete this after the move to Locations
-        if not locations_enabled():
-            # Get endpoints to use for hash_code computation
-            # (This sometimes reports "None")
-            def _get_unsaved_endpoints(finding) -> str:
-                if len(finding.unsaved_endpoints) > 0:
-                    deduplicationLogger.debug("get_endpoints before the finding was saved")
-                    # convert list of unsaved endpoints to the list of their canonical representation
-                    endpoint_str_list = [str(endpoint) for endpoint in finding.unsaved_endpoints]
-                    # deduplicate (usually done upon saving finding) and sort endpoints.
-                    # Sorting is what makes this agree with _get_saved_endpoints below: the
-                    # stored hash_code of an imported finding comes from this branch, so
-                    # without it the scanner's emission order would become part of the
-                    # finding's identity and any later recomputation would produce a
-                    # different hash_code for the same finding.
-                    return "".join(sorted(dict.fromkeys(endpoint_str_list)))
-                # we can get here when the parser defines static_finding=True but leaves dynamic_finding defaulted
-                # In this case, before saving the finding, both static_finding and dynamic_finding are True
-                # After saving dynamic_finding may be set to False probably during the saving process (observed on Bandit scan before forcing dynamic_finding=False at parser level)
-                deduplicationLogger.debug("trying to get endpoints on a finding before it was saved but no endpoints found (static parser wrongly identified as dynamic?")
-                return ""
-
-            def _get_saved_endpoints(finding) -> str:
-                if finding.id is not None:
-                    deduplicationLogger.debug("get_endpoints: after the finding was saved. Endpoints count: " + str(finding.endpoints.count()))
-                    # convert list of endpoints to the list of their canonical representation
-                    endpoint_str_list = [str(endpoint) for endpoint in finding.endpoints.all()]
-                    # sort endpoints strings
-                    return "".join(sorted(endpoint_str_list))
-                return ""
-
-            return _get_saved_endpoints(self) or _get_unsaved_endpoints(self)
-
         def _get_unsaved_locations(finding) -> str:
             if len(finding.unsaved_locations) > 0:
                 deduplicationLogger.debug("get_locations before the finding was saved")

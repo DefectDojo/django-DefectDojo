@@ -14,16 +14,15 @@ from dojo.finding.deduplication import hashcode_values_writer
 from dojo.models import Finding
 from dojo.utils import mass_model_updater
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
 def _updates(captured):
     return [q["sql"] for q in captured if q["sql"].lstrip().upper().startswith("UPDATE")]
 
 
-@versioned_fixtures
 class TestMassModelUpdater(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _finding_ids(self, n=5):
         return list(Finding.objects.exclude(duplicate=True).values_list("id", flat=True)[:n])

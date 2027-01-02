@@ -6,12 +6,11 @@ from rest_framework.authtoken.models import Token
 from single_session.models import UserSession
 
 from dojo.models import Finding, Notes, User
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class UserDeletePageAuthzTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.superuser_target = User.objects.create_user(username="ui_delete_superuser", is_superuser=True)

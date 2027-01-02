@@ -46,9 +46,6 @@ class FindingSerializerJiraPushTest(TestCase):
             push_updated_finding_to_jira = Mock()
 
         serializer = Subclass()
-        with (
-            patch("rest_framework.serializers.ModelSerializer.update", side_effect=lambda instance, _data: instance),
-            patch("dojo.finding.api.serializer.locations_enabled", return_value=False),
-        ):
+        with patch("rest_framework.serializers.ModelSerializer.update", side_effect=lambda instance, _data: instance):
             serializer.update(self.finding, {"push_to_jira": True})
         Subclass.push_updated_finding_to_jira.assert_called_once_with(self.finding, push_to_jira=True)

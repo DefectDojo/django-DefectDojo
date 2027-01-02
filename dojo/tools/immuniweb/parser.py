@@ -6,8 +6,7 @@ from datetime import datetime
 import dateutil
 from defusedxml import ElementTree
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 __author__ = "properam"
@@ -92,11 +91,7 @@ class ImmuniwebParser:
                 if vulnerability_id:
                     finding.unsaved_vulnerability_ids = [vulnerability_id]
                 # manage endpoint/location
-                if locations_enabled():
-                    finding.unsaved_locations = [LocationData.url(url=url)]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                finding.unsaved_locations = [LocationData.url(url=url)]
                 dupes[dupe_key] = finding
 
         return list(dupes.values())
@@ -157,23 +152,12 @@ class ImmuniwebParser:
                 )
                 finding.unsaved_tags = [tag] if tag else None
 
-                if locations_enabled():
-                    locations = []
-                    if item.get("link", None):
-                        locations.append(LocationData.url(url=item["link"]) if "://" in item["link"] else LocationData.url(url="https://" + item["link"]))
-                    if item.get("ip", None):
-                        locations.append(LocationData.url(url=item["ip"]))
-                    finding.unsaved_locations = locations
-                else:
-                    # TODO: Delete this after the move to Locations
-                    locations = []
-                    if item.get("link", None):
-                        locations.append(
-                            Endpoint.from_uri(item["link"]) if "://" in item["link"] else Endpoint.from_uri(
-                                "https://" + item["link"]))
-                    if item.get("ip", None):
-                        locations.append(Endpoint.from_uri(item["ip"]))
-                    finding.unsaved_endpoints = locations
+                locations = []
+                if item.get("link", None):
+                    locations.append(LocationData.url(url=item["link"]) if "://" in item["link"] else LocationData.url(url="https://" + item["link"]))
+                if item.get("ip", None):
+                    locations.append(LocationData.url(url=item["ip"]))
+                finding.unsaved_locations = locations
 
                 findings.append(finding)
         return findings

@@ -61,7 +61,6 @@ from dojo.asset.api.views import (
 )
 from dojo.authorization.roles_permissions import Permissions, permission_to_action
 from dojo.development_environment.api.views import DevelopmentEnvironmentViewSet
-from dojo.endpoint.api.views import EndpointStatusViewSet, EndPointViewSet
 from dojo.engagement.api.views import EngagementViewSet
 from dojo.finding.api.views import (
     BurpRawRequestResponseViewSet,
@@ -124,9 +123,6 @@ from dojo.user.api.views import UserContactInfoViewSet, UsersViewSet
 from .dojo_test_case import (
     DojoAPITestCase,
     get_unit_tests_scans_path,
-    skip_unless_v2,
-    skip_unless_v3,
-    versioned_fixtures,
 )
 
 logger = logging.getLogger(__name__)
@@ -891,9 +887,8 @@ class BaseClass:
             self.assertIn(response.status_code, [200, 201], response.content[:1000])
 
 
-@versioned_fixtures
 class AppAnalysisTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = App_Analysis
@@ -921,9 +916,8 @@ class AppAnalysisTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class FindingCloseAPITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -1020,9 +1014,8 @@ class FindingCloseAPITest(DojoAPITestCase):
         self.assertTrue(add_comment_mock.called)
 
 
-@versioned_fixtures
 class FindingVerifyAPITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -1051,9 +1044,8 @@ class FindingVerifyAPITest(DojoAPITestCase):
         self.assertEqual(400, response.status_code, response.content[:1000])
 
 
-@versioned_fixtures
 class ReportGenerateFormatAPITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -1214,14 +1206,9 @@ class ReportGenerateFormatAPITest(DojoAPITestCase):
             with self.subTest(url=url):
                 self._assert_report_formats(url, stem)
 
-    @skip_unless_v2
-    def test_generate_report_formats_on_endpoint_route(self):
-        self._assert_report_formats("/api/v2/endpoints/1/generate_report/", "endpoint_1")
 
-
-@versioned_fixtures
 class EngagementCloseReopenAPITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -1289,9 +1276,8 @@ class EngagementCloseReopenAPITest(DojoAPITestCase):
         self.assertEqual(403, response.status_code)
 
 
-@versioned_fixtures
 class FindingCreateUpdateMitigatedFieldsAPITest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -1386,199 +1372,6 @@ class FindingCreateUpdateMitigatedFieldsAPITest(DojoAPITestCase):
             self.assertEqual(updated.mitigated_by, self.admin)
 
 
-# TODO: Delete this after the move to Locations
-@skip_unless_v2
-class EndpointStatusTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Endpoint_Status
-        self.endpoint_path = "endpoint_status"
-        self.viewname = "endpoint_status"
-        self.viewset = EndpointStatusViewSet
-        self.payload = {
-            "endpoint": 2,
-            "finding": 3,
-            "mitigated": False,
-            "false_positive": False,
-            "risk_accepted": False,
-            "out_of_scope": False,
-            "date": "2017-01-12",
-        }
-        self.update_fields = {"mitigated": True}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Endpoint
-        self.permission_create = Permissions.Location_Edit
-        self.permission_update = Permissions.Location_Edit
-        self.permission_delete = Permissions.Location_Edit
-        self.deleted_objects = 1
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-    def test_create_unsuccessful(self):
-        unsucessful_payload = self.payload.copy()
-        unsucessful_payload["finding"] = 2
-        response = self.client.post(self.url, unsucessful_payload)
-        logger.debug("test_create_response:")
-        logger.debug(response)
-        logger.debug(response.data)
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("This endpoint-finding relation already exists", response.content.decode("utf-8"))
-
-    def test_update(self):
-        # Override the base-class PATCH+PUT cycle: PUT must preserve the row's
-        # endpoint/finding because the serializer freezes them after creation.
-        current_objects = self.client.get(self.url, format="json").data
-        first = current_objects["results"][0]
-        relative_url = self.url + "{}/".format(first["id"])
-
-        response = self.client.patch(relative_url, self.update_fields)
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.check_schema_response("patch", "200", response, detail=True)
-
-        put_payload = self.payload.copy()
-        put_payload["endpoint"] = first["endpoint"]
-        put_payload["finding"] = first["finding"]
-        response = self.client.put(relative_url, put_payload)
-        self.assertEqual(200, response.status_code, response.content[:1000])
-        self.check_schema_response("put", "200", response, detail=True)
-
-    def test_patch_endpoint_change_rejected(self):
-        # Pick the first existing row, find a different endpoint in the same
-        # product, and confirm PATCH refuses to re-point the row.
-        current_objects = self.client.get(self.url, format="json").data
-        first = current_objects["results"][0]
-        row = Endpoint_Status.objects.get(pk=first["id"])
-        other_endpoint = Endpoint.objects.filter(
-            product_id=row.endpoint.product_id,
-        ).exclude(pk=row.endpoint_id).first()
-        self.assertIsNotNone(other_endpoint, "fixture needs >1 endpoint per product")
-
-        response = self.client.patch(
-            self.url + f"{first['id']}/",
-            {"endpoint": other_endpoint.id},
-            format="json",
-        )
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("endpoint cannot be changed after creation", response.content.decode("utf-8"))
-
-    def test_patch_finding_change_rejected(self):
-        current_objects = self.client.get(self.url, format="json").data
-        first = current_objects["results"][0]
-        row = Endpoint_Status.objects.get(pk=first["id"])
-        other_finding = Finding.objects.filter(
-            test__engagement__product_id=row.endpoint.product_id,
-        ).exclude(pk=row.finding_id).first()
-        self.assertIsNotNone(other_finding, "fixture needs >1 finding per product")
-
-        response = self.client.patch(
-            self.url + f"{first['id']}/",
-            {"finding": other_finding.id},
-            format="json",
-        )
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("finding cannot be changed after creation", response.content.decode("utf-8"))
-
-    def test_patch_same_endpoint_and_finding_succeeds(self):
-        # PATCH that re-sends the existing FK values (no change) must still pass.
-        current_objects = self.client.get(self.url, format="json").data
-        first = current_objects["results"][0]
-        response = self.client.patch(
-            self.url + f"{first['id']}/",
-            {
-                "endpoint": first["endpoint"],
-                "finding": first["finding"],
-                "false_positive": not first.get("false_positive", False),
-            },
-            format="json",
-        )
-        self.assertEqual(200, response.status_code, response.content[:1000])
-
-    def test_create_minimal(self):
-        # This call should not fail even if there is not date defined
-        minimal_payload = {
-            "endpoint": 1,
-            "finding": 3,
-        }
-        response = self.client.post(self.url, minimal_payload)
-        logger.debug("test_create_response:")
-        logger.debug(response)
-        logger.debug(response.data)
-        self.assertEqual(201, response.status_code, response.content[:1000])
-
-    def test_update_patch_unsuccessful(self):
-        anoher_finding_payload = self.payload.copy()
-        anoher_finding_payload["finding"] = 3
-        response = self.client.post(self.url, anoher_finding_payload)
-
-        current_objects = self.client.get(self.url, format="json").data
-
-        object1 = current_objects["results"][0]
-        object2 = current_objects["results"][1]
-
-        unsucessful_payload = {
-            "endpoint": object2["endpoint"],
-            "finding": object2["finding"],
-        }
-
-        relative_url = self.url + "{}/".format(object1["id"])
-
-        response = self.client.patch(relative_url, unsucessful_payload)
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("This endpoint-finding relation already exists", response.content.decode("utf-8"))
-
-    def test_update_put_unsuccessful(self):
-        anoher_finding_payload = self.payload.copy()
-        anoher_finding_payload["finding"] = 3
-        response = self.client.post(self.url, anoher_finding_payload)
-
-        current_objects = self.client.get(self.url, format="json").data
-
-        object1 = current_objects["results"][0]
-        object2 = current_objects["results"][1]
-
-        unsucessful_payload = {
-            "endpoint": object2["endpoint"],
-            "finding": object2["finding"],
-        }
-
-        relative_url = self.url + "{}/".format(object1["id"])
-
-        response = self.client.put(relative_url, unsucessful_payload)
-        self.assertEqual(400, response.status_code, response.content[:1000])
-        self.assertIn("This endpoint-finding relation already exists", response.content.decode("utf-8"))
-
-
-# TODO: Delete this after the move to Locations
-@skip_unless_v2
-class EndpointTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
-
-    def __init__(self, *args, **kwargs):
-        self.endpoint_model = Endpoint
-        self.endpoint_path = "endpoints"
-        self.viewname = "endpoint"
-        self.viewset = EndPointViewSet
-        self.payload = {
-            "protocol": "http",
-            "host": "127.0.0.1",
-            "path": "/",
-            "query": "test=true",
-            "fragment": "test-1",
-            "product": 1,
-            "tags": ["mytag", "yourtag"],
-        }
-        self.update_fields = {"protocol": "ftp", "tags": ["one_new_tag"]}
-        self.test_type = TestType.OBJECT_PERMISSIONS
-        self.permission_check_class = Endpoint
-        self.permission_create = Permissions.Location_Add
-        self.permission_update = Permissions.Location_Edit
-        self.permission_delete = Permissions.Location_Delete
-        self.deleted_objects = 2
-        self.delete_id = 6
-        BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
-
-
-@skip_unless_v3
 class V3EndpointStatusTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1660,7 +1453,6 @@ class V3EndpointStatusTest(BaseClass.BaseClassTest):
         self.assertEqual(403, response.status_code, response.content[:1000])
 
 
-@skip_unless_v3
 class V3EndpointTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1740,7 +1532,6 @@ class V3EndpointTest(BaseClass.BaseClassTest):
         self.assertEqual(403, response.status_code, response.content[:1000])
 
 
-@skip_unless_v3
 class LocationTest(BaseClass.ListRequestTest, BaseClass.RetrieveRequestTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1755,7 +1546,6 @@ class LocationTest(BaseClass.ListRequestTest, BaseClass.RetrieveRequestTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@skip_unless_v3
 class LocationFindingReferenceTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1784,7 +1574,6 @@ class LocationFindingReferenceTest(BaseClass.BaseClassTest):
         self.assertEqual(403, response.status_code, response.content[:1000])
 
 
-@skip_unless_v3
 class LocationProductReferenceTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1813,7 +1602,6 @@ class LocationProductReferenceTest(BaseClass.BaseClassTest):
         self.assertEqual(403, response.status_code, response.content[:1000])
 
 
-@skip_unless_v3
 class URLTest(BaseClass.BaseClassTest):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -1888,9 +1676,8 @@ class URLTest(BaseClass.BaseClassTest):
         self.assertFalse(URL.objects.filter(pk=self.delete_id).exists())
 
 
-@versioned_fixtures
 class EngagementTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Engagement
@@ -1922,9 +1709,8 @@ class EngagementTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class RiskAcceptanceTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Risk_Acceptance
@@ -1998,9 +1784,8 @@ class RiskAcceptanceTest(BaseClass.BaseClassTest):
         self.assertEqual(403, response.status_code, response.content[:1000])
 
 
-@versioned_fixtures
 class FindingRequestResponseTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -2055,10 +1840,9 @@ class FindingRequestResponseTest(DojoAPITestCase):
         self.assertEqual(title, Finding.objects.get(id=7).title)
 
 
-@versioned_fixtures
 class RequestResponsePairsAuthzTest(DojoAPITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _client_for(self, username):
         user = User.objects.get(username=username)
@@ -2116,10 +1900,9 @@ class RequestResponsePairsAuthzTest(DojoAPITestCase):
         self.assertLess(response.status_code, 500)
 
 
-@versioned_fixtures
 class FindingActionAuthzTest(DojoAPITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _client_for(self, username):
         user = User.objects.get(username=username)
@@ -2180,9 +1963,8 @@ class FindingActionAuthzTest(DojoAPITestCase):
         self.assertEqual(after.duplicate_finding_id, before_duplicate_finding_id)
 
 
-@versioned_fixtures
 class FilesTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -2251,9 +2033,8 @@ class FilesTest(DojoAPITestCase):
             raise NotImplementedError(msg)
 
 
-@versioned_fixtures
 class FindingsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Finding
@@ -2615,9 +2396,8 @@ class FindingsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
             self.assertEqual(None, finding.cvssv4_score)
 
 
-@versioned_fixtures
 class FindingMetadataTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Finding
@@ -2702,9 +2482,8 @@ class FindingMetadataTest(BaseClass.BaseClassTest):
         self.assertEqual(len(result), 0, "Metadata not deleted correctly")
 
 
-@versioned_fixtures
 class FindingTemplatesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Finding_Template
@@ -2726,9 +2505,8 @@ class FindingTemplatesTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class JiraInstancesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = JIRA_Instance
@@ -2757,9 +2535,8 @@ class JiraInstancesTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class JiraIssuesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = JIRA_Issue
@@ -2781,7 +2558,6 @@ class JiraIssuesTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class JiraIssueProjectScopingTest(DojoAPITestCase):
 
     """
@@ -2790,7 +2566,7 @@ class JiraIssueProjectScopingTest(DojoAPITestCase):
     not be able to attach or repoint a mapping to another product's project.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -2844,7 +2620,6 @@ class JiraIssueProjectScopingTest(DojoAPITestCase):
         self.assertEqual(self.project_a.id, issue.jira_project_id)
 
 
-@versioned_fixtures
 class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
 
     """
@@ -2854,7 +2629,7 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
     product. Inside one product, only an engagement can share an issue with the other objects.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -3103,9 +2878,8 @@ class JiraIssueAlreadyLinkedTest(DojoAPITestCase):
         self.assertEqual([own.id], list(JIRA_Issue.objects.filter(finding_group=self.group).values_list("id", flat=True)))
 
 
-@versioned_fixtures
 class JiraProjectTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = JIRA_Project
@@ -3197,9 +2971,8 @@ class JiraProjectTest(BaseClass.BaseClassTest):
         self.assertEqual((persisted.product_jira_sla_notification, persisted.suppress_sla_notification_comments), (True, False))
 
 
-@versioned_fixtures
 class SonarqubeIssueTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Sonarqube_Issue
@@ -3217,9 +2990,8 @@ class SonarqubeIssueTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class SonarqubeIssuesTransitionTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Sonarqube_Issue_Transition
@@ -3237,9 +3009,8 @@ class SonarqubeIssuesTransitionTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class ProductTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Product
@@ -3265,9 +3036,8 @@ class ProductTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class AssetTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Product
@@ -3293,9 +3063,8 @@ class AssetTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class TestsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Test
@@ -3327,9 +3096,8 @@ class TestsTest(BaseClass.RelatedObjectsTest, BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class NoteTypesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Note_Type
@@ -3349,9 +3117,8 @@ class NoteTypesTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class NotesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Notes
@@ -3430,9 +3197,8 @@ class NoteSchemaNullabilityTest(DojoAPITestCase):
                 self.assertTrue(declared.get("nullable"), f"{component}.{field} returns null but the schema declares {declared}")
 
 
-@versioned_fixtures
 class UsersTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = User
@@ -3487,9 +3253,8 @@ class UsersTest(BaseClass.BaseClassTest):
         self.assertEqual(set(user_permissions), set(payload["configuration_permissions"] + [26, 28]))
 
 
-@versioned_fixtures
 class UserContactInfoTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = UserContactInfo
@@ -3509,9 +3274,8 @@ class UserContactInfoTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class ProductPermissionTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="user1")
@@ -3531,9 +3295,8 @@ class ProductPermissionTest(DojoAPITestCase):
 
 
 @test_tag("non-parallel")
-@versioned_fixtures
 class ImportScanTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Test
@@ -3784,9 +3547,8 @@ class ImportScanTest(BaseClass.BaseClassTest):
             reimporter_mock.assert_not_called()
 
 
-@versioned_fixtures
 class ReimportScanTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -4253,9 +4015,8 @@ class ReimportScanTest(DojoAPITestCase):
             reimporter_mock.assert_not_called()
 
 
-@versioned_fixtures
 class ProductTypeTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Product_Type
@@ -4293,9 +4054,8 @@ class ProductTypeTest(BaseClass.BaseClassTest):
     # is_superuser, which test_create is already exercising.
 
 
-@versioned_fixtures
 class OrganizationTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Product_Type
@@ -4333,9 +4093,8 @@ class OrganizationTest(BaseClass.BaseClassTest):
     # is_superuser, which test_create is already exercising.
 
 
-@versioned_fixtures
 class LanguageTypeTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Language_Type
@@ -4354,9 +4113,8 @@ class LanguageTypeTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class LanguageTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Languages
@@ -4384,9 +4142,8 @@ class LanguageTest(BaseClass.BaseClassTest):
 
 
 @test_tag("non-parallel")
-@versioned_fixtures
 class ImportLanguagesTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Languages
@@ -4529,9 +4286,8 @@ class ImportLanguagesTest(BaseClass.BaseClassTest):
         self.assertEqual(2, languages.count())
 
 
-@versioned_fixtures
 class NotificationsTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Notifications
@@ -4549,9 +4305,8 @@ class NotificationsTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class UserProfileTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         testuser = User.objects.get(username="admin")
@@ -4573,9 +4328,8 @@ class UserProfileTest(DojoAPITestCase):
         # Product_Member, and Product_Type_Member from the OS profile payload.
 
 
-@versioned_fixtures
 class DevelopmentEnvironmentTest(BaseClass.AuthenticatedViewTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Development_Environment
@@ -4657,9 +4411,8 @@ class DevelopmentEnvironmentTest(BaseClass.AuthenticatedViewTest):
         self.assertEqual(expected_status, response.status_code, response.content[:1000])
 
 
-@versioned_fixtures
 class TestTypeTest(BaseClass.AuthenticatedViewTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Test_Type
@@ -4684,9 +4437,8 @@ class TestTypeTest(BaseClass.AuthenticatedViewTest):
         self.assertEqual(current_objects["results"][-1]["name"], response.data["name"])
 
 
-@versioned_fixtures
 class ConfigurationPermissionTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Permission
@@ -4697,9 +4449,8 @@ class ConfigurationPermissionTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class AnnouncementTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Announcement
@@ -4720,9 +4471,8 @@ class AnnouncementTest(BaseClass.BaseClassTest):
         self.skipTest("Only one Announcement can exists")
 
 
-@versioned_fixtures
 class NotificationWebhooksTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = Notification_Webhooks
@@ -4742,9 +4492,8 @@ class NotificationWebhooksTest(BaseClass.BaseClassTest):
         BaseClass.RESTEndpointTest.__init__(self, *args, **kwargs)
 
 
-@versioned_fixtures
 class BurpRawRequestResponseTest(BaseClass.BaseClassTest):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def __init__(self, *args, **kwargs):
         self.endpoint_model = BurpRawRequestResponse

@@ -1,13 +1,10 @@
 """
-Parsers emit ``LocationData.code`` for source-code findings under V3.
+Parsers emit ``LocationData.code`` for source-code findings.
 
 Mirrors how dependency emission (PR #14395) is exercised: parse a real report
 fixture, then assert the findings carry code ``LocationData`` in
-``unsaved_locations`` that matches the finding's own coordinates. A gate-off
-class proves the emission is completely inert without V3_FEATURE_LOCATIONS.
+``unsaved_locations`` that matches the finding's own coordinates.
 """
-
-from django.test import override_settings
 
 from dojo.models import Test
 from dojo.tools.bandit.parser import BanditParser
@@ -48,7 +45,6 @@ def _code_locations(finding):
     ]
 
 
-@override_settings(V3_FEATURE_LOCATIONS=True)
 class TestCodeLocationEmission(DojoTestCase):
 
     """Every converted parser emits code locations coherent with its scalars."""
@@ -107,17 +103,3 @@ class TestCodeLocationEmission(DojoTestCase):
             locations = _code_locations(finding)
             self.assertEqual(1, len(locations))
             self.assertEqual(finding.file_path, locations[0].data["file_path"])
-
-
-@override_settings(V3_FEATURE_LOCATIONS=False)
-class TestCodeLocationEmissionGateOff(DojoTestCase):
-
-    """Without V3 the emission is inert: no code locations, scalars untouched."""
-
-    def test_no_code_locations_without_v3(self):
-        for parser_class, scans_dir, fixture in PARSER_FIXTURES:
-            with self.subTest(parser=parser_class.__name__):
-                findings = _parse(parser_class, scans_dir, fixture)
-                self.assertTrue(findings, f"fixture must still parse: {fixture}")
-                for finding in findings:
-                    self.assertEqual([], _code_locations(finding))

@@ -10,7 +10,7 @@ from django.utils import timezone
 from dojo import context_processors
 from dojo.announcement import github_star
 from dojo.models import User, UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 NOW = datetime.datetime(2026, 10, 21, 12, 0, tzinfo=datetime.UTC)
 
@@ -78,10 +78,9 @@ class TestShouldShowGithubStarPrompt(SimpleTestCase):
         self.assertFalse(context["SHOW_GITHUB_STAR_PROMPT"])
 
 
-@versioned_fixtures
 @override_settings(GITHUB_STAR_PROMPT_ENABLED=True)
 class TestGithubStarPromptView(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.user = User.objects.get(username="admin")

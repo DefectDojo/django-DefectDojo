@@ -3,7 +3,7 @@ import json
 from django.utils.dateparse import parse_datetime
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -78,11 +78,7 @@ class StackHawkParser:
                 + self.__hyperlink(path["pathURL"])
                 + "\n"
             )
-            if locations_enabled():
-                location = LocationData.url(url=host + path["path"])
-            else:
-                # TODO: Delete this after the move to Locations
-                location = Endpoint.from_uri(host + path["path"])
+            location = LocationData.url(url=host + path["path"])
             locations.append(location)
 
         are_all_endpoints_risk_accepted = self.__are_all_endpoints_in_status(
@@ -113,9 +109,6 @@ class StackHawkParser:
 
         if locations_enabled():
             finding.unsaved_locations.extend(locations)
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.extend(locations)
         return finding
 
     @staticmethod

@@ -11,10 +11,9 @@ from dojo.models import (
     Test_Type,
     User,
 )
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class TestPdfReportTextWrapping(DojoTestCase):
 
     """
@@ -22,7 +21,7 @@ class TestPdfReportTextWrapping(DojoTestCase):
     within margins instead of overflowing.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     LONG_URL = "https://app.example.com/assets/vendor-" + "a1b2c3d4" * 8 + ".js.map"
 

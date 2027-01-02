@@ -14,7 +14,7 @@ Upload the `.opf.json` export. Each OPF finding maps to a DefectDojo finding:
 - `cveIds` populate the finding's vulnerability ids.
 - `recommendation` maps to Mitigation, `impact` to Impact, `stepsToReproduce`
   to Steps to Reproduce, and `references` to References.
-- URL `affectedAssets` become endpoints; other assets (source paths, ARNs) are
+- URL `affectedAssets` become URL locations; other assets (source paths, ARNs) are
   listed in the description.
 - `testType`, `owaspCategory` and `mitreTechniques` are added as tags.
 

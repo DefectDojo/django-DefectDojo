@@ -1,6 +1,5 @@
 import json
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
@@ -90,7 +89,7 @@ class SemgrepParser:
                     nb_occurences=1,
                 )
 
-                if locations_enabled() and item["path"]:
+                if item["path"]:
                     finding.unsaved_locations.append(
                         LocationData.code(file_path=item["path"], line=item["start"]["line"]),
                     )

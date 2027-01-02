@@ -3,7 +3,7 @@ import json
 
 from dojo.models import Finding, Test
 from dojo.tools.conftest.parser import ConftestParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestConftestParser(DojoTestCase):
@@ -160,7 +160,6 @@ class TestConftestParser(DojoTestCase):
         with self.assertRaises(TypeError):
             list(ConftestParser().get_findings(io.StringIO("[2]"), Test()))
 
-    @skip_unless_v3
     def test_locations(self):
         findings = self.parse("conftest_one_vuln.json")
         locations = findings[0].unsaved_locations

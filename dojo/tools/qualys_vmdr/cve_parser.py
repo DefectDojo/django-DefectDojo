@@ -6,7 +6,6 @@ from dojo.tools.qualys_vmdr.helpers import (
     is_qualys_null,
     map_qualys_severity,
     parse_cvss_score,
-    parse_endpoints,
     parse_locations,
     parse_qualys_csv_content,
     parse_qualys_date,
@@ -62,12 +61,6 @@ class QualysVMDRCVEParser:
                 row.get("Asset IPV6", ""),
                 asset_name=row.get("Asset Name", ""),
                 operating_system=row.get("Operating System", ""),
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = parse_endpoints(
-                row.get("Asset IPV4", ""),
-                row.get("Asset IPV6", ""),
             )
         finding.unsaved_tags = parse_tags(row.get("Asset Tags", ""))
 

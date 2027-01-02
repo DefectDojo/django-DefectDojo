@@ -3,14 +3,12 @@ from datetime import datetime
 from unittest.mock import patch
 
 from crum import impersonate
-from django.conf import settings
 from django.test import override_settings
 
 from dojo.finding.deduplication import do_false_positive_history_batch
 from dojo.finding.ui.views import EditFinding
 from dojo.location.models import Location, LocationFindingReference
 from dojo.models import (
-    Endpoint,
     Endpoint_Status,
     Engagement,
     Finding,
@@ -21,7 +19,7 @@ from dojo.models import (
     copy_model_util,
 )
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 deduplicationLogger = logging.getLogger("dojo.specific-loggers.deduplication")
@@ -168,10 +166,9 @@ def _context_aware_fp_candidates(finding, candidates, context=None):
     return candidates
 
 
-@versioned_fixtures
 @override_settings(SETTINGS_CACHE_L1_TTL=30, SETTINGS_CACHE_L2_TTL=-1)
 class TestFalsePositiveHistoryLogic(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         testuser = User.objects.get(username="admin")
@@ -2001,8 +1998,7 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
         else:
             logger.debug("\t\t" + "findings:")
             for finding in findings:
-                # TODO: Delete this after the move to Locations
-                locs_count = ": locs: " + str(finding.locations.count()) if settings.V3_FEATURE_LOCATIONS else ": eps: " + str(finding.endpoints.count())
+                locs_count = ": locs: " + str(finding.locations.count())
 
                 logger.debug(f"\t\t\t{finding.id!s:4.4}" + ': "' + f"{finding.title:20.20}" + '": ' + f"{finding.severity:5.5}" + ": act: " + f"{finding.active!s:5.5}"
                         + ": ver: " + f"{finding.verified!s:5.5}" + ": mit: " + f"{finding.is_mitigated!s:5.5}"
@@ -2012,23 +2008,13 @@ class TestFalsePositiveHistoryLogic(DojoTestCase):
                         + ": uid: " + f"{finding.unique_id_from_tool!s:5.5}" + (" fp" if finding.false_p else ""),
                         )
 
-        if settings.V3_FEATURE_LOCATIONS:
-            logger.debug("\t\tlocations")
-            for location in Location.objects.all():
-                logger.debug("\t\t\t" + str(location.id) + ": " + str(location))
+        logger.debug("\t\tlocations")
+        for location in Location.objects.all():
+            logger.debug("\t\t\t" + str(location.id) + ": " + str(location))
 
-            logger.debug("\t\t" + "location finding refs")
-            for ref in LocationFindingReference.objects.all():
-                logger.debug("\t\t\t" + str(ref.id) + ": " + str(ref))
-        else:
-            # TODO: Delete this after the move to Locations
-            logger.debug("\t\tendpoints")
-            for ep in Endpoint.objects.all():
-                logger.debug("\t\t\t" + str(ep.id) + ": " + str(ep))
-
-            logger.debug("\t\t" + "endpoint statuses")
-            for eps in Endpoint_Status.objects.all():
-                logger.debug("\t\t\t" + str(eps.id) + ": " + str(eps))
+        logger.debug("\t\t" + "location finding refs")
+        for ref in LocationFindingReference.objects.all():
+            logger.debug("\t\t\t" + str(ref.id) + ": " + str(ref))
 
     def log_summary(self, product=None, engagement=None, test=None):
         if product:

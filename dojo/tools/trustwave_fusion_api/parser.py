@@ -5,7 +5,7 @@ from datetime import datetime
 from cpe import CPE
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -40,11 +40,6 @@ class TrustwaveFusionAPIParser:
                 if locations_enabled():
                     items[item_key].unsaved_locations.extend(
                         item.unsaved_locations,
-                    )
-                else:
-                    # TODO: Delete this after the move to Locations
-                    items[item_key].unsaved_endpoints.extend(
-                        item.unsaved_endpoints,
                     )
                 items[item_key].nb_occurences += 1
             else:
@@ -97,36 +92,6 @@ def extract_location(finding, location_data):
             # No host, which is required for URLs
             return
         finding.unsaved_locations = [location]
-    else:
-        # TODO: Delete this after the move to Locations
-        # Endpoint
-        #  using url
-        if "url" in location_data and location_data["url"] and location_data["url"] != "None":
-            endpoint = Endpoint.from_uri(location_data["url"])
-        # fallback to using old way of creating endpoints
-        elif (
-            "domain" in location_data
-            and location_data["domain"]
-            and location_data["domain"] != "None"
-        ):
-            endpoint = Endpoint(host=str(location_data["domain"]))
-        elif "ip" in location_data and location_data["ip"] and location_data["ip"] != "None":
-            endpoint = Endpoint(host=str(location_data["ip"]))
-        # check for protocol
-        if (
-            "applicationProtocol" in location_data
-            and location_data["applicationProtocol"]
-            and location_data["applicationProtocol"] != "None"
-        ):
-            endpoint.protocol = location_data["applicationProtocol"]
-        # check for port
-        if (
-            "port" in location_data
-            and location_data["port"] in location_data
-            and location_data["port"] != "None"
-        ):
-            endpoint.port = location_data["port"]
-        finding.unsaved_endpoints = [endpoint]  # assigning endpoint
 
 
 def get_item(vuln, test):

@@ -315,34 +315,23 @@ class ProductTest(BaseTestCase):
         self.open_product_tab(driver, "endpoints")
         # 'click' the Add New Endpoint option
         driver.find_element(By.LINK_TEXT, "Add New Endpoint").click()
-        # V2 Endpoints
-        if self.is_element_by_id_present("id_endpoint"):
-            # TODO: Delete this after the move to Locations
-            # Keep a good practice of clearing field before entering value
-            # Endpoints
-            driver.find_element(By.ID, "id_endpoint").clear()
-            driver.find_element(By.ID, "id_endpoint").send_keys("strange.prod.dev\n123.45.6.30")
-            # submit
-            self.click_submit(driver)
-        # V3 Locations -- the freeform text box is gone, need to add each individually
-        else:
-            # Keep a good practice of clearing field before entering value
-            # Endpoints
-            driver.find_element(By.ID, "id_host").clear()
-            driver.find_element(By.ID, "id_host").send_keys("strange.prod.dev")
-            # submit
-            self.click_submit(driver)
-            # Assert ot the query to determine status of failure
-            self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
-            # it was so fun let's do it again!
-            self.open_product_tab(driver, "endpoints")
-            # 'click' the Add New Endpoint option
-            driver.find_element(By.LINK_TEXT, "Add New Endpoint").click()
-            # Keep a good practice of clearing field before entering value
-            driver.find_element(By.ID, "id_host").clear()
-            driver.find_element(By.ID, "id_host").send_keys("123.45.6.30")
-            # submit
-            self.click_submit(driver)
+        # Locations: no freeform text box, so each host is added on its own
+        # Keep a good practice of clearing field before entering value
+        driver.find_element(By.ID, "id_host").clear()
+        driver.find_element(By.ID, "id_host").send_keys("strange.prod.dev")
+        # submit
+        self.click_submit(driver)
+        # Assert ot the query to determine status of failure
+        self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))
+        # it was so fun let's do it again!
+        self.open_product_tab(driver, "endpoints")
+        # 'click' the Add New Endpoint option
+        driver.find_element(By.LINK_TEXT, "Add New Endpoint").click()
+        # Keep a good practice of clearing field before entering value
+        driver.find_element(By.ID, "id_host").clear()
+        driver.find_element(By.ID, "id_host").send_keys("123.45.6.30")
+        # submit
+        self.click_submit(driver)
         # Query the site to determine if the finding has been added
         # Assert ot the query to determine status of failure
         self.assertTrue(self.is_success_message_present(text="Endpoint added successfully"))

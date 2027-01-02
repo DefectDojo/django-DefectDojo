@@ -3,7 +3,7 @@ import hashlib
 import json
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -154,11 +154,6 @@ class WpscanParser:
             if locations_enabled():
                 location = LocationData.url(url=interesting_finding["url"])
                 finding.unsaved_locations = [location]
-            else:
-                # TODO: Delete this after the move to Locations
-                # manage endpoint
-                endpoint = Endpoint.from_uri(interesting_finding["url"])
-                finding.unsaved_endpoints = [endpoint]
 
             # manage date of finding with report date
             if report_date:

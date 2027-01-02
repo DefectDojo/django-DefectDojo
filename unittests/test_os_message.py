@@ -16,7 +16,7 @@ from django.urls import reverse
 from dojo import context_processors
 from dojo.announcement import os_message
 from dojo.models import User, UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class _Resp:
@@ -552,9 +552,8 @@ class TestGlobalizeVarsOsBanner(SimpleTestCase):
         self.assertFalse(entries[0]["dismissible"])
 
 
-@versioned_fixtures
 class TestDismissOsMessageView(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.user = User.objects.get(username="admin")
@@ -594,12 +593,11 @@ class TestDismissOsMessageView(DojoTestCase):
         self.assertIn(response.status_code, (302, 403))
 
 
-@versioned_fixtures
 class TestProDemoLinks(DojoTestCase):
 
     """The "Book a demo" links next to the existing Pro links: where they point and when they show."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     DEMO_URL = (
         "https://defectdojo.com/book-a-demo/open-source?utm_source=oss-app&amp;utm_medium=in-app"

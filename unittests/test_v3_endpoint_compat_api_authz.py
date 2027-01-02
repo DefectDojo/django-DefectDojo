@@ -37,11 +37,10 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 from .test_rest_framework import BASE_API_URL
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class V3EndpointCompatApiObjectAuthzTests(DojoTestCase):
 

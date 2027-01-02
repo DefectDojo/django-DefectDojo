@@ -4,7 +4,7 @@ from django.test import override_settings
 from django.urls import reverse
 
 from dojo.models import Dojo_User, Finding, UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 # Opening tag of the findings result pane. [^>] also matches newlines, so a pane whose
 # attributes are spread over several lines is still caught, and it cannot run past the
@@ -24,15 +24,11 @@ CARRIES_ACTIVE = re.compile(r"\bactive\b")
 # The status code assertion matters as much as the pane assertion: an `id:` query leaves
 # the view without a filter form, which used to make the filter panel raise while
 # rendering.
-#
-# V3_FEATURE_LOCATIONS is pinned off to match OSS CI defaults, as in
-# test_simple_search_scoping.py.
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
-@versioned_fixtures
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchTabPanes(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _findings_pane(self):
         admin = Dojo_User.objects.get(username="admin")

@@ -4,7 +4,7 @@ import json
 import hyperlink
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -63,16 +63,6 @@ class WFuzzParser:
                 if locations_enabled():
                     finding.unsaved_locations = [
                         LocationData.url(
-                            path="/".join(url.path),
-                            host=url.host,
-                            protocol=url.scheme,
-                            port=url.port,
-                        ),
-                    ]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [
-                        Endpoint(
                             path="/".join(url.path),
                             host=url.host,
                             protocol=url.scheme,

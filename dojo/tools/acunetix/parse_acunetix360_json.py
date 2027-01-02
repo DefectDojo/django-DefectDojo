@@ -4,8 +4,7 @@ import html2text
 from cvss import parser as cvss_parser
 from dateutil import parser
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -140,22 +139,14 @@ class AcunetixJSONParser:
                     finding.false_p = True
                     finding.active = False
             finding.unsaved_req_resp = [{"req": request, "resp": response}]
-            if locations_enabled():
-                finding.unsaved_locations = [LocationData.url(url=url)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+            finding.unsaved_locations = [LocationData.url(url=url)]
             if item.get("FirstSeenDate"):
                 parseddate = parser.parse(item["FirstSeenDate"], dayfirst=True)
                 finding.date = parseddate
             if dupe_key in dupes:
                 find = dupes[dupe_key]
                 find.unsaved_req_resp.extend(finding.unsaved_req_resp)
-                if locations_enabled():
-                    find.unsaved_locations.extend(finding.unsaved_locations)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    find.unsaved_endpoints.extend(finding.unsaved_endpoints)
+                find.unsaved_locations.extend(finding.unsaved_locations)
             else:
                 dupes[dupe_key] = finding
         return list(dupes.values())

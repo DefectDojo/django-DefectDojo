@@ -14,6 +14,7 @@ from django.db import connection, connections
 from django.db.utils import ProgrammingError
 
 from dojo.auditlog import configure_pghistory_triggers
+from dojo.location.endpoint_migration import migrate_endpoints_on_upgrade, warn_if_locations_setting_ignored
 from dojo.management.commands.schema_snapshot import load_schema_snapshot_if_empty
 
 
@@ -21,6 +22,8 @@ class Command(BaseCommand):
     help = "Initialize DefectDojo application state"
 
     def handle(self, *args: Any, **options: Any) -> None:
+        self.warn_on_ignored_locations_setting()
+
         if os.getenv("DD_INITIALIZE") == "false":
             self.stdout.write("Initialization skipped (DD_INITIALIZE=false)")
             return
@@ -42,12 +45,28 @@ class Command(BaseCommand):
 
         if self.admin_user_exists():
             self.stdout.write("Admin user already exists; skipping first-boot setup")
-            self.initialize_data()
-            return
-
-        self.ensure_admin_secrets()
-        self.first_boot_setup()
+        else:
+            self.ensure_admin_secrets()
+            self.first_boot_setup()
         self.initialize_data()
+        self.migrate_endpoints_on_upgrade()
+
+    # ------------------------------------------------------------------
+    # Endpoints to Locations
+    # ------------------------------------------------------------------
+
+    def warn_on_ignored_locations_setting(self) -> None:
+        warn_if_locations_setting_ignored(self.stderr)
+
+    def migrate_endpoints_on_upgrade(self) -> None:
+        """
+        Migrate the Endpoints this instance has not migrated to Locations yet.
+
+        Runs after migrate, on every initializing start, and does almost nothing once the Endpoints
+        are migrated (see dojo.location.endpoint_migration). It never fails initialization. A plugin
+        that migrates the Endpoints its own way overrides this method.
+        """
+        migrate_endpoints_on_upgrade(self.stdout)
 
     # ------------------------------------------------------------------
     # Initialization steps

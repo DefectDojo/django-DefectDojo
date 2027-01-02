@@ -22,7 +22,6 @@ from dojo.models import (
     Alerts,
     Development_Environment,
     Dojo_User,
-    Endpoint,
     Engagement,
     Finding,
     Finding_Group,
@@ -47,14 +46,13 @@ from dojo.notifications.helper import (
     webhook_status_cleanup,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class TestNotifications(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_merge_notifications_list(self):
         global_personal_notifications = Notifications(user=User.objects.get(username="admin"))
@@ -281,9 +279,8 @@ class TestNotifications(DojoTestCase):
       "notification recipients now follow product membership rather than the caller's "
       "is_staff/is_superuser status, and the V3 relabel renamed products and product types "
       "in the descriptions and URLs. They need re-baselining against the current behavior.")
-@versioned_fixtures
 class TestNotificationTriggers(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.notification_tester = Dojo_User.objects.get(username="admin")
@@ -392,7 +389,6 @@ class TestNotificationTriggers(DojoTestCase):
             self.assertEqual(mock.call_args_list[-1].kwargs["description"], 'The engagement "Testing engagement" was deleted by admin')
             self.assertEqual(mock.call_args_list[-1].kwargs["url"], f"/product/{prod2.id}")
 
-    @skip_unless_v3
     @patch("dojo.notifications.helper.NotificationManager._process_notifications")
     def test_urls(self, mock):
 
@@ -415,31 +411,6 @@ class TestNotificationTriggers(DojoTestCase):
             self.assertEqual(mock.call_count, last_count + 2)
             self.assertEqual(mock.call_args_list[-1].args[0], "url_deleted")
             self.assertEqual(mock.call_args_list[-1].kwargs["description"], 'The URL "host2" was deleted by admin')
-            self.assertEqual(mock.call_args_list[-1].kwargs["url"], "/endpoint")
-
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    @patch("dojo.notifications.helper.NotificationManager._process_notifications")
-    def test_endpoints(self, mock):
-        prod_type = Product_Type.objects.first()
-        prod1, _ = Product.objects.get_or_create(prod_type=prod_type, description="test", name="prod name 1")
-        Endpoint.objects.get_or_create(product=prod1, host="host1")
-        prod2, _ = Product.objects.get_or_create(prod_type=prod_type, description="test", name="prod name 2")
-        endpoint2, _ = Endpoint.objects.get_or_create(product=prod2, host="host2")
-
-        with self.subTest("endpoint_deleted by product"):  # in case of product removal, we are not notifying about removal
-            with set_actor(self.notification_tester), pghistory.context(user=self.notification_tester.id):
-                prod1.delete()
-            for call in mock.call_args_list:
-                self.assertNotEqual(call.args[0], "endpoint_deleted")
-
-        last_count = mock.call_count
-        with self.subTest("endpoint_deleted itself"):
-            with set_actor(self.notification_tester), pghistory.context(user=self.notification_tester.id):
-                endpoint2.delete()
-            self.assertEqual(mock.call_count, last_count + 2)
-            self.assertEqual(mock.call_args_list[-1].args[0], "endpoint_deleted")
-            self.assertEqual(mock.call_args_list[-1].kwargs["description"], 'The endpoint "host2" was deleted by admin')
             self.assertEqual(mock.call_args_list[-1].kwargs["url"], "/endpoint")
 
     @patch("dojo.notifications.helper.NotificationManager._process_notifications")
@@ -508,9 +479,8 @@ class TestNotificationTriggers(DojoTestCase):
         self.assertEqual(mock.call_args_list[-1].kwargs["description"], 'The product type "notif prod type" was deleted')
 
 
-@versioned_fixtures
 class TestNotificationTriggersApi(APITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")
@@ -628,12 +598,11 @@ class TestNotificationTriggersApi(APITestCase):
         self.assertEqual(call_args[1]["finding_id"], created_finding.id)
 
 
-@versioned_fixtures
 class TestAsyncNotificationDispatch(DojoTestCase):
 
     """Verify that create-path notifications dispatch async_create_notification with IDs (not model instances)."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.admin = User.objects.get(username="admin")
@@ -701,12 +670,11 @@ class TestAsyncNotificationDispatch(DojoTestCase):
             self.assertNotIn(bad, block)
 
 
-@versioned_fixtures
 class TestAsyncNotificationTaskBody(DojoTestCase):
 
     """Verify async_create_notification re-fetches instances and preserves functional parity."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         # Same sync pattern used by TestNotificationWebhooks: run under an impersonated user
@@ -764,9 +732,8 @@ class TestAsyncNotificationTaskBody(DojoTestCase):
 
 @skip("Same RBAC→legacy recipient-filtering re-baseline as "
       "TestNotificationTriggers — see that class's skip note.")
-@versioned_fixtures
 class TestNotificationWebhooks(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         # The class itself is @skip-decorated above; skip handling happens
@@ -1378,12 +1345,11 @@ class TestNotificationWebhooks(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class TestNotificationRecipientScoping(DojoTestCase):
 
     """Product notifications reach the users authorized on the product, whoever triggered them."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.product = Product.objects.get(id=1)
@@ -1429,7 +1395,6 @@ class TestNotificationRecipientScoping(DojoTestCase):
         self.assertFalse(self._alerted(self.member, "direct recipient"))
 
 
-@versioned_fixtures
 class TestProcessTagNotifications(DojoTestCase):
 
     """
@@ -1442,7 +1407,7 @@ class TestProcessTagNotifications(DojoTestCase):
     truncated by the old word-character-only mention regex.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _enable_mention_alerts(self, user):
         # dojo_testdata.json ships only the system (user=None) Notifications row;
@@ -1625,12 +1590,11 @@ class TestProcessTagNotifications(DojoTestCase):
         self.assertEqual(["Alpha", "Charlie", "bravo"], recipients)
 
 
-@versioned_fixtures
 class TestMentionNotificationsApi(APITestCase):
 
     """A note posted through /api/v2/ notifies a mentioned user whatever the case of their username."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")
@@ -1666,7 +1630,6 @@ class TestMentionNotificationsApi(APITestCase):
         self.assertFalse(Alerts.objects.filter(user_id=user).exists())
 
 
-@versioned_fixtures
 class TestReviewRequestedWebhookTemplate(DojoTestCase):
 
     """
@@ -1680,7 +1643,7 @@ class TestReviewRequestedWebhookTemplate(DojoTestCase):
     nothing in the payload to indicate the specific template was missing.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _render(self, channel):
         finding = Finding.objects.first()
@@ -1729,7 +1692,6 @@ class TestReviewRequestedWebhookTemplate(DojoTestCase):
         self.assertNotIn("finding:", fallback)
 
 
-@versioned_fixtures
 class TestSlaBreachCombinedTemplates(DojoTestCase):
 
     """
@@ -1739,7 +1701,7 @@ class TestSlaBreachCombinedTemplates(DojoTestCase):
     "Event sla_breach_combined has occurred." - no product, no findings.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _render(self, channel, event="sla_breach_combined", findings=None):
         product = Product.objects.first()
@@ -1785,7 +1747,6 @@ class TestSlaBreachCombinedTemplates(DojoTestCase):
                 self.assertIn("and 10 more", rendered)
 
 
-@versioned_fixtures
 class TestAlertNotificationResilience(DojoTestCase):
 
     """
@@ -1799,7 +1760,7 @@ class TestAlertNotificationResilience(DojoTestCase):
     failing wholesale because the alert could not be written).
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     SEQUENCE_EXHAUSTED_MESSAGE = (
         'nextval: reached maximum value of sequence "dojo_alerts_id_seq" (2147483647)'

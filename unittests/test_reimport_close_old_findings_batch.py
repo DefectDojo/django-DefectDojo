@@ -24,7 +24,6 @@ from dojo.location.status import FindingLocationStatus
 from dojo.middleware import watson_search_context_for_task
 from dojo.models import (
     Development_Environment,
-    Endpoint_Status,
     Engagement,
     Finding,
     Product,
@@ -175,19 +174,11 @@ class CloseOldFindingsBatchMixin:
                 # The note reached m2m_changed receivers, and the finding reached post_save receivers
                 self.assertEqual({notes[0].id}, note_adds.get(finding.id), msg=f"m2m_changed post_add: {note_adds}")
                 self.assertIn(finding.id, saved_ids, msg=f"post_save(created=False) ids: {saved_ids}")
-                if self.locations_mode:
-                    statuses = list(LocationFindingReference.objects.filter(finding=finding))
-                    self.assertTrue(statuses)
-                    for ref in statuses:
-                        self.assertEqual(FindingLocationStatus.Mitigated, ref.status, msg=f"location status={ref.status}")
-                        self.assertEqual(self.user, ref.auditor, msg=f"auditor={ref.auditor}")
-                else:
-                    statuses = list(Endpoint_Status.objects.filter(finding=finding))
-                    self.assertEqual(1, len(statuses))
-                    for status in statuses:
-                        self.assertTrue(status.mitigated, msg=f"endpoint status mitigated={status.mitigated}")
-                        self.assertEqual(self.user, status.mitigated_by, msg=f"mitigated_by={status.mitigated_by}")
-                        self.assertIsNotNone(status.mitigated_time)
+                statuses = list(LocationFindingReference.objects.filter(finding=finding))
+                self.assertTrue(statuses)
+                for ref in statuses:
+                    self.assertEqual(FindingLocationStatus.Mitigated, ref.status, msg=f"location status={ref.status}")
+                    self.assertEqual(self.user, ref.auditor, msg=f"auditor={ref.auditor}")
 
         kept.refresh_from_db()
         self.assertTrue(kept.active, msg=f"kept finding active={kept.active}")
@@ -227,11 +218,6 @@ class CloseOldFindingsBatchMixin:
             self.assertEqual(3, others.filter(active=False, is_mitigated=True).count())
 
 
-@override_settings(V3_FEATURE_LOCATIONS=False)
-class TestReimportCloseOldFindingsBatchEndpoints(CloseOldFindingsBatchMixin, DojoTestCase):
-    locations_mode = False
-
-
 @override_settings(V3_FEATURE_LOCATIONS=True)
 class TestReimportCloseOldFindingsBatchLocations(CloseOldFindingsBatchMixin, DojoTestCase):
-    locations_mode = True
+    pass

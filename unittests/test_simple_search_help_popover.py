@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from dojo.labels import get_labels
 from dojo.models import Dojo_User, UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 POPOVER_MESSAGE = (
     "This simple search function returns findings and finding templates whose title, URL, description, endpoints, tags, references, "
@@ -32,10 +32,9 @@ class _SimpleSearchPopoverParser(HTMLParser):
             self.popover_values.append(attrs.get("data-content") or "")
 
 
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False, WATSON_SEARCH_ENABLED=True)
-@versioned_fixtures
+@override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
 class TestSimpleSearchHelpPopover(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = Dojo_User.objects.get(username="admin")

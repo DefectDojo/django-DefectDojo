@@ -25,12 +25,11 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 from dojo.url.ui.views import view_endpoint, view_endpoint_host
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 SHARED_HOST = "shared.epscope.example.com"
 
 
-@skip_unless_v3
 class EndpointViewFindingScopingTest(DojoTestCase):
 
     """Two products share one deduplicated Location, with one finding each."""

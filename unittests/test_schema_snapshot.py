@@ -226,6 +226,7 @@ class TestInitializerOffersTheSnapshot(SimpleTestCase):
             ),
             patch("dojo.management.commands.complete_initialization.configure_pghistory_triggers"),
             patch.object(InitializeCommand, "admin_user_exists", return_value=True),
+            patch.object(InitializeCommand, "migrate_endpoints_on_upgrade"),
         ):
             command.handle()
         self.assertEqual(order[:2], ["snapshot", "migrate"])

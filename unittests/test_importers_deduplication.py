@@ -1,14 +1,11 @@
 import logging
 
-from django.conf import settings
 from django.contrib.contenttypes.models import ContentType
 
 from dojo.location.models import Location, LocationFindingReference
 from dojo.models import (
     Development_Environment,
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Product,
@@ -54,9 +51,6 @@ class TestDojoImportersDeduplication(DojoAPITestCase):
             ContentType.objects.get_for_model(model)
 
     def get_models_for_contenttype_cache(self):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return [Development_Environment, Dojo_User, Endpoint, Endpoint_Status, Engagement, Finding, Product, Product_Type, User, Test]
         return [Development_Environment, Dojo_User, Location, URL, LocationFindingReference, Engagement, Finding, Product, Product_Type, User, Test]
 
     # Internal helper methods for reusable test logic

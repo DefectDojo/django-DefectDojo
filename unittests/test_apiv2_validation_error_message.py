@@ -17,7 +17,7 @@ from rest_framework.exceptions import NotFound
 from rest_framework.test import APIClient, APITestCase
 
 from dojo.api_v2.exception_handler import custom_exception_handler
-from unittests.dojo_test_case import get_unit_tests_scans_path, versioned_fixtures
+from unittests.dojo_test_case import get_unit_tests_scans_path
 
 
 class ValidationErrorMessageTest(SimpleTestCase):
@@ -127,9 +127,8 @@ class DjangoValidationErrorMessageTest(SimpleTestCase):
         self.assertEqual("x is not allowed.", body["message"])
 
 
-@versioned_fixtures
 class ValidationErrorMessageOverTheApiTest(APITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

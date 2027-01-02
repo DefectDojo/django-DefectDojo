@@ -4,13 +4,12 @@ from django.urls import reverse
 
 from dojo.models import User, UserContactInfo
 
-from .dojo_test_case import DojoAPITestCase, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase
 
 
-@versioned_fixtures
 class SlackUserIdCacheTest(DojoAPITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.login_as_admin()

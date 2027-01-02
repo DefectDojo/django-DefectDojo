@@ -6,12 +6,11 @@ a cross-origin or stored request that only the browser's safe-method path allows
 from django.urls import reverse
 
 from dojo.models import Finding
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class StateChangingActionsRequirePostTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.client.force_login(self.get_test_admin())

@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from dojo.models import Engagement, User
 from dojo.utils import get_lead_filter
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 CALENDARS = (("engagement_calendar", "engagements"), ("test_calendar", "tests"))
 
@@ -28,10 +28,9 @@ class GetLeadFilterTest(DojoTestCase):
         )
 
 
-@versioned_fixtures
 class CalendarLeadFilterTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.system_settings(enable_calendar=True)

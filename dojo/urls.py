@@ -40,8 +40,7 @@ from dojo.components.urls import urlpatterns as component_urls
 from dojo.decorators import dojo_ratelimit
 from dojo.development_environment.api.urls import add_development_environment_urls
 from dojo.development_environment.ui.urls import urlpatterns as dev_env_urls
-from dojo.endpoint.api.urls import add_endpoint_urls, register_endpoint_meta_import
-from dojo.endpoint.ui.urls import urlpatterns as endpoint_urls
+from dojo.endpoint.api.urls import register_endpoint_meta_import
 from dojo.engagement.api.urls import add_engagement_urls
 from dojo.engagement.ui.urls import urlpatterns as eng_urls
 from dojo.export.api.views import ExportManifestView, ProductExportView
@@ -139,20 +138,11 @@ v2_api = add_system_settings_urls(v2_api)
 v2_api.register(r"technologies", AppAnalysisViewSet, basename="app_analysis")
 v2_api = add_test_urls(v2_api)
 v2_api = add_user_urls(v2_api)
-# Add the location routes.
-# Module-level route wiring: evaluated once at URLConf build time, so it stays on
-# settings.V3_FEATURE_LOCATIONS rather than the runtime dojo.location.feature
-# accessor. A stored-flag toggle cannot re-mount /api/v2 routes without a restart;
-# the Pro Feature Flag documents that this wiring is fixed at boot.
-# See dojo/location/feature.py and pro/features/relabel.py:14-28.
-if settings.V3_FEATURE_LOCATIONS:
-    # Endpoints -> Locations
-    v2_api = add_locations_urls(v2_api)
-    v2_api = add_url_urls(v2_api)
-    v2_api.register(r"endpoints", V3EndpointCompatibleViewSet, basename="endpoint")
-    v2_api.register(r"endpoint_status", V3EndpointStatusCompatibleViewSet, basename="endpoint_status")
-else:
-    v2_api = add_endpoint_urls(v2_api)
+# Add the location routes, and the read-only Endpoints compatibility routes over them.
+v2_api = add_locations_urls(v2_api)
+v2_api = add_url_urls(v2_api)
+v2_api.register(r"endpoints", V3EndpointCompatibleViewSet, basename="endpoint")
+v2_api.register(r"endpoint_status", V3EndpointStatusCompatibleViewSet, basename="endpoint_status")
 v2_api.register(r"celery", CeleryViewSet, basename="celery")
 # V3
 add_asset_urls(v2_api)
@@ -189,14 +179,8 @@ ur += component_urls
 ur += regulations
 ur += announcement_urls
 
-# Module-level Classic UI route wiring: fixed at URLConf build time on
-# settings.V3_FEATURE_LOCATIONS (a stored-flag toggle cannot re-mount these
-# without a restart). See dojo/location/feature.py and pro/features/relabel.py:14-28.
-if settings.V3_FEATURE_LOCATIONS:
-    # Endpoints -> Location
-    ur += url_patterns
-else:
-    ur += endpoint_urls
+# The Location pages, under the URL names the retired Endpoint pages used.
+ur += url_patterns
 
 
 api_v2_urls = [
@@ -223,25 +207,23 @@ if hasattr(settings, "API_TOKENS_ENABLED") and hasattr(settings, "API_TOKEN_AUTH
         ),
     ]
 
-# API v3 (alpha) -- mounted conditionally on V3_FEATURE_LOCATIONS (D5/§4.1). With the flag off the
-# whole /api/v3/ tree is absent. The prefix and version live in settings (single source).
-if getattr(settings, "V3_FEATURE_LOCATIONS", False):
-    from dojo.api_v3.api import api_v3
-    from dojo.api_v3.reference_docs import scalar_reference
+# API v3 (alpha). The prefix and version live in settings (single source).
+from dojo.api_v3.api import api_v3  # noqa: E402
+from dojo.api_v3.reference_docs import scalar_reference  # noqa: E402
 
-    api_v2_urls += [
-        # Scalar reference (CDN + SRI, §12) must be registered BEFORE the NinjaAPI catch-all
-        # prefix so /reference is not swallowed by the API's 404 handling.
-        re_path(
-            r"^{}{}/reference$".format(get_system_setting("url_prefix"), settings.API_V3_URL_PREFIX),
-            scalar_reference,
-            name="api_v3_reference",
-        ),
-        re_path(
-            r"^{}{}/".format(get_system_setting("url_prefix"), settings.API_V3_URL_PREFIX),
-            api_v3.urls,
-        ),
-    ]
+api_v2_urls += [
+    # Scalar reference (CDN + SRI, §12) must be registered BEFORE the NinjaAPI catch-all
+    # prefix so /reference is not swallowed by the API's 404 handling.
+    re_path(
+        r"^{}{}/reference$".format(get_system_setting("url_prefix"), settings.API_V3_URL_PREFIX),
+        scalar_reference,
+        name="api_v3_reference",
+    ),
+    re_path(
+        r"^{}{}/".format(get_system_setting("url_prefix"), settings.API_V3_URL_PREFIX),
+        api_v3.urls,
+    ),
+]
 
 urlpatterns = []
 

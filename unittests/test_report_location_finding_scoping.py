@@ -19,11 +19,9 @@ from dojo.models import (
 )
 from dojo.reports.queries import prefetch_related_endpoints_for_report
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@skip_unless_v3
-@versioned_fixtures
 class TestReportLocationFindingScoping(DojoTestCase):
 
     """
@@ -31,7 +29,7 @@ class TestReportLocationFindingScoping(DojoTestCase):
     must still be limited to the caller's own products.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

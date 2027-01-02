@@ -1,4 +1,4 @@
-from django_filters import BooleanFilter, CharFilter, NumberFilter, OrderingFilter
+from django_filters import BooleanFilter, CharFilter, MultipleChoiceFilter, NumberFilter, OrderingFilter
 from drf_spectacular.types import OpenApiTypes
 from drf_spectacular.utils import extend_schema_field
 
@@ -7,7 +7,6 @@ from dojo.filters import (
     CharFieldInFilter,
     DateRangeFilter,
     DojoFilter,
-    MultipleChoiceFilter,
     NumberInFilter,
     ProductSLAFilter,
 )

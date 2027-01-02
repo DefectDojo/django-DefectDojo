@@ -7,7 +7,7 @@ from datetime import datetime
 from dateutil import parser
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationAssociationData, LocationData
 from dojo.utils import parse_cvss_data
@@ -290,15 +290,6 @@ def build_findings_from_dict(report_findings: [dict]) -> [Finding]:
             else:
                 location = LocationData.url(host=report_finding["IP"])
             finding.unsaved_locations.append(location)
-        else:
-            # TODO: Delete this after the move to Locations
-            if report_finding.get("FQDN"):
-                endpoint = Endpoint.from_uri(report_finding.get("FQDN"))
-            elif report_finding.get("DNS"):
-                endpoint = Endpoint(host=report_finding.get("DNS"))
-            else:
-                endpoint = Endpoint(host=report_finding["IP"])
-            finding.unsaved_endpoints.append(endpoint)
         if not finding_with_id:
             dojo_findings.append(finding)
     return dojo_findings

@@ -16,7 +16,7 @@ from dojo.notifications import helper as notifications_helper
 from dojo.notifications.helper import sla_compute_and_notify
 from dojo.notifications.models import Alerts, Notifications
 from dojo.user.models import UserContactInfo
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class _ManagerWithoutBatch:
@@ -64,7 +64,7 @@ class SlaNotifyTestBase(DojoTestCase):
 
     """One product with findings pinned at chosen distances from their SLA deadline."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         # Stores the settings in force (the class's SLA_NOTIFY_* overrides), so the measured runs below
@@ -113,7 +113,6 @@ class SlaNotifyTestBase(DojoTestCase):
 
 # Regression: the daily SLA task ended the whole run at the first finding that raised, so no
 # SLA notification went out for any finding, and it loaded every open finding into memory.
-@versioned_fixtures
 class TestSlaComputeAndNotify(SlaNotifyTestBase):
 
     @patch("dojo.notifications.helper.create_notification")
@@ -367,7 +366,6 @@ class TestSlaComputeAndNotify(SlaNotifyTestBase):
 
 # The notifications of one SLA run go out through one manager: recipients are resolved once per
 # product and alerts are written in batches, instead of all of that once per finding.
-@versioned_fixtures
 class TestSlaNotificationBatching(SlaNotifyTestBase):
 
     def setUp(self):
@@ -640,7 +638,6 @@ class TestSlaNotificationBatching(SlaNotifyTestBase):
                 self.assertEqual(list(manager._recipients_by_scope), [(product.id, None)])
 
 
-@versioned_fixtures
 class TestSlaNotifyQuerysetHook(SlaNotifyTestBase):
 
     # A FINDING_SLA_PERIOD_METHOD can read more of each finding than the run loads (DefectDojo
@@ -717,7 +714,6 @@ class TestSlaNotifyQuerysetHook(SlaNotifyTestBase):
 # instance's global setting still added a comment every day, because the two are OR-ed together. That OR
 # stays as it is (unchecked still means "follow the instance"), and suppress_sla_notification_comments
 # turns the comments off for one Jira project whatever the instance says.
-@versioned_fixtures
 class TestSlaJiraCommentSetting(SlaNotifyTestBase):
 
     @parameterized.expand([

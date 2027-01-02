@@ -23,8 +23,6 @@ from dojo.location.status import FindingLocationStatus
 from dojo.models import (
     Development_Environment,
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Product,
@@ -35,7 +33,7 @@ from dojo.models import (
     UserContactInfo,
 )
 
-from .dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v2
+from .dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 SCAN_TYPE = "StackHawk HawkScan"
 
@@ -122,62 +120,6 @@ class ReimportDuplicateFindingsTestBase(DojoTestCase):
                 scan_type=SCAN_TYPE,
             )
             return reimporter.process_scan(scan)
-
-
-@skip_unless_v2
-class TestReimportDuplicateFindingsEndpointHandling(ReimportDuplicateFindingsTestBase):
-
-    """Regression test: reimport must handle endpoints correctly for duplicate findings in the same report."""
-
-    def test_reimport_duplicate_findings_in_same_report_endpoints(self):
-        """
-        Reimporting a report with two findings that share the same hash_code must
-        not raise AttributeError on status_finding_non_special, and must correctly
-        create endpoints for both findings.
-
-        The scan file has two findings with different pluginIds, each with one
-        unique endpoint (/app/login and /app/dashboard). With the overridden hash
-        settings, both produce the same hash_code. The first finding is created as
-        new and added to candidates. The second finding matches against it (a
-        batch-created finding), and its endpoint is added via finding_post_processing.
-        """
-        # This previously raised:
-        # AttributeError: 'Finding' object has no attribute 'status_finding_non_special'
-        _test, _, len_new, len_closed, _, _, _ = self._reimport_with_overridden_hashcode()
-
-        # The first finding is new (empty test, no candidates). The second finding
-        # matches the first (same hash_code) so it is not counted as new.
-        self.assertEqual(len_new, 1, "Reimport should create one new finding (second matches first)")
-        self.assertEqual(len_closed, 0, "No findings should be closed")
-
-        # Only one finding should exist — the second was matched to the first
-        findings = Finding.objects.filter(test=self.test)
-        self.assertEqual(findings.count(), 1, "Only one finding should exist after reimport")
-
-        finding = findings.first()
-
-        # The first finding (new, pluginId=90001) creates endpoint /app/login.
-        # The second finding (pluginId=90002) matches the first via hash_code.
-        # finding_post_processing runs for BOTH iterations, adding each finding's
-        # endpoints to the (single) matched finding. So the finding ends up with
-        # 2 endpoints: /app/login (from the first) and /app/dashboard (from the second).
-        endpoints = Endpoint.objects.filter(product=self.product)
-        self.assertEqual(endpoints.count(), 2, "Two endpoints should be created (one per finding in report)")
-
-        endpoint_statuses = Endpoint_Status.objects.filter(finding=finding)
-        self.assertEqual(endpoint_statuses.count(), 2, "Finding should have two endpoint statuses")
-
-        # With batched endpoint creation, endpoint statuses for the batch-created
-        # finding are not yet persisted when update_endpoint_status() runs. So the
-        # comparison finds no existing statuses and nothing gets mitigated — both
-        # endpoint statuses remain active. This is actually the correct outcome:
-        # both endpoints came from the same report and should both be active.
-        self.assertEqual(
-            endpoint_statuses.filter(mitigated=False).count(),
-            2,
-            "Both endpoint statuses should be active (batch-created finding has no persisted "
-            "statuses when update_endpoint_status runs, so nothing gets mitigated)",
-        )
 
 
 @override_settings(V3_FEATURE_LOCATIONS=True)

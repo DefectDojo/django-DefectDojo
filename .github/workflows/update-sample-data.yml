@@ -22,8 +22,6 @@ jobs:
 
       - name: Run updater
         run: |
-          scripts/fixture-updater.py dojo/fixtures/defect_dojo_sample_data.json
-          mv output.json dojo/fixtures/defect_dojo_sample_data.json
           scripts/fixture-updater.py dojo/fixtures/defect_dojo_sample_data_locations.json
           mv output.json dojo/fixtures/defect_dojo_sample_data_locations.json
 

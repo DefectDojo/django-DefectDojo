@@ -1,9 +1,6 @@
-from django.conf import settings
-
 from dojo.location.models import Location
 from dojo.models import (
     App_Analysis,
-    Endpoint,
     Engagement,
     Finding,
     Finding_Group,
@@ -130,26 +127,23 @@ URL_PERMISSIONS = {
     "finding_group_unlink_jira": [("object", Finding_Group, "edit", "fgid")],
 
     # -----------------------------------------------------------------------
-    # Endpoint (dojo/endpoint/ui/views.py  ->  dojo/endpoint/ui/urls.py)
-    # -----------------------------------------------------------------------
-    "view_endpoint": [("object", Endpoint, "view", "eid")],
-    "view_endpoint_host": [("object", Endpoint, "view", "eid")],
-    "edit_endpoint": [("object", Endpoint, "edit", "eid")],
-    "add_endpoint": [("object", Product, "add", "pid")],
-    "delete_endpoint": [("object", Endpoint, "delete", "eid")],
-    "add_endpoint_meta_data": [("object", Endpoint, "edit", "eid")],
-    "edit_endpoint_meta_data": [("object", Endpoint, "edit", "eid")],
-    "endpoints_status_bulk": [("object", Finding, "edit", "fid")],
-    "import_endpoint_meta": [("object", Product, "edit", "pid")],
-    "endpoint_report": [("object", Endpoint, "view", "eid")],
-    "endpoint_host_report": [("object", Endpoint, "view", "eid")],
-
-    # -----------------------------------------------------------------------
     # URL / Location UI (dojo/url/ui/views.py  ->  dojo/url/ui/urls.py)
     #
-    # When V3_FEATURE_LOCATIONS is enabled, the endpoint URL names above
-    # are remapped below to the active routes' model + kwarg names.
+    # The Location routes reuse the retired Endpoint pages' URL names and
+    # carry a "location_id" kwarg (or product_id / finding_id).
     # -----------------------------------------------------------------------
+    "view_endpoint":           [("object", Location, "view", "location_id")],
+    "view_endpoint_host":      [("object", Location, "view", "location_id")],
+    "edit_endpoint":           [("object", Location, "edit", "location_id")],
+    "delete_endpoint":         [("object", Location, "delete", "location_id")],
+    "endpoint_report":         [("object", Location, "view", "location_id")],
+    "endpoint_host_report":    [("object", Location, "view", "location_id")],
+    "add_endpoint_meta_data":  [("object", Location, "edit", "location_id")],
+    "edit_endpoint_meta_data": [("object", Location, "edit", "location_id")],
+    # "add_endpoint" is an alias for add_endpoint_to_product.
+    "add_endpoint":            [("object", Product, "add", "product_id")],
+    "import_endpoint_meta":    [("object", Product, "edit", "product_id")],
+    "endpoints_status_bulk":   [("object", Finding, "edit", "finding_id")],
     "add_endpoint_to_product": [("object", Product, "add", "product_id")],
     "add_endpoint_to_finding": [("object", Finding, "add", "finding_id")],
 
@@ -269,32 +263,3 @@ URL_PERMISSIONS = {
     "engagement_empty_survey": [("config", "dojo.change_engagement_survey")],
     "existing_engagement_empty_survey": [("config", "dojo.change_engagement_survey")],
 }
-
-
-# When the V3 location routes are active they replace the legacy endpoint
-# routes (dojo/urls.py). The new routes operate on Location rows and carry
-# a "location_id" kwarg, so the URL-name -> check mapping needs to point
-# at the active route's model + kwarg for the middleware to apply the
-# right per-object check.
-# This mapping is built once at import, alongside the route wiring in dojo/urls.py,
-# so it stays on settings.V3_FEATURE_LOCATIONS rather than the runtime
-# dojo.location.feature accessor -- it must match whichever routes were mounted at
-# boot. See dojo/location/feature.py and pro/features/relabel.py:14-28.
-if settings.V3_FEATURE_LOCATIONS:
-    URL_PERMISSIONS.update({
-        "view_endpoint":           [("object", Location, "view", "location_id")],
-        "view_endpoint_host":      [("object", Location, "view", "location_id")],
-        "edit_endpoint":           [("object", Location, "edit", "location_id")],
-        "delete_endpoint":         [("object", Location, "delete", "location_id")],
-        "endpoint_report":         [("object", Location, "view", "location_id")],
-        "endpoint_host_report":    [("object", Location, "view", "location_id")],
-        "add_endpoint_meta_data":  [("object", Location, "edit", "location_id")],
-        "edit_endpoint_meta_data": [("object", Location, "edit", "location_id")],
-        # The V3 "add_endpoint" route is an alias for add_endpoint_to_product;
-        # it carries product_id rather than the legacy pid.
-        "add_endpoint":            [("object", Product, "add", "product_id")],
-        # Remaining V3 routes that share a URL name with the legacy module
-        # but carry a different kwarg.
-        "import_endpoint_meta":    [("object", Product, "edit", "product_id")],
-        "endpoints_status_bulk":   [("object", Finding, "edit", "finding_id")],
-    })

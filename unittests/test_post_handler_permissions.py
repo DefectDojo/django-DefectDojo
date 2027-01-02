@@ -5,7 +5,7 @@ from django.core.exceptions import PermissionDenied
 from django.urls import reverse
 
 from dojo.models import Engagement, Finding_Group, Risk_Acceptance, Test
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 def _view_only(user, obj, permission):
@@ -13,12 +13,11 @@ def _view_only(user, obj, permission):
         raise PermissionDenied
 
 
-@versioned_fixtures
 class PostHandlerPermissionTest(DojoTestCase):
 
     """Pages reachable with view access only accept POSTed changes from users with edit access."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.admin = self.get_test_admin()

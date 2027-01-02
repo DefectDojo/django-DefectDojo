@@ -1,8 +1,7 @@
 import json
 import re
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Nettacker's report carries no severity field, so any severity here is derived from the module that
@@ -88,13 +87,7 @@ class NettackerParser:
             # An event is a host and possibly a port, not a URL, so the endpoint is built from those.
             # A bare host would otherwise be parsed as a URL path, which is why the "//" is needed.
             # An event is a host and possibly a port, not a URL, so those are passed as fields.
-            # unsaved_locations and unsaved_endpoints are chosen by V3_FEATURE_LOCATIONS, as in
-            # the nmap parser.
-            if locations_enabled():
-                finding.unsaved_locations = [LocationData.url(host=target, port=port)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint(host=target, port=port)]
+            finding.unsaved_locations = [LocationData.url(host=target, port=port)]
         return finding
 
     def cve_from_module(self, module):

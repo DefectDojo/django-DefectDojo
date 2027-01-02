@@ -23,7 +23,6 @@ from jira.exceptions import JIRAError
 from dojo.celery import app
 from dojo.celery_dispatch import dojo_dispatch_task
 from dojo.forms import JIRAEngagementForm, JIRAProjectForm
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     Engagement,
     Finding,
@@ -902,7 +901,6 @@ def jira_description(obj, **kwargs):
     elif isinstance(obj, Finding_Group):
         kwargs["finding_group"] = obj
 
-    kwargs["V3_FEATURE_LOCATIONS"] = locations_enabled()
     kwargs = get_jira_description_context_method()(obj, kwargs)
     description = render_to_string(template, kwargs)
     defect_dojo_obj_url = get_full_url(obj.get_absolute_url())
@@ -936,9 +934,6 @@ def jira_priority(obj):
 
 def jira_environment(obj):
     if isinstance(obj, Finding):
-        if not locations_enabled():
-            # TODO: Delete this after the move to Locations
-            return "\n".join([str(endpoint) for endpoint in obj.endpoints.all()])
         return "\n".join([str(location_ref.location) for location_ref in obj.locations.all()])
     if isinstance(obj, Finding_Group):
         envs = [
@@ -2429,12 +2424,8 @@ def process_resolution_from_jira(
             finding.mitigated = jira_now
             finding.is_mitigated = True
             finding.mitigated_by, _created = User.objects.get_or_create(username="JIRA")
-            if locations_enabled():
-                for location_ref in finding.locations.all():
-                    location_ref.location.disassociate_from_finding(finding)
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.endpoints.clear()
+            for location_ref in finding.locations.all():
+                location_ref.location.disassociate_from_finding(finding)
             finding.false_p = False
             ra_helper.risk_unaccept(User.objects.get_or_create(username="JIRA")[0], finding)
             status_changed = True

@@ -1,6 +1,6 @@
 from dojo.models import Test
 from dojo.tools.snyk.parser import SnykParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestSnykParser(DojoTestCase):
@@ -226,7 +226,6 @@ class TestSnykParser(DojoTestCase):
 
 
 class TestSnykParserImageLocations(DojoTestCase):
-    @skip_unless_v3
     def test_container_projects_carry_the_image_without_a_digest(self):
         with (get_unit_tests_scans_path("snyk") / "snykcontainer_issue_9270.json").open(encoding="utf-8") as test_file:
             findings = SnykParser().get_findings(test_file, Test())

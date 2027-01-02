@@ -13,7 +13,6 @@ Covers two validation paths for FKs referenced by the serializer:
 import base64
 import datetime
 
-from django.conf import settings
 from django.urls import reverse
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
@@ -28,8 +27,6 @@ from dojo.models import (
     App_Analysis,
     BurpRawRequestResponse,
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Engagement_Presets,
     Finding,
@@ -330,34 +327,6 @@ class TestFKReassignmentAuthorization(LegacyAuthMirrorMixin, DojoTestCase):
         self._assert_rejected(r)
         burp.refresh_from_db()
         self.assertEqual(burp.finding_id, self.finding_src.id)
-
-    # ────────────────────────────────────────────────────────────────────
-    # EndpointStatusSerializer.finding / .endpoint (V2 only — V3 deprecates
-    # Endpoint in favor of Location).
-    # ────────────────────────────────────────────────────────────────────
-    def test_endpoint_status_finding_reassignment_blocked(self):
-        if settings.V3_FEATURE_LOCATIONS:
-            self.skipTest("Endpoint deprecated under V3_FEATURE_LOCATIONS")
-        endpoint_src = Endpoint.objects.create(host="src.example", product=self.product_src)
-        endpoint_outside = Endpoint.objects.create(host="out.example", product=self.product_outside)
-        status_obj = Endpoint_Status.objects.create(
-            endpoint=endpoint_src, finding=self.finding_src,
-        )
-        r = self._client().patch(
-            reverse("endpoint_status-detail", args=(status_obj.id,)),
-            {"finding": self.finding_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r)
-        r2 = self._client().patch(
-            reverse("endpoint_status-detail", args=(status_obj.id,)),
-            {"endpoint": endpoint_outside.id},
-            format="json",
-        )
-        self._assert_rejected(r2)
-        status_obj.refresh_from_db()
-        self.assertEqual(status_obj.finding_id, self.finding_src.id)
-        self.assertEqual(status_obj.endpoint_id, endpoint_src.id)
 
     # ────────────────────────────────────────────────────────────────────
     # JIRAProjectSerializer.product / .engagement

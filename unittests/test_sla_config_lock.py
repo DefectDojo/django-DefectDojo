@@ -3,13 +3,12 @@
 from dojo.models import Product, SLA_Configuration
 from dojo.sla_config.helpers import update_sla_expiration_dates_sla_config_sync
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class SLAConfigurationLockTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _edit_meanwhile(self, sla_config):
         SLA_Configuration.objects.filter(id=sla_config.id).update(name="Edited meanwhile", description="edited")

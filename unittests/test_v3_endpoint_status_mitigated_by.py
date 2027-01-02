@@ -20,7 +20,7 @@ from dojo.location.status import FindingLocationStatus
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 from .test_rest_framework import BASE_API_URL
 
 
@@ -30,7 +30,6 @@ def _url_location(host):
     return URL.bulk_get_or_create([url])[0].location
 
 
-@skip_unless_v3
 @override_settings(SECURE_SSL_REDIRECT=False)
 class V3EndpointStatusMitigatedByTests(DojoTestCase):
 

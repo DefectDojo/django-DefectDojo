@@ -19,8 +19,6 @@ from rest_framework.test import APIClient
 from dojo.location.models import LocationProductReference
 from dojo.models import (
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Product,
@@ -30,7 +28,7 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 PASSWORD = "testTEST1234!@#$"
 
@@ -92,29 +90,6 @@ class TestMoveEngagementProductAPI(DojoTestCase):
     def _move_url(self, engagement):
         return reverse("engagement-detail", args=[engagement.id])
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    def test_api_move_engagement_rehomes_endpoints(self):
-        engagement, finding = self._engagement_with_finding()
-        endpoint = Endpoint.from_uri("host-a.example.com")
-        endpoint.product = self.product_a
-        endpoint.save()
-        endpoint_status = Endpoint_Status.objects.create(finding=finding, endpoint=endpoint)
-
-        client = self._client(self.admin_token)
-        response = client.patch(
-            self._move_url(engagement), {"product": self.product_b.id}, format="json",
-        )
-        self.assertEqual(200, response.status_code, response.content[:1000])
-
-        # The finding's endpoint status now points at an endpoint in the destination product.
-        endpoint_status.refresh_from_db()
-        self.assertEqual(self.product_b, endpoint_status.endpoint.product)
-        # The original source endpoint row is untouched (still in product A).
-        endpoint.refresh_from_db()
-        self.assertEqual(self.product_a, endpoint.product)
-
-    @skip_unless_v3
     def test_api_move_engagement_rehomes_locations(self):
         engagement, finding = self._engagement_with_finding()
         url = URL(host="host-a.example.com")

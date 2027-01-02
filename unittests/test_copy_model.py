@@ -8,12 +8,12 @@ from django.test import override_settings
 from dojo.engagement.services import copy_engagement, reassign_engagement_product_endpoints
 from dojo.location.models import Location, LocationFindingReference, LocationProductReference
 from dojo.location.status import ProductLocationStatus
-from dojo.models import Endpoint, Endpoint_Status, Engagement, Finding, Product, Risk_Acceptance, Test, User
+from dojo.models import Engagement, Finding, Product, Risk_Acceptance, Test, User
 from dojo.risk_acceptance import helper as ra_helper
 from dojo.test.services import copy_test
 from dojo.url.models import URL
 
-from .dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 
 class TestCopyFindingModel(DojoTestCase):
@@ -115,38 +115,6 @@ class TestCopyFindingModel(DojoTestCase):
         # Do the notes match
         self.assertQuerySetEqual(finding.notes.all(), finding_copy.notes.all())
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    def test_duplicate_finding_with_endpoints(self):
-        # Set the scene
-        user, _ = User.objects.get_or_create(username="admin")
-        product_type = self.create_product_type("prod_type")
-        product = self.create_product("test_deuplicate_finding", prod_type=product_type)
-        engagement = self.create_engagement("eng", product)
-        test = self.create_test(engagement=engagement, scan_type="NPM Audit Scan", title="test")
-        endpoint = Endpoint.from_uri("0.0.0.0")  # noqa: S104
-        endpoint.save()
-        finding = Finding.objects.create(test=test, reporter=user)
-        endpoint_status = Endpoint_Status.objects.create(finding=finding, endpoint=endpoint)
-        # Do the counting
-        current_finding_count = Finding.objects.filter(test=test).count()
-        current_endpoint_finding_count = endpoint.findings_count
-        current_endpoint_count = Endpoint.objects.all().count()
-        current_endpoint_status_count = Endpoint_Status.objects.filter(endpoint=endpoint).count()
-        # Do the copy
-        finding_copy = finding.copy(test=test)
-        # Make sure the copy was made without error
-        self.assertEqual(current_finding_count + 1, Finding.objects.filter(test=test).count())
-        # Make sure the number of endpoints stayed the same
-        self.assertEqual(current_endpoint_count, Endpoint.objects.all().count())
-        # Make sure the number of findings on the endpoint grew
-        self.assertEqual(current_endpoint_finding_count + 1, endpoint.findings_count)
-        # Make sure the number of endpoint status objects grew
-        self.assertEqual(current_endpoint_status_count + 1, Endpoint_Status.objects.filter(endpoint=endpoint).count())
-        # Make sure the endpoint status objects point at different findings
-        self.assertNotEqual(endpoint_status, finding_copy.status_finding.all().first())
-
-    @skip_unless_v3
     def test_duplicate_finding_with_locations(self):
         # Set the scene
         user, _ = User.objects.get_or_create(username="admin")
@@ -487,26 +455,6 @@ class TestCopyFindingCrossProduct(DojoTestCase):
         test_b = self.create_test(engagement=engagement_b, scan_type="NPM Audit Scan", title="test_b")
         return user, product_a, product_b, test_a, test_b
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    def test_copy_finding_to_other_product_rehomes_endpoint(self):
-        user, product_a, product_b, test_a, test_b = self._two_products()
-        endpoint = Endpoint.from_uri("host-a.example.com")
-        endpoint.product = product_a
-        endpoint.save()
-        finding = Finding.objects.create(test=test_a, reporter=user)
-        Endpoint_Status.objects.create(finding=finding, endpoint=endpoint)
-        # Copy the finding into product B's test
-        finding_copy = finding.copy(test=test_b)
-        # The copied finding's endpoint must belong to the destination product
-        copied_status = finding_copy.status_finding.all().first()
-        self.assertIsNotNone(copied_status)
-        self.assertEqual(product_b, copied_status.endpoint.product)
-        # The original endpoint (and finding) is untouched
-        endpoint.refresh_from_db()
-        self.assertEqual(product_a, endpoint.product)
-
-    @skip_unless_v3
     def test_copy_finding_to_other_product_rehomes_location(self):
         user, product_a, product_b, test_a, test_b = self._two_products()
         finding = Finding.objects.create(test=test_a, reporter=user)
@@ -545,21 +493,6 @@ class TestMoveEngagementProduct(DojoTestCase):
         engagement.save()
         reassign_engagement_product_endpoints(engagement, old_product, new_product)
 
-    # TODO: Delete this after the move to Locations
-    @skip_unless_v2
-    def test_move_engagement_rehomes_endpoints(self):
-        _user, product_a, product_b, engagement, finding = self._setup()
-        endpoint = Endpoint.from_uri("host-a.example.com")
-        endpoint.product = product_a
-        endpoint.save()
-        endpoint_status = Endpoint_Status.objects.create(finding=finding, endpoint=endpoint)
-        # Move the engagement to product B
-        self._move(engagement, product_a, product_b)
-        # The finding's endpoint status now points at an endpoint in the new product
-        endpoint_status.refresh_from_db()
-        self.assertEqual(product_b, endpoint_status.endpoint.product)
-
-    @skip_unless_v3
     def test_move_engagement_rehomes_locations(self):
         _user, product_a, product_b, engagement, finding = self._setup()
         url = URL(host="host-a.example.com")
@@ -584,7 +517,6 @@ class TestMoveEngagementProduct(DojoTestCase):
         self.assertIn(product_a.id, graded_product_ids)
         self.assertIn(product_b.id, graded_product_ids)
 
-    @skip_unless_v3
     def test_move_engagement_reassesses_shared_old_product_location_status(self):
         # A location shared with another finding that stays in the old product must keep
         # its old-product association, but its status must be reassessed: moving the only

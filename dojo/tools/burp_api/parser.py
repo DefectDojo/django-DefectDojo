@@ -2,8 +2,7 @@ import base64
 import json
 import logging
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -79,11 +78,7 @@ class BurpApiParser:
                 # manage endpoints/locations
                 if "origin" in issue and "path" in issue:
                     url = issue.get("origin") + issue.get("path")
-                    if locations_enabled():
-                        finding.unsaved_locations = [LocationData.url(url=url)]
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        finding.unsaved_endpoints = [Endpoint.from_uri(url)]
+                    finding.unsaved_locations = [LocationData.url(url=url)]
                 finding.unsaved_req_resp = []
                 for evidence in issue.get("evidence", []):
                     if evidence.get("type") not in {

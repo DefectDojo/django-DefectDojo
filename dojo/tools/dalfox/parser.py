@@ -2,8 +2,7 @@ import contextlib
 import json
 from urllib.parse import urlparse
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -145,18 +144,9 @@ class DalfoxParser:
         parsed = urlparse(poc_url)
         if not parsed.hostname:
             return
-        if locations_enabled():
-            finding.unsaved_locations.append(LocationData.url(
-                host=parsed.hostname,
-                port=parsed.port,
-                protocol=parsed.scheme or "",
-                path=parsed.path.lstrip("/"),
-            ))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(
-                host=parsed.hostname,
-                port=parsed.port,
-                protocol=parsed.scheme or None,
-                path=parsed.path.lstrip("/") or None,
-            ))
+        finding.unsaved_locations.append(LocationData.url(
+            host=parsed.hostname,
+            port=parsed.port,
+            protocol=parsed.scheme or "",
+            path=parsed.path.lstrip("/"),
+        ))

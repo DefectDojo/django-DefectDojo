@@ -14,7 +14,7 @@ from dojo.file_uploads.models import FileAccessToken, FileUpload
 from dojo.finding.ui.views import calculate_possible_related_actions_for_similar_finding
 from dojo.labels import get_labels
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 # A 1x1 PNG.
 PNG = base64.b64decode(
@@ -31,9 +31,8 @@ def _may_view_only(user, obj, permission):
     return permission == "view"
 
 
-@versioned_fixtures
 class FindingViewFollowupsTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.admin = self.get_test_admin()

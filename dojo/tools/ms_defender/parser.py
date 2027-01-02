@@ -1,8 +1,7 @@
 import json
 import logging
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 from dojo.tools.utils import safe_read_all_zip
 
@@ -175,25 +174,14 @@ class MSDefenderParser:
             finding.unsaved_vulnerability_ids.append(vulnerability["cveId"])
 
         locations = []
-        if locations_enabled():
-            if "computerDnsName" in machine and machine["computerDnsName"] is not None:
-                host = str(machine["computerDnsName"]).replace(" ", "").replace("(", "_").replace(")", "_")
-                locations.append(LocationData.url(host=host))
-            if "lastIpAddress" in machine and machine["lastIpAddress"] is not None:
-                locations.append(LocationData.url(host=str(machine["lastIpAddress"])))
-            if "lastExternalIpAddress" in machine and machine["lastExternalIpAddress"] is not None:
-                locations.append(LocationData.url(host=str(machine["lastExternalIpAddress"])))
-            finding.unsaved_locations = locations
-        else:
-            # TODO: Delete this after the move to Locations
-            if "computerDnsName" in machine and machine["computerDnsName"] is not None:
-                host = str(machine["computerDnsName"]).replace(" ", "").replace("(", "_").replace(")", "_")
-                locations.append(Endpoint(host=host))
-            if "lastIpAddress" in machine and machine["lastIpAddress"] is not None:
-                locations.append(Endpoint(host=str(machine["lastIpAddress"])))
-            if "lastExternalIpAddress" in machine and machine["lastExternalIpAddress"] is not None:
-                locations.append(Endpoint(host=str(machine["lastExternalIpAddress"])))
-            finding.unsaved_endpoints = locations
+        if "computerDnsName" in machine and machine["computerDnsName"] is not None:
+            host = str(machine["computerDnsName"]).replace(" ", "").replace("(", "_").replace(")", "_")
+            locations.append(LocationData.url(host=host))
+        if "lastIpAddress" in machine and machine["lastIpAddress"] is not None:
+            locations.append(LocationData.url(host=str(machine["lastIpAddress"])))
+        if "lastExternalIpAddress" in machine and machine["lastExternalIpAddress"] is not None:
+            locations.append(LocationData.url(host=str(machine["lastExternalIpAddress"])))
+        finding.unsaved_locations = locations
 
         return finding
 

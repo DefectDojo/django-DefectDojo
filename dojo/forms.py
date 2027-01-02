@@ -18,7 +18,6 @@ from django.utils.safestring import mark_safe
 from django.utils.translation import gettext_lazy as _
 from django_tagulous.forms import TagField
 
-from dojo.endpoint.utils import validate_endpoints_to_add
 from dojo.github.ui.forms import (  # noqa: F401 -- backward compat
     DeleteGITHUBConfForm,
     ExpressGITHUBForm,
@@ -41,7 +40,6 @@ from dojo.jira.forms import (  # noqa: F401 backward compat
     get_jira_issue_template_dir_choices,
 )
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location
 from dojo.location.utils import validate_locations_to_add
 from dojo.models import (
@@ -51,7 +49,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     FileUpload,
     Finding_Group,
     Product_Type,
@@ -339,9 +336,6 @@ class ImportScanForm(forms.Form):
             self.fields["environment"].initial = environment
         if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
-        elif not locations_enabled():
-            # TODO: Delete this after the move to Locations
-            self.fields["endpoints"].queryset = Endpoint.objects.none()
         # couldn't find a cleaner way to add empty default
         if "group_by" in self.fields:
             choices = self.fields["group_by"].choices
@@ -361,11 +355,7 @@ class ImportScanForm(forms.Form):
             msg = _("Report file is too large. Maximum supported size is %d MB") % get_behaviour_setting("SCAN_FILE_MAX_SIZE")
             raise forms.ValidationError(msg)
 
-        if locations_enabled():
-            endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints_to_add_list, errors = validate_endpoints_to_add(cleaned_data["endpoints_to_add"])
+        endpoints_to_add_list, errors = validate_locations_to_add(cleaned_data["endpoints_to_add"])
 
         if errors:
             raise forms.ValidationError(errors)
@@ -464,9 +454,6 @@ class ReImportScanForm(forms.Form):
                 self.fields[field_name].initial = getattr(test, field_name)
         if endpoints is not None:
             self.fields["endpoints"].queryset = endpoints
-        elif not locations_enabled():
-            # TODO: Delete this after the move to Locations
-            self.fields["endpoints"].queryset = Endpoint.objects.none()
         # couldn't find a cleaner way to add empty default
         if "group_by" in self.fields:
             choices = self.fields["group_by"].choices
@@ -496,14 +483,6 @@ class ReImportScanForm(forms.Form):
             msg = "The date cannot be in the future!"
             raise forms.ValidationError(msg)
         return date
-
-
-from dojo.endpoint.ui.forms import (  # noqa: E402, F401 -- backward compat re-export
-    AddEndpointForm,
-    DeleteEndpointForm,
-    EditEndpointForm,
-    ImportEndpointMetaForm,
-)
 
 
 class DoneForm(forms.Form):

@@ -21,7 +21,7 @@ from django.test import override_settings
 
 from dojo.location.feature import locations_enabled
 from dojo.models import Finding, Test
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 SCAN_TYPE = "Generic Findings Import"
 
@@ -46,11 +46,10 @@ def _hosts(finding):
     return sorted(finding.endpoints.values_list("host", flat=True))
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ReimportSuppressedLocationTest(DojoAPITestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.login_as_admin()

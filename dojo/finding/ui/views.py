@@ -30,7 +30,6 @@ from dojo.authorization.authorization import (
     user_has_permission,
     user_has_permission_or_403,
 )
-from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.finding.deduplication import (
     _fetch_fp_candidates_for_batch,
     cluster_root,
@@ -75,7 +74,6 @@ from dojo.forms import (
 )
 from dojo.jira import services as jira_services
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_authorized_locations
 from dojo.location.status import FindingLocationStatus
 from dojo.location.utils import copy_location_references
@@ -84,7 +82,6 @@ from dojo.models import (
     BurpRawRequestResponse,
     Dojo_User,
     Endpoint,
-    Endpoint_Status,
     Engagement,
     FileAccessToken,
     Finding,
@@ -106,6 +103,7 @@ from dojo.notifications.helper import create_notification
 from dojo.tags.utils import bulk_add_tags_to_instances
 from dojo.test.queries import get_authorized_tests
 from dojo.test.ui.filters import TestImportFilter, TestImportFindingActionFilter
+from dojo.url.models import URL
 from dojo.utils import (
     Product_Tab,
     add_breadcrumb,
@@ -361,17 +359,12 @@ class ListFindings(View, BaseListFindings):
             endpoint_ids = request.GET.getlist("endpoints", [])
             if len(endpoint_ids) == 1 and endpoint_ids[0]:
                 endpoint_id = endpoint_ids[0]
-                # The findings `endpoints` filter is V3-gated (dojo/filters.py):
-                # under V3 it resolves against Location, otherwise against the
-                # legacy Endpoint model. Resolve the breadcrumb id against that
-                # same model so neither mode 404s a valid id. Scope to objects
-                # the user may view so the breadcrumb cannot disclose the
-                # existence/URL of one they cannot access (404 for both missing
-                # and unauthorized ids).
-                if locations_enabled():
-                    authorized = get_authorized_locations("view", user=request.user)
-                else:
-                    authorized = get_authorized_endpoints("view", user=request.user)
+                # The findings `endpoints` filter resolves against Location
+                # (dojo/finding/ui/filters.py), so resolve the breadcrumb id
+                # against Location too. Scope to objects the user may view so
+                # the breadcrumb cannot disclose the existence/URL of one they
+                # cannot access (404 for both missing and unauthorized ids).
+                authorized = get_authorized_locations("view", user=request.user)
                 endpoint = get_object_or_404(authorized, id=endpoint_id)
                 context["filter_name"] = "Vulnerable Endpoints"
                 context["custom_breadcrumb"] = OrderedDict(
@@ -852,7 +845,7 @@ class EditFinding(View):
 
     def process_mitigated_data(self, request: HttpRequest, finding: Finding, context: dict):
         # If active is not checked and CAN_EDIT_MITIGATED_DATA,
-        # mitigate the finding and the associated endpoints status
+        # mitigate the finding and the status of its locations
         if finding_helper.can_edit_mitigated_data(request.user) and ((
             context["form"]["active"].value() is False
             or context["form"]["false_p"].value()
@@ -861,26 +854,12 @@ class EditFinding(View):
             now = timezone.now()
             finding.is_mitigated = True
 
-            if locations_enabled():
-                for ref in finding.locations.all():
-                    ref.set_status(
-                        FindingLocationStatus.Mitigated,
-                        context["form"].cleaned_data.get("mitigated_by") or request.user,
-                        context["form"].cleaned_data.get("mitigated") or now,
-                    )
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoint_status = finding.status_finding.all()
-                for status in endpoint_status:
-                    status.mitigated_by = (
-                        context["form"].cleaned_data.get("mitigated_by") or request.user
-                    )
-                    status.mitigated_time = (
-                        context["form"].cleaned_data.get("mitigated") or now
-                    )
-                    status.mitigated = True
-                    status.last_modified = timezone.now()
-                    status.save()
+            for ref in finding.locations.all():
+                ref.set_status(
+                    FindingLocationStatus.Mitigated,
+                    context["form"].cleaned_data.get("mitigated_by") or request.user,
+                    context["form"].cleaned_data.get("mitigated") or now,
+                )
 
     def process_false_positive_history(self, finding: Finding, *, old_false_p: bool = False):
         if get_system_setting("false_positive_history", False):
@@ -941,19 +920,12 @@ class EditFinding(View):
                     ra_helper.simple_risk_accept(request.user, new_finding, perform_save=False)
             elif new_finding.risk_accepted:
                 ra_helper.risk_unaccept(request.user, new_finding, perform_save=False)
-            # Save and add new locations; replace=True so deselected endpoints are removed
+            # Save and add new locations
             associated_locations = finding_helper.add_locations(new_finding, context["form"], replace=True)
-            # Remove unrelated endpoints
-            if locations_enabled():
-                for ref in new_finding.locations.all():
-                    if ref.location not in associated_locations:
-                        ref.location.disassociate_from_finding(new_finding)
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoint_status_list = Endpoint_Status.objects.filter(finding=new_finding)
-                for endpoint_status in endpoint_status_list:
-                    if endpoint_status.endpoint not in new_finding.endpoints.all():
-                        endpoint_status.delete()
+            # Remove the locations the form no longer selects
+            for ref in new_finding.locations.all():
+                if ref.location not in associated_locations:
+                    ref.location.disassociate_from_finding(new_finding)
             # Handle some of the other steps
             self.process_mitigated_data(request, new_finding, context)
             self.process_false_positive_history(new_finding, old_false_p=old_false_p)
@@ -1392,17 +1364,8 @@ def reopen_finding(request, fid):
     # more than closing here — the finding comes back active, so stale
     # reviewers would show up in reviewer-scoped queues as live work.
     finding.review_requested_by = None
-    if locations_enabled():
-        for ref in finding.locations.all():
-            ref.set_status(FindingLocationStatus.Active, request.user, timezone.now())
-    else:
-        endpoint_status = finding.status_finding.all()
-        for status in endpoint_status:
-            status.mitigated_by = None
-            status.mitigated_time = None
-            status.mitigated = False
-            status.last_modified = timezone.now()
-            status.save()
+    for ref in finding.locations.all():
+        ref.set_status(FindingLocationStatus.Active, request.user, timezone.now())
     # Clear the risk acceptance, if present
     ra_helper.risk_unaccept(request.user, finding)
     finding.save(dedupe_option=False, push_to_jira=False)
@@ -1793,10 +1756,17 @@ def mktemplate(request, fid):
         # Save vulnerability IDs using helper (handles both old and new format)
         finding_helper.save_vulnerability_ids_template(template, finding.vulnerability_ids)
 
-        # Copy endpoints if they exist
+        # Copy the finding's URL locations into the template's endpoint URLs
+        endpoint_urls = list(
+            finding.locations.filter(location__location_type=URL.get_location_type())
+            .order_by("location__location_value")
+            .values_list("location__location_value", flat=True),
+        )
+        # A migrated finding can still hold legacy Endpoint rows: copy those too
         if finding.endpoints.exists():
             with Endpoint.allow_endpoint_init():  # TODO: Delete this after the move to Locations
-                endpoint_urls = [str(ep) for ep in finding.endpoints.all()]
+                endpoint_urls += [str(ep) for ep in finding.endpoints.all()]
+        if endpoint_urls:
             finding_helper.save_endpoints_template(template, endpoint_urls)
 
         messages.add_message(
@@ -2326,8 +2296,7 @@ def merge_finding_product(request, pid):
                                 finding_to_merge_into.endpoints.add(
                                     *finding.endpoints.all(),
                                 )
-                            if locations_enabled():
-                                copy_location_references(finding, finding_to_merge_into)
+                            copy_location_references(finding, finding_to_merge_into)
 
                         # if checked merge the tags
                         if form.cleaned_data["tag_finding"]:

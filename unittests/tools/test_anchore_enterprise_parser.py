@@ -1,7 +1,7 @@
 
 from dojo.models import Test
 from dojo.tools.anchore_enterprise.parser import AnchoreEnterpriseParser, extract_vulnerability_id, search_filepath
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestAnchoreEnterpriseParser(DojoTestCase):
@@ -67,7 +67,6 @@ class TestAnchoreEnterpriseParser(DojoTestCase):
 
 
 class TestAnchoreEnterpriseParserImageLocations(DojoTestCase):
-    @skip_unless_v3
     def test_policy_rows_carry_the_evaluated_image(self):
         with (get_unit_tests_scans_path("anchore_enterprise") / "one_check.json").open(encoding="utf-8") as test_file:
             findings = AnchoreEnterpriseParser().get_findings(test_file, Test())

@@ -14,13 +14,12 @@ from django.utils.timezone import now
 from dojo.location.status import FindingLocationStatus
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase
 
 SHARED_HOST = "activescope-shared.example.test"
 OWN_HOST = "activescope-own.example.test"
 
 
-@skip_unless_v3
 class LocationReportActiveScopingTest(DojoTestCase):
     @classmethod
     def setUpTestData(cls):

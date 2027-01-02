@@ -5,7 +5,7 @@ from datetime import UTC, datetime
 from ipaddress import ip_address
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 SEVERITY_BY_LABEL = {
@@ -280,9 +280,6 @@ class WallarmParser:
 
         if locations_enabled():
             finding.unsaved_locations.append(LocationData.url(host=host, path=path))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint(host=host, path=path or None))
 
     def usable_host(self, value):
         """

@@ -6,7 +6,7 @@ from urllib.parse import urlparse
 from defusedxml import ElementTree
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
@@ -83,18 +83,6 @@ def attach_unique_extras(
                     fragment=truncate_str(fragment, 500),
                 ),
             )
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(
-                Endpoint(
-                    host=truncate_str(host, 500),
-                    port=port,
-                    path=truncate_str(path, 500),
-                    protocol=protocol,
-                    query=truncate_str(query, 1000),
-                    fragment=truncate_str(fragment, 500),
-                ),
-            )
 
     for i in range(len(requests)):
         if requests[i] or responses[i]:
@@ -131,9 +119,6 @@ def attach_extras(locations, requests, responses, finding, date, qid, test):
     for location in locations:
         if locations_enabled():
             finding.unsaved_locations.append(LocationData.url(url=location))
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints.append(Endpoint.from_uri(location))
 
     for i in range(len(requests)):
         if requests[i] or responses[i]:

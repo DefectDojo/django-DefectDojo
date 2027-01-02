@@ -5,8 +5,7 @@ import html2text
 from defusedxml import ElementTree
 from hyperlink._url import SCHEME_PORT_MAP  # noqa: PLC2701
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.system_settings.behaviour import get_setting as get_behaviour_setting
 from dojo.tools.locations import LocationData
 
@@ -292,13 +291,8 @@ class NexposeParser:
 
                 find = self.findings(dupe_key, dupes, vuln)
 
-                if locations_enabled():
-                    location = LocationData.url(host=host["name"])
-                    find.unsaved_locations.append(location)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    endpoint = Endpoint(host=host["name"])
-                    find.unsaved_endpoints.append(endpoint)
+                location = LocationData.url(host=host["name"])
+                find.unsaved_locations.append(location)
                 find.unsaved_tags = vuln.get("tags", [])
 
             # manage findings by service
@@ -308,35 +302,19 @@ class NexposeParser:
 
                     find = self.findings(dupe_key, dupes, vuln)
 
-                    if locations_enabled():
-                        location = LocationData.url(
-                            host=host["name"],
-                            port=service["port"],
-                            protocol=service["name"]
-                            if service["name"] in SCHEME_PORT_MAP
-                            else service["protocol"],
-                            fragment=service["protocol"].lower()
-                            if service["name"] == "dns"
-                            else None,
-                            # A little dirty hack but in case of DNS it is
-                            # important to know if vulnerability is on TCP or UDP
-                        )
-                        find.unsaved_locations.append(location)
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        endpoint = Endpoint(
-                            host=host["name"],
-                            port=service["port"],
-                            protocol=service["name"]
-                            if service["name"] in SCHEME_PORT_MAP
-                            else service["protocol"],
-                            fragment=service["protocol"].lower()
-                            if service["name"] == "dns"
-                            else None,
-                            # A little dirty hack but in case of DNS it is
-                            # important to know if vulnerability is on TCP or UDP
-                        )
-                        find.unsaved_endpoints.append(endpoint)
+                    location = LocationData.url(
+                        host=host["name"],
+                        port=service["port"],
+                        protocol=service["name"]
+                        if service["name"] in SCHEME_PORT_MAP
+                        else service["protocol"],
+                        fragment=service["protocol"].lower()
+                        if service["name"] == "dns"
+                        else None,
+                        # A little dirty hack but in case of DNS it is
+                        # important to know if vulnerability is on TCP or UDP
+                    )
+                    find.unsaved_locations.append(location)
                     find.unsaved_tags = vuln.get("tags", [])
 
         return list(dupes.values())

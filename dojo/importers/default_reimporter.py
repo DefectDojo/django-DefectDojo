@@ -1715,7 +1715,6 @@ class DefaultReImporter(BaseImporter, DefaultReImporterOptions):
         """
         # Copy unsaved items from the parser output onto the saved finding so record_for_finding can read them
         finding.unsaved_locations = getattr(finding_from_report, "unsaved_locations", [])
-        finding.unsaved_endpoints = getattr(finding_from_report, "unsaved_endpoints", [])
         self.location_handler.record_for_finding(finding, self.endpoints_to_add or None)
         # For matched/existing findings, do not update tags from the report,
         # consistent with how other fields are handled on reimport.

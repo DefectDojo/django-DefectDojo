@@ -12,14 +12,13 @@ from dojo.management.commands.fix_loop_duplicates import fix_loop_duplicates
 from dojo.models import Engagement, Finding, Product, System_Settings, User, copy_model_util
 from dojo.tasks import _async_dupe_delete_impl  # noqa: PLC2701
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class TestDuplicationLoops(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         testuser = User.objects.get(username="admin")

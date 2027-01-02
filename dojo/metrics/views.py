@@ -22,7 +22,6 @@ from dojo.finding.queries import get_authorized_findings
 from dojo.forms import ProductTagCountsForm, ProductTypeCountsForm, SimpleMetricsForm
 from dojo.labels import get_labels
 from dojo.metrics.utils import (
-    endpoint_queries,
     finding_queries,
     findings_queryset,
     get_accepted_in_period_details,
@@ -100,10 +99,6 @@ def metrics(request, mtype):
     if view == "Finding":
         page_name = str(labels.ORG_METRICS_BY_FINDINGS_LABEL)
         filters = finding_queries(prod_type, request)
-    # TODO: Delete this after the move to Locations
-    elif view == "Endpoint":
-        page_name = str(labels.ORG_METRICS_BY_ENDPOINTS_LABEL)
-        filters = endpoint_queries(prod_type, request)
 
     all_findings = findings_queryset(queryset_check(filters["all"]))
 

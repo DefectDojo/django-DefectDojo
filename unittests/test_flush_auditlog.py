@@ -12,14 +12,13 @@ from django.test import override_settings
 
 from dojo.models import Product_Type
 from dojo.tasks import flush_auditlog
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 logger = logging.getLogger(__name__)
 
 
-@versioned_fixtures
 class TestFlushAuditlog(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @override_settings(AUDITLOG_FLUSH_RETENTION_PERIOD=-1)
     def test_flush_auditlog_disabled(self):

@@ -3,10 +3,9 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
 from dojo.models import Dojo_User, Product_Type, User
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 
-@versioned_fixtures
 class ProductTypeAuthorizedUsersApiPermissionTest(DojoAPITestCase):
 
     """
@@ -16,7 +15,7 @@ class ProductTypeAuthorizedUsersApiPermissionTest(DojoAPITestCase):
     Mirrors unittests.test_product_authorized_users_api_authz.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     @classmethod
     def setUpTestData(cls):

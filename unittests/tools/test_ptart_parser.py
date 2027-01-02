@@ -1,4 +1,3 @@
-from django.conf import settings
 
 from dojo.importers.location_manager import LocationManager
 from dojo.models import Engagement, Product, Test
@@ -502,9 +501,6 @@ class TestPTARTParser(DojoTestCase):
             self.assertEqual([], parse_cwes_from_hit({}))
 
     def get_locations_from_hit(self, hit):
-        if not settings.V3_FEATURE_LOCATIONS:
-            # TODO: Delete this after the move to Locations
-            return parse_locations_from_hit(hit)
         return LocationManager.make_abstract_locations(parse_locations_from_hit(hit))
 
     def test_ptart_parser_tools_parse_locations_from_hit(self):

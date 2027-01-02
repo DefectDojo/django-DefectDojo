@@ -22,7 +22,7 @@ OLD_NO_SLA_DESCRIPTION = "No SLA is enforced for a product which uses this SLA c
 NEW_NO_SLA_DESCRIPTION = "No SLA is enforced for anything that uses this SLA configuration."
 UNIQUE_NAME_MESSAGE = "An entry with this name already exists."
 ENTITY_WORDS = ("product", "asset", "organization")
-SEED_FIXTURES = ("sla_configurations.json", "defect_dojo_sample_data.json", "defect_dojo_sample_data_locations.json")
+SEED_FIXTURES = ("sla_configurations.json", "defect_dojo_sample_data_locations.json")
 
 
 def _assert_relabel_neutral(test, text):

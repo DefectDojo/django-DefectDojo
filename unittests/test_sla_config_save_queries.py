@@ -9,15 +9,14 @@ from django.test.utils import CaptureQueriesContext
 from dojo.models import Product, Product_Type, SLA_Configuration
 from dojo.sla_config.helpers import async_update_sla_expiration_dates_sla_config_sync
 
-from .dojo_test_case import DojoTestCase, versioned_fixtures
+from .dojo_test_case import DojoTestCase
 
 DISPATCH = "dojo.celery_dispatch.dojo_dispatch_task"
 
 
-@versioned_fixtures
 class SLAConfigurationSaveQueriesTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.sla_config = SLA_Configuration.objects.create(name="Save queries", critical=7)

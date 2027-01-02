@@ -1,14 +1,11 @@
 """
-Base class and handler for location/endpoint managers in the import pipeline.
+Base class and handler for location managers in the import pipeline.
 
-BaseLocationManager defines the contract that both LocationManager (V3) and
-EndpointManager (legacy) must implement. LocationHandler is the facade that
-importers interact with — it picks the appropriate manager based on
-V3_FEATURE_LOCATIONS and delegates all calls through the shared interface.
-
-This structure prevents drift between the two managers: adding an abstract
-method to BaseLocationManager forces both to implement it, and callers can
-only access methods exposed by LocationHandler.
+BaseLocationManager defines the contract that LocationManager (and any plugin
+subclass of it) implements. LocationHandler is the facade that importers
+interact with: it builds the manager and delegates all calls through the
+shared interface, so callers can only access methods exposed by
+LocationHandler.
 """
 
 from __future__ import annotations
@@ -23,8 +20,7 @@ if TYPE_CHECKING:
 class BaseLocationManager(ABC):
 
     """
-    Abstract base for import-pipeline managers that handle network identifiers
-    (locations in V3, endpoints in legacy).
+    Abstract base for import-pipeline managers that handle locations.
 
     Subclasses must implement every abstract method. The importer never calls
     subclass-specific methods directly — it goes through LocationHandler.
@@ -46,7 +42,7 @@ class BaseLocationManager(ABC):
 
     @abstractmethod
     def clean_unsaved(self, finding: Finding) -> None:
-        """Clean the unsaved locations/endpoints on this finding."""
+        """Clean the unsaved locations on this finding."""
 
     @abstractmethod
     def record_for_finding(self, finding: Finding, extra_locations: list | None = None) -> None:
@@ -92,7 +88,7 @@ class BaseLocationManager(ABC):
 
     @abstractmethod
     def serialize_extra_locations(self, locations: list) -> dict:
-        """Serialize extra locations/endpoints for import history settings."""
+        """Serialize extra locations for import history settings."""
 
     @abstractmethod
     def persist(self) -> None:
@@ -102,12 +98,11 @@ class BaseLocationManager(ABC):
 class LocationHandler:
 
     """
-    Facade used by importers. Delegates to the appropriate BaseLocationManager
-    implementation based on V3_FEATURE_LOCATIONS.
+    Facade used by importers. Delegates to a BaseLocationManager implementation:
+    LocationManager, or the subclass a plugin passes as ``v3_manager_class``.
 
     Callers only see the methods defined here — they cannot reach into the
-    internal manager to call implementation-specific methods. This prevents
-    V3-only or endpoint-only code from leaking into shared importer logic.
+    internal manager to call implementation-specific methods.
     """
 
     def __init__(
@@ -115,14 +110,11 @@ class LocationHandler:
         product: Product,
         *,
         v3_manager_class: type[BaseLocationManager] | None = None,
-        v2_manager_class: type[BaseLocationManager] | None = None,
     ) -> None:
-        from dojo.importers.endpoint_manager import EndpointManager  # noqa: PLC0415
         from dojo.importers.location_manager import LocationManager  # noqa: PLC0415
-        from dojo.location.feature import locations_enabled  # noqa: PLC0415
 
         self._product = product
-        cls = (v3_manager_class or LocationManager) if locations_enabled() else (v2_manager_class or EndpointManager)
+        cls = v3_manager_class or LocationManager
         self._manager: BaseLocationManager = cls(product)
 
     # --- Delegates (one per BaseLocationManager method) ---

@@ -9,16 +9,15 @@ from django.urls import reverse
 from openpyxl import load_workbook
 
 from dojo.models import Dojo_User, Finding, Finding_Group, Test
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 # The export menu of a findings page sends the address of that page to the export view, which has to list the
 # findings of the page and nothing else. The tests follow the links a page renders instead of building them.
 @override_settings(SECURE_SSL_REDIRECT=False, WATSON_SEARCH_ENABLED=True)
-@versioned_fixtures
 class TestFindingExportScoping(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

@@ -1,6 +1,5 @@
 from typing import Any
 
-from dojo.models import Endpoint
 from dojo.tools.appcheck_web_application_scanner.engines.base import BaseEngineParser
 from dojo.tools.locations import LocationData
 
@@ -32,9 +31,3 @@ class NmapScanningEngineParser(BaseEngineParser):
         host = self.get_host(item)
         ports = self.get_ports(item)
         return [self.construct_location(host, port) for port in ports]
-
-    # TODO: Delete this after the move to Locations
-    def parse_endpoints(self, item: dict[str, Any]) -> list[Endpoint]:
-        host = self.get_host(item)
-        ports = self.get_ports(item)
-        return [self.construct_endpoint(host, port) for port in ports]

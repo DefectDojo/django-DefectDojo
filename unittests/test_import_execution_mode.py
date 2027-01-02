@@ -15,15 +15,14 @@ from dojo.models import (
     UserContactInfo,
 )
 
-from .dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_path, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase, DojoTestCase, get_unit_tests_path
 
 
-@versioned_fixtures
 class ImportExecutionModeResolverTest(DojoTestCase):
 
     """resolve_deduplication_execution_mode: request override > profile > default."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.user = Dojo_User.objects.get(username="admin")
@@ -88,12 +87,11 @@ class ImportExecutionModeResolverTest(DojoTestCase):
         self.assertFalse(Dojo_User.wants_block_execution(self.user))
 
 
-@versioned_fixtures
 class ImporterDispatchKwargsTest(DojoTestCase):
 
     """deduplication_execution_mode -> dojo_dispatch_task force flags."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _importer(self, mode, **extra):
         return DefaultImporter(
@@ -135,10 +133,9 @@ class _JoinedResult:
 
 
 # Regression: async_wait reported deduplication complete after one of its batches failed.
-@versioned_fixtures
 class AsyncWaitJoinTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _join(self, *results):
         importer = DefaultImporter(
@@ -158,7 +155,6 @@ class AsyncWaitJoinTest(DojoTestCase):
         self.assertFalse(self._join(_JoinedResult(failed=False), _JoinedResult(failed=True)))
 
 
-@versioned_fixtures
 @override_settings(CELERY_TASK_ALWAYS_EAGER=True)
 class ImportExecutionModeAPITest(DojoAPITestCase):
 
@@ -170,7 +166,7 @@ class ImportExecutionModeAPITest(DojoAPITestCase):
     runs against a different DB and could never see the test transaction's data).
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -215,12 +211,11 @@ class ImportExecutionModeAPITest(DojoAPITestCase):
             self.import_scan(payload, 400)
 
 
-@versioned_fixtures
 class NotificationDeduplicationRefreshTest(DojoTestCase):
 
     """notify_scan_added refreshes duplicate status from the DB once dedup is complete."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def _importer(self):
         test = Test.objects.first()

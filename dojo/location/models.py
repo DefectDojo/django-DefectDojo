@@ -10,6 +10,7 @@ from django.db import IntegrityError, transaction
 from django.db.models import (
     CASCADE,
     RESTRICT,
+    BigIntegerField,
     CharField,
     DateTimeField,
     Exists,
@@ -19,6 +20,7 @@ from django.db.models import (
     Model,
     OneToOneField,
     OuterRef,
+    PositiveIntegerField,
     Q,
     QuerySet,
     TextChoices,
@@ -229,6 +231,108 @@ class Location(BaseModel):
                     "relationship_data": relationship_data if relationship_data is not None else {},
                 },
             )[0]
+
+    @classmethod
+    def associate_many_with_finding(cls, finding: Finding, location_ids: Iterable[int]) -> list[LocationFindingReference]:
+        """
+        Link ``finding`` to each of ``location_ids``, as ``associate_with_finding`` does one location at a time.
+
+        The rows written are the ones ``associate_with_finding`` writes with its defaults: a reference attributed to
+        the finding's own test, with the status the finding's status gives it, and a reference from the finding's
+        product to each location the product had none to, Active when the location has an Active reference on a
+        finding of that product. A location the finding already has a reference to for its test is left as it is.
+
+        The reads and writes take a fixed number of queries however many locations are linked. Each new reference
+        is announced with ``post_save`` as a single save announces it, with the per-row tag inheritance held back
+        and run once for every location at the end. When a concurrent writer creates one of the rows first, every
+        location is linked one at a time through ``associate_with_finding`` instead, which tolerates that.
+        """
+        location_ids = list(dict.fromkeys(location_ids))
+        if not location_ids:
+            return []
+        test_id = finding.test_id
+        linked = set(
+            LocationFindingReference.objects.filter(
+                finding=finding, test_id=test_id, location_id__in=location_ids,
+            ).values_list("location_id", flat=True),
+        )
+        locations = cls.objects.in_bulk([location_id for location_id in location_ids if location_id not in linked])
+        to_link = [locations[location_id] for location_id in location_ids if location_id in locations]
+        if not to_link:
+            return []
+        product = finding.test.engagement.product
+        status = to_link[0].status_from_finding(finding)
+        unlinked_to_product = {location.id for location in to_link} - set(
+            LocationProductReference.objects.filter(
+                product=product, location__in=to_link,
+            ).values_list("location_id", flat=True),
+        )
+        # status_from_product, read before the writes: the new reference makes a location Active for the product
+        # when it is Active itself, otherwise an Active reference on another of the product's findings does.
+        active_in_product = set()
+        if unlinked_to_product and status != FindingLocationStatus.Active:
+            active_in_product = set(
+                LocationFindingReference.objects.filter(
+                    location_id__in=unlinked_to_product,
+                    finding__test__engagement__product=product,
+                    status=FindingLocationStatus.Active,
+                ).values_list("location_id", flat=True),
+            )
+        try:
+            with transaction.atomic():
+                references = LocationFindingReference.objects.bulk_create([
+                    LocationFindingReference(
+                        location=location,
+                        finding=finding,
+                        test_id=test_id,
+                        status=status,
+                        relationship="",
+                        relationship_data={},
+                    )
+                    for location in to_link
+                ])
+                product_references = LocationProductReference.objects.bulk_create([
+                    LocationProductReference(
+                        location=location,
+                        product=product,
+                        status=(
+                            ProductLocationStatus.Active
+                            if status == FindingLocationStatus.Active or location.id in active_in_product
+                            else ProductLocationStatus.Mitigated
+                        ),
+                        relationship="",
+                        relationship_data={},
+                    )
+                    for location in to_link
+                    if location.id in unlinked_to_product
+                ])
+                cls._announce_new_references([*references, *product_references], to_link, product)
+        except IntegrityError:
+            # A concurrent writer created one of the rows first: link each location as a single association does.
+            return [location.associate_with_finding(finding) for location in to_link]
+        return references
+
+    @staticmethod
+    def _announce_new_references(references: list, locations: list[Location], product: Product) -> None:
+        """Send each new reference's ``post_save``, then sync the locations' inherited tags once for all of them."""
+        from django.db.models.signals import post_save  # noqa: PLC0415
+
+        from dojo.tags.inheritance import (  # noqa: PLC0415
+            apply_inherited_tags_for_locations,
+            suppress_tag_inheritance,
+        )
+
+        with suppress_tag_inheritance():
+            for reference in references:
+                post_save.send(
+                    sender=type(reference),
+                    instance=reference,
+                    created=True,
+                    update_fields=None,
+                    raw=False,
+                    using=reference._state.db,
+                )
+        apply_inherited_tags_for_locations(locations, product=product)
 
     def disassociate_from_finding(
         self,
@@ -752,3 +856,47 @@ class LocationProductReference(BaseModel, ReferenceDataMixin):
     def __str__(self) -> str:
         """Return the string representation of a LocationProductReference."""
         return f"{self.location} - Product: {self.product} ({self.status})"
+
+
+class EndpointMigrationState(Model):
+
+    """
+    Where the Endpoints to Locations migration (``manage.py migrate_endpoints_to_locations``) stands.
+
+    A single row, written by that command when a pass starts, after every chunk it commits, and when the
+    pass ends. The initializer reads it to skip an instance that is already migrated and to resume a pass
+    that was interrupted (see ``dojo.location.endpoint_migration``). It goes with the Endpoint tables.
+    """
+
+    SINGLETON_ID = 1
+
+    last_endpoint_id = BigIntegerField(
+        null=True,
+        blank=True,
+        help_text=_("The last Endpoint id the latest pass migrated through. A resumed pass starts after it."),
+    )
+    started_at = DateTimeField(null=True, blank=True, help_text=_("When the latest pass started."))
+    completed_at = DateTimeField(
+        null=True,
+        blank=True,
+        help_text=_("When the latest pass reached the last Endpoint. Empty while a pass runs or after one stopped."),
+    )
+    failed_endpoints = PositiveIntegerField(
+        default=0,
+        help_text=_("Endpoints the passes since the last full pass could not migrate."),
+    )
+
+    class Meta:
+        verbose_name = "Endpoint migration state"
+        verbose_name_plural = "Endpoint migration state"
+
+    def __str__(self) -> str:
+        """Return the string representation of the migration state."""
+        if self.completed_at is not None:
+            return f"Completed through endpoint {self.last_endpoint_id} at {self.completed_at}"
+        return f"In progress after endpoint {self.last_endpoint_id}"
+
+    @classmethod
+    def load(cls) -> EndpointMigrationState | None:
+        """Return the state row, or None when no pass has ever started."""
+        return cls.objects.filter(pk=cls.SINGLETON_ID).first()

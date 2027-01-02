@@ -4,10 +4,8 @@ from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 
 from dojo.models import User
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class UserIdentityFieldAuthzTest(APITestCase):
 
     """
@@ -17,7 +15,7 @@ class UserIdentityFieldAuthzTest(APITestCase):
     the email-based password-reset flow.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         # Non-superuser delegate with only the user-management config permissions.

@@ -5,7 +5,7 @@ import re
 from defusedxml.ElementTree import parse
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -97,9 +97,6 @@ class WapitiParser:
 
                 if locations_enabled():
                     finding.unsaved_locations = [LocationData.url(url=url)]
-                else:
-                    # TODO: Delete this after the move to Locations
-                    finding.unsaved_endpoints = [Endpoint.from_uri(url)]
 
                 finding.unsaved_req_resp = [
                     {"req": entry.findtext("http_request"), "resp": ""},
@@ -114,9 +111,6 @@ class WapitiParser:
                     find = dupes[dupe_key]
                     if locations_enabled():
                         find.unsaved_locations.extend(finding.unsaved_locations)
-                    else:
-                        # TODO: Delete this after the move to Locations
-                        find.unsaved_endpoints.extend(finding.unsaved_endpoints)
                     find.unsaved_req_resp.extend(finding.unsaved_req_resp)
                     find.nb_occurences += finding.nb_occurences
                 else:

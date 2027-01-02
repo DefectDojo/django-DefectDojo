@@ -10,8 +10,6 @@ from dojo.location.status import FindingLocationStatus
 from dojo.models import (
     Dojo_User,
     DojoMeta,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Note_Type,
@@ -24,7 +22,7 @@ from dojo.models import (
 )
 from dojo.url.models import URL
 from dojo.utils import create_bleached_link
-from unittests.dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
 class _AnchorParser(HTMLParser):
@@ -515,7 +513,6 @@ class TestFindingModelMixin:
         # the above here only shows that invalid vectors can be saved
 
 
-@skip_unless_v3
 class TestFindingModel(DojoTestCase, TestFindingModelMixin):
     fixtures = ["dojo_testdata_locations.json"]
 
@@ -540,57 +537,6 @@ class TestFindingModel(DojoTestCase, TestFindingModelMixin):
         self.finding = Finding.objects.create(title="Close Finding Test", active=True, test=self.test)
         self.url = URL.get_or_create_from_values(host="test.local")
         self.url.location.associate_with_finding(self.finding)
-
-
-@skip_unless_v2
-class TestFindingModelWithEndpoints(DojoTestCase, TestFindingModelMixin):
-    fixtures = ["dojo_testdata.json"]
-
-    def setUp(self):
-        self.user = User.objects.first()  # Use a user from fixtures
-        self.product_type = Product_Type.objects.create(name="Test Product Type")
-        self.product = Product.objects.create(name="Test Product", description="test prod", prod_type=self.product_type)
-        self.engagement = Engagement.objects.create(
-            name="Test Engagement",
-            product=self.product,
-            target_start=now(),
-            target_end=now(),
-        )
-        self.test_type = Test_Type.objects.create(name="Unit Test Type")
-        self.test = Test.objects.create(
-            engagement=self.engagement,
-            test_type=self.test_type,
-            title="Test for Finding",
-            target_start=now(),
-            target_end=now(),
-        )
-        self.finding = Finding.objects.create(title="Close Finding Test", active=True, test=self.test)
-        self.endpoint = Endpoint.objects.create(host="test.local", product=self.product)
-        self.endpoint_status = Endpoint_Status.objects.create(finding=self.finding, endpoint=self.endpoint)
-        self.finding.status_finding.add(self.endpoint_status)
-
-    def test_close_finding_with_naive_date(self):
-        note_type_obj = Note_Type.objects.create(name="General")
-        naive_date = date.today()  # No timezone
-        close_finding(
-            finding=self.finding,
-            user=self.user,
-            is_mitigated=True,
-            mitigated=naive_date,
-            mitigated_by=None,
-            false_p=False,
-            out_of_scope=False,
-            duplicate=False,
-            note_entry="Mitigation note",
-            note_type=note_type_obj,
-        )
-        self.assertFalse(is_naive(self.finding.mitigated))
-        note = Notes.objects.filter(finding=self.finding).first()
-        self.assertIsNotNone(note)
-        self.assertFalse(is_naive(note.date))
-        status = Endpoint_Status.objects.filter(finding=self.finding).first()
-        self.assertTrue(status.mitigated)
-        self.assertFalse(is_naive(status.mitigated_time))
 
 
 class TestFindingComponentNormalization(DojoTestCase):
@@ -644,9 +590,8 @@ class TestFindingComponentNormalization(DojoTestCase):
         self.assertEqual(distinct_names, {None})
 
 
-@versioned_fixtures
 class TestFindingSLAExpiration(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def run(self, result=None):
         testuser = User.objects.get(username="admin")

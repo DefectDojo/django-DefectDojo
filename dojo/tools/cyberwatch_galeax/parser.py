@@ -7,8 +7,7 @@ import cvss.parser
 from cvss.cvss3 import CVSS3
 from django.utils import timezone
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 logger = logging.getLogger(__name__)
@@ -207,11 +206,7 @@ class CyberwatchGaleaxParser:
         if not products:
             mitigated_date = timezone.now()
             mitigation = f"Fixed At: {mitigated_date}"
-            if locations_enabled():
-                locations = [LocationData.url(host=e) for e in c_data["no_product_locations"]]
-            else:
-                # TODO: Delete this after the move to Locations
-                locations = [Endpoint(host=e) for e in c_data["no_product_locations"]]
+            locations = [LocationData.url(host=e) for e in c_data["no_product_locations"]]
 
             findings.append(
                 self.create_finding(
@@ -241,11 +236,7 @@ class CyberwatchGaleaxParser:
             if mitigated_date and not active_status:
                 mitigation = f"Fixed At: {mitigated_date}"
 
-            if locations_enabled():
-                locations = [LocationData.url(host=e) for e in p_data["locations"]]
-            else:
-                # TODO: Delete this after the move to Locations
-                locations = [Endpoint(host=e) for e in p_data["locations"]]
+            locations = [LocationData.url(host=e) for e in p_data["locations"]]
 
             findings.append(
                 self.create_finding(
@@ -328,11 +319,7 @@ class CyberwatchGaleaxParser:
             component_version=component_version,
         )
 
-        if locations_enabled():
-            finding.unsaved_locations = locations
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = locations
+        finding.unsaved_locations = locations
 
         if cve_code:
             finding.unsaved_vulnerability_ids = [cve_code]
@@ -454,11 +441,7 @@ class CyberwatchGaleaxParser:
         if cve_announcements:
             finding.unsaved_vulnerability_ids = cve_announcements
 
-        if locations_enabled():
-            finding.unsaved_locations = unsaved_locations
-        else:
-            # TODO: Delete this after the move to Locations
-            finding.unsaved_endpoints = unsaved_locations
+        finding.unsaved_locations = unsaved_locations
 
         return finding
 
@@ -473,13 +456,8 @@ class CyberwatchGaleaxParser:
                 continue
 
             computer_name = server.get("computer_name", "Unknown Hostname")
-            if locations_enabled():
-                location = LocationData.url(host=computer_name)
-                unsaved_locations.append(location)
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoint = Endpoint(host=computer_name)
-                unsaved_locations.append(endpoint)
+            location = LocationData.url(host=computer_name)
+            unsaved_locations.append(location)
 
             server_active_value = server.get("active")
             server_active_status = (server_active_value == "active")

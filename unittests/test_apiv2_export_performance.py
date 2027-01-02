@@ -11,10 +11,7 @@ from django.test.utils import CaptureQueriesContext
 from django.urls import reverse
 from django.utils import timezone
 
-from dojo.endpoint.models import Endpoint_Status
-from dojo.endpoint.utils import endpoint_get_or_create
 from dojo.finding.helper import save_vulnerability_ids
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.status import ProductLocationStatus
 from dojo.models import (
@@ -31,7 +28,6 @@ from dojo.models import (
     ChoiceQuestion,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     Engagement_Survey,
     FileUpload,
@@ -55,28 +51,22 @@ from dojo.models import (
     TextQuestion,
 )
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
-# Keyed on locations_enabled(). Each batch of findings runs one query per prefetch in finding_queryset(): notes,
+# Each batch of findings runs one query per prefetch in finding_queryset(): notes,
 # their history, vulnerability_references, finding_cwe_set, reviewers, found_by, risk_acceptance_set, tags,
 # jira_issue, finding_group_set, finding_group_set__jira_issue, files, burprawrequestresponse_set and finding_meta (14).
 # Django skips a nested level (finding_group_set__jira_issue, locations__location, locations__location__tags) when
 # the batch has no row at the level above it, so add_findings gives every finding a group and two endpoints.
-QUERIES_PER_FINDING_BATCH = {
-    # Locations mode adds locations, locations__location and locations__location__tags.
-    True: 17,
-    # Endpoints mode adds status_finding (with its endpoint joined) and endpoint__tags.
-    False: 16,
-}
+# The locations, locations__location and locations__location__tags prefetches add 3.
+QUERIES_PER_FINDING_BATCH = 17
 
-# One page of product_endpoint lines is the page query, a prefetch of the tags and a prefetch of the metadata, in both
-# modes. A page with no row runs the page query only.
+# One page of product_endpoint lines is the page query, a prefetch of the tags and a prefetch of the metadata. A page with no row runs the page query only.
 PRODUCT_ENDPOINT_QUERIES_PER_PAGE = 3
 
 
-@versioned_fixtures
 class TestProductExportQueryCount(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -96,12 +86,8 @@ class TestProductExportQueryCount(DojoAPITestCase):
             finding.save()
             save_vulnerability_ids(finding, [f"CVE-2024-{i:04d}"])
             for n in range(2):
-                if locations_enabled():
-                    url = URL.get_or_create_from_object(URL.from_value(f"https://{prefix}-{i}-{n}.example"))
-                    url.location.associate_with_finding(finding)
-                else:
-                    endpoint, _ = endpoint_get_or_create(host=f"{prefix}-{i}-{n}.example", product=product)
-                    Endpoint_Status.objects.create(finding=finding, endpoint=endpoint)
+                url = URL.get_or_create_from_object(URL.from_value(f"https://{prefix}-{i}-{n}.example"))
+                url.location.associate_with_finding(finding)
             finding.notes.add(Notes.objects.create(entry=f"{prefix}-{i}", author=self.admin))
             file_upload = FileUpload.objects.create(title="poc.txt", file=ContentFile(b"hello", name="poc.txt"))
             self.addCleanup(file_upload.file.storage.delete, file_upload.file.name)
@@ -217,27 +203,19 @@ class TestProductExportQueryCount(DojoAPITestCase):
             ChoiceAnswer.objects.create(question=pick, answered_survey=response).answer.add(*choices)
 
     def grow_product_endpoints(self, product: Product, total: int) -> None:
-        count = total - (LocationProductReference if locations_enabled() else Endpoint).objects.filter(product=product).count()
+        count = total - LocationProductReference.objects.filter(product=product).count()
         prefix = f"g{total}"
-        if locations_enabled():
-            owners = Location.objects.bulk_create(
-                Location(location_type="url", location_value=f"https://{prefix}-{i}.example") for i in range(count)
-            )
-            LocationProductReference.objects.bulk_create(
-                LocationProductReference(location=owner, product=product, status=ProductLocationStatus.Active) for owner in owners
-            )
-            DojoMeta.objects.bulk_create(
-                [DojoMeta(location=owner, location_product=product, name="k", value="v") for owner in owners]
-                + [DojoMeta(location=owner, name="z", value="v") for owner in owners],
-            )
-            model = Location
-        else:
-            owners = Endpoint.objects.bulk_create(
-                Endpoint(product=product, protocol="https", host=f"{prefix}-{i}.example") for i in range(count)
-            )
-            DojoMeta.objects.bulk_create(DojoMeta(endpoint=owner, name="k", value="v") for owner in owners)
-            model = Endpoint
-        field = model._meta.get_field("tags")
+        owners = Location.objects.bulk_create(
+            Location(location_type="url", location_value=f"https://{prefix}-{i}.example") for i in range(count)
+        )
+        LocationProductReference.objects.bulk_create(
+            LocationProductReference(location=owner, product=product, status=ProductLocationStatus.Active) for owner in owners
+        )
+        DojoMeta.objects.bulk_create(
+            [DojoMeta(location=owner, location_product=product, name="k", value="v") for owner in owners]
+            + [DojoMeta(location=owner, name="z", value="v") for owner in owners],
+        )
+        field = Location._meta.get_field("tags")
         owner_column, tag_column = (column.name for column in field.remote_field.through._meta.fields if column.name != "id")
         tags = [field.related_model.objects.get_or_create(name=name)[0] for name in ("perf_a", "perf_b")]
         field.remote_field.through.objects.bulk_create(
@@ -265,7 +243,7 @@ class TestProductExportQueryCount(DojoAPITestCase):
             q_1 = self.measure(self.url)
             self.add_findings(self.product, 4, "d")
             q_2 = self.measure(self.url)
-        self.assertEqual(QUERIES_PER_FINDING_BATCH[locations_enabled()], q_2 - q_1, f"{q_1} queries before the extra batch, {q_2} after.")
+        self.assertEqual(QUERIES_PER_FINDING_BATCH, q_2 - q_1, f"{q_1} queries before the extra batch, {q_2} after.")
 
     def test_query_count_is_constant_across_engagements_tests_and_risk_acceptances(self):
         self.add_owners(self.product, 4, "f")

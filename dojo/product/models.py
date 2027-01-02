@@ -244,29 +244,6 @@ class Product(BaseModel):
                                             test__engagement__product=self).count()
             return self.active_verified_finding_count
 
-    # TODO: Delete this after the move to Locations
-    @cached_property
-    def endpoint_host_count(self):
-        # active_endpoints is (should be) prefetched
-        endpoints = getattr(self, "active_endpoints", None)
-
-        hosts = []
-        for e in endpoints:
-            if e.host in hosts:
-                continue
-            hosts.append(e.host)
-
-        return len(hosts)
-
-    # TODO: Delete this after the move to Locations
-    @cached_property
-    def endpoint_count(self):
-        # active_endpoints is (should be) prefetched
-        endpoints = getattr(self, "active_endpoints", None)
-        if endpoints:
-            return len(self.active_endpoints)
-        return 0
-
     def open_findings(self, start_date=None, end_date=None):
         if start_date is None or end_date is None:
             return {}

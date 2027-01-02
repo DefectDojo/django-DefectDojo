@@ -7,10 +7,8 @@ from rest_framework.test import APIClient, APITestCase
 
 from dojo.models import Dojo_User, UserContactInfo
 from dojo.user.utils import get_configuration_permissions_codenames
-from unittests.dojo_test_case import versioned_fixtures
 
 
-@versioned_fixtures
 class UserListQueryCountTest(APITestCase):
 
     """
@@ -28,7 +26,7 @@ class UserListQueryCountTest(APITestCase):
     how many users are returned.
     """
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

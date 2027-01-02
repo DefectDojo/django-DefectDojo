@@ -5,7 +5,7 @@ from ipaddress import ip_address
 from urllib.parse import urlparse
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # Probely reports severity as an integer, and only these three values exist. Anything else becomes
@@ -183,11 +183,6 @@ class ProbelyParser:
                 return
             if locations_enabled():
                 finding.unsaved_locations.append(LocationData.url(
-                    host=parsed.hostname, protocol=parsed.scheme or None, port=parsed.port,
-                ))
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints.append(Endpoint(
                     host=parsed.hostname, protocol=parsed.scheme or None, port=parsed.port,
                 ))
 

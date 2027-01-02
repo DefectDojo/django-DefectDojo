@@ -12,10 +12,7 @@ User = get_user_model()
 # The legacy /simple_search page is watson's only reader, so when watson is disabled
 # (DD_WATSON_SEARCH_ENABLED=False) the view must stop serving instead of calling
 # watson.filter/search on models that were never registered.
-#
-# V3_FEATURE_LOCATIONS is pinned off so this matches OSS CI defaults (the deprecated
-# Endpoint model raises under V3, which is unrelated to what we assert here).
-@override_settings(SECURE_SSL_REDIRECT=False, V3_FEATURE_LOCATIONS=False)
+@override_settings(SECURE_SSL_REDIRECT=False)
 class TestSimpleSearchWatsonToggle(DojoTestCase):
 
     def setUp(self):

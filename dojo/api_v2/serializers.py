@@ -17,13 +17,11 @@ from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.exceptions import ValidationError as RestFrameworkValidationError
 
-from dojo.endpoint.queries import get_authorized_endpoints
 from dojo.importers.auto_create_context import AutoCreateContextManager
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.importers.default_reimporter import DefaultReImporter
 from dojo.importers.name_aliases import normalize_import_name_aliases
-from dojo.location.feature import locations_enabled
 from dojo.location.models import Location, LocationProductReference
 from dojo.location.queries import get_authorized_locations
 from dojo.models import (
@@ -36,7 +34,6 @@ from dojo.models import (
     Development_Environment,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     FileUpload,
     Finding,
@@ -265,19 +262,18 @@ class MetaSerializer(serializers.ModelSerializer):
     )
 
     def validate(self, data):
-        if locations_enabled():
-            # Legacy clients name the location through ``endpoint``. The field defaults to
-            # None, so only an endpoint that was actually given may stand in for ``location``;
-            # popping unconditionally used to replace a real location with None.
-            endpoint = data.pop("endpoint", None)
-            if endpoint is not None:
-                data["location"] = endpoint
+        # Legacy clients name the location through ``endpoint``. The field defaults to
+        # None, so only an endpoint that was actually given may stand in for ``location``;
+        # popping unconditionally used to replace a real location with None.
+        endpoint = data.pop("endpoint", None)
+        if endpoint is not None:
+            data["location"] = endpoint
         if (location_product := data.get("location_product")) is not None:
             if (location := data.get("location")) is None:
                 raise serializers.ValidationError({"location_product": "location_product only applies to location metadata."})
             if not LocationProductReference.objects.filter(location=location, product=location_product).exists():
                 raise serializers.ValidationError({"location_product": "The product does not reference this location."})
-        elif (location := data.get("location")) is not None and locations_enabled():
+        elif (location := data.get("location")) is not None:
             # Location metadata belongs to one product. A location recorded by a single
             # product is scoped to it; one recorded by several products takes the caller's
             # product when that is unambiguous, and otherwise the request has to say which one.
@@ -292,17 +288,6 @@ class MetaSerializer(serializers.ModelSerializer):
                 data["location_product"] = products.get()
         DojoMeta(**data).clean()
         return data
-
-    # TODO: Delete this after the move to Locations
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if not locations_enabled():
-            self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
-                queryset=Endpoint.objects.all(),
-                required=False,
-                default=None,
-                allow_null=True,
-            )
 
     class Meta:
         model = DojoMeta
@@ -330,17 +315,6 @@ class MetaMainSerializer(serializers.Serializer):
         allow_null=True,
     )
     metadata = MetadataSerializer(many=True)
-
-    # TODO: Delete this after the move to Locations
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        if not locations_enabled():
-            self.fields["endpoint"] = serializers.PrimaryKeyRelatedField(
-                queryset=Endpoint.objects.all(),
-                required=False,
-                default=None,
-                allow_null=True,
-            )
 
     def validate(self, data):
         product_id = data.get("product", None)
@@ -402,11 +376,6 @@ class AppAnalysisSerializer(serializers.ModelSerializer):
         fields = "__all__"
 
 
-from dojo.endpoint.api.serializer import (  # noqa: E402, F401 -- re-export; prefetcher discovery requires all moved ModelSerializers here
-    EndpointParamsSerializer,
-    EndpointSerializer,
-    EndpointStatusSerializer,
-)
 from dojo.jira.api.serializers import (  # noqa: E402, F401 -- backward compat re-export
     JIRAInstanceSerializer,
     JIRAIssueSerializer,
@@ -642,10 +611,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         required=False,
     )
 
-    # TODO: Delete this after the move to Locations
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Scope endpoint_to_add to the locations/endpoints the requesting user is authorized for.
+        # Scope endpoint_to_add to the locations the requesting user is authorized for.
         user = getattr(self.context.get("request"), "user", None)
         # An unauthenticated user (e.g. AnonymousUser during OpenAPI schema
         # generation, where the request has no real user) is truthy but cannot
@@ -653,18 +621,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         # an empty queryset instead of raising on the AnonymousUser instance.
         if user is not None and not user.is_authenticated:
             user = None
-        if not locations_enabled():
-            # TODO: why do we allow only existing endpoints?
-            self.fields["endpoint_to_add"] = serializers.PrimaryKeyRelatedField(
-                queryset=get_authorized_endpoints("view", user=user) if user else Endpoint.objects.none(),
-                required=False,
-                default=None,
-                help_text=_("Enter the ID of an Endpoint that is associated with the target Product. New Findings will be added to that Endpoint."),
-            )
-        else:
-            self.fields["endpoint_to_add"].queryset = (
-                get_authorized_locations("view", user=user) if user else Location.objects.none()
-            )
+        self.fields["endpoint_to_add"].queryset = (
+            get_authorized_locations("view", user=user) if user else Location.objects.none()
+        )
 
     def get_importer(
         self,
@@ -766,13 +725,9 @@ class CommonImportScanSerializer(serializers.Serializer):
         else:
             context["verified"] = None
         if endpoints_to_add := data.get("endpoint_to_add"):
-            if locations_enabled():
-                # Note: The serializer resolves Location references, but we must pass along to the importer
-                # AbstractLocation objects, hence the .url access.
-                context["endpoints_to_add"] = [endpoints_to_add.url]
-            else:
-                # TODO: Delete this after the move to Locations
-                context["endpoints_to_add"] = [endpoints_to_add]
+            # Note: The serializer resolves Location references, but we must pass along to the importer
+            # AbstractLocation objects, hence the .url access.
+            context["endpoints_to_add"] = [endpoints_to_add.url]
         else:
             context["endpoints_to_add"] = None
         # Convert the tags to a list if needed. At this point, the
@@ -1223,7 +1178,6 @@ class ReportGenerateSerializer(serializers.Serializer):
     report_name = serializers.CharField(max_length=200)
     report_info = serializers.CharField(max_length=200)
     test = TestSerializer(many=False, read_only=True)
-    endpoint = EndpointSerializer(many=False, read_only=True)
     findings = FindingSerializer(many=True, read_only=True)
     user = UserStubSerializer(many=False, read_only=True)
     team_name = serializers.CharField(max_length=200)
@@ -1236,19 +1190,15 @@ class ReportGenerateSerializer(serializers.Serializer):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Locations are the default under V3; V3EndpointCompatibleSerializer presents them with the
-        # same endpoint-compatible shape the V3 /endpoints route uses. Legacy Endpoints are the
-        # V2-only exception. The lazy import avoids a circular import: endpoint_compat imports this
-        # module (and its viewset references ReportGenerateSerializer in @extend_schema at
-        # class-definition time).
-        if locations_enabled():
-            from dojo.location.api.endpoint_compat import (  # noqa: PLC0415
-                V3EndpointCompatibleSerializer,
-            )
-            self.fields["endpoints"] = V3EndpointCompatibleSerializer(many=True, read_only=True)
-        else:
-            # TODO: Delete this after the move to Locations
-            self.fields["endpoints"] = EndpointSerializer(many=True, read_only=True)
+        # V3EndpointCompatibleSerializer presents Locations with the same endpoint-compatible shape
+        # the /endpoints route uses. The lazy import avoids a circular import: endpoint_compat
+        # imports this module (and its viewset references ReportGenerateSerializer in @extend_schema
+        # at class-definition time).
+        from dojo.location.api.endpoint_compat import (  # noqa: PLC0415
+            V3EndpointCompatibleSerializer,
+        )
+        self.fields["endpoint"] = V3EndpointCompatibleSerializer(many=False, read_only=True)
+        self.fields["endpoints"] = V3EndpointCompatibleSerializer(many=True, read_only=True)
 
 
 from dojo.jira.api.serializers import (  # noqa: E402, F401 backward compat

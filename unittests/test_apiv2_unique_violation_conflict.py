@@ -36,7 +36,6 @@ from rest_framework.test import APIClient, APITestCase
 
 from dojo.api_v2.exception_handler import custom_exception_handler
 from dojo.models import Product
-from unittests.dojo_test_case import versioned_fixtures
 
 # SQLSTATE 23505 = unique_violation.
 UNIQUE_VIOLATION_SQLSTATE = "23505"
@@ -56,12 +55,11 @@ FOREIGN_KEY_MESSAGE = (
 NOT_NULL_MESSAGE = 'null value in column "name" of relation "dojo_product" violates not-null constraint'
 
 
-@versioned_fixtures
 class UniqueViolationExceptionHandlerTest(APITestCase):
 
     """Coverage of the handler's IntegrityError branch."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_postgres_unique_violation_returns_409(self):
         response = custom_exception_handler(IntegrityError(POSTGRES_UNIQUE_MESSAGE), {})
@@ -145,12 +143,11 @@ class UniqueViolationExceptionHandlerTest(APITestCase):
         self.assertEqual(response.status_code, 409)
 
 
-@versioned_fixtures
 class UniqueViolationApiTest(APITestCase):
 
     """Coverage through a real create endpoint and the configured handler."""
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         token = Token.objects.get(user__username="admin")

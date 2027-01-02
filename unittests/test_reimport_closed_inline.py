@@ -5,7 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 
 from dojo.models import IMPORT_CLOSED_FINDING, Finding, Test, Test_Import_Finding_Action, User
 
-from .dojo_test_case import DojoAPITestCase, versioned_fixtures
+from .dojo_test_case import DojoAPITestCase
 
 
 def _report(**status):
@@ -21,9 +21,8 @@ def _report(**status):
     )
 
 
-@versioned_fixtures
 class ReimportClosedInlineTest(DojoAPITestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")

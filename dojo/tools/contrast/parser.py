@@ -3,8 +3,7 @@ import datetime
 import io
 import sys
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -57,21 +56,12 @@ class ContrastParser:
                 nb_occurences=1,
             )
             if uri := row.get("Request URI"):
-                if locations_enabled():
-                    location = LocationData.url(
-                        host="0.0.0.0",  # noqa: S104
-                        path=uri,
-                        protocol=row.get("Request Protocol"),
-                    )
-                    finding.unsaved_locations.append(location)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    endpoint = Endpoint(
-                        host="0.0.0.0",  # noqa: S104
-                        path=uri,
-                        protocol=row.get("Request Protocol"),
-                    )
-                    finding.unsaved_endpoints.append(endpoint)
+                location = LocationData.url(
+                    host="0.0.0.0",  # noqa: S104
+                    path=uri,
+                    protocol=row.get("Request Protocol"),
+                )
+                finding.unsaved_locations.append(location)
 
             if (
                 row.get("Request Qs", "")
@@ -95,15 +85,9 @@ class ContrastParser:
                     + "\n-----\n"
                     + finding.description
                 )
-                if locations_enabled():
-                    dupes[dupe_key].unsaved_locations.extend(
-                        finding.unsaved_locations,
-                    )
-                else:
-                    # TODO: Delete this after the move to Locations
-                    dupes[dupe_key].unsaved_endpoints.extend(
-                        finding.unsaved_endpoints,
-                    )
+                dupes[dupe_key].unsaved_locations.extend(
+                    finding.unsaved_locations,
+                )
                 dupes[dupe_key].nb_occurences += finding.nb_occurences
                 dupes[
                     dupe_key

@@ -26,7 +26,6 @@ from dojo import __version__
 from dojo.api_v2.serializers import SLAConfigurationSerializer
 from dojo.authorization.api_permissions import IsSuperUser
 from dojo.development_environment.api.serializer import DevelopmentEnvironmentSerializer
-from dojo.endpoint.models import Endpoint_Status
 from dojo.export.api.serializers import (
     CHECK_LIST_ISSUE_FIELDS,
     ExportAnnouncementSerializer,
@@ -69,7 +68,6 @@ from dojo.export.api.serializers import (
 )
 from dojo.finding.api.serializer import FindingTemplateSerializer
 from dojo.github.models import GITHUB_Conf, GITHUB_Issue, GITHUB_PKey
-from dojo.location.feature import locations_enabled
 from dojo.location.models import LocationProductReference
 from dojo.models import (
     Answered_Survey,
@@ -82,7 +80,6 @@ from dojo.models import (
     Check_List,
     Dojo_User,
     DojoMeta,
-    Endpoint,
     Engagement,
     Engagement_Presets,
     Engagement_Survey,
@@ -185,7 +182,7 @@ def source_block() -> dict:
         "version": __version__,
         "install_id": str(get_system_setting("install_id")),
         "url": settings.SITE_URL,
-        "locations_enabled": locations_enabled(),
+        "locations_enabled": True,
     }
 
 
@@ -205,13 +202,7 @@ def export_flags(params: dict) -> dict[str, bool]:
 
 
 def finding_queryset(product: Product, *, external_issues: bool = False) -> QuerySet:
-    if locations_enabled():
-        endpoints = "locations__location__tags"
-    else:
-        endpoints = Prefetch(
-            "status_finding",
-            queryset=Endpoint_Status.objects.select_related("endpoint").prefetch_related("endpoint__tags"),
-        )
+    endpoints = "locations__location__tags"
     extra = {}
     if external_issues:
         transitions = Prefetch(
@@ -363,31 +354,21 @@ def answered_survey_lines(product: Product, counts: dict, render) -> Iterator[by
 
 
 def product_endpoint_lines(product: Product, counts: dict, render) -> Iterator[bytes]:
-    locations = locations_enabled()
-    if locations:
-        # A location is on a product once, so location_id also works as the paging key.
-        rows = pages(
-            LocationProductReference.objects.filter(product=product).select_related("location").prefetch_related(
-                "location__tags",
-                Prefetch(
-                    "location__location_meta",
-                    queryset=DojoMeta.objects.filter(Q(location_product=product) | Q(location_product=None)).order_by("id"),
-                ),
+    # A location is on a product once, so location_id also works as the paging key.
+    rows = pages(
+        LocationProductReference.objects.filter(product=product).select_related("location").prefetch_related(
+            "location__tags",
+            Prefetch(
+                "location__location_meta",
+                queryset=DojoMeta.objects.filter(Q(location_product=product) | Q(location_product=None)).order_by("id"),
             ),
-            ("location_id",),
-            lambda row: Q(location_id__gt=row.location_id),
-        )
-    else:
-        rows = pages(
-            Endpoint.objects.filter(product=product).prefetch_related(
-                "tags", Prefetch("endpoint_meta", queryset=DojoMeta.objects.order_by("id")),
-            ),
-            ("id",),
-            lambda row: Q(id__gt=row.id),
-        )
+        ),
+        ("location_id",),
+        lambda row: Q(location_id__gt=row.location_id),
+    )
     for row in rows:
         counts["product_endpoints"] += 1
-        yield render({"type": "product_endpoint", "data": export_product_endpoint(row, product.id, locations=locations)})
+        yield render({"type": "product_endpoint", "data": export_product_endpoint(row, product.id)})
 
 
 def product_extras_lines(product: Product, counts: dict, render, context: dict) -> Iterator[bytes]:
@@ -619,7 +600,7 @@ def product_counts(max_file_bytes: int, *, file_counts: bool, **flags: bool) -> 
         ("engagements", Engagement, "product_id"),
         ("tests", Test, "engagement__product_id"),
         ("findings", Finding, "test__engagement__product_id"),
-        ("endpoints", LocationProductReference if locations_enabled() else Endpoint, "product_id"),
+        ("endpoints", LocationProductReference, "product_id"),
         # Count M2M through rows: the stream counts a shared note once per owner, not once.
         ("notes", Engagement.notes.through, "engagement__product_id"),
         ("notes", Test.notes.through, "test__engagement__product_id"),

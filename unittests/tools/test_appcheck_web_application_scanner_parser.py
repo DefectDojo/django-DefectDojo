@@ -1,7 +1,5 @@
 import string
 
-from django.conf import settings
-
 from dojo.models import Finding, Test
 from dojo.tools.appcheck_web_application_scanner.engines.appcheck import AppCheckScanningEngineParser
 from dojo.tools.appcheck_web_application_scanner.engines.base import (
@@ -435,9 +433,6 @@ class TestAppCheckWebApplicationScannerParser(DojoTestCase):
             self.assertEqual(0, len(locations))
 
     def parse_locations(self, engine, item):
-        # TODO: Delete this after the move to Locations
-        if not settings.V3_FEATURE_LOCATIONS:
-            return engine.parse_endpoints(item)
         location_data = engine.parse_locations(item)
         return [URL.from_location_data(data) for data in location_data]
 

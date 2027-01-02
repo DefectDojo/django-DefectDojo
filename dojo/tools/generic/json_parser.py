@@ -11,7 +11,7 @@ from packageurl import PackageURL
 
 from dojo.finding.cwe import cwe_number
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, FileUpload, Finding
+from dojo.models import FileUpload, Finding
 from dojo.tools.locations import LocationData
 from dojo.tools.parser_test import ParserTest
 from dojo.tools.utils import mark_unique_ids_ambiguous_when_repeated
@@ -239,30 +239,15 @@ class GenericJSONParser:
 
             # manage endpoints
             if unsaved_locations:
-                if locations_enabled():
-                    for location_item in unsaved_locations:
-                        if isinstance(location_item, str):
-                            if "://" in location_item:  # is the host full uri?
-                                location = LocationData.url(url=location_item)
-                            else:
-                                location = LocationData.url(url="//" + location_item)
+                for location_item in unsaved_locations:
+                    if isinstance(location_item, str):
+                        if "://" in location_item:  # is the host full uri?
+                            location = LocationData.url(url=location_item)
                         else:
-                            location = LocationData.url(**location_item)
-                        finding.unsaved_locations.append(location)
-                else:
-                    # TODO: Delete this after the move to Locations
-                    for endpoint_item in unsaved_locations:
-                        if isinstance(endpoint_item, str):
-                            if "://" in endpoint_item:  # is the host full uri?
-                                endpoint = Endpoint.from_uri(endpoint_item)
-                                # can raise exception if the host is not valid URL
-                            else:
-                                endpoint = Endpoint.from_uri("//" + endpoint_item)
-                                # can raise exception if there is no way to parse
-                                # the host
-                        else:
-                            endpoint = Endpoint(**endpoint_item)
-                        finding.unsaved_endpoints.append(endpoint)
+                            location = LocationData.url(url="//" + location_item)
+                    else:
+                        location = LocationData.url(**location_item)
+                    finding.unsaved_locations.append(location)
             if locations_enabled():
                 component_name = item.get("component_name")
                 component_version = item.get("component_version")

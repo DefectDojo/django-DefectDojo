@@ -1,12 +1,11 @@
 from django.urls import reverse
 
 from dojo.models import Finding
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 
-@versioned_fixtures
 class FindingMarkdownRenderingTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def test_finding_description_renders_markdown_outside_pre(self):
         Finding.objects.filter(pk=2).update(description=(

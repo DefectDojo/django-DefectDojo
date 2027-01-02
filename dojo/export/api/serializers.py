@@ -13,12 +13,10 @@ from django.db.models import Prefetch, prefetch_related_objects
 from django.db.models.fields.files import FieldFile
 from rest_framework import serializers
 
-from dojo.endpoint.api.serializer import EndpointStatusSerializer
 from dojo.engagement.api.serializer import EngagementSerializer
 from dojo.finding.api.serializer import BurpRawRequestResponseMultiSerializer, FindingSerializer
 from dojo.github.models import GITHUB_Conf, GITHUB_PKey
 from dojo.location.api.serializers import LocationFindingReferenceSerializer
-from dojo.location.feature import locations_enabled
 from dojo.models import (
     Announcement,
     Answer,
@@ -249,41 +247,31 @@ def export_proof(risk_acceptance: Risk_Acceptance, max_file_bytes: int) -> dict 
     return {"filename": risk_acceptance.filename(), **_file_payload(risk_acceptance.path, max_file_bytes, InlineBudget())}
 
 
-def export_endpoint_target(target, *, locations: bool) -> dict:
+def export_endpoint_target(target) -> dict:
     return {
         "id": target.id,
         "uri": str(target),
-        "location_type": target.location_type if locations else None,
+        "location_type": target.location_type,
         "tags": [tag.name for tag in target.tags.all()],
     }
 
 
-def export_endpoint_entries(finding: Finding, status: serializers.Serializer, *, locations: bool) -> list[dict]:
-    entries = []
-    for row in finding.locations.all() if locations else finding.status_finding.all():
-        target = row.location if locations else row.endpoint
-        entries.append({**export_endpoint_target(target, locations=locations), "status": status.to_representation(row)})
-    return entries
+def export_endpoint_entries(finding: Finding, status: serializers.Serializer) -> list[dict]:
+    return [
+        {**export_endpoint_target(row.location), "status": status.to_representation(row)}
+        for row in finding.locations.all()
+    ]
 
 
 def export_meta(rows) -> list[dict]:
     return [{"name": meta.name, "value": meta.value} for meta in rows]
 
 
-def export_product_endpoint(row, product_id: int, *, locations: bool) -> dict:
-    """An Endpoint, or a LocationProductReference with its location and the location's metadata prefetched."""
-    if not locations:
-        return {
-            **export_endpoint_target(row, locations=False),
-            "status": None,
-            "relationship": None,
-            "relationship_data": None,
-            "meta": export_meta(row.endpoint_meta.all()),
-            "location_meta": [],
-        }
+def export_product_endpoint(row, product_id: int) -> dict:
+    """A LocationProductReference with its location and the location's metadata prefetched."""
     metadata = row.location.location_meta.all()
     return {
-        **export_endpoint_target(row.location, locations=True),
+        **export_endpoint_target(row.location),
         "status": row.status,
         "relationship": row.relationship,
         "relationship_data": row.relationship_data,
@@ -436,11 +424,10 @@ class ExportFindingSerializer(ExportFilesMixin, FindingSerializer):
         super().__init__(*args, **kwargs)
         # FindingSerializer.__init__ replaces "endpoints" after get_fields, so a declared field would not survive.
         self.fields["endpoints"] = serializers.SerializerMethodField()
-        self._locations = locations_enabled()
-        self._endpoint_status = LocationFindingReferenceSerializer() if self._locations else EndpointStatusSerializer()
+        self._endpoint_status = LocationFindingReferenceSerializer()
 
     def get_endpoints(self, obj) -> list[dict]:
-        return export_endpoint_entries(obj, self._endpoint_status, locations=self._locations)
+        return export_endpoint_entries(obj, self._endpoint_status)
 
     def to_representation(self, obj):
         data = super().to_representation(obj)

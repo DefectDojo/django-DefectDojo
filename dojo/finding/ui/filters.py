@@ -47,7 +47,6 @@ from dojo.finding.queries import (
 )
 from dojo.finding_group.queries import get_authorized_finding_groups_for_queryset
 from dojo.labels import get_labels
-from dojo.location.feature import locations_enabled
 from dojo.location.status import FindingLocationStatus
 from dojo.models import (
     EFFORT_FOR_FIXING_CHOICES,
@@ -113,38 +112,33 @@ class FindingFilterHelper(FilterSet):
         field_name="test__engagement__product__lifecycle__value",
         choices=lifecycle_value_choices,
         label=labels.ASSET_LIFECYCLE_LABEL)
-    if locations_enabled():
-        location_status = MultipleChoiceFilter(
-            field_name="locations__status",
-            choices=FindingLocationStatus.choices,
-            help_text="Status of the Location from the Findings relationship",
-        )
-        endpoints__host = CharFilter(
-            field_name="locations__location__url__host", method="filter_endpoints_host", label="Endpoint Host",
-        )
-        endpoints = NumberFilter(field_name="locations__location", method="filter_endpoints", widget=HiddenInput())
+    location_status = MultipleChoiceFilter(
+        field_name="locations__status",
+        choices=FindingLocationStatus.choices,
+        help_text="Status of the Location from the Findings relationship",
+    )
+    endpoints__host = CharFilter(
+        field_name="locations__location__url__host", method="filter_endpoints_host", label="Endpoint Host",
+    )
+    endpoints = NumberFilter(field_name="locations__location", method="filter_endpoints", widget=HiddenInput())
 
-        def filter_endpoints_host(self, queryset, name, value):
-            return filter_endpoints_host_base(
-                queryset,
-                name,
-                value,
-                endpoint_id=self.data.get("endpoints"),
-                statuses=self.data.getlist("location_status"),
-            )
+    def filter_endpoints_host(self, queryset, name, value):
+        return filter_endpoints_host_base(
+            queryset,
+            name,
+            value,
+            endpoint_id=self.data.get("endpoints"),
+            statuses=self.data.getlist("location_status"),
+        )
 
-        def filter_endpoints(self, queryset, name, value):
-            return filter_endpoints_base(
-                queryset,
-                name,
-                value,
-                statuses=self.data.getlist("location_status"),
-                host=self.data.get("endpoints__host"),
-            )
-    else:
-        # TODO: Delete this after the move to Locations
-        endpoints__host = CharFilter(lookup_expr="icontains", label="Endpoint Host")
-        endpoints = NumberFilter(widget=HiddenInput())
+    def filter_endpoints(self, queryset, name, value):
+        return filter_endpoints_base(
+            queryset,
+            name,
+            value,
+            statuses=self.data.getlist("location_status"),
+            host=self.data.get("endpoints__host"),
+        )
 
     has_component = BooleanFilter(
         field_name="component_name",

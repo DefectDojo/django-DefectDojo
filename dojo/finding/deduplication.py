@@ -4,16 +4,14 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from operator import attrgetter
 
-import hyperlink
 from django.conf import settings
 from django.db import connection, transaction
 from django.db.models import Prefetch, prefetch_related_objects
 from django.db.models.query_utils import Q
 
 from dojo.celery import app
-from dojo.location.feature import locations_enabled
 from dojo.location.queries import location_prefetch_lookups
-from dojo.models import Endpoint_Status, Finding, System_Settings
+from dojo.models import Finding, System_Settings
 from dojo.vulnerability.queries import vulnerability_id_prefetch
 
 logger = logging.getLogger(__name__)
@@ -28,7 +26,7 @@ DEDUPE_CANDIDATE_CHUNK_SIZE = 1000
 def get_finding_models_for_deduplication(finding_ids):
     """
     Load findings with optimal prefetching for deduplication operations.
-    This avoids N+1 queries when accessing test, engagement, product, endpoints, and original_finding.
+    This avoids N+1 queries when accessing test, engagement, product, locations, and original_finding.
 
     Args:
         finding_ids: A list of Finding IDs
@@ -41,7 +39,7 @@ def get_finding_models_for_deduplication(finding_ids):
         logger.debug("get_finding_models_for_deduplication called with no finding_ids")
         return []
 
-    # are_locations_duplicates reads the new finding's locations (V3) or endpoints (V2)
+    # are_locations_duplicates reads the new finding's locations
     # once per candidate pair, so the pair loop N+1s unless the right relation is
     # prefetched here. location_prefetch_lookups() is the single definition of that relation.
     return list(
@@ -61,8 +59,8 @@ def get_finding_models_for_deduplication(finding_ids):
 
 @app.task
 def do_dedupe_finding_task(new_finding_id, *args, **kwargs):
-    # Same loader as the batch task: are_locations_duplicates walks locations (V3) /
-    # endpoints (V2) per candidate pair, which N+1s on an unprefetched instance.
+    # Same loader as the batch task: are_locations_duplicates walks locations
+    # per candidate pair, which N+1s on an unprefetched instance.
     findings = get_finding_models_for_deduplication([new_finding_id])
     if not findings:
         logger.debug(f"no finding found for deduplication with ID: {new_finding_id}")
@@ -259,34 +257,6 @@ def is_deduplication_on_engagement_mismatch(new_finding, to_duplicate_finding):
     return False
 
 
-def get_endpoints_as_url(endpoints):
-    """
-    Convert a list of Endpoint objects to parsed hyperlink URLs.
-
-    Fix for https://github.com/DefectDojo/django-DefectDojo/issues/10215
-    When endpoints lack a protocol (scheme), str(e) returns a string like "10.20.197.218:6379"
-    without the "//" prefix. hyperlink.parse() then misinterprets the hostname as the scheme.
-    We prepend "//" if "://" is missing to ensure correct parsing.
-    """
-    urls = []
-    for e in endpoints:
-        endpoint_str = str(e)
-        if "://" not in endpoint_str:
-            endpoint_str = "//" + endpoint_str
-        urls.append(hyperlink.parse(endpoint_str))
-    return urls
-
-
-def are_urls_equal(url1, url2, fields):
-    deduplicationLogger.debug("Check if url %s and url %s are equal in terms of %s.", url1, url2, fields)
-    for field in fields:
-        if (field == "scheme" and url1.scheme != url2.scheme) or (field == "host" and url1.host != url2.host):
-            return False
-        if (field == "port" and url1.port != url2.port) or (field == "path" and url1.path != url2.path) or (field == "query" and url1.query != url2.query) or (field == "fragment" and url1.fragment != url2.fragment) or (field == "userinfo" and url1.userinfo != url2.userinfo) or (field == "user" and url1.user != url2.user):
-            return False
-    return True
-
-
 def finding_locations(location_refs):
     """
     Extract URL subtype rows from a list of LocationFindingReferences.
@@ -301,12 +271,8 @@ def finding_locations(location_refs):
     return [ref.location.url for ref in location_refs if ref.location.location_type == url_type]
 
 
-# The attribute each DEDUPE_ALGO_ENDPOINT_FIELDS entry compares, as are_urls_equal and
-# are_location_urls_equal read it; a field neither knows is not compared.
-_ENDPOINT_URL_ATTRIBUTES = {
-    "scheme": "scheme", "host": "host", "port": "port", "path": "path", "query": "query",
-    "fragment": "fragment", "userinfo": "userinfo", "user": "user",
-}
+# The attribute each DEDUPE_ALGO_ENDPOINT_FIELDS entry compares, as are_location_urls_equal
+# reads it; a field it does not know is not compared.
 _LOCATION_URL_ATTRIBUTES = {
     "scheme": "protocol", "host": "host", "port": "port", "path": "path", "query": "query",
     "fragment": "fragment", "userinfo": "user_info",
@@ -315,12 +281,12 @@ _LOCATION_URL_ATTRIBUTES = {
 
 def url_match_key(url, equal, fields):
     """
-    The value ``equal`` (are_urls_equal or are_location_urls_equal) compares for ``fields``.
+    The value ``equal`` (are_location_urls_equal) compares for ``fields``.
 
-    Both compare the attributes one by one, so two URLs are equal exactly when their keys are.
+    It compares the attributes one by one, so two URLs are equal exactly when their keys are.
+    ``equal`` is the one comparison left, and stays in the signature for the callers that pass it.
     """
-    attributes = _LOCATION_URL_ATTRIBUTES if equal is are_location_urls_equal else _ENDPOINT_URL_ATTRIBUTES
-    return tuple(getattr(url, attributes[field]) for field in fields if field in attributes)
+    return tuple(getattr(url, _LOCATION_URL_ATTRIBUTES[field]) for field in fields if field in _LOCATION_URL_ATTRIBUTES)
 
 
 def location_match_keys(finding) -> frozenset:
@@ -373,54 +339,30 @@ def are_locations_duplicates(new_finding, to_duplicate_finding):
         deduplicationLogger.debug("deduplication by endpoint fields is disabled")
         return True
 
-    if locations_enabled():
-        # Use unsaved_locations for unsaved findings (preview mode), saved M2M otherwise
-        list1 = finding_locations(new_finding.locations.all()) if new_finding.pk else unsaved_url_locations(new_finding)
-        list2 = finding_locations(to_duplicate_finding.locations.all()) if to_duplicate_finding.pk else unsaved_url_locations(to_duplicate_finding)
-
-        deduplicationLogger.debug(
-            f"Starting deduplication by location fields for finding {new_finding.id} with locations {list1} and finding {to_duplicate_finding.id} with locations {list2}",
-        )
-
-        if list1 == [] and list2 == []:
-            return True
-
-        for l1 in list1:
-            for l2 in list2:
-                if are_location_urls_equal(l1, l2, fields):
-                    return True
-
-        deduplicationLogger.debug(f"locations are not duplicates: {new_finding.id} and {to_duplicate_finding.id}")
-        return False
-    # TODO: Delete this after the move to Locations
-    # Use unsaved_endpoints for unsaved findings (preview mode), saved M2M otherwise
-    eps1 = new_finding.endpoints.all() if new_finding.pk else getattr(new_finding, "unsaved_endpoints", [])
-    eps2 = to_duplicate_finding.endpoints.all() if to_duplicate_finding.pk else getattr(to_duplicate_finding, "unsaved_endpoints", [])
-    list1 = get_endpoints_as_url(eps1)
-    list2 = get_endpoints_as_url(eps2)
+    # Use unsaved_locations for unsaved findings (preview mode), saved M2M otherwise
+    list1 = finding_locations(new_finding.locations.all()) if new_finding.pk else unsaved_url_locations(new_finding)
+    list2 = finding_locations(to_duplicate_finding.locations.all()) if to_duplicate_finding.pk else unsaved_url_locations(to_duplicate_finding)
 
     deduplicationLogger.debug(
-        f"Starting deduplication by endpoint fields for finding {new_finding.id} with urls {list1} and finding {to_duplicate_finding.id} with urls {list2}",
+        f"Starting deduplication by location fields for finding {new_finding.id} with locations {list1} and finding {to_duplicate_finding.id} with locations {list2}",
     )
+
     if list1 == [] and list2 == []:
         return True
 
     for l1 in list1:
         for l2 in list2:
-            if are_urls_equal(l1, l2, fields):
+            if are_location_urls_equal(l1, l2, fields):
                 return True
 
-    deduplicationLogger.debug(f"endpoints are not duplicates: {new_finding.id} and {to_duplicate_finding.id}")
+    deduplicationLogger.debug(f"locations are not duplicates: {new_finding.id} and {to_duplicate_finding.id}")
     return False
 
 
 def _comparable_locations(finding):
-    """A finding's URL locations (or legacy endpoints) and the equality check that compares them."""
-    if locations_enabled():
-        urls = finding_locations(finding.locations.all()) if finding.pk else unsaved_url_locations(finding)
-        return urls, are_location_urls_equal
-    endpoints = finding.endpoints.all() if finding.pk else getattr(finding, "unsaved_endpoints", [])
-    return get_endpoints_as_url(endpoints), are_urls_equal
+    """A finding's URL locations and the equality check that compares them."""
+    urls = finding_locations(finding.locations.all()) if finding.pk else unsaved_url_locations(finding)
+    return urls, are_location_urls_equal
 
 
 def locations_covered(new_finding, existing_finding, *, match_keys=location_match_keys) -> bool:
@@ -485,23 +427,6 @@ def build_candidate_scope_queryset(test, mode="deduplication", service=None, *, 
         queryset = Finding.objects.filter(scope_q)
 
     prefetch_list = [*location_prefetch_lookups(), vulnerability_id_prefetch(), "finding_cwe_set", "found_by"]
-
-    if not locations_enabled():
-        # TODO: Delete this after the move to Locations
-        # Prefetch all endpoint statuses with their endpoint for reimport mode.
-        # The non-special filtering (excluding false_positive, out_of_scope, risk_accepted)
-        # is done in Python by EndpointManager.get_non_special_endpoint_statuses().
-        # We avoid using to_attr here because findings created during the same reimport
-        # batch (via add_new_finding_to_candidates) are never loaded through this queryset
-        # and would lack the to_attr, causing an AttributeError.
-        # See: https://github.com/DefectDojo/django-DefectDojo/pull/14569
-        if mode == "reimport":
-            prefetch_list.append(
-                Prefetch(
-                    "status_finding",
-                    queryset=Endpoint_Status.objects.select_related("endpoint"),
-                ),
-            )
 
     return (
         queryset
@@ -855,83 +780,44 @@ def get_matches_from_legacy_candidates(new_finding, candidates_by_title, candida
             deduplicationLogger.debug("deduplication_on_engagement_mismatch, skipping dedupe.")
             continue
 
-        if locations_enabled():
-            flag_locations = False
-            flag_line_path = False
+        flag_locations = False
+        flag_line_path = False
 
-            # ---------------------------------------------------------
-            # 2) If existing and new findings have locations: compare them all
-            #    Else look at line+file_path
-            #    (if new finding is not static, do not deduplicate)
-            # ---------------------------------------------------------
+        # ---------------------------------------------------------
+        # 2) If existing and new findings have locations: compare them all
+        #    Else look at line+file_path
+        #    (if new finding is not static, do not deduplicate)
+        # ---------------------------------------------------------
 
-            if candidate.locations.count() != 0 and new_finding.locations.count() != 0:
-                list1 = [ref.location.location_value for ref in new_finding.locations.all()]
-                list2 = [ref.location.location_value for ref in candidate.locations.all()]
-                if all(x in list1 for x in list2):
-                    deduplicationLogger.debug("%s: existing locations are present in new finding", candidate.id)
-                    flag_locations = True
-            elif new_finding.static_finding and new_finding.file_path and len(new_finding.file_path) > 0:
-                if str(candidate.line) == str(new_finding.line) and candidate.file_path == new_finding.file_path:
-                    deduplicationLogger.debug("%s: file_path and line match", candidate.id)
-                    flag_line_path = True
-                else:
-                    deduplicationLogger.debug(
-                        "no locations on one of the findings and file_path doesn't match; Deduplication will not occur")
+        if candidate.locations.count() != 0 and new_finding.locations.count() != 0:
+            list1 = [ref.location.location_value for ref in new_finding.locations.all()]
+            list2 = [ref.location.location_value for ref in candidate.locations.all()]
+            if all(x in list1 for x in list2):
+                deduplicationLogger.debug("%s: existing locations are present in new finding", candidate.id)
+                flag_locations = True
+        elif new_finding.static_finding and new_finding.file_path and len(new_finding.file_path) > 0:
+            if str(candidate.line) == str(new_finding.line) and candidate.file_path == new_finding.file_path:
+                deduplicationLogger.debug("%s: file_path and line match", candidate.id)
+                flag_line_path = True
             else:
-                deduplicationLogger.debug("find.static/dynamic: %s/%s", candidate.static_finding, candidate.dynamic_finding)
-                deduplicationLogger.debug("new_finding.static/dynamic: %s/%s", new_finding.static_finding, new_finding.dynamic_finding)
-                deduplicationLogger.debug("find.file_path: %s", candidate.file_path)
-                deduplicationLogger.debug("new_finding.file_path: %s", new_finding.file_path)
                 deduplicationLogger.debug(
-                    "no locations on one of the findings and the new finding is either dynamic or doesn't have a file_path; Deduplication will not occur")
-
-            flag_hash = candidate.hash_code == new_finding.hash_code
-
-            deduplicationLogger.debug(
-                "deduplication flags for new finding (" + ("dynamic" if new_finding.dynamic_finding else "static") + ") " + str(new_finding.id) + " and existing finding " + str(candidate.id)
-                + " flag_locations: " + str(flag_locations) + " flag_line_path:" + str(flag_line_path) + " flag_hash:" + str(flag_hash))
-
-            if (flag_locations or flag_line_path) and flag_hash:
-                yield candidate
+                    "no locations on one of the findings and file_path doesn't match; Deduplication will not occur")
         else:
-            # TODO: Delete this after the move to Locations
-            flag_endpoints = False
-            flag_line_path = False
-
-            # ---------------------------------------------------------
-            # 2) If existing and new findings have endpoints: compare them all
-            #    Else look at line+file_path
-            #    (if new finding is not static, do not deduplicate)
-            # ---------------------------------------------------------
-
-            if candidate.endpoints.count() != 0 and new_finding.endpoints.count() != 0:
-                list1 = [str(e) for e in new_finding.endpoints.all()]
-                list2 = [str(e) for e in candidate.endpoints.all()]
-                if all(x in list1 for x in list2):
-                    deduplicationLogger.debug("%s: existing endpoints are present in new finding", candidate.id)
-                    flag_endpoints = True
-            elif new_finding.static_finding and new_finding.file_path and len(new_finding.file_path) > 0:
-                if str(candidate.line) == str(new_finding.line) and candidate.file_path == new_finding.file_path:
-                    deduplicationLogger.debug("%s: file_path and line match", candidate.id)
-                    flag_line_path = True
-                else:
-                    deduplicationLogger.debug("no endpoints on one of the findings and file_path doesn't match; Deduplication will not occur")
-            else:
-                deduplicationLogger.debug("find.static/dynamic: %s/%s", candidate.static_finding, candidate.dynamic_finding)
-                deduplicationLogger.debug("new_finding.static/dynamic: %s/%s", new_finding.static_finding, new_finding.dynamic_finding)
-                deduplicationLogger.debug("find.file_path: %s", candidate.file_path)
-                deduplicationLogger.debug("new_finding.file_path: %s", new_finding.file_path)
-                deduplicationLogger.debug("no endpoints on one of the findings and the new finding is either dynamic or doesn't have a file_path; Deduplication will not occur")
-
-            flag_hash = candidate.hash_code == new_finding.hash_code
-
+            deduplicationLogger.debug("find.static/dynamic: %s/%s", candidate.static_finding, candidate.dynamic_finding)
+            deduplicationLogger.debug("new_finding.static/dynamic: %s/%s", new_finding.static_finding, new_finding.dynamic_finding)
+            deduplicationLogger.debug("find.file_path: %s", candidate.file_path)
+            deduplicationLogger.debug("new_finding.file_path: %s", new_finding.file_path)
             deduplicationLogger.debug(
-                "deduplication flags for new finding (" + ("dynamic" if new_finding.dynamic_finding else "static") + ") " + str(new_finding.id) + " and existing finding " + str(candidate.id)
-                + " flag_endpoints: " + str(flag_endpoints) + " flag_line_path:" + str(flag_line_path) + " flag_hash:" + str(flag_hash))
+                "no locations on one of the findings and the new finding is either dynamic or doesn't have a file_path; Deduplication will not occur")
 
-            if (flag_endpoints or flag_line_path) and flag_hash:
-                yield candidate
+        flag_hash = candidate.hash_code == new_finding.hash_code
+
+        deduplicationLogger.debug(
+            "deduplication flags for new finding (" + ("dynamic" if new_finding.dynamic_finding else "static") + ") " + str(new_finding.id) + " and existing finding " + str(candidate.id)
+            + " flag_locations: " + str(flag_locations) + " flag_line_path:" + str(flag_line_path) + " flag_hash:" + str(flag_hash))
+
+        if (flag_locations or flag_line_path) and flag_hash:
+            yield candidate
 
 
 def _flush_duplicate_changes(modified_new_findings):

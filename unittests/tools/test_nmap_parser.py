@@ -2,7 +2,7 @@ import datetime
 
 from dojo.models import Test
 from dojo.tools.nmap.parser import NmapParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestNmapParser(DojoTestCase):
@@ -161,7 +161,6 @@ class TestNmapParser(DojoTestCase):
                 self.assertEqual(description, finding.description)
                 self.assertEqual("Info", finding.severity)
 
-    @skip_unless_v3
     def test_host_with_a_name_and_an_ip_keeps_the_ip_on_the_reference(self):
         with (get_unit_tests_scans_path("nmap") / "nmap_1port.xml").open(encoding="utf-8") as testfile:
             findings = NmapParser().get_findings(testfile, Test())
@@ -177,7 +176,6 @@ class TestNmapParser(DojoTestCase):
             association.relationship_data,
         )
 
-    @skip_unless_v3
     def test_host_with_only_an_ip_has_no_association(self):
         with (get_unit_tests_scans_path("nmap") / "nmap_script_vulners.xml").open(encoding="utf-8") as testfile:
             findings = NmapParser().get_findings(testfile, Test())

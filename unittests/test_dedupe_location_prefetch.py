@@ -27,18 +27,13 @@ logger = logging.getLogger(__name__)
 
 class TestLocationPrefetchLookups(DojoTestCase):
 
-    """The lookup has to follow the location model in use -- no database needed."""
+    """The lookup reaches the URL location the hash reads -- no database needed."""
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_v3_prefetches_url_locations_and_not_endpoints(self):
         lookups = location_prefetch_lookups()
         self.assertEqual(lookups, ["locations__location__url"])
         self.assertNotIn("endpoints", lookups)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_pre_v3_prefetches_endpoints(self):
-        # TODO: Delete this after the move to Locations
-        self.assertEqual(location_prefetch_lookups(), ["endpoints"])
 
     @override_settings(V3_FEATURE_LOCATIONS=True)
     def test_it_reaches_the_url_the_hash_actually_reads(self):
@@ -97,12 +92,3 @@ class TestDedupeQuerysetsUseTheHelper(DojoTestCase):
                 lookups = _lookup_strings(build_candidate_scope_queryset(self.test, mode=mode))
                 self.assertIn("locations__location__url", lookups)
                 self.assertNotIn("endpoints", lookups)
-
-    @override_settings(V3_FEATURE_LOCATIONS=False)
-    def test_candidate_scope_queryset_pre_v3(self):
-        # TODO: Delete this after the move to Locations
-        for mode in ("deduplication", "reimport"):
-            with self.subTest(mode=mode):
-                lookups = _lookup_strings(build_candidate_scope_queryset(self.test, mode=mode))
-                self.assertIn("endpoints", lookups)
-                self.assertNotIn("locations__location__url", lookups)

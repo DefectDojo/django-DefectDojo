@@ -14,7 +14,6 @@ from django.utils import timezone
 from watson.search import default_search_engine
 
 from dojo.models import (
-    Endpoint,
     Engagement,
     Finding,
     Product,
@@ -49,9 +48,9 @@ class TestDeriveRelationPaths(DojoTestCase):
         self.assertIn("test__engagement__product", select)
         self.assertIn("jira_issue", select)
 
-    def test_endpoint_paths(self):
-        """Endpoint stores product__name — single FK hop."""
-        select, _ = derive_relation_paths(Endpoint, self._adapter(Endpoint))
+    def test_engagement_paths(self):
+        """Engagement stores product__name: a single FK hop, select_related."""
+        select, _ = derive_relation_paths(Engagement, self._adapter(Engagement))
         self.assertIn("product", select)
 
     def test_unknown_path_dropped_silently(self):

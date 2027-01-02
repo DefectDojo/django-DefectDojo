@@ -2,8 +2,7 @@ import hashlib
 import json
 from datetime import datetime
 
-from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -40,15 +39,9 @@ class GitlabDastParser:
             ).hexdigest()
 
             if item_key in items:
-                if locations_enabled():
-                    items[item_key].unsaved_locations.extend(
-                        item.unsaved_locations,
-                    )
-                else:
-                    # TODO: Delete this after the move to Locations
-                    items[item_key].unsaved_endpoints.extend(
-                        item.unsaved_endpoints,
-                    )
+                items[item_key].unsaved_locations.extend(
+                    item.unsaved_locations,
+                )
                 items[item_key].nb_occurences += 1
             else:
                 items[item_key] = item
@@ -133,11 +126,7 @@ class GitlabDastParser:
         location = vuln.get("location", {})
         if "hostname" in location and "path" in location:
             url_str = f"{location['hostname']}{location['path']}"
-            if locations_enabled():
-                finding.unsaved_locations = [LocationData.url(url=url_str)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint.from_uri(url_str)]
+            finding.unsaved_locations = [LocationData.url(url=url_str)]
 
         # mitigation
         if "solution" in vuln:

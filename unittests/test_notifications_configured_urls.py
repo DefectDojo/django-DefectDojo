@@ -17,15 +17,14 @@ from dojo.notifications.helper import (
 )
 from dojo.notifications.models import Alerts, Notification_Webhooks
 from dojo.utils_ssrf import describe_request_failure
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 from unittests.local_network import ANSWER, NOT_ALLOWED, REDIRECTED, REFUSAL, answer, network
 
 Status = Notification_Webhooks.Status
 
 
-@versioned_fixtures
 class TestWebhookAddresses(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -119,9 +118,8 @@ class TestWebhookAddresses(DojoTestCase):
         self.assertIn(REFUSAL, self.endpoint.note)
 
 
-@versioned_fixtures
 class TestMicrosoftTeamsAddress(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()
@@ -167,9 +165,8 @@ class TestMicrosoftTeamsAddress(DojoTestCase):
         self.assertEqual(alert.strip(), " ".join(["The connection failed."] * Alerts.objects.count()))
 
 
-@versioned_fixtures
 class TestConfiguringAWebhook(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         super().setUp()

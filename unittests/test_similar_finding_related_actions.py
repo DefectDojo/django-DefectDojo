@@ -15,7 +15,7 @@ from django.utils import timezone
 
 from dojo.finding.ui.views import calculate_possible_related_actions_for_similar_finding
 from dojo.models import Engagement, Finding, Test
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 # dojo_testdata.json: finding 2 is a cluster root and 3-6 are its duplicates; finding 7 is a standalone
 # finding in the same test. Engagements 1 (which holds them) and 3 belong to the same product.
@@ -24,11 +24,10 @@ PAGE = 3
 SAME_ENGAGEMENT_AS_PAGE = 7
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class SimilarFindingRelatedActionsTest(DojoTestCase):
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.user = User.objects.get(username="admin")

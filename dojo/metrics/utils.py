@@ -16,11 +16,6 @@ from django.http import HttpRequest
 from django.utils import timezone
 from django.utils.translation import gettext as _
 
-from dojo.endpoint.queries import get_authorized_endpoint_status_for_queryset
-from dojo.filters import (
-    MetricsEndpointFilter,
-    MetricsEndpointFilterWithoutObjectLookups,
-)
 from dojo.finding.helper import ACCEPTED_FINDINGS_QUERY, CLOSED_FINDINGS_QUERY, OPEN_FINDINGS_QUERY
 from dojo.finding.queries import get_authorized_findings
 from dojo.finding.ui.filters import (
@@ -171,134 +166,6 @@ def finding_queries(
     }
 
 
-# TODO: Delete this after the move to Locations
-def endpoint_queries(
-    prod_type: QuerySet[Product_Type],
-    request: HttpRequest,
-) -> dict[str, Any]:
-    endpoints_query = Endpoint_Status.objects.filter(
-        mitigated=False,
-        finding__severity__in=("Critical", "High", "Medium", "Low", "Info"),
-    ).prefetch_related(
-        "finding__test__engagement__product",
-        "finding__test__engagement__product__prod_type",
-        "finding__test__engagement__risk_acceptance",
-        "finding__risk_acceptance_set",
-        "finding__reporter",
-    )
-
-    endpoints_query = get_authorized_endpoint_status_for_queryset("view", endpoints_query, request.user)
-    filter_string_matching = get_system_setting("filter_string_matching", False)
-    filter_class = MetricsEndpointFilterWithoutObjectLookups if filter_string_matching else MetricsEndpointFilter
-    endpoints = filter_class(request.GET, queryset=endpoints_query)
-    form = endpoints.form
-    endpoints_qs = queryset_check(endpoints)
-
-    if not endpoints_qs.exists():
-        messages.add_message(
-            request,
-            messages.WARNING,
-            _("No endpoints match the current filters."),
-            extra_tags="alert-danger")
-
-    endpoints = endpoints_qs
-    start_date, end_date = get_date_range(endpoints_qs)
-
-    if len(prod_type) > 0:
-        endpoints_closed = Endpoint_Status.objects.filter(
-            mitigated_time__range=[start_date, end_date],
-            finding__test__engagement__product__prod_type__in=prod_type,
-        ).prefetch_related(
-            "finding__test__engagement__product",
-        )
-        # capture the accepted findings in period
-        accepted_endpoints = Endpoint_Status.objects.filter(
-            date__range=[start_date, end_date],
-            risk_accepted=True,
-            finding__test__engagement__product__prod_type__in=prod_type,
-        ).prefetch_related(
-            "finding__test__engagement__product",
-        )
-    else:
-        endpoints_closed = Endpoint_Status.objects.filter(
-            mitigated_time__range=[start_date, end_date],
-        ).prefetch_related(
-            "finding__test__engagement__product",
-        )
-        # capture the accepted findings in period
-        accepted_endpoints = Endpoint_Status.objects.filter(
-            date__range=[start_date, end_date],
-            risk_accepted=True,
-        ).prefetch_related(
-            "finding__test__engagement__product",
-        )
-
-    endpoints_closed = get_authorized_endpoint_status_for_queryset("view", endpoints_closed, request.user)
-    accepted_endpoints = get_authorized_endpoint_status_for_queryset("view", accepted_endpoints, request.user)
-    accepted_endpoints_counts = severity_count(accepted_endpoints, "aggregate", "finding__severity")
-
-    weeks_between, months_between = period_deltas(start_date, end_date)
-
-    query_counts_for_period = query_counts(
-        endpoints_qs,
-        endpoints_qs.filter(finding__active=True),
-        accepted_endpoints,
-        start_date,
-        MetricsType.ENDPOINT,
-    )
-
-    monthly_counts = query_counts_for_period(MetricsPeriod.MONTH, months_between)
-    weekly_counts = query_counts_for_period(MetricsPeriod.WEEK, weeks_between)
-
-    # Build Top 10 from Findings related to the open Endpoint_Status queryset
-    findings_for_top_ten = findings_queryset(endpoints_qs).filter(
-        false_p=False,
-        duplicate=False,
-        out_of_scope=False,
-        risk_accepted=False,
-        severity__in=("Critical", "High", "Medium", "Low"),
-    )
-    if len(prod_type) > 0:
-        findings_for_top_ten = findings_for_top_ten.filter(
-            test__engagement__product__prod_type__in=prod_type,
-        )
-
-    top_ten = findings_for_top_ten.values(
-        product_id=F("test__engagement__product__id"),
-        product_name=F("test__engagement__product__name"),
-    )
-    top_ten = severity_count(top_ten, "annotate", "severity").order_by(
-        "-critical", "-high", "-medium", "-low",
-    )[:10]
-    top_ten = [
-        {
-            "id": row.get("product_id"),
-            "name": row.get("product_name"),
-            "critical": row.get("critical"),
-            "high": row.get("high"),
-            "medium": row.get("medium"),
-            "low": row.get("low"),
-            "info": row.get("info"),
-            "total": row.get("total"),
-        }
-        for row in top_ten
-    ]
-
-    return {
-        "all": endpoints,
-        "closed": endpoints_closed,
-        "accepted": accepted_endpoints,
-        "accepted_count": accepted_endpoints_counts,
-        "top_ten": top_ten,
-        "monthly_counts": monthly_counts,
-        "weekly_counts": weekly_counts,
-        "weeks_between": weeks_between,
-        "start_date": start_date,
-        "end_date": end_date,
-        "form": form,
-    }
-
-
 # For type-hinting methods that take querysets we can perform metrics over
 MetricsQuerySet = TypeVar("MetricsQuerySet", QuerySet[Finding], QuerySet[Endpoint_Status])
 
@@ -426,23 +293,13 @@ def identify_view(
     """
     Identifies the requested metrics view.
 
+    Only the Finding view is left: the "Measure Affected Endpoints" view was removed with the
+    move to Locations, so an old ``?type=Endpoint`` link (or any other value) shows the Finding
+    metrics rather than an error.
+
     :param request: The request object
-    :return: A string, either 'Endpoint' or 'Finding,' that represents the requested metrics view
+    :return: "Finding"
     """
-    get_data = request.GET
-    view = get_data.get("type", None)
-    if view:
-        return view
-
-    finding_severity = get_data.get("finding__severity", None)
-    false_positive = get_data.get("false_positive", None)
-
-    referer = request.META.get("HTTP_REFERER", None)
-    endpoint_in_referer = referer and referer.find("type=Endpoint") > -1
-
-    if finding_severity or false_positive or endpoint_in_referer:
-        return "Endpoint"
-
     return "Finding"
 
 

@@ -1,6 +1,6 @@
 from dojo.models import Test
 from dojo.tools.syft.parser import SyftParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestSyftParser(DojoTestCase):
@@ -49,7 +49,6 @@ class TestSyftParser(DojoTestCase):
 
 
 class TestSyftParserDependencyLocations(DojoTestCase):
-    @skip_unless_v3
     def test_each_package_is_a_dependency_with_its_package_url_and_cpes(self):
         with (get_unit_tests_scans_path("syft") / "one_finding.json").open(encoding="utf-8") as testfile:
             findings = SyftParser().get_findings(testfile, Test())

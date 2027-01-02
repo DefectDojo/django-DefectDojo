@@ -9,7 +9,7 @@ from cpe import CPE
 from cvss import CVSS3
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding, Test
+from dojo.models import Finding, Test
 from dojo.tools.locations import LocationData
 
 LOGGER = logging.getLogger(__name__)
@@ -282,11 +282,5 @@ class TenableCSVParser:
                 location = LocationData.url(url=host) if "://" in host else LocationData.url(protocol=protocol, host=host, port=port)
                 # Add the list to be processed later
                 find.unsaved_locations.append(location)
-            else:
-                # TODO: Delete this after the move to Locations
-                # Update the endpoints
-                endpoint = Endpoint.from_uri(host) if "://" in host else Endpoint(protocol=protocol, host=host, port=port)
-                # Add the list to be processed later
-                find.unsaved_endpoints.append(endpoint)
 
         return list(dupes.values())

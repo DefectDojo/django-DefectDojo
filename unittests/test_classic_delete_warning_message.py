@@ -15,7 +15,7 @@ from django.test import override_settings
 from django.urls import reverse
 
 from dojo.models import Development_Environment, Dojo_User, Finding, Product_Platform
-from unittests.dojo_test_case import DojoTestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoTestCase
 
 BLOCKED = "2 other records still refer to it. Records that refer to it: finding."
 
@@ -27,10 +27,9 @@ def _blocked():
     )
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ClassicDeleteWarningMessageTest(DojoTestCase):
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.client.force_login(Dojo_User.objects.get(username="admin"))

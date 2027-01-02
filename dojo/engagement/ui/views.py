@@ -38,8 +38,6 @@ from openpyxl.styles import Font
 
 import dojo.risk_acceptance.helper as ra_helper
 from dojo.authorization.authorization import user_has_permission_or_403
-from dojo.endpoint.queries import get_import_form_endpoints
-from dojo.endpoint.utils import save_endpoints_to_add
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.engagement.services import (
     close_engagement,
@@ -81,7 +79,6 @@ from dojo.forms import (
 from dojo.importers.base_importer import BaseImporter
 from dojo.importers.default_importer import DefaultImporter
 from dojo.jira import services as jira_services
-from dojo.location.feature import locations_enabled
 from dojo.location.queries import get_import_form_locations
 from dojo.location.utils import save_locations_to_add
 from dojo.models import (
@@ -796,11 +793,7 @@ class ImportScanResultsView(View):
         # Get the product tab and any additional custom breadcrumbs
         product_tab, custom_breadcrumb = self.get_product_tab(product, engagement)
 
-        if locations_enabled():
-            endpoints = get_import_form_locations(product_tab.product, user)
-        else:
-            # TODO: Delete this after the move to Locations
-            endpoints = get_import_form_endpoints(product_tab.product, user)
+        endpoints = get_import_form_locations(product_tab.product, user)
 
         # Get the import form with some initial data in place
         form = self.get_form(
@@ -966,17 +959,10 @@ class ImportScanResultsView(View):
         if close_old_findings_product_scope := form.cleaned_data.get("close_old_findings_product_scope", None):
             context["close_old_findings_product_scope"] = close_old_findings_product_scope
             context["close_old_findings"] = True
-        if locations_enabled():
-            # Save newly added locations
-            added_locations = save_locations_to_add(form.endpoints_to_add_list)
-            locations_from_form = [location.url for location in form.cleaned_data["endpoints"]]
-            context["endpoints_to_add"] = locations_from_form + added_locations
-        else:
-            # TODO: Delete this after the move to Locations
-            # Save newly added endpoints
-            added_endpoints = save_endpoints_to_add(form.endpoints_to_add_list, context.get("engagement").product)
-            endpoints_from_form = list(form.cleaned_data["endpoints"])
-            context["endpoints_to_add"] = endpoints_from_form + added_endpoints
+        # Save newly added locations
+        added_locations = save_locations_to_add(form.endpoints_to_add_list)
+        locations_from_form = [location.url for location in form.cleaned_data["endpoints"]]
+        context["endpoints_to_add"] = locations_from_form + added_locations
         # Override the form values of active and verified
         if activeChoice := form.cleaned_data.get("active", None):
             if activeChoice == "force_to_true":

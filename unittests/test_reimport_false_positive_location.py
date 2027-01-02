@@ -15,20 +15,18 @@ import json
 import tempfile
 from pathlib import Path
 
-import hyperlink
 from crum import impersonate
 from django.test import SimpleTestCase, override_settings
 from parameterized import parameterized
 
 from dojo.finding.deduplication import (
     are_location_urls_equal,
-    are_urls_equal,
     do_false_positive_history,
     url_match_key,
 )
 from dojo.models import Finding, Test, User
 from dojo.url.models import URL
-from unittests.dojo_test_case import DojoAPITestCase, versioned_fixtures
+from unittests.dojo_test_case import DojoAPITestCase
 
 SCAN_TYPE = "Generic Findings Import"
 
@@ -47,13 +45,12 @@ def _finding(host):
     }
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class FalsePositiveHistoryLocationTest(DojoAPITestCase):
 
     # Regression: false-positive history marked another host's finding false positive on a shared hash_code.
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         admin = User.objects.get(username="admin")
@@ -117,13 +114,12 @@ class FalsePositiveHistoryLocationTest(DojoAPITestCase):
         self.assertEqual(other.active, not expected_false_p)
 
 
-@versioned_fixtures
 @override_settings(SECURE_SSL_REDIRECT=False)
 class ReimportStillReportedSuppressedFindingTest(DojoAPITestCase):
 
     # Regression: reimport mitigated a still-reported false-positive or out-of-scope finding.
 
-    fixtures = ["dojo_testdata.json"]
+    fixtures = ["dojo_testdata_locations.json"]
 
     def setUp(self):
         self.login_as_admin()
@@ -174,16 +170,6 @@ class LocationMatchKeyTest(SimpleTestCase):
 
     # False-positive history compares locations by key; a key must agree with the equality it stands in for.
 
-    ENDPOINTS = [
-        "https://host-a.example.com/app?q=1#top",
-        "https://host-a.example.com:8443/app?q=1#top",
-        "http://host-a.example.com/app?q=1#top",
-        "https://host-b.example.com/app?q=1#top",
-        "https://host-a.example.com/other?q=2",
-        "https://user:secret@example.com/app",
-        "https://other:secret@example.com/app",
-        "//host-a.example.com:445",
-    ]
     LOCATIONS = [
         {"protocol": "https", "host": "host-a.example.test", "port": 443, "path": "app", "query": "q=1", "fragment": "top"},
         {"protocol": "https", "host": "host-a.example.test", "port": 8443, "path": "app", "query": "q=1", "fragment": "top"},
@@ -209,9 +195,6 @@ class LocationMatchKeyTest(SimpleTestCase):
                     equal(first, second, fields),
                     msg=f"{fields}: {first} / {second}",
                 )
-
-    def test_endpoint_keys_agree_with_are_urls_equal(self):
-        self._assert_keys_agree([hyperlink.parse(url) for url in self.ENDPOINTS], are_urls_equal)
 
     def test_location_keys_agree_with_are_location_urls_equal(self):
         self._assert_keys_agree([URL(**fields) for fields in self.LOCATIONS], are_location_urls_equal)

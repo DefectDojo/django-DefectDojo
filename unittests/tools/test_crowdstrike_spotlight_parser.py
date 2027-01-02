@@ -112,12 +112,7 @@ class TestCrowdstrikeSpotlightParser(DojoTestCase):
         )
 
     def test_the_affected_host_is_recorded(self):
-        """
-        The connector emits "//<host>" so DefectDojo's URI parser treats it as a host.
-
-        Asserted through get_unsaved_locations so this passes with V3_FEATURE_LOCATIONS either way -
-        Finding.__init__ creates unsaved_locations or unsaved_endpoints, never both.
-        """
+        """The connector emits "//<host>" so DefectDojo's URI parser treats it as a host."""
         finding = self.parse("crowdstrike_spotlight_one_vuln.json")[0]
         locations = self.get_unsaved_locations(finding)
         self.assertEqual(1, len(locations))

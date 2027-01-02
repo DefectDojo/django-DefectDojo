@@ -6,7 +6,7 @@ import re
 from dateutil.parser import parse
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -35,9 +35,6 @@ class _MutableLocationParts:
 
 def get_location(finding: Finding):
     """Get the mutable location object for building up location data incrementally."""
-    # TODO: Delete this after the move to Locations
-    if not locations_enabled():
-        return finding.unsaved_endpoints[0]
     return finding._location_builder
 
 
@@ -321,11 +318,7 @@ class OpenVASCSVParser:
         for row_number, row in enumerate(reader):
             finding = Finding(test=test)
             finding.unsaved_vulnerability_ids = []
-            if locations_enabled():
-                finding._location_builder = _MutableLocationParts()
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint()]
+            finding._location_builder = _MutableLocationParts()
             ip = None
             if row_number == 0:
                 column_names = self.read_column_names(row)

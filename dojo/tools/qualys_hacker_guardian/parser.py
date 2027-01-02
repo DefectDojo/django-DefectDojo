@@ -5,7 +5,7 @@ import sys
 from dateutil import parser as date_parser
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 
@@ -118,10 +118,6 @@ class QualysHackerGuardianParser:
             if locations_enabled():
                 location = LocationData.url(url=self.get_endpoint(row))
                 finding.unsaved_locations = [location]
-            else:
-                # TODO: Delete this after the move to Locations
-                endpoint = Endpoint.from_uri(self.get_endpoint(row))
-                finding.unsaved_endpoints = [endpoint]
 
             dupe_key = finding.unique_id_from_tool
             if dupe_key in dupes:
@@ -129,9 +125,6 @@ class QualysHackerGuardianParser:
                 if locations_enabled():
                     if location not in finding.unsaved_locations:
                         finding.unsaved_locations.append(location)
-                # TODO: Delete this after the move to Locations
-                elif endpoint not in finding.unsaved_endpoints:
-                    finding.unsaved_endpoints.append(endpoint)
                 finding.nb_occurences += 1
             else:
                 dupes[dupe_key] = finding

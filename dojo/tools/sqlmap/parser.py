@@ -3,7 +3,7 @@ import io
 import re
 
 from dojo.location.feature import locations_enabled
-from dojo.models import Endpoint, Finding
+from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
 # sqlmap only reports an injection point after it has confirmed the injection works, so this is not a
@@ -176,14 +176,8 @@ class SqlmapParser:
             dynamic_finding=True,
         )
         if url:
-            # Finding.__init__ creates unsaved_locations OR unsaved_endpoints depending on
-            # V3_FEATURE_LOCATIONS, and only the matching importer reads it, so the location is
-            # built and attached the way the nmap parser does it.
             if locations_enabled():
                 finding.unsaved_locations = [LocationData.url(url=url)]
-            else:
-                # TODO: Delete this after the move to Locations
-                finding.unsaved_endpoints = [Endpoint.from_uri(url)]
         return finding
 
     def csv_description(self, url, place, parameter, techniques, notes):

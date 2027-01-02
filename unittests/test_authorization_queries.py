@@ -7,7 +7,6 @@ for various user permission scenarios.
 """
 from unittest.mock import patch
 
-from django.conf import settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -21,7 +20,6 @@ from dojo.authorization.models import (
     Role,
 )
 from dojo.authorization.roles_permissions import Permissions
-from dojo.endpoint.queries import get_authorized_endpoint_status, get_authorized_endpoints
 from dojo.engagement.queries import get_authorized_engagements
 from dojo.finding.helper import save_vulnerability_ids
 from dojo.finding.queries import (
@@ -38,8 +36,6 @@ from dojo.location.queries import (
 from dojo.models import (
     Dojo_Group,
     Dojo_User,
-    Endpoint,
-    Endpoint_Status,
     Engagement,
     Finding,
     Finding_Group,
@@ -55,7 +51,7 @@ from dojo.test.queries import get_authorized_tests
 from dojo.url.models import URL
 from dojo.vulnerability.queries import get_authorized_finding_vulnerability_references
 
-from .dojo_test_case import DojoTestCase, skip_unless_v2, skip_unless_v3
+from .dojo_test_case import DojoTestCase
 
 
 class AuthorizationQueriesTestBase(DojoTestCase):
@@ -255,51 +251,29 @@ class AuthorizationQueriesTestBase(DojoTestCase):
             vulnerability__vulnerability_id="CVE-2024-0002",
         )
 
-        if settings.V3_FEATURE_LOCATIONS:
-            # Create locations
-            cls.url_1 = URL.get_or_create_from_values(
-                host="auth-test-1.example.com",
-            )
-            cls.location_finding_ref_1, _ = LocationFindingReference.objects.get_or_create(
-                location=cls.url_1.location,
-                finding=cls.finding_1,
-            )
-            cls.location_product_ref_1, _ = LocationProductReference.objects.get_or_create(
-                location=cls.url_1.location,
-                product=cls.product_1,
-            )
-            cls.url_2 = URL.get_or_create_from_values(
-                host="auth-test-2.example.com",
-            )
-            cls.location_finding_ref_2, _ = LocationFindingReference.objects.get_or_create(
-                location=cls.url_2.location,
-                finding=cls.finding_2,
-            )
-            cls.location_product_ref_2, _ = LocationProductReference.objects.get_or_create(
-                location=cls.url_2.location,
-                product=cls.product_2,
-            )
-        else:
-            # TODO: Delete this after the move to Locations
-            # Create endpoints
-            cls.endpoint_1, _ = Endpoint.objects.get_or_create(
-                product=cls.product_1,
-                host="auth-test-1.example.com",
-            )
-            cls.endpoint_2, _ = Endpoint.objects.get_or_create(
-                product=cls.product_2,
-                host="auth-test-2.example.com",
-            )
-
-            # Create endpoint statuses
-            cls.endpoint_status_1, _ = Endpoint_Status.objects.get_or_create(
-                endpoint=cls.endpoint_1,
-                finding=cls.finding_1,
-            )
-            cls.endpoint_status_2, _ = Endpoint_Status.objects.get_or_create(
-                endpoint=cls.endpoint_2,
-                finding=cls.finding_2,
-            )
+        # Create locations
+        cls.url_1 = URL.get_or_create_from_values(
+            host="auth-test-1.example.com",
+        )
+        cls.location_finding_ref_1, _ = LocationFindingReference.objects.get_or_create(
+            location=cls.url_1.location,
+            finding=cls.finding_1,
+        )
+        cls.location_product_ref_1, _ = LocationProductReference.objects.get_or_create(
+            location=cls.url_1.location,
+            product=cls.product_1,
+        )
+        cls.url_2 = URL.get_or_create_from_values(
+            host="auth-test-2.example.com",
+        )
+        cls.location_finding_ref_2, _ = LocationFindingReference.objects.get_or_create(
+            location=cls.url_2.location,
+            finding=cls.finding_2,
+        )
+        cls.location_product_ref_2, _ = LocationProductReference.objects.get_or_create(
+            location=cls.url_2.location,
+            product=cls.product_2,
+        )
 
 
 class TestGetAuthorizedFindings(AuthorizationQueriesTestBase):
@@ -559,7 +533,6 @@ class TestGetAuthorizedTests(AuthorizationQueriesTestBase):
         self.assertNotIn(self.test_2, tests)
 
 
-@skip_unless_v3
 class TestGetAuthorizedLocations(AuthorizationQueriesTestBase):
 
     """Tests for get_authorized_locations()"""
@@ -583,7 +556,6 @@ class TestGetAuthorizedLocations(AuthorizationQueriesTestBase):
         self.assertNotIn(self.url_2.location, locations)
 
 
-@skip_unless_v3
 class TestGetAuthorizedLocationFindingReferences(AuthorizationQueriesTestBase):
 
     """Tests for get_authorized_location_finding_reference()"""
@@ -607,7 +579,6 @@ class TestGetAuthorizedLocationFindingReferences(AuthorizationQueriesTestBase):
         self.assertNotIn(self.location_finding_ref_2, finding_refs)
 
 
-@skip_unless_v3
 class TestGetAuthorizedLocationProductReferences(AuthorizationQueriesTestBase):
 
     """Tests for get_authorized_location_product_reference()"""
@@ -629,56 +600,6 @@ class TestGetAuthorizedLocationProductReferences(AuthorizationQueriesTestBase):
         product_refs = get_authorized_location_product_reference(Permissions.Location_View, user=self.user_product_member)
         self.assertIn(self.location_product_ref_1, product_refs)
         self.assertNotIn(self.location_product_ref_2, product_refs)
-
-
-# TODO: Delete this after the move to Locations
-@skip_unless_v2
-class TestGetAuthorizedEndpoints(AuthorizationQueriesTestBase):
-
-    """Tests for get_authorized_endpoints()"""
-
-    def test_superuser_gets_all_endpoints(self):
-        """Superuser should get all endpoints"""
-        endpoints = get_authorized_endpoints(Permissions.Location_View, user=self.superuser)
-        self.assertIn(self.endpoint_1, endpoints)
-        self.assertIn(self.endpoint_2, endpoints)
-
-    def test_user_no_permissions_gets_empty(self):
-        """User with no permissions should not get test endpoints"""
-        endpoints = get_authorized_endpoints(Permissions.Location_View, user=self.user_no_perms)
-        self.assertNotIn(self.endpoint_1, endpoints)
-        self.assertNotIn(self.endpoint_2, endpoints)
-
-    def test_user_product_member_gets_product_endpoints(self):
-        """User with product membership should get only that product's endpoints"""
-        endpoints = get_authorized_endpoints(Permissions.Location_View, user=self.user_product_member)
-        self.assertIn(self.endpoint_1, endpoints)
-        self.assertNotIn(self.endpoint_2, endpoints)
-
-
-# TODO: Delete this after the move to Locations
-@skip_unless_v2
-class TestGetAuthorizedEndpointStatus(AuthorizationQueriesTestBase):
-
-    """Tests for get_authorized_endpoint_status()"""
-
-    def test_superuser_gets_all_endpoint_statuses(self):
-        """Superuser should get all endpoint statuses"""
-        endpoint_statuses = get_authorized_endpoint_status(Permissions.Location_View, user=self.superuser)
-        self.assertIn(self.endpoint_status_1, endpoint_statuses)
-        self.assertIn(self.endpoint_status_2, endpoint_statuses)
-
-    def test_user_no_permissions_gets_empty(self):
-        """User with no permissions should not get test endpoint statuses"""
-        endpoint_statuses = get_authorized_endpoint_status(Permissions.Location_View, user=self.user_no_perms)
-        self.assertNotIn(self.endpoint_status_1, endpoint_statuses)
-        self.assertNotIn(self.endpoint_status_2, endpoint_statuses)
-
-    def test_user_product_member_gets_product_endpoint_statuses(self):
-        """User with product membership should get only that product's endpoint statuses"""
-        endpoint_statuses = get_authorized_endpoint_status(Permissions.Location_View, user=self.user_product_member)
-        self.assertIn(self.endpoint_status_1, endpoint_statuses)
-        self.assertNotIn(self.endpoint_status_2, endpoint_statuses)
 
 
 class TestGetAuthorizedFindingGroups(AuthorizationQueriesTestBase):

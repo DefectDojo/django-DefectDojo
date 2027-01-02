@@ -3,7 +3,7 @@ import json
 
 from dojo.models import Finding, Test
 from dojo.tools.infer.parser import InferParser
-from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path, skip_unless_v3
+from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
 
 
 class TestInferParser(DojoTestCase):
@@ -158,7 +158,6 @@ class TestInferParser(DojoTestCase):
         with self.assertRaises(TypeError):
             list(InferParser().get_findings(io.StringIO("[3]"), Test()))
 
-    @skip_unless_v3
     def test_locations(self):
         findings = self.parse("infer_one_vuln.json")
         locations = findings[0].unsaved_locations
