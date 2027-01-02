@@ -4,6 +4,7 @@ import hmac
 import json
 import logging
 import re
+from urllib.parse import urlparse
 
 # Third party imports
 import pghistory
@@ -32,6 +33,28 @@ from dojo.notifications.helper import create_notification
 from dojo.utils import add_breadcrumb, add_error_message_to_response, get_setting
 
 logger = logging.getLogger(__name__)
+
+
+def get_jira_issue_for_webhook(jira_id, self_link):
+    """
+    Return the mapping a webhook event is about.
+
+    Two Jira servers can use the same issue id, so when several mappings share it, the one whose
+    Jira server has the host of the event's own ``self`` link is used. Otherwise the lookup is by id alone.
+    """
+    jira_issues = list(JIRA_Issue.objects.filter(jira_id=jira_id))
+    if len(jira_issues) == 1:
+        return jira_issues[0]
+    host = urlparse((self_link or "").strip()).hostname
+    on_host = [
+        jira_issue for jira_issue in jira_issues
+        if host and (instance := jira_helper.get_jira_instance(jira_issue, jira_enabled=True))
+        and urlparse(instance.url).hostname == host
+    ]
+    if len(on_host) == 1:
+        return on_host[0]
+    # No mapping, or no single one on the sending server: the lookup by id alone decides.
+    return JIRA_Issue.objects.get(jira_id=jira_id)
 
 
 def webhook_responser_handler(
@@ -109,7 +132,7 @@ def webhook(request, secret=None):
                 # xml examples at the end of file
                 jid = parsed["issue"]["id"]
                 try:
-                    jissue = JIRA_Issue.objects.get(jira_id=jid)
+                    jissue = get_jira_issue_for_webhook(jid, parsed["issue"].get("self"))
                 except JIRA_Issue.DoesNotExist:
                     return webhook_responser_handler("info", f"JIRA issue {jid} is not linked to a DefectDojo Finding")
                 # Add jira_key to context now that we have it
@@ -249,7 +272,7 @@ def check_for_and_create_comment(parsed_json):
     # example: body['comment']['self'] = "http://www.testjira.com/jira_under_a_path/rest/api/2/issue/666/comment/456843"
     jid = comment.get("self", "").split("/")[-3]
     try:
-        jissue = JIRA_Issue.objects.get(jira_id=jid)
+        jissue = get_jira_issue_for_webhook(jid, comment.get("self"))
     except JIRA_Issue.DoesNotExist:
         return webhook_responser_handler("info", f"JIRA issue {jid} is not linked to a DefectDojo Finding")
     logger.debug(f"Received issue comment for {jissue.jira_key}")

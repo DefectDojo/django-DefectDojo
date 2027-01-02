@@ -4,12 +4,14 @@ import json
 import logging
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 import requests
 from django.conf import settings
 from django.contrib import messages
 from django.core.cache import cache
 from django.db import IntegrityError, transaction
+from django.db.models import Q
 from django.template import TemplateDoesNotExist
 from django.template.loader import render_to_string
 from django.urls import reverse
@@ -17,7 +19,6 @@ from django.utils import timezone
 from django.utils.translation import gettext as _
 from jira import JIRA
 from jira.exceptions import JIRAError
-from requests.auth import HTTPBasicAuth
 
 from dojo.celery import app
 from dojo.celery_dispatch import dojo_dispatch_task
@@ -50,6 +51,7 @@ from dojo.utils import (
     to_str_typed,
     truncate_with_dots,
 )
+from dojo.utils_ssrf import describe_request_failure, guard_configured_url_session
 
 logger = logging.getLogger(__name__)
 
@@ -440,11 +442,28 @@ def has_jira_configured(obj):
     return get_jira_project(obj) is not None
 
 
+class AddressCheckedJIRA(JIRA):
+
+    """
+    A Jira client that uses the shared session for configured URLs.
+
+    The library connects as soon as it is created, so its session is set up when it is assigned.
+    """
+
+    @property
+    def _session(self):
+        return self.__dict__.get("_session")
+
+    @_session.setter
+    def _session(self, session):
+        self.__dict__["_session"] = session if session is None else guard_configured_url_session(session)
+
+
 def connect_to_jira(jira_server, jira_username, jira_password):
     max_retries = get_behaviour_setting("JIRA_MAX_RETRIES")
     timeout = jira_timeout()
 
-    return JIRA(
+    return AddressCheckedJIRA(
         server=jira_server,
         basic_auth=(jira_username, jira_password),
         max_retries=max_retries,
@@ -485,34 +504,126 @@ def get_jira_description_context_method():
     return lambda _obj, context: context
 
 
+NOT_AS_JIRA = "The address did not answer as Jira does."
+
+
+def describe_connection_failure(error: Exception) -> str:
+    """Describe a failed connection to Jira for a page or an alert. The log has the full answer."""
+    if isinstance(error, JIRAError):
+        if error.status_code is None:
+            return NOT_AS_JIRA
+        return f"Response status code: {error.status_code}"
+    return describe_request_failure(error)
+
+
+def _shorten(error: JIRAError | requests.exceptions.RequestException) -> None:
+    """Leave only the description in an error, because the text of one ends up in alerts and responses."""
+    description = describe_connection_failure(error)
+    error.args = (description,)
+    if isinstance(error, JIRAError):
+        error.text, error.url, error.request, error.response = description, None, None, None
+
+
+def _host_of(url: str) -> tuple[str | None, int | None]:
+    """The host and port of a URL, without a port that is the usual one for its scheme."""
+    parts = urlparse(url)
+    return parts.hostname, None if parts.port == {"http": 80, "https": 443}.get(parts.scheme) else parts.port
+
+
+def _is_from_jira(answer: requests.Response, jira: JIRA) -> bool:
+    """Whether the configured host sent an answer, in the form Jira reports errors in."""
+    if _host_of(answer.url) != _host_of(jira.server_url):
+        return False
+    try:
+        content = answer.json()
+    except ValueError:
+        return False
+    return isinstance(content, dict) and ("errorMessages" in content or "errors" in content)
+
+
+def keep_answers_from_jira(error: Exception, jira: JIRA) -> None:
+    """
+    Shorten an error from a Jira client to what Jira says is wrong, or to a description when Jira did not say.
+
+    A redirect, or an address in one of Jira's answers, can lead to another host. What that host
+    answered, and what a connection ran into, is for the log.
+    """
+    if not isinstance(error, JIRAError | requests.exceptions.RequestException):
+        return
+    if isinstance(error, JIRAError):
+        answer = error.response if error.response is not None else error.request
+        if answer is None:  # The library's own message
+            return
+        if _is_from_jira(answer, jira):
+            error.request = error.response = None  # Its text has the message, and these the headers and the body
+            return
+    logger.warning("A request to JIRA %s failed: %s", jira.server_url, error)
+    _shorten(error)
+
+
+def _shorten_errors(jira: JIRA) -> None:
+    """
+    Apply keep_answers_from_jira() to everything the client's session raises.
+
+    An answer from a host that a redirect led to is an error too. The credentials are not sent
+    there, so it is not an answer to the request, and the library quotes answers it cannot use.
+    """
+    send = jira._session.request
+
+    def request(*args, **kwargs):
+        try:
+            answer = send(*args, **kwargs)
+        except (JIRAError, requests.exceptions.RequestException) as e:
+            keep_answers_from_jira(e, jira)
+            raise
+        except (KeyError, TypeError, ValueError) as e:  # From reading the answer, and can quote it
+            logger.warning("An answer from JIRA %s could not be read: %s", jira.server_url, e)
+            raise JIRAError(NOT_AS_JIRA) from e
+        if answer.history and _host_of(answer.url) != _host_of(answer.history[0].url):
+            logger.warning("A request to JIRA %s was redirected to %s", jira.server_url, answer.url)
+            raise JIRAError(NOT_AS_JIRA)
+        return answer
+
+    jira._session.request = request
+
+
 def get_jira_connection_raw(jira_server, jira_username, jira_password):
     try:
         connect_method = get_jira_connect_method()
-        jira = connect_method(jira_server, jira_username, jira_password)
+        try:
+            jira = connect_method(jira_server, jira_username, jira_password)
+        except requests.exceptions.RequestException:  # Some of these are a ValueError too
+            raise
+        except (KeyError, TypeError, ValueError) as e:
+            # The library reads the version, and how long to wait, out of the first answer.
+            raise JIRAError(NOT_AS_JIRA) from e
 
         logger.debug("logged in to JIRA %s successfully", jira_server)
 
     except JIRAError as e:
         logger.exception("logged in to JIRA %s unsuccessful", jira_server)
 
-        error_message = e.text if hasattr(e, "text") else e.message if hasattr(e, "message") else e.args[0]
+        error_message = describe_connection_failure(e)
 
         if e.status_code in {401, 403}:
             log_jira_generic_alert("JIRA Authentication Error", error_message)
         else:
             log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
-        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + str(error_message))
+        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
+        _shorten(e)
         raise
 
     except requests.exceptions.RequestException as re:
         logger.exception("Unknown JIRA Connection Error")
-        error_message = re.text if hasattr(re, "text") else re.message if hasattr(re, "message") else re.args[0]
-        log_jira_generic_alert("Unknown JIRA Connection Error", re)
+        error_message = describe_connection_failure(re)
+        log_jira_generic_alert("Unknown JIRA Connection Error", error_message)
 
-        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + str(error_message))
+        add_error_message_to_response("Unable to authenticate to JIRA. Please check the URL, username, password, captcha challenge, Network connection. Details in alert on top right. " + error_message)
+        _shorten(re)
         raise
 
+    _shorten_errors(jira)
     return jira
 
 
@@ -1141,6 +1252,7 @@ def add_jira_issue(obj, *args, **kwargs) -> tuple[str, bool]:
         # The configuration works, so a previously remembered failure is stale.
         clear_jira_config_failure(jira_instance, jira_project.project_key, jira_instance.default_issue_type)
     except Exception as e:
+        keep_answers_from_jira(e, jira)
         message = f"Failed to create jira issue with the following payload: {fields} - {e}"
         return failure_to_add_message(message, e, obj)
     # Attempt to set a default assignee
@@ -1639,7 +1751,8 @@ def jira_attachment(finding, jira, issue, file, jira_filename=None):
                     jira.add_attachment(issue=issue, attachment=f, filename=basename)
         except JIRAError as e:
             logger.exception("Unable to add attachment")
-            log_jira_alert("Attachment: " + e.text, finding)
+            # Without a status it is the library's own message, which can quote the answer.
+            log_jira_alert("Attachment: " + (describe_connection_failure(e) if e.status_code is None else e.text), finding)
             return False
         return True
     return None
@@ -1688,18 +1801,13 @@ def close_epic(engagement_id, push_to_jira, **kwargs):
                 json_data = {"transition": {"id": jira_instance.close_status_key}}
                 if jira_project.close_transition_fields and isinstance(jira_project.close_transition_fields, dict):
                     json_data["fields"] = jira_project.close_transition_fields
-                r = requests.post(
-                    url=req_url,
-                    auth=HTTPBasicAuth(jira_instance.username, jira_instance.password),
-                    json=json_data,
-                    timeout=settings.REQUESTS_TIMEOUT,
-                )
+                r = get_jira_connection(jira_instance)._session.post(req_url, json=json_data)
                 if r.status_code != 204:
                     logger.warning(f"JIRA close epic failed with error: {r.text}")
                     return False
-            except JIRAError as e:
+            except (JIRAError, requests.exceptions.RequestException) as e:
                 logger.exception("Jira Engagement/Epic Close Error")
-                log_jira_generic_alert("Jira Engagement/Epic Close Error", str(e))
+                log_jira_generic_alert("Jira Engagement/Epic Close Error", describe_connection_failure(e))
                 return False
             return True
         return None
@@ -1746,7 +1854,7 @@ def update_epic(engagement_id, **kwargs):
         except JIRAError as e:
             message = f"Failed to update the JIRA EPIC for engagement {engagement.id} - {e}"
             logger.exception(message)
-            log_jira_generic_alert(message)
+            log_jira_generic_alert("Jira Engagement/Epic Update Error", message)
             return False, message
 
         return True, "JIRA EPIC updated successfully."
@@ -1826,7 +1934,7 @@ def add_epic(engagement_id, **kwargs):
                     "/rest/api/2/field and search for Epic Name. Copy the number out of cf[number] and place in your DefectDojo settings for Jira and try again. For example, if your results are cf[100001] then copy 100001 and place it in 'Epic name id'. (Your Epic Id will be different.) \n\n"
             logger.exception(message)
             message = f"JIRA add epic failed for engagement {engagement.id}: {message}"
-            log_jira_generic_alert(message)
+            log_jira_generic_alert("Jira Engagement/Epic Create Error", message)
             return False, message
 
         return True, "JIRA EPIC created successfully."
@@ -1949,9 +2057,50 @@ def add_simple_jira_comment_by_id(jira_id, jira_instance_id, comment, **_kwargs)
     return True
 
 
-def jira_already_linked(finding, jira_issue_key, jira_id) -> Finding | None:
-    jira_issues = JIRA_Issue.objects.filter(jira_id=jira_id, jira_key=jira_issue_key).exclude(engagement__isnull=False)
-    jira_issues = jira_issues.exclude(finding=finding)
+def jira_already_linked(obj, jira_issue_key, jira_id, *, jira_project=None, exclude_id=None) -> JIRA_Issue | None:
+    """
+    Return the link that already holds this Jira issue, for a finding, finding group or engagement about to link to it.
+
+    ``obj`` is None for a finding that is not saved yet, which then belongs to the product of ``jira_project``.
+    """
+    if obj is None:
+        product = jira_project.product or jira_project.engagement.product
+    elif isinstance(obj, Engagement):
+        product = obj.product
+    else:
+        product = obj.test.engagement.product
+
+    # Jira accepts the id and the key interchangeably, so either one can name the same issue.
+    same_issue = Q()
+    for identifier in filter(None, (jira_id, jira_issue_key)):
+        same_issue |= Q(jira_id__iexact=identifier) | Q(jira_key__iexact=identifier)
+    if not same_issue:
+        return None
+
+    # Every saved link holds its issue, including one a default queryset filter leaves out.
+    jira_issues = JIRA_Issue.unfiltered.filter(same_issue)
+
+    # Two Jira servers can use the same ids and keys for different issues.
+    projects = (jira_project, get_jira_project(obj, jira_enabled=True))
+    instance_ids = {project.jira_instance_id for project in projects if project and project.jira_instance_id}
+    if instance_ids:
+        jira_issues = jira_issues.filter(
+            Q(jira_project__jira_instance__in=instance_ids) | Q(jira_project__jira_instance__isnull=True),
+        )
+
+    # Inside one product, an engagement can share an issue with the other objects of the product.
+    # A finding or a finding group cannot share one with another finding or finding group, in any product.
+    jira_issues = jira_issues.exclude(engagement__product=product)
+    if isinstance(obj, Engagement):
+        jira_issues = jira_issues.exclude(finding__test__engagement__product=product)
+        jira_issues = jira_issues.exclude(finding_group__test__engagement__product=product)
+    elif isinstance(obj, Finding_Group):
+        jira_issues = jira_issues.exclude(finding_group=obj)
+    elif obj is not None and obj.pk:
+        jira_issues = jira_issues.exclude(finding=obj)
+
+    if exclude_id:
+        jira_issues = jira_issues.exclude(id=exclude_id)
 
     return jira_issues.first()
 

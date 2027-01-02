@@ -5,6 +5,7 @@ from django.utils.translation import gettext_lazy as _
 from django_tagulous.forms import TagField
 
 from dojo.location.models import Location
+from dojo.tags.queries import limit_tag_choices
 from dojo.url.models import URL
 from dojo.validators import tag_validator
 
@@ -25,6 +26,7 @@ class URLForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
+        limit_tag_choices(self)
         if self.instance is not None and hasattr(self.instance, "location"):
             self.fields["tags"].initial = self.instance.location.readable_tags
 

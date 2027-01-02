@@ -51,6 +51,7 @@ from dojo.models import (
     Product_Type,
     Test,
 )
+from dojo.tags.queries import limit_tag_choices
 from dojo.utils import get_system_setting, is_finding_groups_enabled, truncate_timezone_aware
 from dojo.vulnerability.queries import finding_ids_with_vulnerability_ids
 
@@ -484,6 +485,8 @@ class DojoFilter(FilterSet):
 
                 if exclude:
                     self.form.fields[field].label = "Not " + self.form.fields[field].label
+
+        limit_tag_choices(self.form)
 
     def filter_queryset(self, queryset):
         qs = super().filter_queryset(queryset)

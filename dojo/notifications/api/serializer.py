@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from rest_framework import serializers
 from rest_framework.fields import MultipleChoiceField
@@ -9,6 +10,7 @@ from dojo.notifications.models import (
     Notification_Webhooks,
     Notifications,
 )
+from dojo.utils_ssrf import URL_NOT_ALLOWED, SSRFError, SSRFResolutionError, validate_url_for_ssrf
 
 
 class NotificationsSerializer(serializers.ModelSerializer):
@@ -121,3 +123,13 @@ class NotificationWebhooksSerializer(serializers.ModelSerializer):
     class Meta:
         model = Notification_Webhooks
         fields = "__all__"
+
+    def validate_url(self, value):
+        try:
+            validate_url_for_ssrf(value, allow_private=not settings.OUTBOUND_BLOCK_PRIVATE_NETWORKS)
+        except SSRFResolutionError:
+            # Not reachable now is not a reason to refuse the address; sending checks it again.
+            return value
+        except SSRFError as e:
+            raise ValidationError(URL_NOT_ALLOWED) from e
+        return value

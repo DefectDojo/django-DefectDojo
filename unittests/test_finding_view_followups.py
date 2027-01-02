@@ -1,5 +1,5 @@
+import base64
 import datetime
-import io
 from unittest.mock import patch
 
 from django.contrib.messages import get_messages
@@ -7,7 +7,6 @@ from django.core.exceptions import PermissionDenied
 from django.core.files.base import ContentFile
 from django.test import RequestFactory
 from django.urls import reverse
-from PIL import Image
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient
 
@@ -16,6 +15,11 @@ from dojo.finding.ui.views import calculate_possible_related_actions_for_similar
 from dojo.labels import get_labels
 from dojo.models import Dojo_User, Engagement, Finding, Product, Product_Type, Test, Test_Type
 from unittests.dojo_test_case import DojoTestCase
+
+# A 1x1 PNG.
+PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+)
 
 
 def _view_only(user, obj, permission):
@@ -158,11 +162,9 @@ class FindingViewFollowupsTest(DojoTestCase):
         self.assertTemplateUsed(response, "403.html")
         self.assertFalse(FileAccessToken.objects.filter(pk=token.pk).exists())
 
-    def _image_on(self, finding):
-        buffer = io.BytesIO()
-        Image.new("RGB", (4, 4), (0, 0, 255)).save(buffer, "PNG")
+    def _image_on(self, finding, content=PNG, name="picture.png"):
         upload = FileUpload(title="picture")
-        upload.file.save("picture.png", ContentFile(buffer.getvalue()), save=True)
+        upload.file.save(name, ContentFile(content), save=True)
         self.addCleanup(upload.delete)
         finding.files.add(upload)
         return FileAccessToken.objects.create(user=self.member, file=upload, size="original")
@@ -181,7 +183,49 @@ class FindingViewFollowupsTest(DojoTestCase):
         self.client.force_login(self.member)
         response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
         self.assertEqual(200, response.status_code)
-        self.assertTrue(b"".join(response.streaming_content))
+        self.assertEqual(PNG, b"".join(response.streaming_content))
+        self.assertEqual("image/png", response["Content-Type"])
+        self.assertEqual("inline", response["Content-Disposition"])
+        self.assertEqual("nosniff", response["X-Content-Type-Options"])
+
+    def test_image_type_comes_from_the_content(self):
+        self.client.force_login(self.member)
+        for content_type, content in (
+            ("image/jpeg", b"\xff\xd8\xff\xe0 rest"),
+            ("image/gif", b"GIF89a rest"),
+            ("image/webp", b"RIFF\x00\x00\x00\x00WEBPVP8 "),
+            ("image/avif", b"\x00\x00\x00\x20ftypavif rest"),
+            ("image/avif", b"\x00\x00\x00\x20ftypavis rest"),
+            ("image/bmp", b"BM rest"),
+        ):
+            with self.subTest(content_type):
+                token = self._image_on(Finding.objects.get(id=2), content)
+                response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
+                self.assertEqual(200, response.status_code)
+                self.assertEqual(content_type, response["Content-Type"])
+                self.assertEqual(content, b"".join(response.streaming_content))
+
+    def test_a_file_that_is_not_an_image_is_not_displayed(self):
+        self.client.force_login(self.member)
+        for content in (b"<html><script>alert(1)</script></html>", b"<svg onload='alert(1)'/>", b""):
+            with self.subTest(content):
+                token = self._image_on(Finding.objects.get(id=2), content)
+                response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
+                self.assertEqual(404, response.status_code)
+
+    def test_an_upload_without_a_file_is_not_found(self):
+        token = self._image_on(Finding.objects.get(id=2))
+        FileUpload.objects.filter(pk=token.file_id).update(file="")
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
+        self.assertEqual(404, response.status_code)
+
+    def test_an_image_missing_from_storage_is_not_found(self):
+        token = self._image_on(Finding.objects.get(id=2))
+        token.file.file.storage.delete(token.file.file.name)
+        self.client.force_login(self.member)
+        response = self.client.get(reverse("download_finding_pic", args=(token.token,)))
+        self.assertEqual(404, response.status_code)
 
     # --- duplicate cluster --------------------------------------------------------------------
 

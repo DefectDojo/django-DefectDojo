@@ -5,12 +5,14 @@ from functools import wraps
 from itertools import chain
 from pathlib import Path
 from pprint import pformat
+from unittest.mock import patch
 
 from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import urlencode
+from requests.adapters import HTTPAdapter
 from rest_framework.authtoken.models import Token
 from rest_framework.test import APIClient, APITestCase
 from vcr_unittest import VCRTestCase
@@ -932,6 +934,11 @@ class DojoVCRTestCase(DojoTestCase, VCRTestCase):
     def __init__(self, *args, **kwargs):
         DojoTestCase.__init__(self, *args, **kwargs)
         VCRTestCase.__init__(self, *args, **kwargs)
+
+    def setUp(self):
+        # vcrpy replays a recording by replacing the connections of the plain adapter, so configured URLs use that one.
+        self.enterContext(patch("dojo.utils_ssrf._ConfiguredUrlAdapter", HTTPAdapter))
+        super().setUp()
 
     # filters headers doesn't seem to work for cookies, so use callbacks to filter cookies from being recorded
     # https://github.com/kevin1024/vcrpy/issues/569
