@@ -59,7 +59,7 @@ class TrustwaveParser:
             finding.unsaved_vulnerability_ids = [row.get("CVE")]
 
             dupes_key = hashlib.sha256(
-                f"{finding.severity}|{finding.title}|{finding.description}".encode(),
+                f"{finding.severity}|{finding.title}|{finding.description}|{host}|{port}|{protocol}".encode(),
             ).hexdigest()
 
             if dupes_key in dupes:
