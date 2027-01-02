@@ -1,0 +1,4 @@
+"Status","IP","Target Name","Domain","Vulnerability Name","Description","Remediation","Protocol","Port","Severity","CVE","Service","Evidence"
+"","192.168.0.57","Box 1","host-a.example.com","TLS 1.0 enabled","The server supports TLS 1.0.","Disable TLS 1.0.","tcp","443","H","CVE-3011-400","https","TLSv1.0 handshake succeeded"
+"","192.168.0.58","Box 2","host-b.example.com","TLS 1.0 enabled","The server supports TLS 1.0.","Disable TLS 1.0.","tcp","443","H","CVE-3011-400","https","TLSv1.0 handshake succeeded"
+"","192.168.0.57","Box 1","host-a.example.com","TLS 1.0 enabled","The server supports TLS 1.0.","Disable TLS 1.0.","tcp","443","H","CVE-3011-400","https","TLSv1.0 handshake succeeded"
