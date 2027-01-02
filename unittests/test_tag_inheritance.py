@@ -598,6 +598,35 @@ class TestLocationRelatedProductsDuringConcurrentDelete(DojoTestCase):
         self.assertTrue(deleted, msg="the engagement was never deleted mid-prefetch, so the race was not exercised")
         self.assertIn("Race Kept", {product.name for product in products})
 
+    def test_iter_related_products_skips_a_link_whose_product_is_gone(self):
+        from dojo.tags.inheritance import _LOCATION_PREFETCH_FOR_INHERITANCE  # noqa: PLC0415, PLC2701 -- the prefetch the import path uses
+
+        kept = self.create_product("Race Kept Product", tags=["kept-tag"])
+        doomed = self.create_product("Race Doomed Product", tags=["doomed-tag"])
+
+        location = Location(location_type="url", location_value="https://race-product.example.com")
+        location.save()
+        LocationProductReference.objects.create(location=location, product=kept, status=ProductLocationStatus.Active)
+        LocationProductReference.objects.create(location=location, product=doomed, status=ProductLocationStatus.Active)
+
+        deleted = []
+
+        def delete_the_other_product(execute, sql, params, many, context):
+            result = execute(sql, params, many, context)
+            if not deleted and sql.lstrip().lower().startswith("select") and "dojo_locationproductreference" in sql.lower():
+                deleted.append(True)
+                doomed.delete()
+            return result
+
+        with connection.execute_wrapper(delete_the_other_product):
+            locations = list(
+                Location.objects.filter(pk=location.pk).prefetch_related(*_LOCATION_PREFETCH_FOR_INHERITANCE),
+            )
+            products = locations[0].iter_related_products()
+
+        self.assertTrue(deleted, msg="the product was never deleted mid-prefetch, so the race was not exercised")
+        self.assertIn("Race Kept Product", {product.name for product in products})
+
 
 # ---------------------------------------------------------------------------
 # Integration tests — system-wide inheritance, non-import scenarios

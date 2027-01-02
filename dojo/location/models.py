@@ -302,9 +302,16 @@ class Location(BaseModel):
         seen: set[int] = set()
         result: list[Product] = []
         for ref in self.products.all():
-            if ref.product_id not in seen:
-                seen.add(ref.product_id)
-                result.append(ref.product)
+            try:
+                product = ref.product
+            except ObjectDoesNotExist:
+                # The same race as below, on the direct product links: the product was
+                # deleted between the prefetch of the links and the prefetch of the
+                # products (#17472).
+                continue
+            if product.id not in seen:
+                seen.add(product.id)
+                result.append(product)
         for ref in self.findings.all():
             try:
                 product = ref.finding.test.engagement.product
