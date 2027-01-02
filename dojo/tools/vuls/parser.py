@@ -142,6 +142,9 @@ class VulsParser:
             f"- {m['url']}" for m in vuln.get("mitigations") or [] if isinstance(m, dict) and m.get("url")
         )
 
+        cvssv3_score, cvssv3 = self._best_score_and_vector(contents, "cvss3Score", "cvss3Vector")
+        cvssv4_score, cvssv4 = self._best_score_and_vector(contents, "cvss40Score", "cvss40Vector")
+
         finding = Finding(
             title=f"{cve_id}: {headline}" if headline != cve_id else cve_id,
             test=test,
@@ -150,8 +153,10 @@ class VulsParser:
             component_name=package.get("name") or None,
             component_version=package.get("version") or None,
             mitigation=mitigation or None,
-            cvssv3=self._first_vector(contents),
-            cvssv3_score=score if score and score_kind == "CVSS 3.x" else None,
+            cvssv3=cvssv3,
+            cvssv3_score=cvssv3_score,
+            cvssv4=cvssv4,
+            cvssv4_score=cvssv4_score,
             vuln_id_from_tool=cve_id,
             static_finding=True,
             dynamic_finding=False,
@@ -167,9 +172,22 @@ class VulsParser:
         return finding
 
     @staticmethod
-    def _first_vector(contents):
+    def _best_score_and_vector(contents, score_field, vector_field):
+        """
+        Return one CVSS version's score and vector, both read from the same source.
+
+        Vuls carries the same CVE from several sources and their scores and vectors disagree.
+        Reading the highest score and the first vector seen would store one source's score next to
+        another source's vector, and DefectDojo recomputes a score from its vector when the finding
+        is saved, so the stored score would be replaced by the score of the other source's vector.
+        The pair is taken from the source reporting the highest score.
+        """
+        best_score, best_vector = None, None
         for content in contents:
-            vector = content.get("cvss3Vector")
-            if vector:
-                return vector
-        return None
+            score = content.get(score_field)
+            if not isinstance(score, (int, float)) or score <= 0:
+                continue
+            if best_score is None or score > best_score:
+                best_score = float(score)
+                best_vector = content.get(vector_field) or None
+        return best_score, best_vector
