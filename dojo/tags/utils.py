@@ -559,19 +559,29 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
         if not source_field_name or not target_field_name:
             continue
 
-        # Get affected tag IDs and their counts before deletion.
+        # Get affected tag IDs and their counts before deletion: the DELETE below removes the
+        # rows they are counted from, so the list is materialized here.
         # order_by(tag id) is load-bearing, not cosmetic: the loop below locks one tag
         # row per UPDATE, and two callers removing tags from an overlapping tag set
         # would otherwise take those row locks in unrelated orders and deadlock
         # (Postgres 40P01). Sorting makes the lock sequence identical for every caller,
         # so the cycle cannot form. It also pins the GROUP BY to this one column, which
         # a model's default Meta.ordering would otherwise silently widen.
-        affected_tags = (
+        affected_tags = list(
             through_model.objects.filter(**{f"{source_field_name}__in": instance_ids_qs})
             .values(target_field_name)
             .annotate(num=models.Count("id"))
-            .order_by(target_field_name)
+            .order_by(target_field_name),
         )
+
+        # Delete through-table rows first, then decrement the counts. Every other writer of
+        # these rows (bulk_add_tag_mapping, bulk_add_tags_to_instances and
+        # bulk_remove_tags_from_instances) takes the link rows before the tag rows, so this
+        # helper has to take them in the same order: doing it the other way round let a
+        # cascade delete and a tag removal each hold a row the other one needed (#17474).
+        count, _ = through_model.objects.filter(
+            **{f"{source_field_name}__in": instance_ids_qs},
+        ).delete()
 
         # Decrement tag counts. Tag counts are not used in DefectDojo but we
         # maintain them to avoid breaking tagulous's internal bookkeeping.
@@ -579,11 +589,6 @@ def bulk_remove_all_tags(model_class, instance_ids_qs):
             tag_model.objects.filter(pk=entry[target_field_name]).update(
                 count=models.F("count") - entry["num"],
             )
-
-        # Delete through-table rows
-        count, _ = through_model.objects.filter(
-            **{f"{source_field_name}__in": instance_ids_qs},
-        ).delete()
 
         if count:
             logger.debug(
