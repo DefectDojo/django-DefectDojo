@@ -693,6 +693,40 @@ class BulkRemoveAllTagsLockOrderTest(TestCase):
                 f"(tag ids: {sorted(tag_ids_by_name.items(), key=itemgetter(1))})",
         )
 
+    def test_links_are_deleted_before_tag_counts_are_decremented(self):
+        """
+        The links go before the counts, the order every other tag writer uses.
+
+        bulk_add_tag_mapping, bulk_add_tags_to_instances and bulk_remove_tags_from_instances
+        all take the link rows and then the tag rows. A cascade delete that took them the
+        other way round held the count row a tag removal needed while that removal held the
+        link row the delete needed, and Postgres stopped one of the two (#17474).
+        """
+        product = self.products[0]
+        product.tags = ["order-tag"]
+        product.save()
+
+        through_table = Product.tags.through._meta.db_table
+        tag_table = Product.tags.tag_model._meta.db_table
+
+        with CaptureQueriesContext(connection) as ctx:
+            bulk_remove_all_tags(Product, Product.objects.filter(pk=product.pk))
+
+        statements = [query["sql"] for query in ctx.captured_queries]
+        delete_at = next(
+            index for index, sql in enumerate(statements)
+            if sql.startswith("DELETE") and through_table in sql
+        )
+        update_at = next(
+            index for index, sql in enumerate(statements)
+            if sql.startswith("UPDATE") and tag_table in sql
+        )
+        self.assertLess(
+            delete_at, update_at,
+            msg="the tag links must be deleted before the tag counts are decremented, "
+                f"got: {statements}",
+        )
+
 
 class FindingDeleteTagLockOrderTest(TestCase):
 
