@@ -1,3 +1,6 @@
+import io
+import json
+
 from dojo.models import Test
 from dojo.tools.vuls.parser import VulsParser
 from unittests.dojo_test_case import DojoTestCase, get_unit_tests_scans_path
@@ -115,3 +118,56 @@ class TestVulsParser(DojoTestCase):
         })
         self.assertEqual(2, len(flattened))
         self.assertEqual(7.5, parser._best_score(flattened)[0])
+
+    def test_the_score_and_the_vector_come_from_the_same_source(self):
+        """The highest score keeps the vector of the source that reported it."""
+        payload = [{
+            "serverName": "web-01",
+            "family": "ubuntu",
+            "release": "24.04",
+            "scannedCves": {
+                "CVE-2026-13001": {
+                    "cveContents": {
+                        "nvd": {
+                            "cvss3Score": 5.3,
+                            "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+                            "cvss3Severity": "MEDIUM",
+                        },
+                        "redhat": {
+                            "cvss3Score": 9.8,
+                            "cvss3Vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+                            "cvss3Severity": "CRITICAL",
+                        },
+                    },
+                    "affectedPackages": [{"name": "openssl", "version": "3.0.13"}],
+                },
+                "CVE-2026-13002": {
+                    "cveContents": {
+                        "nvd": {
+                            "cvss40Score": 5.3,
+                            "cvss40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:L/VI:N/VA:N/SC:N/SI:N/SA:N",
+                        },
+                        "redhat": {
+                            "cvss40Score": 9.8,
+                            "cvss40Vector": "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+                        },
+                    },
+                    "affectedPackages": [{"name": "curl", "version": "8.5.0"}],
+                },
+            },
+        }]
+        findings = VulsParser().get_findings(io.StringIO(json.dumps(payload)), Test())
+        self.assertEqual(2, len(findings))
+
+        with self.subTest("CVSS 3.x keeps the 9.8 source's vector"):
+            v3 = next(f for f in findings if f.vuln_id_from_tool == "CVE-2026-13001")
+            self.assertEqual(9.8, v3.cvssv3_score)
+            self.assertEqual("CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H", v3.cvssv3)
+
+        with self.subTest("CVSS 4.0 keeps the 9.8 source's vector"):
+            v4 = next(f for f in findings if f.vuln_id_from_tool == "CVE-2026-13002")
+            self.assertEqual(9.8, v4.cvssv4_score)
+            self.assertEqual(
+                "CVSS:4.0/AV:N/AC:L/AT:N/PR:N/UI:N/VC:H/VI:H/VA:H/SC:N/SI:N/SA:N",
+                v4.cvssv4,
+            )
