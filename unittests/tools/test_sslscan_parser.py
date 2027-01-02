@@ -25,3 +25,14 @@ class TestSslscanParser(DojoTestCase):
             findings = parser.get_findings(testfile, Test())
             self.validate_locations(findings)
             self.assertEqual(2, len(findings))
+
+    def test_same_finding_on_different_hosts(self):
+        with (get_unit_tests_scans_path("sslscan") / "sslscan_same_vuln_different_hosts.xml").open(encoding="utf-8") as testfile:
+            parser = SslscanParser()
+            findings = parser.get_findings(testfile, Test())
+            self.validate_locations(findings)
+            # The same weak cipher on two hosts is two findings, one per host.
+            # The repeated entry for the first host still merges into its finding.
+            self.assertEqual(2, len(findings))
+            hosts = [self.get_unsaved_locations(finding)[0].host for finding in findings]
+            self.assertEqual(hosts, ["host-a.example.com", "host-b.example.com"])
