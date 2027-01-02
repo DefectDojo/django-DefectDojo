@@ -1,4 +1,3 @@
-from django.test import override_settings
 
 from dojo.models import Test
 from dojo.tools.sonatype.identifier import ComponentIdentifier
@@ -79,14 +78,13 @@ class TestSonatypeParser(DojoTestCase):
         testfile.close()
         self.assertEqual("WEB-INF/lib/okhttp-2.6.0.jar", findings[5].file_path)
 
-    def parse_with_locations(self, filename, *, locations_enabled):
+    def parse_with_locations(self, filename):
         test = Test()
-        with override_settings(V3_FEATURE_LOCATIONS=locations_enabled), \
-                (get_unit_tests_scans_path("sonatype") / filename).open(encoding="utf-8") as testfile:
+        with (get_unit_tests_scans_path("sonatype") / filename).open(encoding="utf-8") as testfile:
             findings = SonatypeParser().get_findings(testfile, test)
         return findings, test
 
-    def assert_known_components_unchanged(self, findings, *, locations_enabled):
+    def assert_known_components_unchanged(self, findings):
         expected = [
             ("CVE-2016-2402 - okhttp com.squareup.okhttp 2.6.0", "okhttp", "2.6.0",
              "WEB-INF/lib/okhttp-2.6.0.jar"),
@@ -100,40 +98,31 @@ class TestSonatypeParser(DojoTestCase):
             self.assertEqual(name, finding.component_name)
             self.assertEqual(version, finding.component_version)
             self.assertEqual(file_path, finding.file_path)
-            self.assertEqual(len(getattr(finding, "unsaved_locations", [])), 1 if locations_enabled else 0)
+            self.assertEqual(1, len(finding.unsaved_locations))
 
     def test_null_component_identifier_with_issues(self):
-        for locations_enabled in (False, True):
-            with self.subTest(locations_enabled=locations_enabled):
-                findings, _ = self.parse_with_locations(
-                    "null_component_identifier_with_issues.json", locations_enabled=locations_enabled)
-                self.assertEqual(4, len(findings))
-                self.assert_known_components_unchanged(findings, locations_enabled=locations_enabled)
-                finding = findings[3]
-                self.assertEqual("CVE-2099-0001 - unknown-binary.jar", finding.title)
-                self.assertEqual("unknown-binary.jar", finding.component_name)
-                self.assertEqual("", finding.component_version)
-                self.assertEqual("WEB-INF/lib/unknown-binary.jar", finding.file_path)
-                self.assertEqual(["CVE-2099-0001"], finding.unsaved_vulnerability_ids)
-                self.assertEqual([], getattr(finding, "unsaved_locations", []))
+        findings, _ = self.parse_with_locations("null_component_identifier_with_issues.json")
+        self.assertEqual(4, len(findings))
+        self.assert_known_components_unchanged(findings)
+        finding = findings[3]
+        self.assertEqual("CVE-2099-0001 - unknown-binary.jar", finding.title)
+        self.assertEqual("unknown-binary.jar", finding.component_name)
+        self.assertEqual("", finding.component_version)
+        self.assertEqual("WEB-INF/lib/unknown-binary.jar", finding.file_path)
+        self.assertEqual(["CVE-2099-0001"], finding.unsaved_vulnerability_ids)
+        self.assertEqual([], getattr(finding, "unsaved_locations", []))
 
     def test_null_component_identifier_no_security_data(self):
-        for locations_enabled in (False, True):
-            with self.subTest(locations_enabled=locations_enabled):
-                findings, test = self.parse_with_locations(
-                    "null_component_identifier_no_security.json", locations_enabled=locations_enabled)
-                self.assertEqual(3, len(findings))
-                self.assert_known_components_unchanged(findings, locations_enabled=locations_enabled)
-                self.assertEqual([], test.unsaved_metadata)
+        findings, test = self.parse_with_locations("null_component_identifier_no_security.json")
+        self.assertEqual(3, len(findings))
+        self.assert_known_components_unchanged(findings)
+        self.assertEqual([], test.unsaved_metadata)
 
     def test_null_component_identifier_empty_security_issues(self):
-        for locations_enabled in (False, True):
-            with self.subTest(locations_enabled=locations_enabled):
-                findings, test = self.parse_with_locations(
-                    "null_component_identifier_empty_issues.json", locations_enabled=locations_enabled)
-                self.assertEqual(3, len(findings))
-                self.assert_known_components_unchanged(findings, locations_enabled=locations_enabled)
-                self.assertEqual([], test.unsaved_metadata)
+        findings, test = self.parse_with_locations("null_component_identifier_empty_issues.json")
+        self.assertEqual(3, len(findings))
+        self.assert_known_components_unchanged(findings)
+        self.assertEqual([], test.unsaved_metadata)
 
     def test_unidentified_component_falls_back_to_package_url_then_pathnames(self):
         identifier = ComponentIdentifier({

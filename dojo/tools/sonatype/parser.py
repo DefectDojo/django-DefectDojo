@@ -1,6 +1,5 @@
 import json
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 from dojo.tools.sonatype.identifier import ComponentIdentifier
@@ -35,7 +34,7 @@ class SonatypeParser:
             for component in components:
                 security_issues = (component.get("securityData") or {}).get("securityIssues") or []
                 if not security_issues:
-                    if locations_enabled() and (dep := get_dependency_from_component(component)):
+                    if dep := get_dependency_from_component(component):
                         test.unsaved_metadata.append(dep)
                 else:
                     for security_issue in security_issues:
@@ -118,7 +117,7 @@ def get_finding(security_issue, component, test):
         vulnerability_id = security_issue.get("reference")
         finding.unsaved_vulnerability_ids = [vulnerability_id]
 
-    if locations_enabled() and (dep := get_dependency_from_component(component)):
+    if dep := get_dependency_from_component(component):
         finding.unsaved_locations.append(dep)
 
     return finding

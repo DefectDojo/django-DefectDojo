@@ -2,7 +2,6 @@ import json
 
 import dateutil.parser
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
@@ -131,7 +130,7 @@ class BanditParser:
                 finding.scanner_confidence = confidence
             if "more_info" in item:
                 finding.references = item["more_info"]
-            if locations_enabled() and item["filename"]:
+            if item["filename"]:
                 finding.unsaved_locations.append(
                     LocationData.code(
                         file_path=item["filename"],

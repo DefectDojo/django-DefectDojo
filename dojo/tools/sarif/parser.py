@@ -6,7 +6,6 @@ import textwrap
 import dateutil.parser
 from django.utils.translation import gettext as _
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 from dojo.tools.parser_test import ParserTest
@@ -221,7 +220,7 @@ class SarifParser:
                 references=get_references(rule),
             )
 
-            if locations_enabled() and file_path:
+            if file_path:
                 end_line = None
                 if location and "physicalLocation" in location:
                     end_line = location["physicalLocation"].get("region", {}).get("endLine")

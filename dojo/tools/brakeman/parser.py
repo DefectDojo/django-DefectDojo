@@ -4,7 +4,6 @@ import json
 
 from dateutil import parser
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
@@ -127,7 +126,7 @@ class BrakemanParser:
                     date=find_date,
                     static_finding=True,
                 )
-                if locations_enabled() and file_path:
+                if file_path:
                     find.unsaved_locations.append(
                         LocationData.code(
                             file_path=file_path,

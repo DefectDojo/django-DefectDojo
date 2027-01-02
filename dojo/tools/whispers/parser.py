@@ -1,6 +1,5 @@
 import json
 
-from dojo.location.feature import locations_enabled
 from dojo.models import Finding
 from dojo.tools.locations import LocationData
 
@@ -115,7 +114,7 @@ class WhispersParser:
                 dynamic_finding=False,
                 test=test,
             )
-            if locations_enabled() and vuln.get("file"):
+            if vuln.get("file"):
                 finding.unsaved_locations.append(
                     LocationData.code(file_path=vuln.get("file"), line=int(vuln.get("line"))),
                 )
